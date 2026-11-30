@@ -194,6 +194,7 @@ import {
   getPageActionPermission,
   hasPageAction,
 } from "./shared/lib/appHelpers.jsx";
+import { dbRoleInfo } from "./shared/lib/dbRole.ts";
 
 import { SystemPages } from "./pages/groups/SystemPages.jsx";
 import { SalesPages } from "./pages/groups/SalesPages.jsx";
@@ -280,7 +281,6 @@ function App() {
   );
   const { salesBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger });
   const legacyCurrentUser = useMemo(() => getCurrentUser(state.settings), [state.settings]);
-  const activeRoleInfo = useMemo(() => getActiveRole(state.settings), [state.settings]);
   const salesUsers = useMemo(() => {
     const byName = new Map();
     (state.employees || [])
@@ -306,9 +306,11 @@ function App() {
     return [...byName.values()];
   }, [state.employees, state.settings?.users]);
   const { can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
+  // The signed-in user and their database role are the identity; the legacy snapshot user/role is only used
+  // in the demo/self-hosted mode without Supabase auth.
+  const activeRoleInfo = useMemo(() => (dbRole ? dbRoleInfo(dbRole) : getActiveRole(state.settings)), [dbRole, state.settings]);
   const currentUser = useMemo(() => {
-    if (legacyCurrentUser) return legacyCurrentUser;
-    if (!authUser) return null;
+    if (!authUser) return legacyCurrentUser;
     const email = authUser.email || "";
     return {
       id: authUser.id,
@@ -323,12 +325,10 @@ function App() {
       // "Şirkətlər" (platform) is only for super-admins
       if (item.id === "platform") return isPlatformAdmin;
       if (item.id === "roles") return dbRole === "owner" || dbRole === "admin";
-      const legacyOk = canAccessNavItem(state.settings, item.id);
-      const dbOk = dbRole ? dbCan(item.id, "view") : true;
-      // Supabase owner/admin is authoritative. Legacy local settings must not
-      // hide modules from a database administrator.
-      if (isPlatformAdmin || dbRole === "owner" || dbRole === "admin") return dbOk;
-      return legacyOk && dbOk;
+      // The database role decides what a signed-in member sees; legacy settings only without one.
+      if (dbRole) return dbCan(item.id, "view");
+      if (isPlatformAdmin) return true;
+      return canAccessNavItem(state.settings, item.id);
     }),
     [state.settings, dbRole, dbCan, isPlatformAdmin],
   );

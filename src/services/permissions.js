@@ -130,6 +130,11 @@ export const navPermissionByType = {
 };
 
 export const permissionModuleOverrides = {
+  // Their old pages became aliases (cashbook, ar-invoices, procurement), so no menu item names the module.
+  "finance.manage": "finance",
+  "invoices.manage": "invoices",
+  "tax.manage": "tax",
+  "vendors.manage": "vendors",
   "system.backup": "settings",
   "settings.manage": "settings",
   "vendors.po": "vendors",
