@@ -53,9 +53,10 @@ export default function PeriodsPage() {
 
       <Card title="Dövr kilidi necə işləyir?">
         <p className="ui-help-text">
-          Dövr <b>Bağlı</b> statusuna keçəndə həmin tarix aralığına düşən jurnal yazılışları və satış
-          fakturaları üçün yaratma, dəyişdirmə və silmə əməliyyatları verilənlər bazası səviyyəsində
-          bloklanır. Bu, keçmiş hesabat dövrlərinin sonradan dəyişdirilməsinin qarşısını alır.
+          Dövr <b>Bağlı</b> statusuna keçəndə həmin tarix aralığına düşən jurnal yazılışları, satış
+          fakturaları, kassa əməliyyatları, xərclər, ödənişlər, anbar və satış əməliyyatları verilənlər
+          bazası səviyyəsində bloklanır. Maliyyə bölməsindəki "Dövr bağlanışı" ilə bağlanan tarixlər də
+          burada bağlı sayılır: ay hər iki yerdə açıq olanda əməliyyat qəbul edilir.
         </p>
       </Card>
 

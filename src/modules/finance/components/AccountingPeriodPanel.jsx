@@ -95,7 +95,7 @@ export function AccountingPeriodPanel({ tenantId, canManage = false, expenses = 
     <Panel className="accounting-period-panel">
       <PanelHeader
         title="Dövr bağlanışı"
-        subtitle="Seçilmiş tarix daxil olmaqla həmin günə qədər bütün keçmiş maliyyə əməliyyatları bloklanır."
+        subtitle="Seçilmiş tarix daxil olmaqla həmin günə qədər maliyyə, anbar, satış və mühasibat jurnalı əməliyyatları bloklanır. Mühasibat bölməsində bağlanan dövrlər də bloklu sayılır."
         icon={CalendarClock}
       />
       <div className="accounting-period-layout">
