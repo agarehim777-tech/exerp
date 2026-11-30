@@ -35,6 +35,42 @@ describe("app guards", () => {
     expect(guards({ dbRole: "admin", dbCan: () => false }).can("sales.manage")).toBe(false);
   });
 
+  it("lets a member do what the database role edits, whatever the legacy snapshot role says", () => {
+    // The legacy role in the shared settings snapshot has no support permission; the database role decides.
+    const legacyWithout = { settings: { currentRole: "Satış Meneceri", sessionUserId: "u1",
+      roles: [{ name: "Satış Meneceri", permissions: ["sales.create"] }], users: [{ id: "u1", role: "Satış Meneceri", status: "Aktiv" }] }, auditLog: [] };
+    const dbCan = vi.fn((module: string, level: string) => module === "support" && level === "edit");
+    const g = guards({ state: legacyWithout, dbRole: "member", dbCan });
+    expect(g.can("support.manage")).toBe(true);
+    expect(dbCan).toHaveBeenCalledWith("support", "edit");
+    // ...and the database role also takes away what the legacy role would allow.
+    expect(guards({ state: legacyWithout, dbRole: "member", dbCan: () => false }).can("sales.create")).toBe(false);
+  });
+
+  it("uses the legacy settings only without a database role (demo / self-hosted mode)", () => {
+    const legacy = { settings: { currentRole: "Satış Meneceri", sessionUserId: "u1",
+      roles: [{ name: "Satış Meneceri", permissions: ["sales.create"] }], users: [{ id: "u1", role: "Satış Meneceri", status: "Aktiv", moduleAccess: ["sales"] }] }, auditLog: [] };
+    const dbCan = vi.fn(() => true);
+    expect(guards({ state: legacy, dbRole: null, dbCan }).can("support.manage")).toBe(false);
+    expect(dbCan).not.toHaveBeenCalled();
+  });
+
+  it("maps every app permission to a database module, so none is silently denied", async () => {
+    const { permissionCatalog } = await import("../services/permissions.js");
+    const { getModuleForPermission } = await import("../shared/lib/appDomainPlatform.jsx");
+    const unmapped = permissionCatalog.map((item: { key: string }) => item.key).filter((key: string) => !getModuleForPermission(key));
+    expect(unmapped).toEqual([]);
+  });
+
+  it("names the database role for the UI and the audit log", async () => {
+    const { dbRoleInfo } = await import("../shared/lib/dbRole.ts");
+    expect(["owner", "admin", "member", "viewer"].map((role) => dbRoleInfo(role)?.name)).toEqual(["Sahib", "Admin", "Üzv", "Baxış"]);
+    expect(dbRoleInfo(null)).toBeNull();
+    const g = guards({ activeRoleInfo: { name: "Üzv" }, state: { settings: { currentRole: "Super Admin", roles: [], users: [] }, auditLog: [] } });
+    g.auditOperation({ module: "Test", action: "Yoxlama" });
+    expect(g.getState().auditLog[0]).toMatchObject({ role: "Üzv" });
+  });
+
   it("blocks HR commands until HR data has loaded", () => {
     const g = guards({ collectionSync: { ready: false } });
     expect(g.requirePermission("hr.manage", "əməkdaş yaratmaq")).toBe(false);

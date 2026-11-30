@@ -23,16 +23,14 @@ export function createAppGuards({ activeRoleInfo, collectionSync, dbCan, dbRole,
   state: Row;
   visibleNavItems: { id: string }[];
 }) {
+  // One source of truth: a signed-in company member is allowed what their database role may edit on the
+  // permission's module. The legacy app roles in the settings snapshot were shared by the whole company and
+  // could only block (support.manage), so they no longer take part; they stay only for the demo/self-hosted
+  // mode without a database role.
   function can(permission: string | null | undefined) {
     if (!permission || isPlatformAdmin) return true;
-
-    const legacyOk = hasEffectivePermission(state.settings, permission);
-    if (!dbRole) return legacyOk;
-
-    const dbModule = getModuleForPermission(permission);
-    const dbOk = dbCan(dbModule, "edit");
-    if (dbRole === "owner" || dbRole === "admin") return dbOk;
-    return legacyOk && dbOk;
+    if (!dbRole) return hasEffectivePermission(state.settings, permission);
+    return dbCan(getModuleForPermission(permission), "edit");
   }
 
   function requirePermission(permission: string | null | undefined, action: string) {
@@ -63,7 +61,7 @@ export function createAppGuards({ activeRoleInfo, collectionSync, dbCan, dbRole,
   function auditCurrentState(nextState: Row, audit: Audit) {
     return appendAudit(nextState, {
       ...audit,
-      role: getActiveRole(nextState.settings)?.name || activeRoleInfo?.name || "System",
+      role: activeRoleInfo?.name || getActiveRole(nextState.settings)?.name || "System",
     });
   }
 
@@ -71,7 +69,7 @@ export function createAppGuards({ activeRoleInfo, collectionSync, dbCan, dbRole,
     setState((current) =>
       appendAudit(current, {
         ...audit,
-        role: getActiveRole(current.settings)?.name || activeRoleInfo?.name || "System",
+        role: activeRoleInfo?.name || getActiveRole(current.settings)?.name || "System",
       }),
     );
   }
