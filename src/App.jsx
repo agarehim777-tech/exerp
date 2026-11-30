@@ -573,7 +573,7 @@ function App() {
           users={state.settings.users || []}
           onLogin={loginUser}
           onLogout={logoutUser}
-          canSwitchUser={!remoteApiEnabled}
+          canSwitchUser={!remoteApiEnabled && !authUser}
         />
 
         <main className="main">
