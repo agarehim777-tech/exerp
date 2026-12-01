@@ -30,7 +30,9 @@ function CreditsPage({
   selectedCreditId,
   onClearSelectedCredit,
 }) {
-  const defaults = { credit: '', filter: 'Hamısı', source: 'Bütün mənbələr', month: 'Bütün aylar', year: String(currentBusinessYear), q: '', size: '10' };
+  // All years by default: a row is dated by its next instalment, so a credit started in December (first payment in
+  // January) or one overdue since last year would otherwise drop out of the default list.
+  const defaults = { credit: '', filter: 'Hamısı', source: 'Bütün mənbələr', month: 'Bütün aylar', year: 'Bütün illər', q: '', size: '10' };
   const [pageQuery, setPageQuery] = usePageQuery(defaults);
   const { credit: detailCreditId, filter: creditFilter, source: sourceFilter, month: monthFilter, year: yearFilter, q: searchTerm } = pageQuery;
   const pageSize = [10, 25, 50, 100].includes(Number(pageQuery.size)) ? Number(pageQuery.size) : 10;
