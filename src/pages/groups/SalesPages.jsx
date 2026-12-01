@@ -17,13 +17,14 @@ import { dbCustomerToLegacy, dbOrderToLegacy } from "../../shared/adapters/erpSh
  *   [name: string]: any,
  * }} props
  */
-export function SalesPages({ active, auditOperation, choosePage, completeWarehouseDelivery, dbCustomers, dbInventory, dbOrders, dbProducts, dbSales, deleteWarehouse, filtered, navigate, openLinkedCredit, openLinkedSalesOrder, query, selectedWarehouseId, setModal, setQuery, setSelectedWarehouseId, state, transferWarehouseStock }) {
+export function SalesPages({ active, auditOperation, choosePage, completeWarehouseDelivery, creditRecords, dbCustomers, dbInventory, dbOrders, dbProducts, dbSales, deleteWarehouse, filtered, navigate, openLinkedCredit, openLinkedSalesOrder, query, selectedWarehouseId, setModal, setQuery, setSelectedWarehouseId, state, transferWarehouseStock }) {
   return (
     <>
           {active === "dashboard" && (
             <DashboardPage
               orders={dbOrders.map(dbOrderToLegacy)}
               ordersLoaded={dbSales?.loaded !== false}
+              credits={creditRecords || []}
               customers={dbCustomers.map(dbCustomerToLegacy)}
               onOpenPendingExpenses={() => {
                 if (choosePage("cashbook")) {

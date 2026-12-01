@@ -68,6 +68,8 @@
   .dashboard-page .metric-card { min-height: 90px; padding: 12px; }
   .dashboard-page .metric-card strong { font-size: 18px; overflow-wrap: anywhere; }
   .dashboard-page .metric-icon { display: none; }
+  .today-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .today-action strong { font-size: 18px; }
   .credit-workspace .credit-handover-item strong { font-size: 14px; overflow-wrap: anywhere; }
   .credit-directory-head { flex-direction: row; align-items: center; }
   .credit-directory-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
