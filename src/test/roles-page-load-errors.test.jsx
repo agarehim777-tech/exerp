@@ -8,6 +8,10 @@ vi.mock("../auth/AuthProvider.jsx", () => ({
 vi.mock("../shared/hooks/usePermissions.js", () => ({ usePermissions: () => ({ isAdmin: true, role: "admin" }) }));
 vi.mock("../integrations/supabase/client", () => ({
   supabase: {
+    rpc: (name) => {
+      mocks.reads.push(name);
+      return Promise.resolve(mocks.results[name]?.() ?? { data: [], error: null });
+    },
     from: (table) => {
       mocks.reads.push(table);
       const chain = {
@@ -23,13 +27,14 @@ vi.mock("../integrations/supabase/client", () => ({
 }));
 import RolesPermissionsPage from "../modules/settings/RolesPermissionsPage.jsx";
 
-const member = { id: "m1", user_id: "u1", role: "member", profiles: { email: "anar@example.test", full_name: "Anar QA" } };
+// list_tenant_members returns flat rows; the page reads the name and e-mail from them.
+const member = { id: "m1", user_id: "u1", role: "member", email: "anar@example.test", full_name: "Anar QA" };
 
 beforeEach(() => {
   mocks.reads = [];
   mocks.results = {
     role_permissions: () => ({ data: [{ role: "admin", module: "stock", can_view: true, can_edit: false }], error: null }),
-    tenant_members: () => ({ data: [member], error: null }),
+    list_tenant_members: () => ({ data: [member], error: null }),
     tenant_invites: () => ({ data: [], error: null }),
   };
 });
@@ -38,11 +43,11 @@ afterEach(cleanup);
 const permissionBoxes = () => screen.getAllByRole("checkbox");
 
 test("a failed member read is reported instead of showing an empty company", async () => {
-  mocks.results.tenant_members = () => ({ data: null, error: { message: "permission denied for table tenant_members" } });
+  mocks.results.list_tenant_members = () => ({ data: null, error: { message: "permission_denied" } });
   render(<RolesPermissionsPage />);
   const alert = await screen.findByRole("alert");
   expect(alert.textContent).toContain("Yüklənmədi: üzvlər");
-  expect(alert.textContent).toContain("permission denied for table tenant_members");
+  expect(alert.textContent).toContain("permission_denied");
   // The permission matrix did load, so it stays usable.
   expect(permissionBoxes().some((box) => !box.disabled)).toBe(true);
 });

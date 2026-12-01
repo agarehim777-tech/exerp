@@ -3635,6 +3635,11 @@ isOneToOne: false
 "is_tenant_member":
 { Args: { "_tenant": string,"_user": string }; Returns: boolean
                            },
+"list_tenant_members":
+{ Args: { "_tenant_id": string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"role": string,"user_id": string
+            }[]
+                           },
 "lock_accounting_period":
 { Args: { "_period_end": string,"_period_start": string,"_reason"?: string,"_tenant_id": string }; Returns: string
                            },
