@@ -617,7 +617,7 @@ function App() {
 
 
           <SalesPages {...{
-            active, auditOperation, choosePage, completeWarehouseDelivery, dbCustomers, dbInventory, dbOrders, dbProducts,
+            active, auditOperation, choosePage, completeWarehouseDelivery, creditRecords, dbCustomers, dbInventory, dbOrders, dbProducts,
             dbSales, deleteWarehouse, filtered, navigate, openLinkedCredit, openLinkedSalesOrder, query, selectedWarehouseId,
             setModal, setQuery, setSelectedWarehouseId, state, transferWarehouseStock,
           }} />

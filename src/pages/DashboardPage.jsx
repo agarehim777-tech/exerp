@@ -1,6 +1,7 @@
 import {
   Award,
   BadgeDollarSign,
+  CalendarClock,
   CircleAlert,
   PackageSearch,
   Plus,
@@ -14,7 +15,8 @@ import { Button, MetricCard, Panel, PanelHeader } from "../shared/ui/primitives.
 import { money, percent } from "../services/format.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useCashbook } from "../shared/hooks/useCashbook.js";
-import { getOrderSellerBonuses, normalizeOrderProductLines } from "../shared/lib/appDomain.jsx";
+import { getCreditDisplayPlan, getCreditPaymentState, getOrderSellerBonuses, normalizeOrderProductLines } from "../shared/lib/appDomain.jsx";
+import { pathForModule } from "../config/routes.js";
 
 const monthLabels = ["Yan", "Fev", "Mar", "Apr", "May", "İyn", "İyl", "Avq", "Sen", "Okt", "Noy", "Dek"];
 const closedOrderStatuses = new Set(["delivered", "cancelled", "təhvil verilib", "ləğv edilib"]);
@@ -70,11 +72,39 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
   return { revenue, revenueChange, activeCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
 }
 
+/**
+ * What needs doing today, from data the app already holds: credit instalments due today and overdue (the
+ * next instalment of each credit, as on the credit page), expenses waiting for approval and the cash balance.
+ * cashBalance is null until the server ledger has loaded; only AZN accounts are summed.
+ */
+export function buildTodayActions({ credits = [], expenses = [], cashAccounts = [], ledgerAccounts = null } = {}) {
+  const dueToday = { count: 0, amount: 0 };
+  const overdue = { count: 0, amount: 0 };
+  for (const credit of credits) {
+    const state = getCreditPaymentState(credit, getCreditDisplayPlan(credit));
+    const amount = Number(state.nextInstallment?.amount || 0);
+    const bucket = state.isOverdue ? overdue : state.isDueToday ? dueToday : null;
+    if (bucket) { bucket.count += 1; bucket.amount += amount; }
+  }
+  const waiting = expenses.filter((expense) => ["pending", "draft"].includes(expense.status));
+  const pendingExpenses = { count: waiting.length, amount: waiting.reduce((sum, expense) => sum + Number(expense.amount || 0), 0) };
+  const currencyOf = new Map(cashAccounts.map((account) => [account.id, String(account.currency || "AZN").toUpperCase()]));
+  const azn = ledgerAccounts ? ledgerAccounts.filter((account) => (currencyOf.get(account.id) || "AZN") === "AZN") : null;
+  return {
+    dueToday,
+    overdue,
+    pendingExpenses,
+    cashBalance: azn ? azn.reduce((sum, account) => sum + Number(account.balance || 0), 0) : null,
+    otherCurrencyAccounts: ledgerAccounts ? ledgerAccounts.length - azn.length : 0,
+  };
+}
+
 export default function DashboardPage({
   orders,
   customers,
   onOpenPendingExpenses,
   ordersLoaded = true,
+  credits = [],
 }) {
   const navigate = useNavigate();
   const { activeMembership } = useAuth();
@@ -83,6 +113,8 @@ export default function DashboardPage({
   const chart = dashboard.chart;
   const chartMax = Math.max(1, ...chart.map((item) => item.value));
   const pending = cashbook.expenses.filter((expense) => ["pending", "draft"].includes(expense.status));
+  const today = buildTodayActions({ credits, expenses: cashbook.expenses, cashAccounts: cashbook.accounts,
+    ledgerAccounts: cashbook.ledgerReady ? cashbook.summary?.accounts || [] : null });
   const activeOrders = orders.filter((order) => !isCancelled(order));
   const sellerPerformance = [...activeOrders.reduce((map, order) => {
     const sellers = getOrderSellerBonuses(order).filter((row) => row.seller);
@@ -156,6 +188,32 @@ export default function DashboardPage({
           title="Təsdiq gözləyən xərclərə keç"
         />
       </section>
+
+      <Panel className="today-panel" aria-label="Bu gün görüləcək işlər">
+        <PanelHeader title="Bu gün" subtitle="Bu gün ödənişi olan və gecikmiş kreditlər, təsdiq gözləyən xərclər və kassa qalığı" icon={CalendarClock} />
+        <div className="today-actions">
+          <button type="button" className="today-action" data-testid="today-due" onClick={() => navigate(`${pathForModule("credits")}?filter=${encodeURIComponent("Bugünkü")}`)}>
+            <span>Bu gün ödəniş</span>
+            <strong>{ordersLoaded ? today.dueToday.count : "…"}</strong>
+            <small>{ordersLoaded ? money(today.dueToday.amount) : "Yüklənir"}</small>
+          </button>
+          <button type="button" className={`today-action ${today.overdue.count ? "danger" : ""}`} data-testid="today-overdue" onClick={() => navigate(`${pathForModule("credits")}?filter=${encodeURIComponent("Gecikmiş")}`)}>
+            <span>Gecikmiş ödəniş</span>
+            <strong>{ordersLoaded ? today.overdue.count : "…"}</strong>
+            <small>{ordersLoaded ? money(today.overdue.amount) : "Yüklənir"}</small>
+          </button>
+          <button type="button" className={`today-action ${today.pendingExpenses.count ? "warning" : ""}`} data-testid="today-expenses" onClick={onOpenPendingExpenses}>
+            <span>Təsdiq gözləyən xərc</span>
+            <strong>{today.pendingExpenses.count}</strong>
+            <small>{money(today.pendingExpenses.amount)}</small>
+          </button>
+          <button type="button" className="today-action" data-testid="today-cash" onClick={() => navigate(pathForModule("cashbook"))}>
+            <span>Kassa qalığı</span>
+            <strong>{today.cashBalance === null ? "…" : money(today.cashBalance)}</strong>
+            <small>{today.cashBalance === null ? "Yüklənir" : today.otherCurrencyAccounts ? `AZN · ${today.otherCurrencyAccounts} başqa valyutada hesab` : "Bütün AZN hesabları"}</small>
+          </button>
+        </div>
+      </Panel>
 
       <section className="dashboard-grid">
         <Panel className="ui-grid-full">
