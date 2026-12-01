@@ -163,7 +163,13 @@ export default function DashboardPage({
             subtitle="Son 5 ay üzrə canlı dövriyyə (min ₼)"
             icon={TrendingUp}
           />
-          <div className="bar-chart" aria-label="Aylıq satış qrafiki">
+          {chart.every((item) => !(Number(item.amount) > 0)) ? (
+            <div className="seller-performance-empty" data-testid="sales-chart-empty">
+              <TrendingUp size={24} />
+              <strong>Son 5 ayda satış yoxdur</strong>
+              <span>Ləğv edilməmiş satış sifarişləri burada aylar üzrə görünəcək.</span>
+            </div>
+          ) : <div className="bar-chart" aria-label="Aylıq satış qrafiki">
             {chart.map((item) => {
               const height = item.value > 0 ? Math.max(9, (item.value / chartMax) * 100) : 2;
               return (
@@ -176,7 +182,7 @@ export default function DashboardPage({
                 </div>
               );
             })}
-          </div>
+          </div>}
         </Panel>
 
       </section>

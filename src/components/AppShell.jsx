@@ -104,7 +104,7 @@ export function Sidebar({ active, items = navItems, currentUser, activeRole, mob
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">E</div>
-          <div><div className="brand-name">ERP+CRM AZ</div><div className="brand-subtitle">Azərbaycan Sistemi</div></div>
+          <div><div className="brand-name">Expert ERP</div><div className="brand-subtitle">ERP və CRM platforması</div></div>
           <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Menyunu bağla"><X size={18} /></button>
         </div>
         <SidebarNav items={items} active={active} onSelect={onSelect} />

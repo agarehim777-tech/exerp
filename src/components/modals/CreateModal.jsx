@@ -26,7 +26,7 @@ const SalesOrderModal = lazy(() => import("../../modules/sales/components/SalesO
  */
 function ContractPrintModal({ contract, settings = {}, onClose }) {
   function downloadDocument() {
-    const content = `<!doctype html><html><head><meta charset="utf-8"><title>${contract.id}</title></head><body><h1>${settings.company || "ERP+CRM AZ"}</h1><h2>Satış müqaviləsi ${contract.id}</h2><p><strong>Müştəri:</strong> ${contract.customer}</p><p><strong>FİN:</strong> ${contract.fin || "—"}</p><p><strong>Məhsul:</strong> ${contract.product}</p><p><strong>Məbləğ:</strong> ${money(contract.amount)}</p><p><strong>Status:</strong> ${contract.status}</p><p>Bu sənəd ERP+CRM AZ sistemində formalaşdırılmışdır.</p></body></html>`;
+    const content = `<!doctype html><html><head><meta charset="utf-8"><title>${contract.id}</title></head><body><h1>${settings.company || "Expert ERP"}</h1><h2>Satış müqaviləsi ${contract.id}</h2><p><strong>Müştəri:</strong> ${contract.customer}</p><p><strong>FİN:</strong> ${contract.fin || "—"}</p><p><strong>Məhsul:</strong> ${contract.product}</p><p><strong>Məbləğ:</strong> ${money(contract.amount)}</p><p><strong>Status:</strong> ${contract.status}</p><p>Bu sənəd Expert ERP sistemində formalaşdırılmışdır.</p></body></html>`;
     const blob = new Blob([content], { type: "application/msword;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -49,7 +49,7 @@ function ContractPrintModal({ contract, settings = {}, onClose }) {
         <article className="invoice-paper">
           <div className="invoice-paper-head">
             <div>
-              <strong>{settings.company || "ERP+CRM AZ"}</strong>
+              <strong>{settings.company || "Expert ERP"}</strong>
               <span>{settings.voen ? `VÖEN: ${settings.voen}` : ""}</span>
             </div>
             <div><strong>MÜQAVİLƏ</strong><span>{contract.id}</span></div>
