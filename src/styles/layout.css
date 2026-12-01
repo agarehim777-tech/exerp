@@ -24,3 +24,6 @@
   border-radius: var(--radius-dashboard);
 }
 
+
+/* Room under the last row so the bottom-right assistant button never covers table actions. */
+.workspace > main.main { padding-bottom: 88px; }

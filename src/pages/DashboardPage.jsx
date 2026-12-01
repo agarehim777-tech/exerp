@@ -74,6 +74,7 @@ export default function DashboardPage({
   orders,
   customers,
   onOpenPendingExpenses,
+  ordersLoaded = true,
 }) {
   const navigate = useNavigate();
   const { activeMembership } = useAuth();
@@ -163,7 +164,9 @@ export default function DashboardPage({
             subtitle="Son 5 ay üzrə canlı dövriyyə (min ₼)"
             icon={TrendingUp}
           />
-          {chart.every((item) => !(Number(item.amount) > 0)) ? (
+          {!ordersLoaded ? (
+            <p role="status" className="ui-help-text" data-testid="sales-chart-loading">Satış məlumatları yüklənir…</p>
+          ) : chart.every((item) => !(Number(item.amount) > 0)) ? (
             <div className="seller-performance-empty" data-testid="sales-chart-empty">
               <TrendingUp size={24} />
               <strong>Son 5 ayda satış yoxdur</strong>

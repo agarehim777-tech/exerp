@@ -17,6 +17,12 @@ it('explains an empty five-month sales chart instead of drawing zero bars', () =
   expect(view.queryByLabelText('Aylıq satış qrafiki')).toBeNull();
 });
 
+it('says the sales are loading instead of "no sales" before the orders arrive', () => {
+  const view = render(<DashboardPage orders={[]} customers={[]} ordersLoaded={false} onOpenPendingExpenses={() => {}} />);
+  expect(view.getByTestId('sales-chart-loading')).toHaveTextContent('Satış məlumatları yüklənir');
+  expect(view.queryByTestId('sales-chart-empty')).toBeNull();
+});
+
 it('draws the bars once there is a sale', () => {
   const today = new Date().toISOString().slice(0, 10);
   const view = render(<DashboardPage orders={[{ id: 'O1', order_date: today, total: 1200, status: 'confirmed' }]}
