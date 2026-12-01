@@ -15,6 +15,7 @@ vi.mock('../integrations/supabase/client', () => ({
         select: () => query, order: () => query,
         eq: (column, value) => { filters.push([column, value]); return query; },
         limit: async () => ({ data: [], error: null }),
+        range: async () => ({ data: [], error: null }),
         delete: () => { calls.deletes.push(filters); return query; },
         then: (resolve, reject) => Promise.resolve({ data: null, error: null }).then(resolve, reject),
       };

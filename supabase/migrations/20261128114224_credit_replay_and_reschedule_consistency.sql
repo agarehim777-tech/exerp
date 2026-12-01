@@ -81,7 +81,9 @@ BEGIN
   UPDATE public.credit_contracts SET
     status=CASE WHEN days_late>0 THEN 'overdue' ELSE 'active' END,
     risk_score=least(100,days_late*2),
-    collection_stage=CASE WHEN days_late=0 THEN 'current' WHEN days_late<=7 THEN 'reminder'
+    -- A stage set by hand (legal action, restructuring) stays; only the automatic stages follow the lateness.
+    collection_stage=CASE WHEN collection_stage IN ('legal','restructured') THEN collection_stage
+      WHEN days_late=0 THEN 'current' WHEN days_late<=7 THEN 'reminder'
       WHEN days_late<=30 THEN 'soft_collection' WHEN days_late<=90 THEN 'hard_collection' ELSE 'legal' END,
     last_risk_calculated_at=now(),updated_at=now()
     WHERE id=_credit_id AND tenant_id=_tenant_id;

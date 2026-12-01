@@ -39,9 +39,16 @@ test("@lifecycle credit deposit → cash once → shortfall guard → activation
     const start = { _tenant_id: tenantId, _credit_id: creditId, _start_date: date };
     await expect(call("post", "rpc/start_credit_contract", start)).rejects.toThrow("credit_initial_payment_incomplete");
     expect((await loadCredit())[0].status).toBe("draft");
-    expect(await call("post", "rpc/post_credit_initial_payment", {
+    const deposit = {
       _tenant_id: tenantId, _credit_id: creditId, _amount: 1800, _cash_account_id: accountId, _note: marker,
-    })).toBe(0);
+    };
+    // A deposit without a request key is refused (the unkeyed command is server-internal only).
+    await expect(call("post", "rpc/post_credit_initial_payment", deposit)).rejects.toThrow();
+    const keyed = { ...deposit, _request_key: `${marker}:deposit` };
+    expect(await call("post", "rpc/post_credit_initial_payment", keyed)).toBe(0);
+    // A retry with the same key replays the first result instead of posting the deposit twice.
+    expect(await call("post", "rpc/post_credit_initial_payment", keyed)).toBe(0);
+    await expect(call("post", "rpc/post_credit_initial_payment", { ...keyed, _amount: 10 })).rejects.toThrow("idempotency_key_payload_mismatch");
     await call("post", "rpc/start_credit_contract", start);
     expect((await loadCredit())[0].status).toBe("active");
     const loadInstallments = () => call("get", `credit_installments?tenant_id=eq.${tenantId}&credit_id=eq.${creditId}&select=id,principal_due&order=installment_no.asc`);

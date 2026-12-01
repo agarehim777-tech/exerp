@@ -52,5 +52,10 @@ it('deduplicates deposits, rejects changed payloads and refreshes rescheduled co
     await db.query(`SELECT reschedule_credit_installment('${tenant}','${credit}',1,'2020-01-01')`);
     expect((await db.query('SELECT status,risk_score FROM credit_contracts')).rows[0])
       .toEqual({ status: 'overdue', risk_score: 100 });
+    // A stage set by hand (legal action) is not overwritten by a reschedule.
+    await db.query(`UPDATE credit_contracts SET collection_stage = 'legal'`);
+    await db.query(`SELECT reschedule_credit_installment('${tenant}','${credit}',1,'2099-01-01')`);
+    expect((await db.query('SELECT status,collection_stage FROM credit_contracts')).rows[0])
+      .toEqual({ status: 'active', collection_stage: 'legal' });
   } finally { await db.close(); }
 }, 30000);
