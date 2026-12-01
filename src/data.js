@@ -20,7 +20,7 @@ export const navItems = [
 
   // Satış
   { id: "sales-dashboard", label: "Satış paneli", group: "sales" },
-  { id: "sales", label: "Satış yarat", group: "sales" },
+  { id: "sales", label: "Satışlar", group: "sales" },
 
   // Təchizat & Anbar
   { id: "procurement", label: "Satınalma", group: "supply" },
@@ -50,7 +50,7 @@ export const navItems = [
 
   // Sistem
   { id: "platform", label: "Şirkətlər", group: "system" },
-  { id: "settings", label: "Ayarlar", group: "system" },
+  { id: "settings", label: "Tənzimləmələr", group: "system" },
   { id: "roles", label: "İstifadəçilər", group: "system" },
   { id: "access-check", label: "İcazə yoxlaması", group: "system" },
   { id: "audit", label: "Audit izi", group: "system" },

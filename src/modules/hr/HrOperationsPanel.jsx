@@ -138,7 +138,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
             columns={["Əməkdaş", "Şöbə", "İş günü", `Norma (${norm})`, "Saat", "Faiz"]}
             rows={attendanceSummary.map(({ employee, days, hours, rate }) => [
               employee.full_name, employee.department || "—", days, norm, hours.toFixed(1),
-              <span key="r" className={[(rate >= 90 ? 'amount-due' : 'amount-positive'),'ui-emphasis'].filter(Boolean).join(' ')}>{rate}%</span>,
+              <span key="r" className={[(rate >= 90 ? 'amount-positive' : 'amount-due'),'ui-emphasis'].filter(Boolean).join(' ')}>{rate}%</span>,
             ])}
           />
         </>

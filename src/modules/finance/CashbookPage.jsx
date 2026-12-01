@@ -43,7 +43,7 @@ export default function CashbookPage() {
       <div className="ui-table-actions ui-spacer-bottom">
         <div className="ui-stat-card"><div className="ui-stat-label">Cari qalıq</div><div className="ui-stat-value">{cashAmount(totals?.balance ?? null, selectedCurrency)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Mədaxil</div><div className="ui-stat-value">{cashAmount(totals?.inflow ?? null, selectedCurrency)}</div></div>
-        <div className="ui-stat-card"><div className="ui-stat-label">Məxaric</div><div className="ui-stat-value amount-due">{cashAmount(totals?.outflow ?? null, selectedCurrency)}</div></div>
+        <div className="ui-stat-card"><div className="ui-stat-label">Məxaric</div><div className={`ui-stat-value ${Number(totals?.outflow) > 0 ? "amount-due" : ""}`}>{cashAmount(totals?.outflow ?? null, selectedCurrency)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Təsdiq gözləyən xərc</div><div className="ui-stat-value">{totals?.pending ?? "—"}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Geri qaytarılacaq</div><div className={`ui-stat-value ${totals?.refundPending ? "amount-due" : ""}`}>{cashAmount(totals?.refundPending ?? null, selectedCurrency)}</div></div>
       </div>
@@ -110,7 +110,9 @@ function AccountsPanel({ book }) {
         <Button type="submit" >Transfer et</Button>
       </form>}
       <DataTable label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
-        columns={[{key:'name',label:'Ad',sticky:true},{key:'type',label:'Növ',mobileHidden:true},{key:'currency',label:'Valyuta',mobileHidden:true},{key:'balance',label:'Cari qalıq',align:'right'},{key:'action',label:'Əməl.'}]}
+        // The main cash account cannot be deleted; with no other account the actions column stays out.
+        columns={[{key:'name',label:'Ad',sticky:true},{key:'type',label:'Növ',mobileHidden:true},{key:'currency',label:'Valyuta',mobileHidden:true},{key:'balance',label:'Cari qalıq',align:'right'},
+          ...(book.accounts.some(account => account.name?.trim().toLocaleLowerCase("az") !== "əsas kassa") ? [{key:'action',label:'Əməl.'}] : [])]}
         renderCell={(/** @type {Record<string, any>} */ a, column) => {
           switch (column.key) {
             case 'name': return <b>{a.name}</b>;

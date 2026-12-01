@@ -15,7 +15,7 @@ it('preserves native cash currency formatting, spacing, and unavailable balances
 });
 
 it('retains exact Azerbaijani formatting across repeated portfolio calculations', () => {
-  const number = new Intl.NumberFormat('az-AZ');
+  const number = new Intl.NumberFormat('az-AZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const ratio = new Intl.NumberFormat('az-AZ', { maximumFractionDigits: 1 });
   const date = new Intl.DateTimeFormat('az-AZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
   for (const value of [0, -12.345, 1234567.89, NaN, Infinity]) {
@@ -51,7 +51,9 @@ it('prints Azerbaijani separators without relying on the runtime having az numbe
   // Chromium resolves "az-AZ" but formats it with English patterns ("20,087.18", "AZN 0.00").
   // These literals are what every browser must show.
   expect(money(20087.18)).toBe('20.087,18 ₼');
-  expect(money(-1234567.891)).toBe('-1.234.567,891 ₼');
+  // Money always has two decimals, so the dashboard and the cashbook print the same "170,00 ₼".
+  expect(money(-1234567.891)).toBe('-1.234.567,89 ₼');
+  expect(money(170)).toBe('170,00 ₼');
   expect(percent(67.84)).toBe('67,8%');
   expect(cashAmount(0)).toBe('0,00\u00a0₼');
   expect(cashAmount(-1234.5, 'USD')).toBe('-1.234,50\u00a0US$');

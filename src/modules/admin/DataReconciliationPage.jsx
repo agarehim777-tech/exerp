@@ -138,7 +138,7 @@ export default function DataReconciliationPage() {
       {tab === "operations" && operations.report && (
         <div className="u-display-grid u-gap-16px">
           <div className="u-display-flex u-gap-12px u-flex-wrap-wrap">
-            <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Sistem statusu</div><div className={["ui-stat-value",(operations.report.summary.healthy ? 'amount-due' : 'amount-positive')].filter(Boolean).join(' ')}>{operations.report.summary.healthy ? "Sağlam" : "Diqqət"}</div></div>
+            <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Sistem statusu</div><div className={["ui-stat-value",(operations.report.summary.healthy ? 'amount-positive' : 'amount-due')].filter(Boolean).join(' ')}>{operations.report.summary.healthy ? "Sağlam" : "Diqqət"}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Kritik</div><div className={"ui-stat-value"}>{operations.report.summary.critical}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Xəbərdarlıq</div><div className={"ui-stat-value"}>{operations.report.summary.warnings}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Yoxlama vaxtı</div><div className={["ui-stat-value",'ui-small-value'].filter(Boolean).join(' ')}>{formatDateTime(operations.report.checkedAt)}</div></div>
@@ -336,6 +336,6 @@ export default function DataReconciliationPage() {
 
 function RecoveryTile({ title, run, loading }) {
   const ok = run?.conclusion === "success";
-  return <div className={"ui-stat-card"}><div className={"ui-stat-label"}>{title}</div><div className={["ui-stat-value",(ok ? 'amount-due' : 'amount-positive')].filter(Boolean).join(' ')}>{loading ? "Yüklənir" : run ? (ok ? "Uğurlu" : run.status === "in_progress" ? "İşləyir" : "Uğursuz") : "Hələ yoxdur"}</div>{run?.created_at && <small>{formatDateTime(run.created_at)}</small>}</div>;
+  return <div className={"ui-stat-card"}><div className={"ui-stat-label"}>{title}</div><div className={["ui-stat-value",(ok ? 'amount-positive' : 'amount-due')].filter(Boolean).join(' ')}>{loading ? "Yüklənir" : run ? (ok ? "Uğurlu" : run.status === "in_progress" ? "İşləyir" : "Uğursuz") : "Hələ yoxdur"}</div>{run?.created_at && <small>{formatDateTime(run.created_at)}</small>}</div>;
 }
 
