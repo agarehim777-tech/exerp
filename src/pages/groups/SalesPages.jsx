@@ -23,6 +23,7 @@ export function SalesPages({ active, auditOperation, choosePage, completeWarehou
           {active === "dashboard" && (
             <DashboardPage
               orders={dbOrders.map(dbOrderToLegacy)}
+              ordersLoaded={dbSales?.loaded !== false}
               customers={dbCustomers.map(dbCustomerToLegacy)}
               onOpenPendingExpenses={() => {
                 if (choosePage("cashbook")) {
