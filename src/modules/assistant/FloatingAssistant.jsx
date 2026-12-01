@@ -153,12 +153,12 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
       <style>{`
         .floating-assistant {
           position: fixed;
-          left: 16px;
+          right: 16px;
           bottom: 16px;
           z-index: var(--z-fab, 40);
           display: flex;
           flex-direction: column;
-          align-items: flex-start;
+          align-items: flex-end;
           gap: 10px;
         }
         .floating-assistant-toggle {
@@ -397,7 +397,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
 
         @media (max-width: 640px) {
           .floating-assistant {
-            left: 10px;
+            right: 10px;
             bottom: 10px;
           }
           .floating-assistant-panel {

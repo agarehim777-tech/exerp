@@ -163,7 +163,7 @@ export function HrStructureTree({ structure, employees, onSelectEmployee }: {
           <button className={`hr-org-company-card ${selectedDepartment === "all" ? "active" : ""}`} onClick={() => setSelectedDepartment("all")}>
             <span className="hr-org-company-icon"><Building2 size={20} /></span>
             <span>
-              <strong>ERP+CRM AZ</strong>
+              <strong>Expert ERP</strong>
               <small>Şirkət strukturu</small>
             </span>
           </button>

@@ -109,7 +109,7 @@ function buildInvoiceRows({ orders, settings = {}, invoiceSettings = {} }: { ord
       contractId: order.contractId || "—",
       customer: order.customer,
       fin: order.fin,
-      seller: settings.company || "ERP+CRM AZ",
+      seller: settings.company || "Expert ERP",
       voen: settings.voen || "—",
       date: order.date || currentBusinessDate,
       dueDate,

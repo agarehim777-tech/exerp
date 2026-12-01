@@ -103,7 +103,7 @@ export function LoginScreen({ users = [], roles = [], onLogin, authMode = "local
     <main className="login-shell">
       <section className="login-card">
         <div className="brand-mark login-brand">E</div>
-        <div><h1>ERP+CRM AZ</h1><p>İstifadəçi seçin və rol icazələri ilə sistemə daxil olun.</p></div>
+        <div><h1>Expert ERP</h1><p>İstifadəçi seçin və rol icazələri ilə sistemə daxil olun.</p></div>
         {authMode === "password" ? <PasswordLoginForm onLogin={onPasswordLogin} isLoading={isLoading} error={authError} /> : (
           <>
             <label><span>İstifadəçi</span><select value={selectedUserId} onChange={(event) => setSelectedUserId(event.target.value)}>{activeUsers.map((user) => <option key={user.id} value={user.id}>{user.name} · {user.role}</option>)}</select></label>
