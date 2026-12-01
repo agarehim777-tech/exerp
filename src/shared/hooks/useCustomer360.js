@@ -19,9 +19,9 @@ const withCustomerMeta = (customer) => {
 };
 
 const isActiveOrder = (order) => String(order?.status || '').toLowerCase() !== 'cancelled';
-const isActiveCredit = (credit, activeOrderIds) => {
+const isHistoricalCredit = (credit, activeOrderIds) => {
   const status = String(credit?.status || '').toLowerCase();
-  return !['closed', 'cancelled'].includes(status)
+  return status !== 'cancelled'
     && (!credit?.order_id || activeOrderIds.has(credit.order_id));
 };
 
@@ -106,7 +106,7 @@ export function useCustomer360(customerId) {
       const activeOrderIds = new Set(orders.map(order => order.id));
       const credits = creditResult.error
         ? []
-        : (creditResult.data || []).filter(credit => isActiveCredit(credit, activeOrderIds));
+        : (creditResult.data || []).filter(credit => isHistoricalCredit(credit, activeOrderIds));
       const payments = credits.flatMap(credit => (credit.payments || []).filter(payment => !payment.reversed_at));
       const documents = documentResult.error ? [] : (documentResult.data || []);
       const serviceCases = serviceResult.error ? [] : (serviceResult.data || []);

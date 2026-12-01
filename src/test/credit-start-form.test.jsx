@@ -75,13 +75,24 @@ it('accepts decimal deposits once and keeps activation blocked until refreshed s
   fireEvent.click(view.getByRole('button', { name: 'Behi kassaya qəbul et' }));
   fireEvent.submit(view.container.querySelector('form'));
   expect(collect).toHaveBeenCalledOnce();
-  expect(collect).toHaveBeenCalledWith('credit-1', 100.55);
+  expect(collect).toHaveBeenCalledWith('credit-1', 100.55, expect.any(String));
   expect(start).not.toHaveBeenCalled();
   await act(async () => finish(true));
   expect(view.getByRole('button', { name: 'Krediti başlat' })).toBeDisabled();
   view.rerender(<StartCreditModal item={item(2000)} {...props} />);
   expect(view.getByRole('button', { name: 'Krediti başlat' })).not.toBeDisabled();
   expect(view.queryByLabelText('Qəbul ediləcək məbləğ')).toBeNull();
+});
+
+it('reuses the deposit key after a lost response', async () => {
+  const collect = vi.fn().mockRejectedValueOnce(new Error('Failed to fetch')).mockResolvedValueOnce(true);
+  const view = render(<StartCreditModal item={item(200)} onPayInitial={collect} onStartCredit={vi.fn()} onClose={vi.fn()} />);
+  const button = () => view.getByRole('button', { name: 'Behi kassaya qəbul et' });
+  fireEvent.click(button());
+  await waitFor(() => expect(view.getByRole('alert')).toHaveTextContent('Failed to fetch'));
+  fireEvent.click(button());
+  await waitFor(() => expect(collect).toHaveBeenCalledTimes(2));
+  expect(collect.mock.calls[1]).toEqual(collect.mock.calls[0]);
 });
 
 it('retains the selected date and displays a failed activation instead of closing the dialog', async () => {

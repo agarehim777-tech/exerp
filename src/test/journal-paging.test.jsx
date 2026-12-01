@@ -1,8 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
-// Mühasibat jurnalı used to stop at the newest 200 entries without saying so. It now asks for one more row
-// than the page to know whether older entries exist, and "load more" widens the page.
+// Simulate PostgREST's 1000-row ceiling while traversing more than 1000 journal entries.
 const limits = vi.hoisted(() => []);
 vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => ({ activeMembership: { tenant_id: 'tenant-a' } }) }));
 vi.mock('../integrations/supabase/client', () => ({
@@ -10,7 +9,7 @@ vi.mock('../integrations/supabase/client', () => ({
     from: () => {
       const query = {
         select: () => query, eq: () => query, order: () => query,
-        limit: async (n) => { limits.push(n); return { data: Array.from({ length: Math.min(n, 250) }, (_, i) => ({ id: `je-${i}` })), error: null }; },
+        range: async (from, to) => { limits.push(to - from + 1); return { data: Array.from({ length: 1250 }, (_, i) => ({ id: `je-${i}` })).slice(from, Math.min(to + 1, from + 1000)), error: null }; },
       };
       return query;
     },
@@ -23,8 +22,11 @@ it('pages the journal and reports when older entries exist', async () => {
   const { result } = renderHook(() => useJournalEntries());
   await waitFor(() => expect(result.current.entries).toHaveLength(200));
   expect(result.current.hasMore).toBe(true);
-  expect(limits.at(-1)).toBe(201);
-  act(() => result.current.loadMore());
-  await waitFor(() => expect(result.current.entries).toHaveLength(250));
+  for (const count of [400, 600, 800, 1000, 1200, 1250]) {
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.entries).toHaveLength(count));
+  }
+  expect(Math.max(...limits)).toBeLessThanOrEqual(200);
+  expect(new Set(result.current.entries.map(row => row.id)).size).toBe(1250);
   expect(result.current.hasMore).toBe(false);
 });
