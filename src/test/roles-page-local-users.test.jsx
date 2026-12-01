@@ -8,6 +8,7 @@ vi.mock("../auth/AuthProvider.jsx", () => ({
 vi.mock("../shared/hooks/usePermissions.js", () => ({ usePermissions: () => ({ isAdmin: true, role: "admin" }) }));
 vi.mock("../integrations/supabase/client", () => ({
   supabase: {
+    rpc: async () => ({ data: [], error: null }),
     from: (table) => {
       const chain = {
         select: () => chain,

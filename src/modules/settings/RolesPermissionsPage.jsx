@@ -65,9 +65,13 @@ export default function RolesPermissionsPage({
       const [perms, mems, invs] = await Promise.all([
         supabase.from("role_permissions").select("*"),
         tenantId
-          ? supabase.from("tenant_members")
-              .select("id, user_id, role, profiles:user_id(email, full_name)")
-              .eq("tenant_id", tenantId)
+          // Members with their name and e-mail come from a server command: profiles are readable only by their
+          // own user, and tenant_members has no foreign key to profiles that PostgREST could embed.
+          ? supabase.rpc("list_tenant_members", { _tenant_id: tenantId }).then(({ data, error }) => ({
+              error,
+              data: (data || []).map((row) => ({ id: row.id, user_id: row.user_id, role: row.role,
+                profiles: { email: row.email, full_name: row.full_name } })),
+            }))
           : Promise.resolve({ data: [] }),
         tenantId
           ? supabase.from("tenant_invites")

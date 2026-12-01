@@ -1,10 +1,12 @@
 /**
  * Limits how many Supabase table reads run at the same time.
+ * Startup makes about 60 table reads of ~0.3 s each; at 4 at a time the dashboard waited 5-7 s for its credits
+ * and cash. 8 halves that queue and stays well inside what one browser connection to PostgREST handles.
  * @param {(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>} fetcher
  * @param {number} [limit]
  * @returns {(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>}
  */
-export function limitSupabaseReads(fetcher, limit = 4) {
+export function limitSupabaseReads(fetcher, limit = 8) {
   if (!Number.isInteger(limit) || limit < 1) throw new Error('Invalid read concurrency limit');
   let active = 0;
   const queue = [];
