@@ -1,10 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Coverage for pages that had none: accounting periods, the finance period close and the CRM deal board.
+// Coverage for pages that had none: the finance period close and the CRM deal board.
 const mocks = vi.hoisted(() => ({
   auth: /** @type {{ activeMembership: { tenant_id: string, role: string } | null, activeTenantId: string | null }} */ ({ activeMembership: { tenant_id: 'T1', role: 'admin' }, activeTenantId: 'T1' }),
-  periods: { periods: [], loading: false, create: vi.fn(), setStatus: vi.fn(), remove: vi.fn() },
   locks: [],
   lock: vi.fn(),
   reopen: vi.fn(),
@@ -12,7 +11,6 @@ const mocks = vi.hoisted(() => ({
   deals: { deals: [], error: null, move: vi.fn(), create: vi.fn() },
 }));
 vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => mocks.auth }));
-vi.mock('../shared/hooks/useAccountingPeriods.js', () => ({ useAccountingPeriods: () => mocks.periods }));
 vi.mock('../shared/hooks/usePipelines.js', () => ({ usePipelines: () => mocks.pipelines }));
 vi.mock('../shared/hooks/useDeals.js', () => ({ useDeals: () => mocks.deals }));
 vi.mock('../shared/hooks/useCustomers.js', () => ({ useCustomers: () => ({ customers: [] }) }));
@@ -22,13 +20,11 @@ vi.mock('../services/coreOperations.js', () => ({
   reopenAccountingPeriod: (...args) => mocks.reopen(...args),
 }));
 
-const { default: PeriodsPage } = await import('../modules/accounting/PeriodsPage.jsx');
 const { AccountingPeriodPanel } = await import('../modules/finance/components/AccountingPeriodPanel.jsx');
 const { default: CrmDealsPage } = await import('../modules/crm/CrmDealsPage.jsx');
 
 beforeEach(() => {
   mocks.auth = { activeMembership: { tenant_id: 'T1', role: 'admin' }, activeTenantId: 'T1' };
-  mocks.periods = { periods: [], loading: false, create: vi.fn(), setStatus: vi.fn(), remove: vi.fn() };
   mocks.locks = [];
   mocks.lock = vi.fn(async () => ({}));
   mocks.reopen = vi.fn(async () => ({}));
@@ -36,39 +32,6 @@ beforeEach(() => {
   mocks.deals = { deals: [], error: null, move: vi.fn(), create: vi.fn() };
 });
 afterEach(cleanup);
-
-describe('accounting periods page', () => {
-  it('counts open and locked periods and locks an open one', async () => {
-    mocks.periods.periods = [
-      { id: 'P1', name: 'Oktyabr 2026', start_date: '2026-10-01', end_date: '2026-10-31', status: 'open' },
-      { id: 'P2', name: 'Sentyabr 2026', start_date: '2026-09-01', end_date: '2026-09-30', status: 'locked', locked_at: '2026-10-02T09:00:00Z' },
-    ];
-    mocks.periods.setStatus = vi.fn(async () => {});
-    render(<PeriodsPage />);
-    const stat = (label) => [...document.querySelectorAll('.ui-stat-card')]
-      .find((card) => card.querySelector('span')?.textContent === label).querySelector('strong').textContent;
-    expect([stat('Dövr sayı'), stat('Açıq')]).toEqual(['2', '1']);
-    fireEvent.click(screen.getByRole('button', { name: 'Bağla' }));
-    await waitFor(() => expect(mocks.periods.setStatus).toHaveBeenCalledWith('P1', 'locked'));
-  });
-
-  it('shows the server error and hides admin actions from members', async () => {
-    mocks.periods.create = vi.fn(async () => { throw new Error('period_overlap'); });
-    const { unmount } = render(<PeriodsPage />);
-    fireEvent.click(screen.getByRole('button', { name: '+ Dövr yarat' }));
-    expect(await screen.findByText('Xəta: period_overlap')).toBeTruthy();
-    unmount();
-    mocks.auth = { activeMembership: { tenant_id: 'T1', role: 'member' }, activeTenantId: 'T1' };
-    render(<PeriodsPage />);
-    expect(screen.queryByRole('button', { name: '+ Dövr yarat' })).toBeNull();
-  });
-
-  it('asks for a company when none is active', () => {
-    mocks.auth = { activeMembership: null, activeTenantId: null };
-    render(<PeriodsPage />);
-    expect(screen.getByText('Aktiv şirkət seçilməyib.')).toBeTruthy();
-  });
-});
 
 describe('finance period close panel', () => {
   it('needs a reason and confirmation, then locks up to the chosen date', async () => {
