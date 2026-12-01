@@ -21,6 +21,7 @@ export function StartCreditModal({ item, onStartCredit, onPayInitial, onClose })
   const [saving, setSaving] = useState("");
   const [saveError, setSaveError] = useState("");
   const inFlight = useRef(false);
+  const depositRequest = useRef({ fingerprint: "", key: "" });
 
   useEffect(() => {
     // İlkin ödəniş dəyişdikdə giriş sahəsi və cədvəl avtomatik yenilənir
@@ -78,8 +79,15 @@ export function StartCreditModal({ item, onStartCredit, onPayInitial, onClose })
 
   async function collectDeposit() {
     if (depositError || depositValue <= 0) return;
-    const saved = await save("deposit", () => onPayInitial?.(item.credit.id, depositValue));
-    if (saved) setHistoryKey((key) => key + 1);
+    const fingerprint = JSON.stringify([item.credit.id, depositValue]);
+    if (depositRequest.current.fingerprint !== fingerprint) {
+      depositRequest.current = { fingerprint, key: createIdempotencyKey("credit-initial") };
+    }
+    const saved = await save("deposit", () => onPayInitial?.(item.credit.id, depositValue, depositRequest.current.key));
+    if (saved) {
+      depositRequest.current = { fingerprint: "", key: "" };
+      setHistoryKey((key) => key + 1);
+    }
   }
 
   return (

@@ -52,6 +52,12 @@ it.each([false, true])('collects credit sale deposits once with legacy trigger=%
         RETURN c.required_initial-c.initial_payment-$3;
       END $$;`);
     await db.exec(await readFile(new URL('../../supabase/migrations/20261001064737_post_credit_sale_deposit_once.sql', import.meta.url), 'utf8'));
+    await db.exec(`CREATE TABLE credit_installments(id uuid,tenant_id uuid,credit_id uuid,installment_no integer,
+      due_date date,principal_paid numeric,status text);
+      ALTER TABLE credit_contracts ADD COLUMN tenant_id uuid, ADD COLUMN status text,
+        ADD COLUMN risk_score integer, ADD COLUMN collection_stage text,
+        ADD COLUMN last_risk_calculated_at timestamptz, ADD COLUMN updated_at timestamptz;`);
+    await db.exec(await readFile(new URL('../../supabase/migrations/20261128114224_credit_replay_and_reschedule_consistency.sql', import.meta.url), 'utf8'));
     const call = (paid = 200, key = 'credit-sale') => db.query(`SELECT create_sales_order_complete(
       '${tenant}',$1,'SALE','${tenant}',current_date,'AZN',NULL,'[]',
       '{"initial_payment":200,"required_initial":2000}', '[]',$2,'${account}') result`, [key, paid]);

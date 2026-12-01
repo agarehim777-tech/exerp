@@ -5,6 +5,7 @@ import { CalendarCheck, CheckCircle2, Clock, Info, Plus, Users, Wallet } from "l
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useHrOperations } from "../../shared/hooks/useHrOperations.js";
 import { calcPayroll, periodLabel, workDaysInMonth } from "./payroll.js";
+import { attendanceForPeriod, closedPayrollSnapshot } from "./payrollSnapshot";
 import { toLocalIsoDate } from "../../services/date.js";
 
 const TABS = [
@@ -41,14 +42,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
   const norm = workDaysInMonth(year, month);
 
   const attendanceSummary = useMemo(() => {
-    const rows = ops.byType.attendance.filter((row) => (row.start_date || "").startsWith(period));
-    const map = new Map();
-    rows.forEach((row) => {
-      const entry = map.get(row.employee_id) || { days: 0, hours: 0 };
-      entry.days += 1;
-      entry.hours += Number(row.payload?.hours ?? row.amount ?? 0);
-      map.set(row.employee_id, entry);
-    });
+    const map = attendanceForPeriod(ops.byType.attendance, period);
     return ops.employees.map((employee) => {
       const entry = map.get(employee.id) || { days: 0, hours: 0 };
       return { employee, ...entry, rate: norm ? Math.round((entry.days / norm) * 100) : 0 };
@@ -65,21 +59,15 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
       workedDays: days,
     });
     // Closed periods retain their recorded amounts when the calculation rule changes.
-    const snapshot = posted ? {
-      ...result,
-      gross: Number(posted.payload?.gross ?? result.gross),
-      incomeTax: Number(posted.payload?.incomeTax ?? result.incomeTax),
-      socialEmployee: Number(posted.payload?.social ?? result.socialEmployee),
-      net: Number(posted.payload?.net ?? posted.amount),
-    } : result;
-    return { employee, ...snapshot, posted, attendanceReady: days > 0 };
+    const snapshot = posted ? closedPayrollSnapshot(posted) : result;
+    return { employee, ...snapshot, calculation: snapshot, workedDays: days, posted, attendanceReady: days > 0 };
   }), [attendanceSummary, ops.byType.payroll, period, norm]);
 
   const payrollTotals = payrollRows.reduce((acc, row) => ({
     gross: acc.gross + row.gross,
     net: acc.net + row.net,
-    tax: acc.tax + row.incomeTax + row.socialEmployee + row.unemploymentEmployee + row.medicalEmployee,
-    cost: acc.cost + row.employerCost,
+    tax: acc.tax + row.totalDeductions,
+    cost: acc.cost == null || row.employerCost == null ? null : acc.cost + row.employerCost,
   }), { gross: 0, net: 0, tax: 0, cost: 0 });
   const activeTab = TABS.find((item) => item.id === tab) || TABS[0];
   const ActiveTabIcon = activeTab.icon;
@@ -224,7 +212,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
             <Total label="Brutto fond" value={money(payrollTotals.gross)} />
             <Total label="Netto ödəniş" value={money(payrollTotals.net)} tone="#15803d" />
             <Total label="Vergi və ayırmalar" value={money(payrollTotals.tax)} tone="#b45309" />
-            <Total label="İşəgötürən xərci" value={money(payrollTotals.cost)} tone="#4338ca" />
+            <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="#4338ca" />
           </div>
           <Table
             columns={["Əməkdaş", "Brutto", "Gəlir vergisi", "DSMF", "İşsizlik", "Tibbi", "Netto", ""]}
@@ -233,8 +221,8 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
               money(row.gross),
               money(row.incomeTax),
               money(row.socialEmployee),
-              money(row.unemploymentEmployee),
-              money(row.medicalEmployee),
+              row.unemploymentEmployee == null ? "—" : money(row.unemploymentEmployee),
+              row.medicalEmployee == null ? "—" : money(row.medicalEmployee),
               <strong key="n">{money(row.net)}</strong>,
               row.posted
                 ? <span key="p" className="u-color-15803d u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Bağlanıb</span>
@@ -249,7 +237,8 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
                       status: "approved",
                       startDate: `${period}-01`,
                       amount: row.net,
-                      payload: { period, ruleVersion: 'hr-domain-2026', gross: row.gross, incomeTax: row.incomeTax, social: row.socialEmployee, net: row.net },
+                      payload: { period, ruleVersion: 'hr-domain-2026-v2', gross: row.gross, incomeTax: row.incomeTax, social: row.socialEmployee, net: row.net,
+                        calculation: row.calculation, inputs: { baseSalary: row.employee.salary, workDays: norm, workedDays: row.workedDays } },
                     }))}
                   >{row.attendanceReady ? 'Bağla' : 'Davamiyyət yoxdur'}</Button>,
             ])}

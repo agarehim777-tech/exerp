@@ -12,7 +12,7 @@ vi.mock('../integrations/supabase/client', () => ({ supabase: {
       limit: async count => ({ data: Array.from({ length: Math.min(count, 250) }, (_, id) => ({ id })), error: null }),
       range: async (start, end) => {
         state.ranges.push([start, end]);
-        return { data: Array.from({ length: 50 }, (_, n) => ({ id: start + n })), count: 250, error: null };
+        return { data: Array.from({ length: 250 }, (_, id) => ({ id })).slice(start, end + 1), count: 250, error: null };
       },
     };
     return q;

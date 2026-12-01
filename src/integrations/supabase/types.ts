@@ -3699,7 +3699,7 @@ isOneToOne: false
 { Args: { "_expires_at"?: string,"_max_users"?: number,"_name"?: string,"_notes"?: string,"_plan"?: string,"_tenant": string }; Returns: undefined
                            },
 "post_credit_initial_payment":
-{ Args: { "_amount": number,"_cash_account_id"?: string,"_credit_id": string,"_note"?: string,"_tenant_id": string }; Returns: number
+{ Args: { "_amount": number,"_cash_account_id"?: string,"_credit_id": string,"_note"?: string,"_request_key": string,"_tenant_id": string }; Returns: number
                            },
 "post_credit_payment":
 { Args: { "_amount": number,"_cash_account_id"?: string,"_credit_id": string,"_note"?: string,"_payment_method"?: string,"_penalty_amount"?: number,"_receipt_no": string,"_tenant_id": string }; Returns: string

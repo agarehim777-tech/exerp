@@ -95,17 +95,15 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
     return true;
   }
 
-  async function payCreditInitial(creditId, amount) {
+  async function payCreditInitial(creditId, amount, requestKey) {
     if (!requirePermission("credits.manage", "ilkin ödəniş qəbul etmək")) return false;
     const targetCredit = creditRecords.find((credit) => credit.id === creditId);
     if (!targetCredit) {
       notify("Kredit tapılmadı.", "warning");
       return false;
     }
-    const requiredInitial = Number(targetCredit.requiredInitial ?? targetCredit.initialPayment ?? 0);
-    const alreadyPaid = Number(targetCredit.initialPaid ?? 0);
-    const payment = Math.min(Math.max(0, round2(Number(amount || 0))), Math.max(0, round2(requiredInitial - alreadyPaid)));
-    if (payment <= 0) {
+    const payment = round2(Number(amount || 0));
+    if (!requestKey || !Number.isFinite(payment) || payment <= 0) {
       notify("Qəbul ediləcək məbləğ düzgün deyil.", "warning");
       return false;
     }
@@ -118,6 +116,7 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
           _tenant_id: activeTenantId,
           _credit_id: targetCredit.id,
           _amount: payment,
+          _request_key: requestKey,
           _cash_account_id: cashAccount.id,
           _note: "İlkin ödəniş (beh) qəbulu",
         });

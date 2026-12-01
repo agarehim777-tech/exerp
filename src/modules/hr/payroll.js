@@ -27,6 +27,7 @@ export function calcPayroll(input = {}) {
     employerCost: tax.employerCost,
     socialEmployer: tax.employerSocial,
     unemploymentEmployer: tax.employerUnemployment,
+    medicalEmployer: tax.employerMedical,
   };
 }
 

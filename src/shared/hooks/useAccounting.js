@@ -73,10 +73,22 @@ export function useJournalEntries() {
     if (!tenantId) { setEntries([]); setError(null); setLoading(false); return; }
     const isCurrent = begin();
     setLoading(true);
-    const { data, error: readError } = await supabase.from("journal_entries")
-      .select("*, journal_lines(*, chart_of_accounts(code, name, type))")
-      .eq("tenant_id", tenantId)
-      .order("entry_date", { ascending: false }).order("id", { ascending: false }).limit(limit + 1);
+    const data = [];
+    let readError = null;
+    // Bound every request below the API row cap, including after loading 1000+ entries.
+    while (data.length <= limit) {
+      const from = data.length;
+      const size = Math.min(JOURNAL_PAGE_SIZE, limit + 1 - from);
+      const page = await supabase.from("journal_entries")
+        .select("*, journal_lines(*, chart_of_accounts(code, name, type))")
+        .eq("tenant_id", tenantId)
+        .order("entry_date", { ascending: false }).order("id", { ascending: false })
+        .range(from, from + size - 1);
+      if (!isCurrent()) return;
+      if (page.error) { readError = page.error; break; }
+      data.push(...(page.data || []));
+      if ((page.data || []).length < size) break;
+    }
     if (!isCurrent()) return;
     setError(readError || null);
     if (!readError) {
