@@ -16,6 +16,17 @@ it('uses actual collected deposits in the portfolio summary as well as the credi
   expect(card.textContent).not.toContain(cashAmount(8000));
 });
 
+it('lists credits dated in another year by default, such as a December start paid from January', () => {
+  const props = /** @type {any} */ ({ credits: [
+    { ...item(0).credit, id: 'credit-next', customer: 'Yeni il', contractId: 'IN-NEXT', date: '2099-01-05' },
+    { ...item(0).credit, id: 'credit-old', customer: 'Keçən il', contractId: 'IN-OLD', date: '2001-06-01' },
+  ] });
+  const view = render(<CreditsPage {...props} />);
+  const contracts = [...view.container.querySelectorAll('[data-testid="credit-contract-cell"] strong')].map((cell) => cell.textContent);
+  expect(contracts).toEqual(expect.arrayContaining(['IN-NEXT', 'IN-OLD']));
+  expect(view.getByText('2 kredit')).toBeTruthy();
+});
+
 it('exposes credit read failures and retries instead of presenting a successful empty portfolio', () => {
   const refresh = vi.fn();
   const view = render(<CreditsPage credits={[]} error={new Error('Credit query rejected')} onRefresh={refresh} />);
