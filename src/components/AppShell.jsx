@@ -152,11 +152,15 @@ export function PageHeader({ meta, onAction, showAction = true, canAct = true, d
   return (
     <div className="page-header">
       <div><h1>{meta.title}</h1><p>{meta.subtitle}</p></div>
-      {showAction && actionLabel && (
-        <button className="primary-btn" onClick={onAction} disabled={!canAct} title={!canAct ? disabledReason : ""}>
-          {actionLabel.includes("Yeni") ? <Plus size={16} /> : <Check size={16} />}{actionLabel}
-        </button>
-      )}
+      {/* Every page's main button sits here, top right: the header's own action and, through PageAction,
+          the page's (a tab's "+ Yeni kassa", "+ Yeni faktura"). */}
+      <div className="page-header-actions" id="page-header-actions">
+        {showAction && actionLabel && (
+          <button className="primary-btn" onClick={onAction} disabled={!canAct} title={!canAct ? disabledReason : ""}>
+            {actionLabel.includes("Yeni") ? <Plus size={16} /> : <Check size={16} />}{actionLabel}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

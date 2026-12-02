@@ -8,6 +8,7 @@ import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn, badgeClass, tabClass } from "../../shared/ui/tokens.js";
 import { Button, Input, Select, Table } from "../../shared/ui/primitives.tsx";
+import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
@@ -431,9 +432,9 @@ function WarehousesPanel({ stock, isAdmin }) {
       <div className="u-display-flex u-align-items-center u-justify-content-space_between u-gap-12px u-flex-wrap-wrap">
         <h2 className="stock-page-section-title">Anbarlar ({stock.warehouses.length})</h2>
         {isAdmin && (
-          <button type="button" className={`${isFormOpen ? "stock-page-secondary-action-btn" : "ui-tok-primary-btn"}`} onClick={toggleForm}>
+          <PageAction><button type="button" className={`${isFormOpen ? "stock-page-secondary-action-btn" : "ui-tok-primary-btn"}`} onClick={toggleForm}>
             {isFormOpen ? <>Formanı bağla <ChevronUp size={14} aria-hidden="true" className="u-vertical-align-middle" /></> : "+ Yeni anbar"}
-          </button>
+          </button></PageAction>
         )}
       </div>
       <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək və silmək üçün vahid idarəetmə ekranı.</p>
