@@ -25,6 +25,10 @@ export function useRealtimeResync(tenantId, tables, refetch, options = {}) {
     if (!tenantId || !subscribedTables.length) return undefined;
     let disposed = false;
     let timer = null;
+    // The first SUBSCRIBED only means the channel is up: the hook's own initial load has just read the data,
+    // and reloading it here doubled every startup read (~60 reads twice). Only a re-subscribe after an
+    // error, timeout or close can have missed changes, so only that one reloads.
+    let subscribedBefore = false;
 
     const schedule = (reason, markDegraded) => {
       if (disposed) return;
@@ -56,7 +60,8 @@ export function useRealtimeResync(tenantId, tables, refetch, options = {}) {
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
         schedule(`channel-${status.toLowerCase()}`, true);
       } else if (status === 'SUBSCRIBED') {
-        schedule('channel-resubscribed', false);
+        if (subscribedBefore) schedule('channel-resubscribed', false);
+        subscribedBefore = true;
       }
     });
 
