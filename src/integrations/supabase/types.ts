@@ -345,6 +345,7 @@ export type Database = {
       cash_accounts: {
         Row: {
           account_no: string | null
+          code: string | null
           created_at: string
           currency: string
           gl_account_id: string | null
@@ -359,6 +360,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_no?: string | null
+          code?: string | null
           created_at?: string
           currency?: string
           gl_account_id?: string | null
@@ -372,6 +374,7 @@ export type Database = {
         }
         Update: {
           account_no?: string | null
+          code?: string | null
           created_at?: string
           currency?: string
           gl_account_id?: string | null
@@ -4356,6 +4359,10 @@ export type Database = {
           journal_entry_id: string
           product_id: string
           quantity: number
+          reversal_journal_entry_id: string | null
+          reversal_reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
           tenant_id: string
           total_cost: number
           unit_cost: number
@@ -4371,6 +4378,10 @@ export type Database = {
           journal_entry_id: string
           product_id: string
           quantity: number
+          reversal_journal_entry_id?: string | null
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
           tenant_id: string
           total_cost: number
           unit_cost: number
@@ -4385,6 +4396,10 @@ export type Database = {
           journal_entry_id?: string
           product_id?: string
           quantity?: number
+          reversal_journal_entry_id?: string | null
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
           tenant_id?: string
           total_cost?: number
           unit_cost?: number
@@ -4404,6 +4419,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_batches_reversal_journal_entry_id_fkey"
+            columns: ["reversal_journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
             referencedColumns: ["id"]
           },
           {
@@ -4430,6 +4452,7 @@ export type Database = {
           currency: string
           description: string | null
           id: string
+          image_path: string | null
           is_active: boolean
           minimum_stock: number
           name: string
@@ -4450,6 +4473,7 @@ export type Database = {
           currency?: string
           description?: string | null
           id?: string
+          image_path?: string | null
           is_active?: boolean
           minimum_stock?: number
           name: string
@@ -4469,6 +4493,7 @@ export type Database = {
           currency?: string
           description?: string | null
           id?: string
+          image_path?: string | null
           is_active?: boolean
           minimum_stock?: number
           name?: string
@@ -6856,6 +6881,15 @@ export type Database = {
         Args: { _code: string; _tenant: string }
         Returns: string
       }
+      import_opening_balances: {
+        Args: {
+          _kind: string
+          _request_key: string
+          _rows: Json
+          _tenant_id: string
+        }
+        Returns: Json
+      }
       import_warehouse_stock_atomic: {
         Args: { _request_key: string; _rows: Json; _tenant_id: string }
         Returns: Json
@@ -6872,6 +6906,17 @@ export type Database = {
       is_tenant_member: {
         Args: { _tenant: string; _user: string }
         Returns: boolean
+      }
+      list_tenant_members: {
+        Args: { _tenant_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          role: string
+          user_id: string
+        }[]
       }
       lock_accounting_period: {
         Args: {
@@ -6992,16 +7037,28 @@ export type Database = {
         }
         Returns: undefined
       }
-      post_credit_initial_payment: {
-        Args: {
-          _amount: number
-          _cash_account_id?: string
-          _credit_id: string
-          _note?: string
-          _tenant_id: string
-        }
-        Returns: number
-      }
+      post_credit_initial_payment:
+        | {
+            Args: {
+              _amount: number
+              _cash_account_id?: string
+              _credit_id: string
+              _note?: string
+              _tenant_id: string
+            }
+            Returns: number
+          }
+        | {
+            Args: {
+              _amount: number
+              _cash_account_id?: string
+              _credit_id: string
+              _note?: string
+              _request_key: string
+              _tenant_id: string
+            }
+            Returns: number
+          }
       post_credit_payment: {
         Args: {
           _amount: number
@@ -7016,6 +7073,21 @@ export type Database = {
         Returns: string
       }
       post_invoice_to_gl: { Args: { _invoice_id: string }; Returns: string }
+      post_manual_cash_transaction: {
+        Args: {
+          _account_id: string
+          _amount: number
+          _category: string
+          _counterparty?: string
+          _customer_id?: string
+          _description?: string
+          _direction: string
+          _occurred_at?: string
+          _tenant_id: string
+          _transaction_no: string
+        }
+        Returns: string
+      }
       post_manual_journal_entry: {
         Args: { _entry: string }
         Returns: undefined
@@ -7124,6 +7196,15 @@ export type Database = {
         Args: { _from?: string; _tenant_id: string; _to?: string }
         Returns: Json
       }
+      reschedule_credit_installment: {
+        Args: {
+          _credit_id: string
+          _due_date: string
+          _installment_no: number
+          _tenant_id: string
+        }
+        Returns: undefined
+      }
       reserve_stock: {
         Args: {
           _order_id: string
@@ -7152,6 +7233,10 @@ export type Database = {
       reverse_journal_entry: {
         Args: { _entry: string; _reason: string }
         Returns: string
+      }
+      reverse_material_production: {
+        Args: { _batch_id: string; _reason: string; _tenant_id: string }
+        Returns: Json
       }
       reverse_procurement_receipt: {
         Args: { _reason: string; _receipt: string }
@@ -7182,9 +7267,49 @@ export type Database = {
         Args: { _from: string; _tenant: string; _to: string }
         Returns: Json
       }
+      save_goods_receipt: {
+        Args: {
+          _grn_id: string
+          _header: Json
+          _lines: Json
+          _tenant_id: string
+        }
+        Returns: Json
+      }
+      save_purchase_order: {
+        Args: {
+          _header: Json
+          _lines: Json
+          _po_id: string
+          _tenant_id: string
+        }
+        Returns: Json
+      }
+      save_tenant_state_patch: {
+        Args: { _patch: Json; _schema_version?: number; _tenant_id: string }
+        Returns: Json
+      }
+      save_vendor_invoice: {
+        Args: {
+          _header: Json
+          _invoice_id: string
+          _lines: Json
+          _tenant_id: string
+        }
+        Returns: Json
+      }
       scan_erp_integrity: { Args: { _tenant_id: string }; Returns: Json }
       seed_default_coa: { Args: { _tenant: string }; Returns: undefined }
       seed_default_crm_pipeline: { Args: { _tenant: string }; Returns: string }
+      set_credit_collection_stage: {
+        Args: {
+          _credit_id: string
+          _reason?: string
+          _stage: string
+          _tenant_id: string
+        }
+        Returns: undefined
+      }
       set_order_bonus_assignments: {
         Args: {
           _allocations: Json
@@ -7223,6 +7348,16 @@ export type Database = {
           name: string
           type: Database["public"]["Enums"]["account_type"]
         }[]
+      }
+      update_sales_order_header: {
+        Args: {
+          _customer_id: string
+          _notes: string
+          _order_date: string
+          _order_id: string
+          _tenant_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

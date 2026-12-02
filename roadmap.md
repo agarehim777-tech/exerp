@@ -40,3 +40,9 @@ Yoxlama: dashboard, təhvil, kredit, mühasibat, HR ekranları girişli önizlə
 - [x] ProcurementPage 2252 → 1248 sətir; tablar və ortaq hissələr ayrı fayllarda
 - [x] Hesabatın əsas kartları (gəlir, xərc, istehsal, müştəri, sifariş sayı) bazadakı report_totals ilə hesablanır; anbar filtri seçiləndə köhnə hesablamaya keçir
 - [x] Modullar üzrə analitika və istehsal riskləri report_module_summary ilə bazada; bütün qeydlər yalnız anbar filtri və ya ixracda yüklənir
+
+## 2 dekabr: baza sxeminin canlı ilə uyğunlaşdırılması
+- [x] `save_purchase_order`, `save_goods_receipt`, `save_vendor_invoice` canlı bazaya tətbiq edildi (migrations 20261113090000, 20261123090000)
+- [x] `client-schema-contract` testinin parseri generatorun indiki formatına (sətirsiz açarlar) uyğunlaşdırıldı; test artıq boşluq yox, real uyğunsuzluq sayır
+- [ ] Canlı bazada çatışmayanlar: `cash_accounts.code`, `products.image_path`, `save_tenant_state_patch`, `reverse_material_production`, `list_tenant_members`, `post_manual_cash_transaction`, `update_sales_order_header`, `set_credit_collection_stage`, `import_opening_balances`, 6 arqumentli `post_credit_initial_payment`
+- [ ] Qapı: `client-schema-contract` yaşııl, `npm run typecheck` təmiz, testlər keçir

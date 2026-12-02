@@ -17,21 +17,45 @@ const FILTERS = new Set(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'is', 'ili
 // Known mismatches fixed in an open PR; remove the entry when it lands.
 const ALLOWED = new Set([]);
 
+// The generator writes keys unquoted (`public: {`, `save_purchase_order: {`); older runs quoted them
+// (`"public": {`). Both shapes are parsed so the contract holds whichever the generator emits.
+function argKeys(text) {
+  return new Set([...text.replace(/^\s*Args:\s*/, '').matchAll(/([a-zA-Z_0-9]+)\??:(?!:)/g)].map((m) => m[1]));
+}
+
 async function schema() {
   const types = await readFile('src/integrations/supabase/types.ts', 'utf8');
-  const publicPart = types.slice(types.indexOf('"public": {'));
+  const quoted = types.indexOf('"public": {');
+  const publicPart = types.slice(quoted >= 0 ? quoted : types.search(/^\s*public: \{$/m));
   const tables = new Map();
-  for (const match of publicPart.matchAll(/"([a-z_0-9]+)": \{\s*Row: \{([^}]*)\}/g)) {
-    if (!tables.has(match[1])) tables.set(match[1], new Set([...match[2].matchAll(/"([a-zA-Z_0-9]+)"\??:/g)].map((m) => m[1])));
+  for (const match of publicPart.matchAll(/"?([a-z_0-9]+)"?: \{\s*Row: \{([^}]*)\}/g)) {
+    if (!tables.has(match[1])) tables.set(match[1], new Set([...match[2].matchAll(/"?([a-zA-Z_0-9]+)"?\??:/g)].map((m) => m[1])));
   }
   const fnStart = publicPart.indexOf('Functions: {');
   const functions = new Map();
   let current = null;
+  let openArgs = null;
   for (const line of publicPart.slice(fnStart, publicPart.indexOf('Enums: {', fnStart)).split(/\r?\n/)) {
-    const name = line.match(/^\s*"([a-z_0-9]+)":\s*$/);
-    if (name) { current = name[1]; if (!functions.has(current)) functions.set(current, []); continue; }
-    const args = line.match(/Args: (\{[^}]*\}|never|Record<PropertyKey, never>)/);
-    if (args && current) functions.get(current).push(new Set([...args[1].matchAll(/"([a-zA-Z_0-9]+)"\??:/g)].map((m) => m[1])));
+    // Shapes: `name: {`, `name: { Args: { ... }; Returns: X }` on one line, a multi-line Args block, and an
+    // overload union (`name:` followed by one or more `| { ... }` blocks).
+    let rest = line;
+    const bare = line.match(/^\s*"?([a-z_0-9]+)"?:\s*\{?\s*$/);
+    const open = bare ? null : line.match(/^\s*"?([a-z_0-9]+)"?:\s*\{/);
+    const name = bare || open;
+    if (name) {
+      current = name[1];
+      if (!functions.has(current)) functions.set(current, []);
+      openArgs = null;
+      rest = line.slice(name.index + name[0].length);
+    } else if (openArgs) {
+      if (/^\s*\}\s*$/.test(line)) { functions.get(current).push(argKeys(openArgs.join(' '))); openArgs = null; }
+      else openArgs.push(line);
+      continue;
+    }
+    if (!current) continue;
+    const inline = rest.match(/Args: (\{[^}]*\}|never|Record<PropertyKey, never>)/);
+    if (inline) { functions.get(current).push(argKeys(inline[1])); continue; }
+    if (/Args: \{$/.test(rest)) openArgs = [];
   }
   return { tables, functions };
 }
