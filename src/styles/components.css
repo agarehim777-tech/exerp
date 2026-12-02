@@ -179,6 +179,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* No decorative glow behind the numbers. */
+.main .metric-card::after { display: none; }
+/* The trend line says whether a change is good: green up, red down, grey when there is nothing to compare. */
+.main .metric-card small.metric-trend-down { color: var(--danger); }
+.main .metric-card small.metric-trend-neutral { color: #60776f; }
+
 /* One KPI card look. Stat tiles (StatCard; the cashbook, invoice, report and reconciliation summaries) take the
    metric card's surface, border, top bar, label and number styles; the dashboard's "Bu gün" tiles take its
    label and number styles and keep their own tone colours. */
@@ -247,6 +253,12 @@
 .ui-button-primary { border: 1px solid var(--action); background: var(--action); color: var(--surface); }
 .ui-button-secondary { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text-primary); }
 .ui-button-danger { border: 1px solid var(--danger-border); background: var(--surface); color: var(--danger); }
+/* Row delete buttons stay quiet until the row is in focus: a red button on every row tires the eye and
+   invites a wrong click. They turn red on row hover, on hover and on keyboard focus. */
+.main :is(table, .ui-table) .ui-button-danger { border-color: var(--border); color: var(--text-secondary); }
+.main :is(table, .ui-table) tr:hover .ui-button-danger,
+.main :is(table, .ui-table) .ui-button-danger:hover,
+.main :is(table, .ui-table) .ui-button-danger:focus-visible { border-color: var(--danger-border); color: var(--danger); }
 .ui-button-ghost { border: 0; background: transparent; color: var(--text-secondary); }
 .ui-button-compact { min-height: var(--control-height-compact); padding-inline: 10px; font-size: var(--font-size-sm); }
 .ui-button-tab { min-height: var(--control-height); border: 0; background: transparent; color: var(--text-secondary); }

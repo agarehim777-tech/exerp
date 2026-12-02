@@ -69,7 +69,7 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
     return { month: monthLabels[start.getMonth()], amount, value: amount / 1000 };
   });
 
-  return { revenue, revenueChange, activeCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
+  return { revenue, previousRevenue, revenueChange, activeCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
 }
 
 /**
@@ -99,6 +99,20 @@ export function buildTodayActions({ credits = [], expenses = [], cashAccounts = 
   };
 }
 
+/**
+ * The revenue card's comparison line. Early in a month with no sales yet, or after a month without sales, a
+ * percentage says nothing ("-100%", "+100%"), so the card says what happened in words; a fall is red.
+ * @param {{ revenue: number, previousRevenue: number, revenueChange: number }} dashboard
+ * @returns {{ trend: string, trendTone: "up" | "down" | "neutral" }}
+ */
+export function revenueTrend({ revenue, previousRevenue, revenueChange }) {
+  if (!revenue) return { trend: "Bu ay hələ satış yoxdur", trendTone: "neutral" };
+  if (!previousRevenue) return { trend: "Keçən ay satış yox idi", trendTone: "neutral" };
+  return revenueChange >= 0
+    ? { trend: `+${percent(revenueChange)} keçən aya`, trendTone: "up" }
+    : { trend: `${percent(revenueChange)} keçən aya`, trendTone: "down" };
+}
+
 export default function DashboardPage({
   orders,
   customers,
@@ -112,7 +126,6 @@ export default function DashboardPage({
   const dashboard = buildRealtimeDashboard(orders, customers);
   const chart = dashboard.chart;
   const chartMax = Math.max(1, ...chart.map((item) => item.value));
-  const pending = cashbook.expenses.filter((expense) => ["pending", "draft"].includes(expense.status));
   const today = buildTodayActions({ credits, expenses: cashbook.expenses, cashAccounts: cashbook.accounts,
     ledgerAccounts: cashbook.ledgerReady ? cashbook.summary?.accounts || [] : null });
   const activeOrders = orders.filter((order) => !isCancelled(order));
@@ -156,11 +169,12 @@ export default function DashboardPage({
         <Button variant="ghost" onClick={() => navigate('/anbar/qaliqlar')}><PackageSearch size={18} /><span>Stok</span></Button>
         <Button variant="ghost" onClick={() => navigate('/sistem/barisdirma')}><CircleAlert size={18} /><span>Nəzarət</span></Button>
       </section>
-      <section className="metric-grid">
+      {/* Pending expenses are counted once, in "Bu gün" below; the top row keeps sales and customers. */}
+      <section className="metric-grid three">
         <MetricCard
           label="Aylıq gəlir"
           value={money(dashboard.revenue)}
-          trend={`${dashboard.revenueChange >= 0 ? "+" : ""}${percent(dashboard.revenueChange)} keçən aya`}
+          {...revenueTrend(dashboard)}
           icon={Wallet}
           tone="success"
         />
@@ -177,15 +191,6 @@ export default function DashboardPage({
           trend={`+${dashboard.weeklyOrders} bu həftə`}
           icon={ShoppingCart}
           tone="info"
-        />
-        <MetricCard
-          label="Təsdiq gözləyir"
-          value={pending.length}
-          trend={`${pending.length} maliyyə əməliyyatı`}
-          icon={CircleAlert}
-          tone="warning"
-          onClick={onOpenPendingExpenses}
-          title="Təsdiq gözləyən xərclərə keç"
         />
       </section>
 

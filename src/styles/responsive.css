@@ -3,6 +3,9 @@
    where the top bar hides them (documents-responsive.css, max-width 900px), and comes back below. */
 .sidebar-logout,
 .sidebar .admin-card { display: none; }
+/* The dashboard's quick buttons (Satış, Ödəniş, Stok, Nəzarət) are for phones and tablets; on a desktop the
+   header's "Yeni sifariş" and the menu already do this. */
+.dashboard-page .mobile-operations { display: none; }
 
 @media (max-width: 1440px) {
   .main { padding: 22px; }
@@ -17,6 +20,7 @@
 
 @media (max-width: 900px) {
   .sidebar-logout, .sidebar .admin-card { display: flex; }
+  .dashboard-page .mobile-operations { display: grid; }
   .main { padding: 16px; }
   .page-header { margin-bottom: 16px; }
   .hr-platform-toolbar { align-items: stretch; }

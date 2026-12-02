@@ -1394,6 +1394,14 @@
   border: 1px solid #bbf7d0;
 }
 
+/* A standing rule, not an error: calm colours, so a real error still stands out. */
+.procurement-page-styles-message-info {
+  background: #f1f6f9;
+  color: #36515c;
+  border: 1px solid #d5e2e8;
+  font-weight: 600;
+}
+
 .procurement-page-styles-tab-button {
   display: inline-flex;
   align-items: center;
