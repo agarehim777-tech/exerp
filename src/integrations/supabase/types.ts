@@ -155,6 +155,36 @@ export type Database = {
           },
         ]
       }
+      api_webhook_logs: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_webhook_logs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_logs: {
         Row: {
           context: Json | null
@@ -1404,6 +1434,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "currencies_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      currency_rate_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "currency_rate_records_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -3167,6 +3227,36 @@ export type Database = {
           },
         ]
       }
+      knowledge_base_articles: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "knowledge_base_articles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kpi_periods: {
         Row: {
           account_id: string | null
@@ -3231,6 +3321,60 @@ export type Database = {
           },
           {
             foreignKeyName: "kpi_periods_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_threads: {
+        Row: {
+          last_at: string | null
+          metadata: NonNullable<Json>
+          person: string | null
+          record_key: string
+          sort_position: number
+          status: string | null
+          team: string | null
+          tenant_id: string
+          ticket_id: string | null
+          title: string | null
+          type: string | null
+          unread: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          last_at?: string | null
+          metadata?: NonNullable<Json>
+          person?: string | null
+          record_key: string
+          sort_position?: number
+          status?: string | null
+          team?: string | null
+          tenant_id: string
+          ticket_id?: string | null
+          title?: string | null
+          type?: string | null
+          unread?: number | null
+        }
+        Update: {
+          last_at?: string | null
+          metadata?: NonNullable<Json>
+          person?: string | null
+          record_key?: string
+          sort_position?: number
+          status?: string | null
+          team?: string | null
+          tenant_id?: string
+          ticket_id?: string | null
+          title?: string | null
+          type?: string | null
+          unread?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_threads_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -3309,6 +3453,66 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "notification_deliveries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_send_log: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_send_log_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -4444,6 +4648,36 @@ export type Database = {
           },
         ]
       }
+      production_plan_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_plan_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           cost_price: number
@@ -4549,6 +4783,36 @@ export type Database = {
           {
             foreignKeyName: "profiles_active_tenant_id_fkey"
             columns: ["active_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_records_tenant_id_fkey"
+            columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
@@ -4890,6 +5154,36 @@ export type Database = {
           },
         ]
       }
+      receivable_closure_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receivable_closure_records_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       receivable_settlements: {
         Row: {
           account_id: string
@@ -5039,6 +5333,36 @@ export type Database = {
           },
           {
             foreignKeyName: "reconciliation_lines_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_export_records: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_export_records_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -5751,6 +6075,99 @@ export type Database = {
             columns: ["warehouse_id"]
             isOneToOne: false
             referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          linked_label: string | null
+          linked_type: string | null
+          metadata: NonNullable<Json>
+          module: string | null
+          opened_at: string | null
+          owner: string | null
+          priority: string | null
+          record_key: string
+          requester: string | null
+          sla_hours: number | null
+          sort_position: number
+          status: string | null
+          tenant_id: string
+          thread_id: string | null
+          title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          linked_label?: string | null
+          linked_type?: string | null
+          metadata?: NonNullable<Json>
+          module?: string | null
+          opened_at?: string | null
+          owner?: string | null
+          priority?: string | null
+          record_key: string
+          requester?: string | null
+          sla_hours?: number | null
+          sort_position?: number
+          status?: string | null
+          tenant_id: string
+          thread_id?: string | null
+          title?: string | null
+        }
+        Update: {
+          linked_label?: string | null
+          linked_type?: string | null
+          metadata?: NonNullable<Json>
+          module?: string | null
+          opened_at?: string | null
+          owner?: string | null
+          priority?: string | null
+          record_key?: string
+          requester?: string | null
+          sla_hours?: number | null
+          sort_position?: number
+          status?: string | null
+          tenant_id?: string
+          thread_id?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tax_calendar_entries: {
+        Row: {
+          metadata: NonNullable<Json>
+          record_key: string
+          sort_position: number
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          metadata?: NonNullable<Json>
+          record_key: string
+          sort_position?: number
+          tenant_id: string
+        }
+        Update: {
+          metadata?: NonNullable<Json>
+          record_key?: string
+          sort_position?: number
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_calendar_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -6642,6 +7059,10 @@ export type Database = {
         Returns: Json
       }
       accept_tenant_invite: { Args: { _token: string }; Returns: string }
+      apply_collection_changes: {
+        Args: { _changes: Json; _tenant: string }
+        Returns: Json
+      }
       apply_invoice_match: {
         Args: {
           _invoice_id: string
