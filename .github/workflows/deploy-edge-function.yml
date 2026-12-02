@@ -1,0 +1,46 @@
+name: Deploy Edge Function
+
+# Deploys one Supabase edge function from this commit to production. CI never deploys edge functions,
+# and Lovable is not always available to do it, so this is the manual path. It runs only when started by
+# hand and only with DEPLOY typed into the confirmation box. verify_jwt comes from supabase/config.toml.
+on:
+  workflow_dispatch:
+    inputs:
+      function:
+        description: "Deploy ediləcək edge function"
+        type: choice
+        options: [platform-provision-admin, erp-chat, erp-insights, mcp, send-notification, webhook-dispatch, webhook-receiver]
+        default: platform-provision-admin
+      confirmation:
+        description: "Təsdiq üçün DEPLOY yazın"
+        required: true
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-edge-functions
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Explicit production safety gate
+        env:
+          DEPLOY_CONFIRMATION: ${{ inputs.confirmation }}
+        run: test "$DEPLOY_CONFIRMATION" = "DEPLOY"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Deploy the function (bundled by the Supabase API, no Docker)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FUNCTION_NAME: ${{ inputs.function }}
+        # CLI 3 targets a hosted project with --remote=<ref>; a hosted change needs --yes (the DEPLOY gate is the human
+        # confirmation).
+        run: npx --yes supabase@3.1.0 functions deploy "$FUNCTION_NAME" --remote=tcqdhwtnjrwpfdxoijmv --use-api --yes
