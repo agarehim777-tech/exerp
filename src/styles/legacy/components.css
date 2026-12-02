@@ -890,3 +890,7 @@ tr:hover td {
   color: var(--muted);
   line-height: 1.45;
 }
+
+/* A visible name beside each date filter ("Başlanğıc", "Son"); the input keeps its aria-label. */
+.toolbar-date-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.toolbar-date-filter > span { white-space: nowrap; }

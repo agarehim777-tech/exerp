@@ -90,8 +90,10 @@ export default function SalesOrdersPage({ repository, customers = [], products =
       <div className="ui-toolbar sales-registry-toolbar">
         <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar..."
           className="u-flex-1 u-min-width-200px u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px" />
-        <Input aria-label="Başlanğıc tarixi" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" />
-        <Input aria-label="Son tarix" type="date" min={fromDate || undefined} value={toDate} onChange={e => setToDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" />
+        <label className="toolbar-date-filter"><span>Başlanğıc</span>
+          <Input aria-label="Başlanğıc tarixi" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" /></label>
+        <label className="toolbar-date-filter"><span>Son</span>
+          <Input aria-label="Son tarix" type="date" min={fromDate || undefined} value={toDate} onChange={e => setToDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" /></label>
         <Button variant="secondary" type="button" onClick={exportRegistry} disabled={!filtered.length || ordersLoading}  title="Görünən satışları CSV formatında ixrac et"><Download size={16} /> CSV ixrac</Button>
         <Tabs items={[["table", "Cədvəl"], ["kanban", "Kanban"]]} value={view} onChange={value => setPageQuery({ view: value })} />
       </div>
@@ -116,7 +118,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
                 case 'order_no': return <ModuleLink className="record-link" to={pathForRecord('sales', order.id)} onSelect={() => openOrder(order)}>{order.order_no}</ModuleLink>;
                 case 'customer': return order.customer?.name || '—';
                 case 'total': return <b className="money-value">{cashAmount(order.total, order.currency || 'AZN')}</b>;
-                case 'paid': return <b className="money-value amount-positive">{cashAmount(Math.max(0, Number(order.paid_amount || 0)), order.currency || 'AZN')}</b>;
+                case 'paid': return <b className={`money-value ${Number(order.paid_amount) > 0 ? 'amount-positive' : ''}`}>{cashAmount(Math.max(0, Number(order.paid_amount || 0)), order.currency || 'AZN')}</b>;
                 case 'balance': return <b className={`money-value ${balance > 0 ? 'amount-due' : 'amount-positive'}`}>{cashAmount(balance, order.currency || 'AZN')}</b>;
                 case 'status': return <StatusBadge status={STATUS_LABELS[order.status] || order.status} />;
                 case 'payment': return <StatusBadge status={order.payment_status} />;

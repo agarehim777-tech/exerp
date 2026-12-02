@@ -4,7 +4,8 @@
 // Azerbaijani text.
 const azSeparators = (text) => text.replace(/[,.]/g, (ch) => (ch === "," ? "." : ","));
 const AZ_CURRENCY_SYMBOLS = { AZN: "₼", USD: "US$", EUR: "€", GBP: "£", JPY: "JP¥", CNY: "CN¥" };
-const moneyFormatter = new Intl.NumberFormat("en-US");
+// Money always shows two decimals ("170,00 ₼"), the same as the cashbook and documents.
+const moneyFormatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const percentFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const cashFormatters = new Map();
 const normalizedText = new Map();

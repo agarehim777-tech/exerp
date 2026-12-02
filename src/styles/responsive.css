@@ -1,4 +1,9 @@
 /* Canonical breakpoints: 1440, 1180, 900 and 640. */
+/* Desktop: the top bar already shows the user, role and "Çıxış"; the sidebar copy is for phones and tablets,
+   where the top bar hides them (documents-responsive.css, max-width 900px), and comes back below. */
+.sidebar-logout,
+.sidebar .admin-card { display: none; }
+
 @media (max-width: 1440px) {
   .main { padding: 22px; }
 }
@@ -11,6 +16,7 @@
 }
 
 @media (max-width: 900px) {
+  .sidebar-logout, .sidebar .admin-card { display: flex; }
   .main { padding: 16px; }
   .page-header { margin-bottom: 16px; }
   .hr-platform-toolbar { align-items: stretch; }
