@@ -21,9 +21,15 @@ it('runs CI fully offline, without a database environment or credentials', () =>
 });
 
 it('has no workflow that writes to the backup project except the manual restore drill', () => {
-  const writers = readdirSync(workflowsDir).filter(name => name.endsWith('.yml'))
+  const writers = readdirSync(workflowsDir).filter(name => name.endsWith('.yml') && name !== 'keep-backup-awake.yml')
     .filter(name => /environment:\s*staging/.test(read(name)) || read(name).includes(BACKUP_REF));
   expect(writers).toEqual([]);
+  // The keep-awake ping reads only: a read-only session and a single SELECT, nothing that writes or restores.
+  const awake = read('keep-backup-awake.yml');
+  expect(awake).toContain('PGOPTIONS: "-c default_transaction_read_only=on"');
+  expect([...awake.matchAll(/-c "([^"]+)"/g)].map(match => match[1].trim().split(/\s+/)[0].toUpperCase())).toEqual(['SELECT']);
+  expect(awake).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|TRUNCATE|ALTER|CREATE|GRANT|pg_restore)\b/);
+  expect(awake).not.toMatch(/environment:/);
   const restore = read('restore-drill.yml');
   expect(restore).toContain('workflow_dispatch');
   expect(restore).not.toContain('schedule:');
