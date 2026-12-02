@@ -10,6 +10,7 @@ import { toLocalIsoDate, formatDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
 import { ArrowLeftRight } from "lucide-react";
+import { PageAction } from "../../shared/ui/PageAction.jsx";
 
 const ACCOUNT_TYPE = { cash: "Kassa", bank: "Bank", card: "Kart", other: "Digər" };
 const EXPENSE_CATEGORIES = ["icarə", "kommunal", "əmək haqqı", "marketinq", "nəqliyyat", "digər"];
@@ -84,7 +85,7 @@ function AccountsPanel({ book }) {
       <h3 className="ui-section-title">Kassa və bank hesabları ({book.accounts.length})</h3>
       {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
       <div className="ui-table-actions ui-spacer-bottom">
-        <Button type="button"  onClick={() => setOpenForm(current => current === "account" ? "" : "account")}>+ Yeni kassa</Button>
+        <PageAction><Button type="button"  onClick={() => setOpenForm(current => current === "account" ? "" : "account")}>+ Yeni kassa</Button></PageAction>
         {book.accounts.length > 1 && <Button type="button" variant="secondary" onClick={() => setOpenForm(current => current === "transfer" ? "" : "transfer")}><ArrowLeftRight size={14} aria-hidden="true" className="u-vertical-align-middle" /> Pul transferi</Button>}
       </div>
       {openForm === "account" && <form onSubmit={submit} className="ui-form-grid ui-form-surface">
@@ -339,7 +340,7 @@ function ExpensesPanel({ book, canApprove }) {
       <h3 className="ui-section-title">Xərclər ({book.expenses.length})</h3>
       {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
       <div className="ui-table-actions ui-spacer-bottom">
-        <Button type="button"  onClick={() => setOpenCreate(value => !value)}>+ Yeni xərc</Button>
+        <PageAction><Button type="button"  onClick={() => setOpenCreate(value => !value)}>+ Yeni xərc</Button></PageAction>
         <Button type="button" variant="secondary" onClick={() => setOpenCategories(value => !value)}>Kateqoriyalar</Button>
       </div>
       {openCategories && <div className="ui-form-surface">

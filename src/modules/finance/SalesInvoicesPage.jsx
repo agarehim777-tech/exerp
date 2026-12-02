@@ -21,6 +21,7 @@ import {
 } from "../../shared/ui/tokens.js";
 
 import { Button, Input, Select, Table } from "../../shared/ui/primitives.tsx";
+import { PageAction } from "../../shared/ui/PageAction.jsx";
 
 const STATUS_TONE = {
   draft: "neutral", issued: "warning", partial: "warning", paid: "success", overdue: "danger", cancelled: "neutral",
@@ -122,9 +123,9 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
       <div className="ui-card">
         <div className="ui-toolbar ui-spacer-bottom">
           <h3 className="ui-section-title">Satış fakturaları ({filteredInvoices.length}/{ar.invoices.length})</h3>
-          <Button  onClick={() => setShowForm((v) => !v)}>
+          <PageAction><Button  onClick={() => setShowForm((v) => !v)}>
             {showForm ? "Bağla" : "+ Yeni faktura"}
-          </Button>
+          </Button></PageAction>
         </div>
 
         {showForm && (

@@ -7,6 +7,7 @@ import Avatar from './Avatar.jsx';
 import CustomerDrawer from './CustomerDrawer.jsx';
 import BirthDateInput from './BirthDateInput.jsx';
 import LoadMoreBar from '../../components/LoadMoreBar.jsx';
+import { PageAction } from '../../shared/ui/PageAction.jsx';
 import { appConfirm } from '../../shared/ui/dialogService.js';
 import { Badge, Button, Card, DataTable, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
 import { formatDayMonth } from '../../services/date.js';
@@ -81,10 +82,10 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
       <header className="u-display-flex u-justify-content-flex_end u-align-items-flex_end u-gap-16px u-flex-wrap-wrap">
         <div className="u-display-flex u-gap-8px">
         <Button variant="secondary" onClick={() => setShowLevels(true)}>Müştəri səviyyələri</Button>
-        <Button onClick={() => setShowNew(true)}
+        <PageAction><Button onClick={() => setShowNew(true)}
           >
           + Yeni müştəri
-        </Button>
+        </Button></PageAction>
         </div>
       </header>
 

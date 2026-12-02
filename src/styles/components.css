@@ -179,6 +179,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* One KPI card look. Stat tiles (StatCard; the cashbook, invoice, report and reconciliation summaries) take the
+   metric card's surface, border, top bar, label and number styles; the dashboard's "Bu gün" tiles take its
+   label and number styles and keep their own tone colours. */
+.main .ui-stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+  border: 1px solid #d8e2de;
+  border-radius: var(--radius-panel);
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(25, 65, 53, 0.055);
+}
+.main .ui-stat-card::before { position: absolute; inset: 0 0 auto; height: 3px; background: #13866a; content: ""; }
+.main .ui-stat-card.ui-tone-warning::before { background: #d49524; }
+.main .ui-stat-card.ui-tone-danger::before { background: #c94a4a; }
+.main .ui-stat-card > span,
+.main .ui-stat-card .ui-stat-label,
+.main .today-action > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #60776f;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.main .ui-stat-card > strong,
+.main .ui-stat-card .ui-stat-value,
+.main .today-action > strong {
+  color: #12352b;
+  font-family: Sora, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.main .ui-stat-card.ui-tone-danger > strong,
+.main .ui-stat-card .ui-stat-value.amount-due,
+.main .today-action.danger > strong { color: var(--danger); }
+.main .ui-stat-card.ui-tone-warning > strong,
+.main .today-action.warning > strong { color: var(--warning); }
+.main .ui-stat-card .ui-stat-value.amount-positive { color: var(--action); }
+.main .today-action { border-radius: var(--radius-panel); }
+
+/* Each page's main button lives in the header's action slot, top right (PageAction). */
+.page-header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.page-header-actions:empty { display: none; }
+
 /* Shared application primitives. Page modules compose these classes instead of
    carrying local visual objects. */
 .ui-page-stack { display: grid; gap: var(--space-4); }

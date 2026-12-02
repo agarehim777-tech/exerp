@@ -34,7 +34,7 @@
   .main { padding: 12px 10px 24px; }
   .main .page-header h1 { font-size: 20px; }
   .main .page-header { flex-direction: row; text-align: left; align-items: center; gap: 12px; }
-  .main .page-header > button { width: auto; flex: 0 0 auto; }
+  .main .page-header > button, .main .page-header-actions > button { width: auto; flex: 0 0 auto; }
   .metric-grid,
   .metric-grid.three,
   .metric-grid.four { grid-template-columns: 1fr; }
