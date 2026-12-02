@@ -154,19 +154,19 @@ function ProcurementWorkspace({ tenantId, user }) {
 
       <section className="procurement-metrics procurement-page-styles-metric-grid">
         <Metric icon={Building2} label="Aktiv təchizatçı" value={vendors.filter((vendor) => vendor.is_active).length} hint={`${vendors.length} təchizatçı`} tone="blue" />
-        <Metric icon={ShoppingCart} label="Açıq PO" value={stats.openPo.length} hint={`${purchaseOrders.length} ümumi PO`} tone="amber" />
-        <Metric icon={Truck} label="Mədaxil gözləyir" value={stats.waitingReceipt.length} hint="Təsdiqli və qismən PO" tone="green" />
-        <Metric icon={WalletCards} label="PO dəyəri" value={money(stats.approvedSpend)} hint={`${purchaseOrders.length} ümumi PO`} tone="rose" />
+        <Metric icon={ShoppingCart} label="Açıq alış sifarişi" value={stats.openPo.length} hint={`${purchaseOrders.length} ümumi alış sifarişi`} tone="amber" />
+        <Metric icon={Truck} label="Mədaxil gözləyir" value={stats.waitingReceipt.length} hint="Təsdiqli və qismən alış sifarişi" tone="green" />
+        <Metric icon={WalletCards} label="Alış sifarişi dəyəri" value={money(stats.approvedSpend)} hint={`${purchaseOrders.length} ümumi alış sifarişi`} tone="rose" />
       </section>
 
       <section className="procurement-page-styles-toolbar">
         <div className="procurement-page-styles-search-box">
           <Search size={16} />
-          <input className="procurement-page-styles-search-input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Təchizatçı, PO, GRN və ya SKU axtar..." />
+          <input className="procurement-page-styles-search-input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Təchizatçı, alış sifarişi, mədaxil qaiməsi və ya məhsul kodu axtar..." />
         </div>
         {tab === "po" && (
           <select value={poStatus} onChange={(event) => setPoStatusFilter(event.target.value)} className="procurement-page-styles-select">
-            <option value="all">Bütün PO statusları</option>
+            <option value="all">Bütün alış sifarişi statusları</option>
             {Object.entries(PO_STATUS).map(([key, meta]) => (
               <option key={key} value={key}>{meta.label}</option>
             ))}
@@ -193,7 +193,7 @@ function ProcurementWorkspace({ tenantId, user }) {
         {[
           ["dashboard", BarChart3, "İcmal"],
           ["vendors", Building2, "Təchizatçılar"],
-          ["po", ShoppingCart, "PO"],
+          ["po", ShoppingCart, "Alış sifarişləri"],
           ["grn", PackageCheck, "Mədaxil"],
           ["landed", Ship, "Göndəriş və maya"],
           ["invoices", Receipt, "Fakturalar"],

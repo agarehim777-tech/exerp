@@ -308,7 +308,7 @@ export function ReportsPage({
       rows: moduleRows.map(row => [row.module, row.metric, row.count, row.signal, row.status]) };
     if (title === "Aylıq satış hesabatı") return { ...common, columns: ["Sifariş", "Müştəri", "Tarix", "Məhsul", "Məbləğ"], rows: filteredOrders.map((row) => [row.orderNo || row.id, row.customer, row.date, row.products, money(row.amount)]) };
     if (title === "Maliyyə mənfəət/zərər") return { ...common, columns: ["Tarix", "Kateqoriya", "Təsvir", "Status", "Məbləğ"], rows: filteredExpenses.map((row) => [row.date, row.category, row.description, row.status, money(row.amount)]) };
-    if (title === "Anbar hərəkəti") return { ...common, columns: ["Məhsul", "SKU", "Qalıq", "Rezerv", "Maya", "Dəyər"], rows: stockRows.map((row) => [row.product, row.sku, row.total, row.reserved, money(row.costPrice || row.price), money(Number(row.total || 0) * Number(row.costPrice || row.price || 0))]) };
+    if (title === "Anbar hərəkəti") return { ...common, columns: ["Məhsul", "Kod", "Qalıq", "Rezerv", "Maya", "Dəyər"], rows: stockRows.map((row) => [row.product, row.sku, row.total, row.reserved, money(row.costPrice || row.price), money(Number(row.total || 0) * Number(row.costPrice || row.price || 0))]) };
     return { ...common, columns: ["Müqavilə", "Müştəri", "Status", "Müddət", "Qalıq"], rows: credits.map((row) => [row.contractId || row.id, row.customer, row.status, `${row.months || row.termMonths || "—"} ay`, money(creditReportBalance(row))]) };
   };
 
@@ -326,7 +326,7 @@ export function ReportsPage({
       const saved = await onExport(report.title, format, { ...reportPackage, period, moduleRows, riskRows: allRiskRows });
       if (saved === null) throw new Error('Audit qeydi serverdə saxlanmadı.');
     } catch (error) {
-      if (isCurrent()) setExportState({ scope, key: '', error: `Export tamamlanmadı: ${error.message || error}` });
+      if (isCurrent()) setExportState({ scope, key: '', error: `İxrac tamamlanmadı: ${error.message || error}` });
     } finally {
       if (isCurrent()) setExportState(current => ({ ...current, key: '' }));
     }
@@ -359,7 +359,7 @@ export function ReportsPage({
           <span>Modul</span>
           <Select aria-label="Modul" value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value)}>
             <option>Hamısı</option><option>Satış</option><option>Kredit</option><option>Anbar</option>
-            <option>Təchizatçı / PO</option><option>İstehsalat</option><option>Maliyyə</option><option>Faktura</option><option>HR</option>
+            <option>Təchizatçı / alış sifarişi</option><option>İstehsalat</option><option>Maliyyə</option><option>Faktura</option><option>HR</option>
           </Select>
         </label>
         <label>

@@ -124,7 +124,7 @@ function deleteWarehouse(id) {
         totalQty > 0 ? `${totalQty} stok` : "",
         reservedQty > 0 ? `${reservedQty} rezerv` : "",
         deliveryCount > 0 ? `${deliveryCount} açıq təhvil` : "",
-        openPoCount > 0 ? `${openPoCount} açıq PO` : "",
+        openPoCount > 0 ? `${openPoCount} açıq alış sifarişi` : "",
       ].filter(Boolean).join(" · ");
       notify(`${warehouse?.name || id} silinmədi: əvvəl ${reason} bağlanmalıdır.`, "warning");
       auditOperation({

@@ -119,7 +119,7 @@ function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { pr
           : budgetUsage > 100
             ? "Büdcə aşımı"
             : roi >= 45
-              ? "Yüksək ROI"
+              ? "Yüksək gəlirlilik"
               : roi >= 15
                 ? "Aktiv"
                 : project.status || "Nəzarət";
@@ -142,7 +142,7 @@ function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { pr
       collectionRate,
       investmentBase,
       expenseCount: matchedExpenses.length,
-      reportStatus: project.lastExportAt ? "Export olunub" : "Export gözləyir",
+      reportStatus: project.lastExportAt ? "İxrac olunub" : "İxrac gözləyir",
       nextAction: status === "Risk" || status === "Büdcə aşımı" ? "Xərci yoxla" : status === "Yığım riski" ? "Yığımı sürətləndir" : "Hesabat hazır",
       status,
     };

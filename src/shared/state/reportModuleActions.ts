@@ -26,8 +26,8 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
   setState: (update: (current: Row) => Row) => void;
   state: Row;
 }) {
-  async function exportReport(title = "PDF export", format = "PDF", displayedSnapshot?: Row | null) {
-    if (!requirePermission("reports.export", "hesabat export etmək")) return null;
+  async function exportReport(title = "PDF ixracı", format = "PDF", displayedSnapshot?: Row | null) {
+    if (!requirePermission("reports.export", "hesabatı ixrac etmək")) return null;
     const isCurrent = beginTenantRequest('report-export');
     try {
       const liveData: Row | null = displayedSnapshot ? null : await loadReportData(activeTenantId);
@@ -79,24 +79,24 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
           },
           {
             module: "Hesabat",
-            action: "Export hazırlandı",
+            action: "İxrac hazırlandı",
             detail: `${title} · ${format} · ${exportRow.rows} sətir · score ${reportPackage.score}`,
           },
         ),
       );
-      notify(`${title} ${format} export siyahısına əlavə edildi.`);
+      notify(`${title} ${format} ixrac siyahısına əlavə edildi.`);
       return exportRow;
     } catch (error) {
-      if (isCurrent()) notify(`Hesabat exportu saxlanmadı: ${(error as Error).message}`, "warning");
+      if (isCurrent()) notify(`Hesabat ixracı saxlanmadı: ${(error as Error).message}`, "warning");
       return null;
     }
   }
 
   async function runProjectsExportAction() {
-    if (!requirePermission("projects.manage", "ROI export etmək")) return;
+    if (!requirePermission("projects.manage", "Gəlirliliyi ixrac etmək")) return;
     const isCurrent = beginTenantRequest('project-export');
     if (projectRoiRows.length === 0) {
-      notify("Export üçün layihə tapılmadı.", "warning");
+      notify("İxrac üçün layihə tapılmadı.", "warning");
       return;
     }
 
@@ -127,7 +127,7 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
     };
     const exportId = `RPT-ROI-${crypto.randomUUID()}`;
     const exportRow = {
-      id: exportId, title: "Layihə ROI", format: "Excel/PDF", period: snapshot.period,
+      id: exportId, title: "Layihə gəlirliliyi", format: "Excel/PDF", period: snapshot.period,
       at: stamp, rows: projectRoiRows.length, score: Math.max(0, Math.min(100, Math.round(50 + summary.avgRoi))),
       riskCount: summary.riskCount, owner: activeRoleInfo?.name || "System", status: "Hazır", snapshot,
     };
@@ -136,7 +136,7 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
         record: { record_type: 'report_export', record_no: exportId, status: 'completed', title: exportRow.title,
           completed_at: new Date().toISOString(), payload: exportRow } });
     } catch (error) {
-      if (isCurrent()) notify(`ROI exportu saxlanmadı: ${(error as Error).message}`, 'warning');
+      if (isCurrent()) notify(`Gəlirlilik ixracı saxlanmadı: ${(error as Error).message}`, 'warning');
       return;
     }
     if (!isCurrent()) return;
@@ -154,7 +154,7 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
           reportExports: [
             {
               id: exportId,
-              title: "Layihə ROI",
+              title: "Layihə gəlirliliyi",
               format: "Excel/PDF",
               period: snapshot.period,
               at: stamp,
@@ -170,13 +170,13 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
           projectRoiSnapshot: snapshot,
         },
         {
-          module: "Layihə ROI",
-          action: "ROI export",
-          detail: `${projectRoiRows.length} layihə · gəlir ${money(summary.revenue)} · ROI ${percent(summary.avgRoi)}`,
+          module: "Layihə gəlirliliyi",
+          action: "Gəlirlilik ixracı",
+          detail: `${projectRoiRows.length} layihə · gəlir ${money(summary.revenue)} · Gəlirlilik ${percent(summary.avgRoi)}`,
         },
       ),
     );
-    notify("ROI export hazırlandı və layihələrə qeyd edildi.");
+    notify("Gəlirlilik ixracı hazırlandı və layihələrə qeyd edildi.");
   }
 
   return { exportReport, runProjectsExportAction };

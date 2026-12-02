@@ -51,9 +51,9 @@ it('explicitly scopes child line queries through their tenant-owned parent and l
     expect(mocks.selects.find(row => row.table === table).columns).toContain(parent + '!inner(tenant_id)');
   }
   fireEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Mədaxil', exact: true }));
-  expect(screen.getByRole('combobox', { name: 'PO', exact: true })).toHaveAttribute('aria-label', 'PO');
+  expect(screen.getByRole('combobox', { name: 'Alış sifarişi', exact: true })).toHaveAttribute('aria-label', 'Alış sifarişi');
   fireEvent.click(screen.getByRole('button', { name: 'Fakturalar', exact: true }));
-  expect(screen.getByRole('combobox', { name: 'PO', exact: true })).toHaveAttribute('aria-label', 'PO');
+  expect(screen.getByRole('combobox', { name: 'Alış sifarişi', exact: true })).toHaveAttribute('aria-label', 'Alış sifarişi');
 });
 
 it('exposes registry readiness while the canonical read is pending', async () => {
@@ -142,7 +142,7 @@ it('exposes the invoice work tab and derives paid PO amounts from canonical paid
   render(<MemoryRouter><ProcurementPage /></MemoryRouter>);
   await waitFor(() => expect(screen.queryByText('Məlumatlar yüklənir')).not.toBeInTheDocument());
   expect(screen.getByRole('button', { name: 'Fakturalar', exact: true })).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'PO', exact: true }));
+  fireEvent.click(screen.getByRole('button', { name: 'Alış sifarişləri', exact: true }));
   const row = screen.getByRole('button', { name: /PO-QA/ }).closest('tr');
   const cells = within(row).getAllByRole('cell');
   expect(cells[3]).toHaveTextContent('100');

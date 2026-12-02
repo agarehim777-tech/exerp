@@ -125,7 +125,7 @@ function buildApiWebhookRows({ apiWebhooks = [], apiSecrets = [], apiWebhookLogs
           : webhook.event === "invoice.paid"
             ? invoices.find((invoice) => invoice.balance <= 0)?.id || "Ödənilmiş faktura yoxdur"
             : webhook.event === "po.approved"
-              ? (purchaseOrders || []).find((po) => po.status === "Təsdiq edildi")?.id || "Təsdiqli PO yoxdur"
+              ? (purchaseOrders || []).find((po) => po.status === "Təsdiq edildi")?.id || "Təsdiqli alış sifarişi yoxdur"
               : "Hazır";
 
     return {

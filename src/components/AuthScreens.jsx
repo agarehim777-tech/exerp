@@ -56,7 +56,7 @@ const companyModuleCopy = {
   credits: ["Kreditlər", "Kredit satışları və ödəniş cədvəlləri"],
   receivables: ["Debitor və kreditor", "Alacaq və borc balanslarının idarəsi"],
   vendors: ["Təchizatçılar", "Təchizatçılar, kvotalar və satınalma əlaqələri"],
-  projects: ["Layihələr və ROI", "Layihə gəlirliliyi və investisiya analizi"],
+  projects: ["Layihələr və gəlirlilik", "Layihə gəlirliliyi və investisiya analizi"],
   production: ["İstehsalat", "İstehsal planları və material axını"],
   hr: ["İnsan resursları (HR)", "Əməkdaşlar, şöbələr və məzuniyyətlər"],
   kpi: ["KPI və performans", "Hədəflər, nəticələr və bonus hesablamaları"],

@@ -91,7 +91,7 @@ function buildTodayActionRows({ credits, orders, expenses, stock, products = [],
       detail: `${item.product} · satış üçün ${getAvailableQuantity(item)} ədəd`,
       amount: getAvailableQuantity(item) * Number(item.price || 0),
       priority: getAvailableQuantity(item) <= 3 ? "Yüksək" : "Orta",
-      status: "PO/transfer lazımdır",
+      status: "Alış sifarişi/transfer lazımdır",
       icon: Package,
     }));
 

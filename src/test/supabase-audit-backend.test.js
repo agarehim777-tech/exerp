@@ -136,7 +136,7 @@ it('uses canonical tenant-scoped rows even when a snapshot contains obsolete bus
     if (path.endsWith('/cashbook_ledger_summary')) return response({ accounts: [{ id: tenant, balance: 99 }] });
     if (path.endsWith('/cash_accounts')) return response([{ id: tenant, name: 'QA Cash', opening_balance: 250, balance: 777 }]);
     if (path.endsWith('/tenant_state_snapshots')) return response([{ state: { orders: [{ id: 'deleted-sale' }], products: [{ id: 'stale' }], projectRoiSnapshot: { stale: true } } }]);
-    if (path.endsWith('/workflow_records')) return response([{ id: 'workflow', record_no: 'ROI-1', payload: { title: 'Layihə ROI', snapshot: { projects: [{ id: 'project' }], summary: { revenue: 1200 } } } }]);
+    if (path.endsWith('/workflow_records')) return response([{ id: 'workflow', record_no: 'ROI-1', payload: { title: 'Layihə gəlirliliyi', snapshot: { projects: [{ id: 'project' }], summary: { revenue: 1200 } } } }]);
     return response([]);
   });
   const state = await backend.readState();
@@ -268,7 +268,7 @@ it('checks persisted report exports and report audit events without unrelated bu
     if (parsed.pathname.endsWith('/tenant_members')) return response([{ user_id: tenant, role: 'admin' }]);
     if (parsed.pathname.endsWith('/erp_runtime_capabilities')) return response({ schema_version: 3 });
     if (parsed.pathname.endsWith('/workflow_records')) return response([{ id: 'workflow', record_no: 'report', payload: { snapshot: { moduleRows: [1] } } }]);
-    if (parsed.pathname.endsWith('/audit_events')) return response([{ module: 'Hesabat', action: 'Export hazirlandi' }]);
+    if (parsed.pathname.endsWith('/audit_events')) return response([{ module: 'Hesabat', action: 'İxrac hazirlandi' }]);
     return response([]);
   });
   urls.length = 0;

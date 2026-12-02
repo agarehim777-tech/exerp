@@ -360,10 +360,10 @@ function buildGoLiveReadiness(snapshot: Row = {}, integrityReport: Row = {}): Re
     },
     {
       area: "Backup/Restore",
-      requirement: "Export/import və bərpa izi",
+      requirement: "İxrac/idxal və bərpa izi",
       status: hasBackupTrace ? "Hazır" : "Nəzarət",
       risk: hasBackupTrace ? "Aşağı" : "Orta",
-      next: hasBackupTrace ? "Avtomatik backup qrafiki qurulsun" : "İlk backup export/import yoxlaması aparılsın",
+      next: hasBackupTrace ? "Avtomatik backup qrafiki qurulsun" : "İlk ehtiyat nüsxənin ixracı/idxalı yoxlaması aparılsın",
     },
     {
       area: "Audit",
@@ -441,7 +441,7 @@ function buildProductionHardeningReport(snapshot: Row = {}, { goLiveReport = {},
       status: backupReady ? "Hazır" : "Nəzarət",
       score: backupReady ? 100 : 65,
       detail: dbMeta.lastBackupAt || dbMeta.lastRestoreAt || "Backup izi hələ yaradılmayıb",
-      next: backupReady ? "Gündəlik avtomatik server snapshot planlaşdırılsın" : "İlk backup export/import və ya server snapshot yaradılmalıdır",
+      next: backupReady ? "Gündəlik avtomatik server snapshot planlaşdırılsın" : "İlk ehtiyat nüsxənin ixracı/idxalı və ya server snapshot yaradılmalıdır",
     },
     {
       area: "Deployment monitorinqi",
@@ -557,11 +557,11 @@ function buildModuleReadiness(snapshot: Row = {}, integrityReport: Row = {}): Re
       status: statusFrom({ blockers: hasCriticalIntegrity ? 1 : 0, warnings: lowStockRows.length, hasData: warehouses.length > 0 && products.length > 0 }),
       primary: `${totalStock} ümumi stok`,
       secondary: `${reservedStock} rezerv`,
-      detail: "Qalıq, minimum stok, mədaxil, import/export və PO örtüyü",
+      detail: "Qalıq, minimum stok, mədaxil, idxal/ixrac və alış sifarişi örtüyü",
       next: lowStockRows.length
-        ? "Minimumdan aşağı məhsullar üçün PO yaradın"
+        ? "Minimumdan aşağı məhsullar üçün alış sifarişi yaradın"
         : totalStock
-          ? "Cycle count və export yoxlamasını saxlayın"
+          ? "Cycle count və ixrac yoxlamasını saxlayın"
           : "Anbara ilk mədaxili edin",
     },
     {
@@ -607,23 +607,23 @@ function buildModuleReadiness(snapshot: Row = {}, integrityReport: Row = {}): Re
       status: statusFrom({ warnings: expenses.length === 0 ? 1 : 0, hasData: true }),
       primary: `${expenses.length} xərc`,
       secondary: `${approvedCashExpenses.length} təsdiqli xərc`,
-      detail: "Satış, kredit ödənişi, PO xərci və payroll accrual ayrılır",
+      detail: "Satış, kredit ödənişi, alış sifarişi xərci və payroll accrual ayrılır",
       next: payrollExpense?.cashImpact === false
         ? "Kassa/bank hesabları üzrə real açılış balanslarını yoxlayın"
         : "HR payroll cash-neutral accrual kimi yaradılmalıdır",
     },
     {
       module: "vendors",
-      title: "Təchizatçı + PO",
+      title: "Təchizatçı + alış sifarişi",
       status: statusFrom({ blockers: missingVendorPo.length, warnings: openPurchaseOrders.length, hasData: (snapshot.vendors || []).length > 0 }),
       primary: `${purchaseOrders.length} PO`,
       secondary: `${approvedPurchaseOrders.length} təsdiqli`,
       detail: "Zavod sifarişi, təsdiq, anbara mədaxil və maliyyə xərci",
       next: missingVendorPo.length
-        ? "Təchizatçısı olmayan PO-ları təchizatçı kartına bağlayın"
+        ? "Təchizatçısı olmayan alış sifarişlərini təchizatçı kartına bağlayın"
         : openPurchaseOrders.length
-          ? "Açıq PO-ları təsdiqləyin və anbara mədaxil edin"
-          : "Minimum stok siqnallarından yeni PO yaradın",
+          ? "Açıq alış sifarişlərini təsdiqləyin və anbara mədaxil edin"
+          : "Minimum stok siqnallarından yeni alış sifarişi yaradın",
     },
     {
       module: "hr",

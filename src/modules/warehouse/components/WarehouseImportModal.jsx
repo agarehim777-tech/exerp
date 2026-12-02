@@ -90,7 +90,7 @@ function WarehouseImportModal({ warehouses, onClose, onImport }) {
             </div>
             {analysis.rows.length > 0 && (
               <DataTable
-                columns={["Məhsul", "SKU", "Anbar", "Miqdar", "Satış", "Maya", "Minimum"]}
+                columns={["Məhsul", "Kod", "Anbar", "Miqdar", "Satış", "Maya", "Minimum"]}
                 rows={analysis.rows.slice(0, 8).map((row) => [
                   <strong>{row.product}</strong>,
                   row.sku || "Avtomatik",

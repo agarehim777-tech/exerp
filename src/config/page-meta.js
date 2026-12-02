@@ -12,11 +12,11 @@ export const pageMeta = {
     subtitle: "Şirkət datası ilə təbii dildə danışın — müştəri, məhsul, satış statistikası.",
   },
   platform: {
-    title: "Şirkətlər və SaaS idarəetməsi",
+    title: "Şirkətlər",
     subtitle: "Tenant-ları, tarifləri, statusları və şirkət administratorlarını idarə edin.",
   },
   dashboard: {
-    title: "İdarəetmə Paneli",
+    title: "İdarəetmə paneli",
     subtitle: "Satış, anbar, maliyyə və HR göstəricilərinin real vaxt icmalı.",
     action: "Yeni sifariş",
   },
@@ -58,7 +58,7 @@ export const pageMeta = {
   },
   products: {
     title: "Məhsullar",
-    subtitle: "Məhsul kataloqu, SKU, qiymət, vahid və ƏDV məlumatlarının idarə edilməsi.",
+    subtitle: "Məhsul kataloqu, məhsul kodu, qiymət, vahid və ƏDV məlumatlarının idarə edilməsi.",
   },
   warehouse: {
     title: "Anbar qalıqları",
@@ -66,7 +66,7 @@ export const pageMeta = {
     action: "Yeni anbar",
   },
   deliveries: {
-    title: "Təhvil İdarəetməsi",
+    title: "Təhvil-təslim",
     subtitle: "Zavoddan müştəriyə qədər 6 mərhələli workflow tracker.",
     action: "Yeni təhvil",
   },
@@ -94,8 +94,7 @@ export const pageMeta = {
   },
   accounting: {
     title: "Mühasibat",
-    subtitle: "Hesablar planı, jurnal yazılışları, balans, P&L və cash flow görünüşü.",
-    action: "Jurnal export",
+    subtitle: "Hesablar planı, jurnal yazılışları, balans, mənfəət-zərər və pul axını görünüşü.",
   },
   periods: {
     title: "Mühasibat Dövrləri",
@@ -106,7 +105,7 @@ export const pageMeta = {
     subtitle: "Çoxvalyutalı əməliyyatlar üçün valyuta siyahısı və tarixə görə məzənnələr.",
   },
   audit: {
-    title: "Audit İzi",
+    title: "Audit izi",
     subtitle: "Kritik cədvəllərdə kim, nə vaxt, nəyi dəyişib — köhnə və yeni dəyərlərlə.",
   },
 
@@ -116,32 +115,32 @@ export const pageMeta = {
     action: "Təqvimi yoxla",
   },
   credits: {
-    title: "Kredit İdarəetməsi",
+    title: "Kreditlər",
     subtitle: "Avtomatik kredit cədvəli, ödəniş qəbulu və gecikmə nəzarəti.",
     action: "Yeni kredit satış",
   },
   receivables: {
-    title: "Debitor & Kreditor",
+    title: "Borclar",
     subtitle: "Müştəri borcları, təchizatçı öhdəlikləri və gecikmə risklərinin vahid reyestri.",
     action: "Balansı yenilə",
   },
   vendors: {
     title: "Təchizatçılar və kvota",
-    subtitle: "Təchizatçı müqavilələri, SKU portfeli və satış kvota izləməsi.",
+    subtitle: "Təchizatçı müqavilələri, məhsul portfeli və satış kvota izləməsi.",
     action: "Yeni vendor",
   },
   projects: {
-    title: "Layihə ROI",
+    title: "Layihə gəlirliliyi",
     subtitle: "Kampaniya, layihə və təşəbbüslər üzrə gəlir, xərc və rentabellik.",
-    action: "ROI export",
+    action: "Gəlirlilik ixracı",
   },
   production: {
-    title: "İstehsalat & Maya Dəyəri",
+    title: "İstehsalat",
     subtitle: "BOM, xammal sərfi, istehsal gücü və vahid maya dəyəri.",
     action: "Yeni istehsal planı",
   },
   hr: {
-    title: "İnsan Resursları",
+    title: "İnsan resursları",
     subtitle: "Əməkdaş məlumat bazası, maaş fondu və performans.",
     action: "Yeni əməkdaş",
   },
@@ -150,7 +149,7 @@ export const pageMeta = {
     subtitle: "Satıcılar üzrə aylıq bonuslar və bonusun mənbəyi (müştəri/sifariş).",
   },
   kpi: {
-    title: "KPI & Performans",
+    title: "KPI",
     subtitle: "Şöbələr və əməkdaşlar üzrə açar performans göstəriciləri.",
     action: "Periodu işlə",
   },
@@ -160,9 +159,9 @@ export const pageMeta = {
     action: "Yeni müqavilə",
   },
   reports: {
-    title: "Hesabatlar & Analitika",
+    title: "Hesabatlar",
     subtitle: "Bütün modullar üzrə hesabat, cədvəl və ixrac.",
-    action: "PDF export",
+    action: "PDF ixracı",
   },
   "financial-statements": {
     title: "Maliyyə hesabatları",
@@ -173,22 +172,22 @@ export const pageMeta = {
     subtitle: "Blob məlumatı ilə real cədvəllər (serial, rezerv, istehsal, bildiriş) arasında uyğunsuzluqlar.",
   },
   support: {
-    title: "Dəstək və tapşırıqlar",
+    title: "Dəstək",
     subtitle: "Daxili dəstək sorğuları, SLA, məsul şəxs və tətbiq tapşırıqları.",
     action: "Yeni sorğu",
   },
   help: {
-    title: "Kömək Mərkəzi",
+    title: "Kömək mərkəzi",
     subtitle: "Modul izahları, FAQ və istifadəçi təlimatı.",
     action: "Məqalə əlavə et",
   },
   onboarding: {
-    title: "Quraşdırma köməkçisi",
+    title: "Quraşdırma",
     subtitle: "Yeni şirkət qurulumu, ilkin data və təlim addımlarının idarəsi.",
     action: "Addımı tamamla",
   },
   messages: {
-    title: "Daxili Mesajlaşma",
+    title: "Mesajlar",
     subtitle: "Şöbələrarası qeydlər, sifarişə bağlı müzakirələr və qərarlar.",
     action: "Yeni mesaj",
   },
@@ -198,7 +197,7 @@ export const pageMeta = {
     action: "Növbəni işlə",
   },
   api: {
-    title: "API & Webhook",
+    title: "API və inteqrasiya",
     subtitle: "Modul hadisələri, inteqrasiya endpoint-ləri və avtomatik göndəriş növbəsi.",
     action: "Webhook test",
   },

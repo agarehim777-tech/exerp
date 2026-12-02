@@ -30,9 +30,9 @@ export function InvoicesTab({
       <Panel title={editingId ? "Fakturanı redaktə et" : "Yeni təchizatçı fakturası"} icon={Receipt}>
         <form onSubmit={onSubmit} className="procurement-page-styles-form">
           <label className="procurement-page-styles-field">
-            <span>PO</span>
-            <select aria-label="PO" className="procurement-page-styles-input" value={form.po_id} onChange={(event) => setForm({ ...form, po_id: event.target.value })} required disabled={!!editingId}>
-              <option value="">PO seçin</option>
+            <span>Alış sifarişi</span>
+            <select aria-label="Alış sifarişi" className="procurement-page-styles-input" value={form.po_id} onChange={(event) => setForm({ ...form, po_id: event.target.value })} required disabled={!!editingId}>
+              <option value="">Alış sifarişini seçin</option>
               {poOptions.map((po) => (
                 <option key={po.id} value={po.id}>{po.po_number} · {po.vendors?.name || "Təchizatçı"}</option>
               ))}
@@ -54,7 +54,7 @@ export function InvoicesTab({
           <div className="procurement-page-styles-lines-block">
             <div className="procurement-page-styles-lines-header">
               <strong>Faktura sətirləri</strong>
-              <small>{draftLines.length ? "Qəbul və PO qiyməti ilə müqayisə olunacaq." : "PO seçdikdə sətirlər açılacaq."}</small>
+              <small>{draftLines.length ? "Qəbul və alış sifarişi qiyməti ilə müqayisə olunacaq." : "Alış sifarişini seçdikdə sətirlər açılacaq."}</small>
             </div>
             {draftLines.map((line, index) => (
               <div key={line.po_line_id} className="procurement-page-styles-invoice-line-grid">
@@ -75,7 +75,7 @@ export function InvoicesTab({
 
       <Panel title="Faktura və 3-way match" icon={FileText}>
         <DataTable
-          columns={["Faktura", "Təchizatçı / PO", "Məbləğ", "Status", "Əməl"]}
+          columns={["Faktura", "Təchizatçı / alış sifarişi", "Məbləğ", "Status", "Əməl"]}
           empty="Faktura yoxdur."
           rows={invoices.map((invoice) => {
             const isExpanded = expandedInvoice === invoice.id;

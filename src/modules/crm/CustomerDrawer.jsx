@@ -151,7 +151,7 @@ function DevicesTab({ orders, serviceCases }) {
   if (!devices.length) return <div className="ui-empty-box">Alınmış cihaz və məhsul yoxdur.</div>;
   return <div className="u-display-grid u-gap-10px">{devices.map(item => {
     const cases = serviceCases.filter(row => row.product_id && row.product_id === item.product_id);
-    return <Card as="article" key={item.id} className="ui-card-compact"><b>{item.product?.name || item.description || 'Məhsul'}</b><small className="u-display-block u-color-text_secondary u-margin-top-4px">{item.product?.sku || 'SKU yoxdur'} · {item.qty} ədəd · {item.order.order_no}</small><div className={cases.length ? 'ui-spacer-top ui-validation-warning' : 'ui-spacer-top amount-positive'}>{cases.length ? `${cases.length} servis müraciəti` : 'Servis müraciəti yoxdur'}</div>{cases.map(row => <div key={row.id} className="u-margin-top-6px u-padding-8px u-background-fff7ed u-border-radius-6px u-font-size-12px">{row.case_no} · {row.subject} · {row.status}</div>)}</Card>;
+    return <Card as="article" key={item.id} className="ui-card-compact"><b>{item.product?.name || item.description || 'Məhsul'}</b><small className="u-display-block u-color-text_secondary u-margin-top-4px">{item.product?.sku || 'Kod yoxdur'} · {item.qty} ədəd · {item.order.order_no}</small><div className={cases.length ? 'ui-spacer-top ui-validation-warning' : 'ui-spacer-top amount-positive'}>{cases.length ? `${cases.length} servis müraciəti` : 'Servis müraciəti yoxdur'}</div>{cases.map(row => <div key={row.id} className="u-margin-top-6px u-padding-8px u-background-fff7ed u-border-radius-6px u-font-size-12px">{row.case_no} · {row.subject} · {row.status}</div>)}</Card>;
   })}</div>;
 }
 

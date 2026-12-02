@@ -51,7 +51,7 @@ export function RfqTab({ rfqs, vendors, form, setForm, onSubmit, onApprove, onRe
               <div className="procurement-page-styles-row-actions">
                 {rfq.status === "sent" && <IconButton icon={CheckCircle2} label="Təsdiq" tone="success" onClick={() => onApprove(rfq)} />}
                 {rfq.status === "sent" && <IconButton icon={XCircle} label="Rədd" tone="danger" onClick={() => onReject(rfq)} />}
-                {rfq.status === "approved" && <IconButton icon={ShoppingCart} label="PO yarat" tone="primary" onClick={() => onConvert(rfq)} />}
+                {rfq.status === "approved" && <IconButton icon={ShoppingCart} label="Alış sifarişi yarat" tone="primary" onClick={() => onConvert(rfq)} />}
               </div>,
             ];
           })}

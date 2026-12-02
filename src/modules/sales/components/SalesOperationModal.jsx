@@ -231,7 +231,7 @@ export function SalesOperationModal({ order, orderOptions, onClose, onSubmit }) 
             <div className="order-lines">
               {productRows.map((row) => (
                 <div className="order-line-grid" key={row.id}>
-                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul və ya SKU axtarın..." ariaLabel="Məhsul axtar və seç" disabled={delivered} />
+                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul və ya məhsul kodu axtarın..." ariaLabel="Məhsul axtar və seç" disabled={delivered} />
                   <Input type="number" min="1" value={row.qty} onChange={(event) => changeProduct(row.id, "qty", event.target.value)} disabled={delivered} />
                   <Input type="number" min="0" value={row.price} onChange={(event) => changeProduct(row.id, "price", event.target.value)} disabled={delivered} />
                   <Button variant="ghost" type="button" className="line-delete" onClick={() => removeProductRow(row.id)} disabled={delivered} aria-label="Məhsul sətrini sil">

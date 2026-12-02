@@ -191,11 +191,11 @@ async function createRecord(type, values) {
       const name = String(values.name || "").trim();
       const sku = String(values.sku || "").trim().toUpperCase();
       if (!name || !sku) {
-        notify("Məhsul adı və SKU daxil edin.", "warning");
+        notify("Məhsul adı və məhsul kodu daxil edin.", "warning");
         return;
       }
       if (state.products.some((product) => normalize(product.sku) === normalize(sku))) {
-        notify("Bu SKU artıq məhsul kataloqunda var.", "warning");
+        notify("Bu məhsul kodu artıq məhsul kataloqunda var.", "warning");
         return;
       }
       let persistedProduct = null;

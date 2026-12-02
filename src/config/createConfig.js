@@ -86,7 +86,7 @@ const createConfig = {
     fields: [
       { name: "name", label: "Təchizatçı adı", required: true },
       { name: "country", label: "Ölkə", required: true },
-      { name: "sku", label: "SKU sayı", type: "number", required: true },
+      { name: "sku", label: "Məhsul sayı", type: "number", required: true },
       { name: "quota", label: "Kvota", type: "number", required: true },
     ],
   },

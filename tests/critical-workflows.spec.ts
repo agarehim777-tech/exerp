@@ -51,7 +51,7 @@ test.describe("Kritik ERP axınları", () => {
     const [result] = await Promise.all([hydrated, page.goto("/hr/emekdaslar", { waitUntil: "domcontentloaded" })]);
     expect(result.ok(), `HR_COLLECTION_HYDRATION_FAILED: ${result.status()}`).toBe(true);
     await expect(page).toHaveURL(/\/hr\/emekdaslar(?:[/?#]|$)/);
-    await expect(page.getByRole("heading", { name: "İnsan Resursları" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "İnsan resursları" })).toBeVisible();
     const createButton = page.getByRole("button", { name: "Yeni əməkdaş", exact: true });
     await expect(createButton).toBeEnabled();
     await createButton.click();

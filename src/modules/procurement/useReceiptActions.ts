@@ -82,7 +82,7 @@ export function useReceiptActions({
     setError("");
     setNotice("");
     if (!receiptForm.po_id || !receiptForm.grn_number.trim()) {
-      setError("PO və GRN nömrəsi tələb olunur.");
+      setError("Alış sifarişi və mədaxil qaiməsi nömrəsi tələb olunur.");
       return;
     }
     const invalidLine = receiptDraftLines.find((line) => {
@@ -124,21 +124,21 @@ export function useReceiptActions({
       setSaving(false);
       return;
     }
-    setNotice(editingReceiptId ? "GRN yeniləndi və PO statusu hesablandı." : "Mədaxil qeyd edildi və PO statusu hesablandı.");
+    setNotice(editingReceiptId ? "Mədaxil qaiməsi yeniləndi və alış sifarişi statusu hesablandı." : "Mədaxil qeyd edildi və alış sifarişi statusu hesablandı.");
     resetReceiptForm();
     await load();
     setSaving(false);
   }
 
   async function deleteReceipt(receipt: Row) {
-    if (!(await appConfirm(`${receipt.grn_number} GRN qeydini silmək istəyirsiniz?`, { danger: true }))) return;
+    if (!(await appConfirm(`${receipt.grn_number} mədaxil qaiməsini silmək istəyirsiniz?`, { danger: true }))) return;
     setSaving(true);
     const { error: receiptError } = await supabase.from("goods_receipts").delete().eq("id", receipt.id);
     if (receiptError) setError(getError(receiptError));
     else {
       const statusError = await recomputePoStatus(receipt.po_id, receiptLines.filter((line) => line.grn_id !== receipt.id));
-      if (statusError) setError(`GRN silindi, amma PO statusu yenilənmədi: ${getError(statusError)}`);
-      else setNotice("GRN silindi və PO statusu yeniləndi.");
+      if (statusError) setError(`Mədaxil qaiməsi silindi, amma alış sifarişi statusu yenilənmədi: ${getError(statusError)}`);
+      else setNotice("Mədaxil qaiməsi silindi və alış sifarişi statusu yeniləndi.");
       await load();
     }
     setSaving(false);

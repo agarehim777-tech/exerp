@@ -21,25 +21,25 @@ export function ReceiptsTab({
 }) {
   return (
     <section className="procurement-page-styles-stack">
-      <Panel title={editingId ? "Mədaxili redaktə et" : "Yeni mədaxil (GRN)"} icon={PackageCheck}>
+      <Panel title={editingId ? "Mədaxili redaktə et" : "Yeni mədaxil"} icon={PackageCheck}>
         <form onSubmit={onSubmit} className="procurement-page-styles-form">
           <label className="procurement-page-styles-field">
-            <span>PO</span>
-            <select aria-label="PO" className="procurement-page-styles-input" value={form.po_id} onChange={(event) => setForm({ ...form, po_id: event.target.value })} required disabled={!!editingId}>
-              <option value="">PO seçin</option>
+            <span>Alış sifarişi</span>
+            <select aria-label="Alış sifarişi" className="procurement-page-styles-input" value={form.po_id} onChange={(event) => setForm({ ...form, po_id: event.target.value })} required disabled={!!editingId}>
+              <option value="">Alış sifarişini seçin</option>
               {poOptions.map((po) => (
                 <option key={po.id} value={po.id}>{po.po_number} · {po.vendors?.name || "Təchizatçı"}</option>
               ))}
             </select>
           </label>
-          <Field label="GRN nömrəsi" value={form.grn_number} onChange={(value) => setForm({ ...form, grn_number: value })} required />
+          <Field label="Mədaxil qaiməsi nömrəsi" value={form.grn_number} onChange={(value) => setForm({ ...form, grn_number: value })} required />
           <Field label="Mədaxil tarixi" type="date" value={form.receipt_date} onChange={(value) => setForm({ ...form, receipt_date: value })} />
           <Field label="Qeyd" value={form.notes} onChange={(value) => setForm({ ...form, notes: value })} wide />
 
           <div className="procurement-page-styles-lines-block">
             <div className="procurement-page-styles-lines-header">
               <strong>Qəbul sətirləri</strong>
-              <small>{draftLines.length ? "Qəbul/rədd miqdarlarını təsdiqləyin." : "PO seçdikdə sətirlər açılacaq."}</small>
+              <small>{draftLines.length ? "Qəbul/rədd miqdarlarını təsdiqləyin." : "Alış sifarişini seçdikdə sətirlər açılacaq."}</small>
             </div>
             {draftLines.map((line, index) => (
               <div key={line.po_line_id} className="procurement-page-styles-receipt-line-grid">
@@ -63,7 +63,7 @@ export function ReceiptsTab({
           </div>
 
           <div className="procurement-page-styles-form-actions">
-            <IconButton icon={Save} label={editingId ? "GRN yenilə" : "Mədaxil et"} tone="primary" disabled={saving || !draftLines.length} submit />
+            <IconButton icon={Save} label={editingId ? "Mədaxil qaiməsini yenilə" : "Mədaxil et"} tone="primary" disabled={saving || !draftLines.length} submit />
             {editingId && <IconButton icon={X} label="Ləğv et" onClick={onCancel} />}
           </div>
         </form>
@@ -80,7 +80,7 @@ export function ReceiptsTab({
               <button key="grn" type="button" className="procurement-page-styles-link-cell" onClick={() => setExpandedReceipt(isExpanded ? null : receipt.id)}>
                 <TwoLine title={receipt.grn_number} subtitle={receipt.notes || "Qeyd yoxdur"} />
               </button>,
-              receipt.purchase_orders?.po_number || "PO yoxdur",
+              receipt.purchase_orders?.po_number || "Alış sifarişi yoxdur",
               receipt.receipt_date,
               lines.length,
               <div key="actions" className="procurement-page-styles-row-actions">

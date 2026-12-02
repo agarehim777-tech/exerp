@@ -71,14 +71,14 @@ describe("usePoPaymentActions", () => {
     const { view, setError, setNotice, load } = setup();
     act(() => view.result.current.openPaymentForm({ id: "PO1" }));
     await act(() => view.result.current.savePoPayment(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("PO və ödəniş məbləği tələb olunur.");
+    expect(setError).toHaveBeenLastCalledWith("Alış sifarişi və ödəniş məbləği tələb olunur.");
     act(() => view.result.current.setPaymentForm({ ...view.result.current.paymentForm, amount: "150", reference_no: " TR-1 ", payment_method: "" }));
     await act(() => view.result.current.savePoPayment(submitEvent()));
     expect(mocks.calls).toEqual([{
       op: "insert",
       payload: expect.objectContaining({ po_id: "PO1", amount: 150, payment_method: "bank", reference_no: "TR-1", notes: null, tenant_id: "tenant-a", created_by: "user-1" }),
     }]);
-    expect(setNotice).toHaveBeenLastCalledWith("PO ödənişi qeyd edildi.");
+    expect(setNotice).toHaveBeenLastCalledWith("Alış sifarişi ödənişi qeyd edildi.");
     expect(load).toHaveBeenCalledOnce();
     expect(view.result.current.paymentForm).toEqual(emptyPoPayment);
     expect(view.result.current.paymentPoId).toBeNull();

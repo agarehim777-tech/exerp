@@ -39,7 +39,7 @@ export function buildAccountingCloseChecklist(accounting: Row, closeRun?: Row | 
     },
     {
       label: "Ay bağlanışı",
-      detail: closeRun ? `${closeRun.period} export edilib` : "Jurnal export gözləyir",
+      detail: closeRun ? `${closeRun.period} export edilib` : "Jurnal ixracı gözləyir",
       status: closeRun ? "Tamamlandı" : "Gözləyir",
     },
   ];

@@ -99,7 +99,7 @@ export function WarehouseBalancesWorkspace({
         {onQueryChange && (
           <label className="warehouse-balance-quick-search" aria-label="Məhsul axtarışı">
             <Search size={16} />
-            <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Məhsul, SKU və ya kateqoriya axtar..." />
+            <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Məhsul, məhsul kodu və ya kateqoriya axtar..." />
           </label>
         )}
         <div className="warehouse-balance-actions">
@@ -171,7 +171,7 @@ export function WarehouseBalanceFilters({ filters, warehouses, categories, open,
         <span>Məhsul / qrup</span>
         <div className="warehouse-filter-search">
           <Search size={16} />
-          <input value={filters.productQuery} placeholder="Məhsul adı, SKU və ya qrup" onChange={(event) => onChange("productQuery", event.target.value)} />
+          <input value={filters.productQuery} placeholder="Məhsul adı, məhsul kodu və ya qrup" onChange={(event) => onChange("productQuery", event.target.value)} />
         </div>
       </label>
       <label>
@@ -257,7 +257,7 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
       <table className="warehouse-balance-table">
         <thead>
           <tr>
-            <th>Kateqoriya</th><th>Məhsul</th><th>SKU</th><th>{locationHeading}</th><th>Qalıq</th><th>Minimum</th><th>Rezerv</th><th>Problemli</th><th>Satışa uyğun</th><th>Sifarişdə</th><th>Tövsiyə</th><th>Vahid</th><th>Maya</th><th>Stok dəyəri</th><th>Satış</th><th>Status</th>{view === "products" && <th>Əməliyyat</th>}
+            <th>Kateqoriya</th><th>Məhsul</th><th>Kod</th><th>{locationHeading}</th><th>Qalıq</th><th>Minimum</th><th>Rezerv</th><th>Problemli</th><th>Satışa uyğun</th><th>Sifarişdə</th><th>Tövsiyə</th><th>Vahid</th><th>Maya</th><th>Stok dəyəri</th><th>Satış</th><th>Status</th>{view === "products" && <th>Əməliyyat</th>}
           </tr>
         </thead>
         <tbody>
@@ -285,7 +285,7 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
                 {row.shortage > 0 && <small className="u-display-block u-opacity-0_75">sifariş gözləyir</small>}
               </td>
               <td>{row.orderedQty > 0 ? <TwoLine title={`${row.orderedQty} ədəd`} subtitle={row.latestPoId || `${row.openPoCount} PO`} /> : "—"}</td>
-              <td>{row.recommendedQty > 0 ? <TwoLine title={`${row.recommendedQty} ədəd`} subtitle={row.additionalQty > 0 ? `əlavə ${row.additionalQty} alınmalı` : "açıq PO qarşılayır"} /> : "—"}</td>
+              <td>{row.recommendedQty > 0 ? <TwoLine title={`${row.recommendedQty} ədəd`} subtitle={row.additionalQty > 0 ? `əlavə ${row.additionalQty} alınmalı` : "açıq alış sifarişi qarşılayır"} /> : "—"}</td>
               <td>{row.unit}</td>
               <td>{money(row.costPrice)}</td>
               <td>{money(row.stockValue)}</td>

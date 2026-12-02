@@ -10,6 +10,7 @@ import { AccountingPeriodPanel } from "../finance/components/AccountingPeriodPan
 import ConfirmActionDialog from "../../shared/components/ConfirmActionDialog.jsx";
 import { appAlert } from "../../shared/ui/dialogService.js";
 import { Badge, Button, Card, DataTable, FormGrid, Input, Notice, PageStack, Select, TableActions, Tabs, Toolbar } from "../../shared/ui/primitives.jsx";
+import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { formatNumber } from "../../services/format.js";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
 import { Check, X } from "lucide-react";
@@ -18,7 +19,8 @@ const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigi
 
 const TYPE_LABEL = { asset: "Aktiv", liability: "Öhdəlik", equity: "Kapital", revenue: "Gəlir", expense: "Xərc" };
 
-export default function AccountingPage() {
+/** @param {{ onExportJournal?: () => void }} props */
+export default function AccountingPage({ onExportJournal } = {}) {
   const { activeMembership } = useAuth();
   const { isAdmin } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
@@ -28,7 +30,7 @@ export default function AccountingPage() {
     <PageStack>
       <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["periods", "Dövr bağlanışı"]]} />
       {tab === "coa" && <ChartOfAccountsPanel isAdmin={isAdmin} />}
-      {tab === "journal" && <JournalPanel isAdmin={isAdmin} />}
+      {tab === "journal" && <JournalPanel isAdmin={isAdmin} onExportJournal={onExportJournal} />}
       {tab === "tb" && <TrialBalancePanel tenantId={tenantId} />}
       {tab === "reconciliation" && <ReconciliationPanel />}
       {tab === "periods" && <AccountingPeriodPanel tenantId={tenantId} canManage={isAdmin} />}
@@ -77,7 +79,8 @@ function ChartOfAccountsPanel({ isAdmin }) {
   );
 }
 
-function JournalPanel({ isAdmin }) {
+/** @param {{ isAdmin: boolean, onExportJournal?: () => void }} props */
+function JournalPanel({ isAdmin, onExportJournal }) {
   const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore } = useJournalEntries();
   const { accounts } = useChartOfAccounts();
   const [showForm, setShowForm] = useState(false);
@@ -109,7 +112,9 @@ function JournalPanel({ isAdmin }) {
   };
 
   return (
-    <Card title={`Jurnal yazılışları (${entries.length}${hasMore ? "+" : ""})`} actions={isAdmin && <Button onClick={() => setShowForm(!showForm)}>{showForm ? "Bağla" : "+ Yeni yazılış"}</Button>}>
+    // The page's main action is a new entry (top right, PageAction); exporting the journal is a secondary step.
+    <Card title={`Jurnal yazılışları (${entries.length}${hasMore ? "+" : ""})`} actions={onExportJournal && <Button variant="secondary" onClick={onExportJournal}>Jurnalı ixrac et</Button>}>
+      {isAdmin && <PageAction><Button onClick={() => setShowForm(!showForm)}>{showForm ? "Bağla" : "+ Yeni yazılış"}</Button></PageAction>}
       {entriesError && <div role="alert" className="ui-notice ui-notice-warning">Jurnal yazılışları yüklənmədi: {entriesError.message}</div>}
       {msg && <Notice tone={msg.startsWith("Xəta") || msg.includes("bərabər") ? "danger" : "info"}>{msg}</Notice>}
       {showForm && (

@@ -345,7 +345,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
             <div className="order-lines">
               {productRows.map((row) => (
                 <div className="order-line-grid" key={row.id}>
-                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul adı və ya SKU..." ariaLabel="Məhsul axtar və seç" />
+                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul adı və ya məhsul kodu..." ariaLabel="Məhsul axtar və seç" />
                   <Input
                     aria-label="Miqdar"
                     type="number"

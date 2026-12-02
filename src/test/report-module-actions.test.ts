@@ -49,8 +49,8 @@ describe("report module actions", () => {
     }));
     expect(getState().reportExports).toHaveLength(12);
     expect(getState().reportExports[0].id).toBe(row!.id);
-    expect(audits[0]).toMatchObject({ module: "Hesabat", action: "Export hazırlandı" });
-    expect(deps.notify).toHaveBeenLastCalledWith("Aylıq hesabat Excel export siyahısına əlavə edildi.");
+    expect(audits[0]).toMatchObject({ module: "Hesabat", action: "İxrac hazırlandı" });
+    expect(deps.notify).toHaveBeenLastCalledWith("Aylıq hesabat Excel ixrac siyahısına əlavə edildi.");
   });
 
   it("builds a fresh package from live report data when nothing is displayed", async () => {
@@ -58,7 +58,7 @@ describe("report module actions", () => {
     const { deps, getState } = setup();
     const row = await createReportModuleActions(deps).exportReport();
     expect(mocks.load).toHaveBeenCalledWith("tenant-a");
-    expect(row).toMatchObject({ title: "PDF export", format: "PDF" });
+    expect(row).toMatchObject({ title: "PDF ixracı", format: "PDF" });
     expect(getState().reportExports).toHaveLength(1);
   });
 
@@ -74,7 +74,7 @@ describe("report module actions", () => {
     mocks.save.mockRejectedValueOnce(new Error("şəbəkə"));
     const failing = setup();
     expect(await createReportModuleActions(failing.deps).exportReport("X", "PDF", snapshot)).toBeNull();
-    expect(failing.deps.notify).toHaveBeenLastCalledWith("Hesabat exportu saxlanmadı: şəbəkə", "warning");
+    expect(failing.deps.notify).toHaveBeenLastCalledWith("Hesabat ixracı saxlanmadı: şəbəkə", "warning");
   });
 
   it("exports project ROI and stamps each project", async () => {
@@ -83,19 +83,19 @@ describe("report module actions", () => {
       { id: "P1", name: "Ofis", revenue: 1000, collected: 800, totalCost: 600, profit: 400, roi: 66.7, status: "Sağlam", orderIds: ["O1"] },
     ];
     await createReportModuleActions(deps).runProjectsExportAction();
-    expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ module: "reports", record: expect.objectContaining({ title: "Layihə ROI" }) }));
+    expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ module: "reports", record: expect.objectContaining({ title: "Layihə gəlirliliyi" }) }));
     const [p1, p2] = getState().projects;
     expect(p1).toMatchObject({ exportCount: 3, lastRoi: 66.7, status: "Sağlam" });
     expect(p2).toMatchObject({ exportCount: 1 });
-    expect(getState().reportExports[0]).toMatchObject({ title: "Layihə ROI", rows: 1 });
+    expect(getState().reportExports[0]).toMatchObject({ title: "Layihə gəlirliliyi", rows: 1 });
     expect(getState().projectRoiSnapshot.projects[0]).toMatchObject({ id: "P1", orders: ["O1"] });
-    expect(audits[0]).toMatchObject({ module: "Layihə ROI", action: "ROI export" });
+    expect(audits[0]).toMatchObject({ module: "Layihə gəlirliliyi", action: "Gəlirlilik ixracı" });
   });
 
   it("warns when there is no project to export", async () => {
     const { deps } = setup();
     await createReportModuleActions(deps).runProjectsExportAction();
     expect(mocks.save).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenLastCalledWith("Export üçün layihə tapılmadı.", "warning");
+    expect(deps.notify).toHaveBeenLastCalledWith("İxrac üçün layihə tapılmadı.", "warning");
   });
 });

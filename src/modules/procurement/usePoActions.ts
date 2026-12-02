@@ -63,7 +63,7 @@ export function usePoActions({
     setError("");
     setNotice("");
     if (!poForm.vendor_id || !poForm.po_number.trim()) {
-      setError("Təchizatçı və PO nömrəsi tələb olunur.");
+      setError("Təchizatçı və alış sifarişi nömrəsi tələb olunur.");
       return;
     }
     const validLines = poDraftLines
@@ -79,7 +79,7 @@ export function usePoActions({
         unit: line.unit || "ədəd",
       }));
     if (!validLines.length) {
-      setError("PO üçün ən azı bir məhsul sətri tələb olunur.");
+      setError("Alış sifarişi üçün ən azı bir məhsul sətri tələb olunur.");
       return;
     }
 
@@ -112,9 +112,9 @@ export function usePoActions({
       return;
     }
     if (editingPoId) {
-      setNotice((saved as { lines_replaced?: boolean } | null)?.lines_replaced === false ? "PO başlığı yeniləndi. Mədaxil/faktura olan PO sətirləri qorundu." : "PO yeniləndi.");
+      setNotice((saved as { lines_replaced?: boolean } | null)?.lines_replaced === false ? "Alış sifarişi başlığı yeniləndi. Mədaxil/faktura olan alış sifarişi sətirləri qorundu." : "Alış sifarişi yeniləndi.");
     } else {
-      setNotice("PO yaradıldı və qaralama statusunda saxlanıldı.");
+      setNotice("Alış sifarişi yaradıldı və qaralama statusunda saxlanıldı.");
     }
 
     resetPoForm();
@@ -162,7 +162,7 @@ export function usePoActions({
     const { error: statusError } = await supabase.from("purchase_orders").update({ status }).eq("id", poId);
     if (statusError) setError(getError(statusError));
     else {
-      setNotice(`PO statusu dəyişdi: ${PO_STATUS[status]?.label || status}.`);
+      setNotice(`Alış sifarişi statusu dəyişdi: ${PO_STATUS[status]?.label || status}.`);
       await load();
     }
     setSaving(false);
@@ -188,10 +188,10 @@ export function usePoActions({
     const hasReceipts = goodsReceipts.some((receipt) => receipt.po_id === po.id);
     const hasInvoices = invoices.some((invoice) => invoice.po_id === po.id);
     if (hasReceipts || hasInvoices) {
-      setError("Bu PO üzrə mədaxil və ya faktura var. Silmək əvəzinə ləğv edin/bağlayın.");
+      setError("Bu alış sifarişi üzrə mədaxil və ya faktura var. Silmək əvəzinə ləğv edin/bağlayın.");
       return;
     }
-    if (!(await appConfirm(`${po.po_number} PO-sunu silmək istəyirsiniz?`, { danger: true }))) return;
+    if (!(await appConfirm(`${po.po_number} alış sifarişini silmək istəyirsiniz?`, { danger: true }))) return;
     setSaving(true);
     const { error: poError } = await supabase.from("purchase_orders").delete().eq("id", po.id);
     if (poError) setError(getError(poError));

@@ -105,7 +105,7 @@ export default function StockAgingPanel({ tenantId }) {
           <thead>
             <tr>
               <th className="ui-tok-th">Məhsul</th>
-              <th className="ui-tok-th">SKU</th>
+              <th className="ui-tok-th">Kod</th>
               <th className="ui-tok-th">Yaş</th>
               <th className="ui-tok-th">Qalıq</th>
               <th className="ui-tok-th">Vahid maya</th>

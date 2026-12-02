@@ -90,7 +90,7 @@ describe("useReceiptActions", () => {
   it("validates quantities and volume before saving", async () => {
     const { view, setError } = setup();
     await act(() => view.result.current.saveReceipt(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("PO və GRN nömrəsi tələb olunur.");
+    expect(setError).toHaveBeenLastCalledWith("Alış sifarişi və mədaxil qaiməsi nömrəsi tələb olunur.");
     act(() => view.result.current.choosePoForReceipt("PO1"));
     await act(() => view.result.current.saveReceipt(submitEvent()));
     expect(setError).toHaveBeenLastCalledWith("SKU-1 · Stul: miqdarları yoxlayın və mədaxil edilən məhsul üçün vahid həcmi daxil edin.");
@@ -115,7 +115,7 @@ describe("useReceiptActions", () => {
       _lines: [{ po_line_id: "L1", qty_received: 5, qty_rejected: 1, unit_volume_m3: 0.2 }],
     } });
     expect(recomputePoStatus).not.toHaveBeenCalled();
-    expect(setNotice).toHaveBeenLastCalledWith("Mədaxil qeyd edildi və PO statusu hesablandı.");
+    expect(setNotice).toHaveBeenLastCalledWith("Mədaxil qeyd edildi və alış sifarişi statusu hesablandı.");
     expect(load).toHaveBeenCalledOnce();
     expect(view.result.current.receiptDraftLines).toEqual([]);
     expect(view.result.current.editingReceiptId).toBeNull();
@@ -131,7 +131,7 @@ describe("useReceiptActions", () => {
     await act(() => view.result.current.saveReceipt(submitEvent()));
     expect(mocks.calls).toEqual([expect.objectContaining({ table: "rpc", op: "save_goods_receipt",
       payload: expect.objectContaining({ _grn_id: "G1", _header: expect.objectContaining({ grn_number: "GRN-7" }) }) })]);
-    expect(setNotice).toHaveBeenLastCalledWith("GRN yeniləndi və PO statusu hesablandı.");
+    expect(setNotice).toHaveBeenLastCalledWith("Mədaxil qaiməsi yeniləndi və alış sifarişi statusu hesablandı.");
   });
 
   it("keeps the form when the server refuses the receipt", async () => {
@@ -155,7 +155,7 @@ describe("useReceiptActions", () => {
     await act(() => view.result.current.deleteReceipt({ id: "G1", po_id: "PO1", grn_number: "GRN-7" }));
     expect(mocks.calls).toEqual([{ table: "goods_receipts", op: "delete", payload: undefined, id: "G1" }]);
     expect(recomputePoStatus).toHaveBeenCalledWith("PO1", []);
-    expect(setNotice).toHaveBeenLastCalledWith("GRN silindi və PO statusu yeniləndi.");
+    expect(setNotice).toHaveBeenLastCalledWith("Mədaxil qaiməsi silindi və alış sifarişi statusu yeniləndi.");
     mocks.error = { message: "icazə yoxdur" };
     mocks.confirm.mockResolvedValueOnce(true);
     await act(() => view.result.current.deleteReceipt({ id: "G2", po_id: "PO1", grn_number: "GRN-8" }));

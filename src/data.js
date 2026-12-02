@@ -8,7 +8,7 @@ export const stages = [
 ];
 
 export const navItems = [
-  { id: "dashboard", label: "Panel" },
+  { id: "dashboard", label: "İdarəetmə paneli" },
   { id: "assistant", label: "AI Köməkçi" },
   { id: "insights", label: "AI Tövsiyələr" },
 
@@ -32,17 +32,17 @@ export const navItems = [
   // Maliyyə
   { id: "cashbook", label: "Kassa & Xərclər", group: "finance" },
   { id: "ar-invoices", label: "Satış fakturaları", group: "finance" },
-  { id: "accounting", label: "Mühasibat jurnalı", group: "finance" },
+  { id: "accounting", label: "Mühasibat", group: "finance" },
   { id: "receivables", label: "Borclar", group: "finance" },
   { id: "credits", label: "Kreditlər", group: "finance" },
 
 
   // Əməliyyat
   { id: "contracts", label: "Müqavilələr", group: "ops" },
-  { id: "hr", label: "HR", group: "ops" },
+  { id: "hr", label: "İnsan resursları", group: "ops" },
 
   // Analitika
-  { id: "projects", label: "Layihə ROI", group: "analytics" },
+  { id: "projects", label: "Layihə gəlirliliyi", group: "analytics" },
   { id: "reports", label: "Hesabatlar", group: "analytics" },
   { id: "financial-statements", label: "Maliyyə hesabatları", group: "analytics" },
   { id: "kpi", label: "KPI", group: "analytics" },
@@ -51,16 +51,16 @@ export const navItems = [
   // Sistem
   { id: "platform", label: "Şirkətlər", group: "system" },
   { id: "settings", label: "Tənzimləmələr", group: "system" },
-  { id: "roles", label: "İstifadəçilər", group: "system" },
+  { id: "roles", label: "İstifadəçilər və rollar", group: "system" },
   { id: "access-check", label: "İcazə yoxlaması", group: "system" },
   { id: "audit", label: "Audit izi", group: "system" },
   { id: "data-reconciliation", label: "Data barışdırması", group: "system" },
 
-  { id: "api", label: "API & inteqrasiya", group: "system" },
+  { id: "api", label: "API və inteqrasiya", group: "system" },
   { id: "messages", label: "Mesajlar", group: "system" },
   { id: "notifications", label: "Bildirişlər", group: "system" },
   { id: "onboarding", label: "Quraşdırma", group: "system" },
-  { id: "help", label: "Kömək", group: "system" },
+  { id: "help", label: "Kömək mərkəzi", group: "system" },
   { id: "support", label: "Dəstək", group: "system" },
 ];
 
@@ -162,7 +162,7 @@ export const initialState = {
     },
     {
       id: "RULE-PO-APPROVAL",
-      name: "PO təsdiq xatırlatması",
+      name: "Alış sifarişi təsdiq xatırlatması",
       channel: "Email",
       providerId: "PROV-EMAIL",
       trigger: "Satınalma sifarişi təsdiq gözləyir",
@@ -291,7 +291,7 @@ export const initialState = {
     },
     {
       id: "WH-PO-APPROVED",
-      name: "PO təsdiq edildi",
+      name: "Alış sifarişi təsdiq edildi",
       event: "po.approved",
       method: "POST",
       target: "https://vendor-gateway.erp.local/webhooks/po-approved",
@@ -359,7 +359,7 @@ export const initialState = {
       maskedValue: "vnd_••••••••77BC",
       status: "Aktiv",
       owner: "Satınalma",
-      scope: "Vendor PO endpoint-ləri",
+      scope: "Vendor alış sifarişi endpoint-ləri",
       rotationDays: 60,
       lastRotatedAt: "2026-07-01",
       version: 1,

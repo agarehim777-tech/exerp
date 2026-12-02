@@ -47,7 +47,7 @@ function deleteVendor(vendorKey) {
     if (!targetVendor) return;
     const openPoCount = (state.purchaseOrders || []).filter((po) => po.vendor === targetVendor.name && isPurchaseOrderOpen(po)).length;
     if (openPoCount > 0) {
-      notify("Bu təchizatçı üzrə açıq PO var. Əvvəl PO-nu təsdiqləyin və ya təchizatçını Passiv edin.", "warning");
+      notify("Bu təchizatçı üzrə açıq alış sifarişi var. Əvvəl alış sifarişini təsdiqləyin və ya təchizatçını Passiv edin.", "warning");
       return;
     }
 

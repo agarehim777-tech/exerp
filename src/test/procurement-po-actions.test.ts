@@ -72,10 +72,10 @@ describe("usePoActions", () => {
   it("validates vendor, number and lines before saving", async () => {
     const { view, setError } = setup();
     await act(() => view.result.current.savePo(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("Təchizatçı və PO nömrəsi tələb olunur.");
+    expect(setError).toHaveBeenLastCalledWith("Təchizatçı və alış sifarişi nömrəsi tələb olunur.");
     act(() => view.result.current.setPoForm({ ...emptyPo, vendor_id: "V1", po_number: "PO-T" }));
     await act(() => view.result.current.savePo(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("PO üçün ən azı bir məhsul sətri tələb olunur.");
+    expect(setError).toHaveBeenLastCalledWith("Alış sifarişi üçün ən azı bir məhsul sətri tələb olunur.");
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
@@ -94,7 +94,7 @@ describe("usePoActions", () => {
     expect(name).toBe("save_purchase_order");
     expect(args).toMatchObject({ _tenant_id: "tenant-a", _po_id: null, _header: { vendor_id: "V1", po_number: "PO-9", notes: "təcili", created_by: "user-1" } });
     expect(args._lines).toEqual([{ line_no: 1, product_sku: "K-1", description: "Kabel", qty_ordered: 3, unit_price: 5, tax_rate: 0, product_id: null, unit: "ədəd" }]);
-    expect(setNotice).toHaveBeenLastCalledWith("PO yaradıldı və qaralama statusunda saxlanıldı.");
+    expect(setNotice).toHaveBeenLastCalledWith("Alış sifarişi yaradıldı və qaralama statusunda saxlanıldı.");
     expect(load).toHaveBeenCalledOnce();
     expect(view.result.current.poDraftLines).toEqual([{ ...emptyPoLine }]);
   });
@@ -109,7 +109,7 @@ describe("usePoActions", () => {
     expect(setTab).toHaveBeenCalledWith("po");
     await act(() => view.result.current.savePo(submitEvent()));
     expect(mocks.rpc.mock.calls[0][1]._po_id).toBe("PO1");
-    expect(setNotice).toHaveBeenLastCalledWith("PO başlığı yeniləndi. Mədaxil/faktura olan PO sətirləri qorundu.");
+    expect(setNotice).toHaveBeenLastCalledWith("Alış sifarişi başlığı yeniləndi. Mədaxil/faktura olan alış sifarişi sətirləri qorundu.");
   });
 
   it("recomputes PO status from accepted receipt quantities", async () => {
@@ -125,9 +125,9 @@ describe("usePoActions", () => {
     const { view, setNotice, setError } = setup({ goodsReceipts: [{ id: "G1", po_id: "PO1" }] });
     await act(() => view.result.current.updatePoStatus("PO1", "approved"));
     expect(mocks.updates[0]).toEqual({ table: "purchase_orders", payload: { status: "approved" }, id: "PO1" });
-    expect(setNotice.mock.calls.at(-1)?.[0]).toMatch(/^PO statusu dəyişdi: /);
+    expect(setNotice.mock.calls.at(-1)?.[0]).toMatch(/^Alış sifarişi statusu dəyişdi: /);
     await act(() => view.result.current.deletePo({ id: "PO1", po_number: "PO-1" }));
-    expect(setError).toHaveBeenLastCalledWith("Bu PO üzrə mədaxil və ya faktura var. Silmək əvəzinə ləğv edin/bağlayın.");
+    expect(setError).toHaveBeenLastCalledWith("Bu alış sifarişi üzrə mədaxil və ya faktura var. Silmək əvəzinə ləğv edin/bağlayın.");
     expect(mocks.deletes).toEqual([]);
   });
 

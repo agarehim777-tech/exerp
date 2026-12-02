@@ -365,7 +365,7 @@ function buildNotificationAutomationRows({
     },
     "RULE-PO-APPROVAL": {
       count: pendingPo.length,
-      event: pendingPo[0]?.id || "PO növbəsi boşdur",
+      event: pendingPo[0]?.id || "Alış sifarişi növbəsi boşdur",
     },
     "RULE-PAYROLL": {
       count: pendingPayroll.length,
