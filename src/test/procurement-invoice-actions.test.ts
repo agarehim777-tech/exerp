@@ -81,10 +81,10 @@ describe("useInvoiceActions", () => {
   it("validates the form before saving", async () => {
     const { view, setError } = setup();
     await act(() => view.result.current.saveInvoice(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("PO və faktura nömrəsi tələb olunur.");
+    expect(setError).toHaveBeenLastCalledWith("Alış sifarişi və faktura nömrəsi tələb olunur.");
     act(() => view.result.current.setInvoiceForm({ ...view.result.current.invoiceForm, po_id: "NOPE" }));
     await act(() => view.result.current.saveInvoice(submitEvent()));
-    expect(setError).toHaveBeenLastCalledWith("PO tapılmadı.");
+    expect(setError).toHaveBeenLastCalledWith("Alış sifarişi tapılmadı.");
     act(() => view.result.current.choosePoForInvoice("PO1"));
     act(() => view.result.current.setInvoiceDraftLines(view.result.current.invoiceDraftLines.map((line) => ({ ...line, qty_invoiced: "0" }))));
     await act(() => view.result.current.saveInvoice(submitEvent()));

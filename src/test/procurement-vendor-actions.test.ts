@@ -101,7 +101,7 @@ describe("useVendorActions", () => {
     const { view, setNotice, load } = setup([{ id: "PO1", vendor_id: "V1" }]);
     await act(() => view.result.current.deleteVendor({ id: "V1", name: "Alfa" }));
     expect(mocks.calls).toEqual([{ table: "vendors", op: "update", payload: { is_active: false }, eq: ["id", "V1"] }]);
-    expect(setNotice).toHaveBeenLastCalledWith("Bu təchizatçı üzrə PO tarixi var. Silmək əvəzinə passiv statusa keçirildi.");
+    expect(setNotice).toHaveBeenLastCalledWith("Bu təchizatçı üzrə alış sifarişi tarixi var. Silmək əvəzinə passiv statusa keçirildi.");
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(load).toHaveBeenCalledOnce();
   });

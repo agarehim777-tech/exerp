@@ -149,7 +149,7 @@ export function ProductFormModal({ product, onClose, onSubmit, onDelete }) {
         <div className="modal-head">
           <div>
             <h2>{product ? "Məhsulu redaktə et" : "Yeni məhsul"}</h2>
-            <p>SKU, qiymət, minimum stok və serial izləmə qaydasını təyin edin.</p>
+            <p>Məhsul kodu, qiymət, minimum stok və serial izləmə qaydasını təyin edin.</p>
           </div>
           <Button variant="ghost" className="icon-btn" onClick={onClose} aria-label="Pəncərəni bağla">
             <X size={18} />
@@ -178,7 +178,7 @@ export function ProductFormModal({ product, onClose, onSubmit, onDelete }) {
             <Input value={values.name} required onChange={(event) => updateValue("name", event.target.value)} />
           </label>
           <label>
-            <span>SKU</span>
+            <span>Məhsul kodu</span>
             <Input value={values.sku} required onChange={(event) => updateValue("sku", event.target.value)} />
           </label>
           <label>

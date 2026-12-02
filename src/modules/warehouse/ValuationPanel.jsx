@@ -96,7 +96,7 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
       <Table className="ui-tok-table">
         <thead>
           <tr>
-            <th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">SKU</th><th className="ui-tok-th">Qalıq</th>
+            <th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Qalıq</th>
             <th className="ui-tok-th">Vahid maya</th><th className="ui-tok-th">Qalıq dəyəri</th><th className="ui-tok-th">COGS</th><th className="ui-tok-th">Status</th>
           </tr>
         </thead>

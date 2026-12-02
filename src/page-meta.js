@@ -36,8 +36,8 @@ export const pageMeta = {
   },
   accounting: {
     title: "Mühasibat",
-    subtitle: "Hesablar planı, jurnal yazılışları, balans, P&L və cash flow görünüşü.",
-    action: "Jurnal export",
+    subtitle: "Hesablar planı, jurnal yazılışları, balans, mənfəət-zərər və pul axını görünüşü.",
+    action: "Jurnal ixracı",
   },
   tax: {
     title: "Vergi Təqvimi",
@@ -56,13 +56,13 @@ export const pageMeta = {
   },
   vendors: {
     title: "Təchizatçılar və kvota",
-    subtitle: "Vendor müqavilələri, SKU portfeli və satış kvota izləməsi.",
+    subtitle: "Vendor müqavilələri, məhsul portfeli və satış kvota izləməsi.",
     action: "Yeni vendor",
   },
   projects: {
-    title: "Layihə ROI",
+    title: "Layihə gəlirliliyi",
     subtitle: "Kampaniya, layihə və təşəbbüslər üzrə gəlir, xərc və rentabellik.",
-    action: "ROI export",
+    action: "Gəlirlilik ixracı",
   },
   production: {
     title: "İstehsalat & Maya Dəyəri",
@@ -91,7 +91,7 @@ export const pageMeta = {
   reports: {
     title: "Hesabatlar & Analitika",
     subtitle: "Bütün modullar üzrə hesabat, cədvəl və ixrac.",
-    action: "PDF export",
+    action: "PDF ixracı",
   },
   support: {
     title: "Support & Task",

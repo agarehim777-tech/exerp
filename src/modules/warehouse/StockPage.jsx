@@ -164,7 +164,7 @@ function BalancesPanel({ stock }) {
         </Select>
         <Input
           type="search"
-          placeholder="Məhsul adı və ya SKU axtar…"
+          placeholder="Məhsul adı və ya məhsul kodu axtar…"
           value={filters.query}
           onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
  className="ui-tok-input"
@@ -181,7 +181,7 @@ function BalancesPanel({ stock }) {
       <Table className="ui-tok-table">
         <thead>
           <tr>
-            <th className="ui-tok-th">Anbar</th><th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">SKU</th>
+            <th className="ui-tok-th">Anbar</th><th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">Kod</th>
             <th className="ui-tok-th">Fiziki qalıq</th><th className="ui-tok-th">Rezerv</th><th className="ui-tok-th">Problemli</th><th className="ui-tok-th">Satışa uyğun</th><th className="ui-tok-th">Kritik həd</th><th className="ui-tok-th">Status</th>
           </tr>
         </thead>

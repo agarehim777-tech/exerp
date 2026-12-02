@@ -86,7 +86,7 @@ export function useVendorActions({ tenantId, purchaseOrders, load, setError, set
         return;
       }
       setError("");
-      setNotice("Bu təchizatçı üzrə PO tarixi var. Silmək əvəzinə passiv statusa keçirildi.");
+      setNotice("Bu təchizatçı üzrə alış sifarişi tarixi var. Silmək əvəzinə passiv statusa keçirildi.");
       await load();
       return;
     }

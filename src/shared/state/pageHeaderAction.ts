@@ -34,7 +34,7 @@ export function createPageHeaderAction({ active, exportReport, requirePermission
     if (permission && !requirePermission(permission, pageMeta[active]?.action || "əməliyyat")) return;
 
     if (active === "reports") {
-      exportReport("PDF export");
+      exportReport("PDF ixracı");
       return;
     }
     if (active === "notifications") {

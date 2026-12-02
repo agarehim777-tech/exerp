@@ -27,7 +27,7 @@ export function VendorFormModal({ vendor, onClose, onSubmit, onDelete }) {
       <form onSubmit={(event) => { event.preventDefault(); onSubmit(values); }} className="modal-form">
         <label><span>Təchizatçı adı</span><input value={values.name} required autoFocus onChange={(event) => updateValue("name", event.target.value)} /></label>
         <label><span>Ölkə</span><input value={values.country} required onChange={(event) => updateValue("country", event.target.value)} /></label>
-        <label><span>SKU sayı</span><input type="number" min="0" value={values.sku} required onChange={(event) => updateValue("sku", event.target.value)} /></label>
+        <label><span>Məhsul sayı</span><input type="number" min="0" value={values.sku} required onChange={(event) => updateValue("sku", event.target.value)} /></label>
         <label><span>Kvota</span><input type="number" min="0" value={values.quota} required onChange={(event) => updateValue("quota", event.target.value)} /></label>
         <label><span>Satılıb</span><input type="number" min="0" value={values.sold} onChange={(event) => updateValue("sold", event.target.value)} /></label>
         <label><span>Status</span><select value={values.status} onChange={(event) => updateValue("status", event.target.value)}><option>Aktiv</option><option>Nəzarət</option><option>Risk</option><option>Passiv</option></select></label>
@@ -83,7 +83,7 @@ export function FactoryPurchaseOrderModal({ vendors = [], warehouses = [], produ
         <label><span>Gözlənən tarix</span><input type="date" value={values.expectedAt} onChange={(event) => updateValue("expectedAt", event.target.value)} /></label>
         <label className="full"><span>Qeyd</span><input value={values.note} placeholder="Zavod partiyası, faktura və ya çatdırılma qeydi" onChange={(event) => updateValue("note", event.target.value)} /></label>
         <div className="factory-order-total full"><span>Toplam alış məbləği</span><strong>{money(amount)}</strong></div>
-        <div className="modal-actions"><button type="button" className="secondary-btn" onClick={onClose}>Ləğv et</button><button type="submit" className="primary-btn"><Plus size={16} /> PO yarat</button></div>
+        <div className="modal-actions"><button type="button" className="secondary-btn" onClick={onClose}>Ləğv et</button><button type="submit" className="primary-btn"><Plus size={16} /> Alış sifarişi yarat</button></div>
       </form>
     </div></div>
   );

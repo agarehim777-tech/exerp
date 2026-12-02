@@ -26,10 +26,10 @@ it('exposes freshly created products from the shared catalog without a realtime 
   const view = render(<StockPage inventory={inventory} products={[]} />);
   fireEvent.click(view.getByRole('button', { name: 'Hərəkətlər', exact: true }));
   view.rerender(<StockPage inventory={inventory} products={[{ id: 'product', name: 'New Device', sku: 'NEW-SKU' }]} />);
-  fireEvent.change(view.getByPlaceholderText('Məhsul adı və ya SKU yazın'), { target: { value: 'NEW-SKU' } });
+  fireEvent.change(view.getByPlaceholderText('Məhsul adı və ya məhsul kodu yazın'), { target: { value: 'NEW-SKU' } });
   const option = view.getByRole('button', { name: 'New Device NEW-SKU' });
   fireEvent.click(option);
-  expect(view.getByPlaceholderText('Məhsul adı və ya SKU yazın')).toHaveValue('New Device');
+  expect(view.getByPlaceholderText('Məhsul adı və ya məhsul kodu yazın')).toHaveValue('New Device');
 });
 
 it('bounds canonical warehouse and balance rendering while retaining complete totals and selectors', () => {

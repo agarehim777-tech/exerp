@@ -63,7 +63,7 @@ export const customerSearchOptions = (customers: Row[]): SearchOption[] => custo
 export const productSearchOptions = (items: Row[]): SearchOption[] => items.map((item) => ({
   value: item.product,
   label: item.product,
-  subtitle: `${Number(item.total || 0) - Number(item.reserved || 0)} satış üçün${item.sku ? ` · SKU: ${item.sku}` : ""}`,
+  subtitle: `${Number(item.total || 0) - Number(item.reserved || 0)} satış üçün${item.sku ? ` · Məhsul kodu: ${item.sku}` : ""}`,
   searchText: [item.sku, item.category].filter(Boolean).join(" "),
 }));
 

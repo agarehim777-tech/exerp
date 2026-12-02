@@ -7,9 +7,9 @@ export function DashboardTab({ purchaseOrders, poMetrics, onCreatePo, onReceive 
 
   return (
     <section className="procurement-dashboard-grid procurement-page-styles-dashboard-grid">
-      <Panel title="Təhvil/mədaxil gözləyən PO-lar" icon={Truck}>
+      <Panel title="Təhvil/mədaxil gözləyən alış sifarişləri" icon={Truck}>
         {actionPo.length === 0 ? (
-          <Empty title="Mədaxil gözləyən PO yoxdur." />
+          <Empty title="Mədaxil gözləyən alış sifarişi yoxdur." />
         ) : (
           actionPo.map((po) => (
             <div key={po.id} className="procurement-page-styles-compact-row">
@@ -27,7 +27,7 @@ export function DashboardTab({ purchaseOrders, poMetrics, onCreatePo, onReceive 
 
       <Panel title="Risk və istisnalar" icon={AlertTriangle}>
         {latePo.length === 0 ? (
-          <Empty title="Gecikən PO yoxdur." />
+          <Empty title="Gecikən alış sifarişi yoxdur." />
         ) : (
           <>
             {latePo.map((po) => (

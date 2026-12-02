@@ -71,7 +71,8 @@
 .main .page-header p {
   max-width: 720px;
   margin-top: 5px;
-  color: #647b73;
+  /* 5.0:1 or better on the page background (was 4.05:1, below the 4.5:1 minimum for small text). */
+  color: #566d65;
   font-size: var(--font-size-md);
 }
 

@@ -6,14 +6,14 @@ import { createPrefixedId } from "../utils/id.js";
 // Purchase order commands: create and approve. Moved unchanged from App.jsx.
 export function createPurchaseOrderActions({ auditCurrentState, notify, requirePermission, setState, state }) {
   function createPurchaseOrder(row) {
-    if (!requirePermission("vendors.po", "PO yaratmaq")) return false;
+    if (!requirePermission("vendors.po", "Alış sifarişi yaratmaq")) return false;
 
     const qty = Math.max(1, Math.round(Number(row.orderGap || row.recommendedQty || row.qty || 0)));
     const warehouse = state.warehouses.find((item) => item.id === row.warehouseId) || state.warehouses[0];
     const catalogProduct = (state.products || []).find((item) => normalize(item.name) === normalize(row.product));
 
     if (!warehouse || !row.product) {
-      notify("PO yaratmaq üçün məhsul və anbar məlumatı lazımdır.", "warning");
+      notify("Alış sifarişi yaratmaq üçün məhsul və anbar məlumatı lazımdır.", "warning");
       return false;
     }
 
@@ -55,7 +55,7 @@ export function createPurchaseOrderActions({ auditCurrentState, notify, requireP
         },
         {
           module: "Vendor",
-          action: "PO yaradıldı",
+          action: "Alış sifarişi yaradıldı",
           detail: `${po.product}: ${po.qty} ədəd · ${po.vendor}`,
         },
       ),
@@ -65,12 +65,12 @@ export function createPurchaseOrderActions({ auditCurrentState, notify, requireP
   }
 
   function approvePurchaseOrder(poId) {
-    if (!requirePermission("vendors.po", "PO təsdiqləmək və anbara mədaxil etmək")) return;
+    if (!requirePermission("vendors.po", "Alış sifarişini təsdiqləmək və anbara mədaxil etmək")) return;
 
     const targetPo = (state.purchaseOrders || []).find((item) => item.id === poId);
 
     if (!targetPo || targetPo.status === "Təsdiq edildi") {
-      notify("PO təsdiqlənmədi.", "warning");
+      notify("Alış sifarişi təsdiqlənmədi.", "warning");
       return;
     }
 
@@ -91,12 +91,12 @@ export function createPurchaseOrderActions({ auditCurrentState, notify, requireP
       };
       const procurementExpense = {
         id: `EXP-${po.id}`,
-        description: `PO alış - ${po.product}`,
+        description: `Alış - ${po.product}`,
         category: "Satınalma",
         date: baseFinanceDate,
         amount: Number(po.amount || 0),
         status: "Təsdiq gözləyir",
-        source: "Vendor PO",
+        source: "Vendor alış sifarişi",
         poId: po.id,
       };
       const nextExpenses = current.expenses.some((expense) => expense.id === procurementExpense.id)
@@ -125,7 +125,7 @@ export function createPurchaseOrderActions({ auditCurrentState, notify, requireP
         },
         {
           module: "Vendor/Anbar/Maliyyə",
-          action: "PO təsdiqləndi və mədaxil edildi",
+          action: "Alış sifarişi təsdiqləndi və mədaxil edildi",
           detail: `${po.product}: ${po.qty} ədəd ${warehouseName} anbarına daxil oldu`,
         },
       );

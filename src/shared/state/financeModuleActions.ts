@@ -75,12 +75,12 @@ export function createFinanceModuleActions({ accountingData, auditCurrentState, 
         },
         {
           module: "Mühasibat",
-          action: "Jurnal export",
-          detail: `${journalCount} jurnal sətri export üçün hazırlandı`,
+          action: "Jurnal ixracı",
+          detail: `${journalCount} jurnal sətri ixrac üçün hazırlandı`,
         },
       ),
     );
-    notify("Jurnal export hazırlandı və mühasibat bağlanışına yazıldı.");
+    notify("Jurnal ixracı hazırlandı və mühasibat bağlanışına yazıldı.");
   }
 
   function runTaxAction() {

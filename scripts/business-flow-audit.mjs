@@ -258,7 +258,7 @@ async function createWarehouseWithStock(page) {
   await page.getByRole('button', { name: 'Əməliyyatlar', exact: true }).click();
   await page.locator('.warehouse-action-menu-popover').getByRole('button', { name: 'Məhsul yarat', exact: true }).click();
   const productForm = page.getByRole('dialog');
-  await productForm.getByLabel('SKU', { exact: true }).fill(sku);
+  await productForm.getByLabel('Məhsul kodu', { exact: true }).fill(sku);
   await productForm.getByLabel('Məhsul adı', { exact: true }).fill(productName);
   await productForm.getByLabel('Satış qiyməti', { exact: true }).fill('1200');
   await productForm.getByRole('button', { name: 'Məhsul yarat', exact: true }).click();
@@ -269,7 +269,7 @@ async function createWarehouseWithStock(page) {
   await page.getByRole('button', { name: 'Hərəkətlər', exact: true }).click();
   const intakeForm = page.locator('form').filter({ has: page.getByPlaceholder('Say', { exact: true }) });
   await selectAuditOption(intakeForm.locator('select').filter({ has: page.locator('option', { hasText: 'Anbar seç' }) }), warehouse.id);
-  await intakeForm.getByPlaceholder('Məhsul adı və ya SKU yazın', { exact: true }).fill(sku);
+  await intakeForm.getByPlaceholder('Məhsul adı və ya məhsul kodu yazın', { exact: true }).fill(sku);
   await intakeForm.getByRole('button', { name: `${productName} ${sku}`, exact: true }).click();
   await intakeForm.getByPlaceholder('Say', { exact: true }).fill('5');
   await intakeForm.getByPlaceholder('Maya dəyəri', { exact: true }).fill('1200');
@@ -737,25 +737,25 @@ async function auditPurchaseOrder(browser, { viaReceivables = false } = {}) {
     await vendorForm.getByRole('button', { name: 'Əlavə et', exact: true }).click();
     const [vendor] = await waitForCanonical(() => read('vendors', '&name=eq.' + encodeURIComponent(marker)), rows => rows.length === 1, 'Purchase vendor was not persisted');
 
-    await page.getByRole('button', { name: 'PO', exact: true }).click();
-    await page.getByRole('button', { name: 'Yeni PO yarat', exact: true }).click();
+    await page.getByRole('button', { name: 'Alış sifarişləri', exact: true }).click();
+    await page.getByRole('button', { name: 'Yeni alış sifarişi yarat', exact: true }).click();
     const poNumber = 'PO-QA-' + suffix;
-    const poForm = page.locator('form').filter({ has: page.getByLabel('PO nömrəsi', { exact: true }) });
+    const poForm = page.locator('form').filter({ has: page.getByLabel('Alış sifarişi nömrəsi', { exact: true }) });
     await poForm.getByLabel(/^Təchizatçı/).selectOption(vendor.id);
-    await poForm.getByLabel('PO nömrəsi', { exact: true }).fill(poNumber);
-    await poForm.getByLabel('SKU / məhsul kodu', { exact: true }).fill(fixture.sku);
+    await poForm.getByLabel('Alış sifarişi nömrəsi', { exact: true }).fill(poNumber);
+    await poForm.getByLabel('Məhsul kodu', { exact: true }).fill(fixture.sku);
     await poForm.getByLabel('Miqdar', { exact: true }).fill('2');
     await poForm.getByLabel('Fakturada vahid qiymət', { exact: true }).fill('50');
-    await poForm.getByRole('button', { name: 'PO yarat', exact: true }).click();
+    await poForm.getByRole('button', { name: 'Alış sifarişi yarat', exact: true }).click();
     const [po] = await waitForCanonical(() => read('purchase_orders', '&po_number=eq.' + poNumber), rows => rows.length === 1, 'Purchase PO was not persisted');
     await page.locator('main.main tr').filter({ hasText: poNumber }).getByRole('button', { name: 'Təsdiq', exact: true }).click();
     await waitForCanonical(() => read('purchase_orders', '&id=eq.' + po.id), rows => rows[0]?.status === 'approved', 'Purchase PO was not approved');
 
     await page.locator('main.main nav').getByRole('button', { name: 'Mədaxil', exact: true }).click();
-    const receiptForm = page.locator('form').filter({ has: page.getByLabel('GRN nömrəsi', { exact: true }) });
+    const receiptForm = page.locator('form').filter({ has: page.getByLabel('Mədaxil qaiməsi nömrəsi', { exact: true }) });
     const grnNumber = 'GRN-QA-' + suffix;
-    await receiptForm.getByLabel('PO', { exact: true }).selectOption(po.id);
-    await receiptForm.getByLabel('GRN nömrəsi', { exact: true }).fill(grnNumber);
+    await receiptForm.getByLabel('Alış sifarişi', { exact: true }).selectOption(po.id);
+    await receiptForm.getByLabel('Mədaxil qaiməsi nömrəsi', { exact: true }).fill(grnNumber);
     await receiptForm.getByPlaceholder('Qəbul edildi', { exact: true }).fill('2');
     await receiptForm.getByPlaceholder('Vahid həcm, m³', { exact: true }).fill('1');
     await receiptForm.getByRole('button', { name: 'Mədaxil et', exact: true }).click();
@@ -780,7 +780,7 @@ async function auditPurchaseOrder(browser, { viaReceivables = false } = {}) {
     await page.getByRole('button', { name: 'Fakturalar', exact: true }).click();
     const invoiceNumber = 'INV-QA-' + suffix;
     const invoiceForm = page.locator('form').filter({ has: page.getByLabel('Faktura nömrəsi', { exact: true }) });
-    await invoiceForm.getByLabel('PO', { exact: true }).selectOption(po.id);
+    await invoiceForm.getByLabel('Alış sifarişi', { exact: true }).selectOption(po.id);
     await invoiceForm.getByLabel('Faktura nömrəsi', { exact: true }).fill(invoiceNumber);
     await invoiceForm.getByRole('button', { name: 'Faktura yarat', exact: true }).click();
     const [invoice] = await waitForCanonical(() => read('vendor_invoices', '&invoice_number=eq.' + invoiceNumber), rows => rows.length === 1 && rows[0].status === 'matched', 'Invoice did not pass three-way matching');
@@ -857,16 +857,16 @@ async function auditVendorLifecycle(browser) {
     assert(state.vendors.find(v => v.id === vendor.id)?.email === `qa-${suffix}@example.invalid`, 'Vendor contact edit did not persist');
     assert(!state.vendors.some(v => v.name === vendorName), 'Vendor edit retained its old name');
 
-    await page.getByRole('button', { name: 'PO', exact: true }).click();
-    await page.getByRole('button', { name: 'Yeni PO yarat', exact: true }).click();
+    await page.getByRole('button', { name: 'Alış sifarişləri', exact: true }).click();
+    await page.getByRole('button', { name: 'Yeni alış sifarişi yarat', exact: true }).click();
     const poNumber = `PO-QA-${suffix.toUpperCase()}`;
-    const poForm = page.locator('form').filter({ has: page.getByLabel('PO nömrəsi', { exact: true }) });
+    const poForm = page.locator('form').filter({ has: page.getByLabel('Alış sifarişi nömrəsi', { exact: true }) });
     await poForm.getByLabel(/^Təchizatçı/).selectOption(vendor.id);
-    await poForm.getByLabel('PO nömrəsi', { exact: true }).fill(poNumber);
-    await poForm.getByLabel('SKU / məhsul kodu', { exact: true }).fill(fixture.sku);
+    await poForm.getByLabel('Alış sifarişi nömrəsi', { exact: true }).fill(poNumber);
+    await poForm.getByLabel('Məhsul kodu', { exact: true }).fill(fixture.sku);
     await poForm.getByLabel('Miqdar', { exact: true }).fill('2');
     await poForm.getByLabel('Fakturada vahid qiymət', { exact: true }).fill('70');
-    await poForm.getByRole('button', { name: 'PO yarat', exact: true }).click();
+    await poForm.getByRole('button', { name: 'Alış sifarişi yarat', exact: true }).click();
     // The page inserts the PO header and then its lines in a second request; wait for both.
     state = await waitForCanonical(readVendorState, s => s.purchaseOrders.some(p => p.po_number === poNumber
       && s.purchaseOrderLines.some(l => l.po_id === p.id)), 'Vendor PO was not persisted');
@@ -1231,7 +1231,7 @@ async function auditProductionCosting(browser) {
     await page.getByRole('button', { name: 'Əməliyyatlar', exact: true }).click();
     await page.locator('.warehouse-action-menu-popover').getByRole('button', { name: 'Məhsul yarat', exact: true }).click();
     const productForm = page.getByRole('dialog');
-    await productForm.getByLabel('SKU', { exact: true }).fill(finishedSku);
+    await productForm.getByLabel('Məhsul kodu', { exact: true }).fill(finishedSku);
     await productForm.getByLabel('Məhsul adı', { exact: true }).fill('QA Finished ' + finishedSku);
     await productForm.getByLabel('Satış qiyməti', { exact: true }).fill('5000');
     await productForm.getByRole('button', { name: 'Məhsul yarat', exact: true }).click();
@@ -1277,17 +1277,17 @@ async function auditProjectRoiWorkflow(browser) {
 
     await page.locator(".page-header .primary-btn").click();
     const state = await waitForState(state => state.reportExports?.some(row =>
-      row.title === 'Layihə ROI' && row.workflowId && row.snapshot?.projects?.some(project => project.orders?.includes(sale.order.id)))
-      && state.auditLog?.some(entry => entry.module === 'Layihə ROI' && entry.action === 'ROI export'),
+      row.title === 'Layihə gəlirliliyi' && row.workflowId && row.snapshot?.projects?.some(project => project.orders?.includes(sale.order.id)))
+      && state.auditLog?.some(entry => entry.module === 'Layihə gəlirliliyi' && entry.action === 'Gəlirlilik ixracı'),
     'Project ROI export was not persisted for the isolated sale');
     const snapshot = state.projectRoiSnapshot;
-    const exportRow = state.reportExports?.find((item) => item.title === "Layihə ROI");
+    const exportRow = state.reportExports?.find((item) => item.title === "Layihə gəlirliliyi");
     assert(snapshot?.projects?.length > 0, "Project ROI export did not persist a snapshot");
     assert(snapshot.summary?.revenue > 0, "Project ROI snapshot did not calculate revenue");
     assert(snapshot.summary?.committedCost > 0, "Project ROI snapshot did not calculate committed cost");
     assert(exportRow?.snapshot?.projects?.length > 0, "Project ROI export was not written to report exports");
     assert(
-      state.auditLog?.some((entry) => entry.module === "Layihə ROI" && entry.action === "ROI export"),
+      state.auditLog?.some((entry) => entry.module === "Layihə gəlirliliyi" && entry.action === "Gəlirlilik ixracı"),
       "Project ROI export was not written to the audit log",
     );
     assert(errors.length === 0, `Project ROI flow produced browser errors: ${errors.join(" | ")}`);
@@ -1784,7 +1784,7 @@ async function auditReportsAnalytics(browser) {
     const exportedCsv = await readFile(await download.path(), 'utf8');
     assert(exportedCsv.includes(sale.order.orderNo), 'Downloaded report did not contain the created sale');
     const state = await waitForState(s => s.reportExports?.[0]?.id !== previousExportId && s.reportExports?.[0]?.snapshot
-      && s.auditLog?.some(entry => entry.module === 'Hesabat' && entry.action === 'Export hazırlandı'),
+      && s.auditLog?.some(entry => entry.module === 'Hesabat' && entry.action === 'İxrac hazırlandı'),
       'New report export snapshot was not persisted');
     const exportRow = state.reportExports?.[0];
     assert(exportRow?.snapshot, "Report export did not persist a snapshot");
@@ -1793,7 +1793,7 @@ async function auditReportsAnalytics(browser) {
     assert(Array.isArray(exportRow.snapshot.riskRows), "Report snapshot does not contain a risk register");
     assert(Number(exportRow.score) >= 0, "Report export did not calculate a readiness score");
     assert(
-      state.auditLog?.some((entry) => entry.module === "Hesabat" && entry.action === "Export hazırlandı"),
+      state.auditLog?.some((entry) => entry.module === "Hesabat" && entry.action === "İxrac hazırlandı"),
       "Report export was not written to the audit log",
     );
     assert(errors.length === 0, `Reports analytics flow produced browser errors: ${errors.join(" | ")}`);

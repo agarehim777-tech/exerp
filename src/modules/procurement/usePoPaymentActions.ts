@@ -51,7 +51,7 @@ export function usePoPaymentActions({ tenantId, user, poPaymentsAvailable, setEx
       return;
     }
     if (!paymentForm.po_id || toNumber(paymentForm.amount) <= 0) {
-      setError("PO və ödəniş məbləği tələb olunur.");
+      setError("Alış sifarişi və ödəniş məbləği tələb olunur.");
       return;
     }
     setSaving(true);
@@ -69,7 +69,7 @@ export function usePoPaymentActions({ tenantId, user, poPaymentsAvailable, setEx
       : await supabase.from("po_payments").insert({ ...payload, tenant_id: tenantId!, created_by: user?.id || null });
     if (paymentError) setError(getError(paymentError));
     else {
-      setNotice(editingPaymentId ? "Ödəniş yeniləndi." : "PO ödənişi qeyd edildi.");
+      setNotice(editingPaymentId ? "Ödəniş yeniləndi." : "Alış sifarişi ödənişi qeyd edildi.");
       setPaymentForm(emptyPoPayment);
       setEditingPaymentId(null);
       setPaymentPoId(null);

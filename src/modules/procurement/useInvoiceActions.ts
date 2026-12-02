@@ -86,12 +86,12 @@ export function useInvoiceActions({
     setError("");
     setNotice("");
     if (!invoiceForm.po_id || !invoiceForm.invoice_number.trim()) {
-      setError("PO və faktura nömrəsi tələb olunur.");
+      setError("Alış sifarişi və faktura nömrəsi tələb olunur.");
       return;
     }
     const po = purchaseOrders.find((item) => item.id === invoiceForm.po_id);
     if (!po) {
-      setError("PO tapılmadı.");
+      setError("Alış sifarişi tapılmadı.");
       return;
     }
     const items = invoiceDraftLines

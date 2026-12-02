@@ -144,7 +144,7 @@ export function ProductAutocomplete({ products, value, onSelect }) {
       <Search size={16} aria-hidden="true" />
       <input
         value={query}
-        placeholder="Məhsul adı və ya SKU yazın"
+        placeholder="Məhsul adı və ya məhsul kodu yazın"
         autoComplete="off"
         onFocus={() => setOpen(true)}
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
@@ -161,7 +161,7 @@ export function ProductAutocomplete({ products, value, onSelect }) {
           {matches.length ? matches.map((product, index) => (
             <button key={product.id} type="button" className={index === activeIndex ? "active" : ""} onMouseDown={() => choose(product)}>
               <span>{product.name}</span>
-              <small>{product.sku || "SKU yoxdur"}</small>
+              <small>{product.sku || "Kod yoxdur"}</small>
             </button>
           )) : <div className="product-autocomplete__empty">Uyğun məhsul tapılmadı</div>}
         </div>
@@ -173,8 +173,8 @@ export function ProductAutocomplete({ products, value, onSelect }) {
 export function LineDetailTable({ lines, acceptedByLine, invoicedByLine, currency }) {
   return (
     <DataTable
-      columns={["SKU", "Məhsul", "Sifariş", "Mədaxil", "Faktura", "Qiymət", "Cəm"]}
-      empty="PO sətri yoxdur."
+      columns={["Kod", "Məhsul", "Sifariş", "Mədaxil", "Faktura", "Qiymət", "Cəm"]}
+      empty="Alış sifarişi sətri yoxdur."
       rows={lines.map((line) => [
         line.product_sku,
         line.description || "İzah yoxdur",
@@ -191,12 +191,12 @@ export function LineDetailTable({ lines, acceptedByLine, invoicedByLine, currenc
 export function ReceiptLineTable({ lines, poLines }) {
   return (
     <DataTable
-      columns={["SKU", "Qəbul edildi", "Rədd edildi", "Net mədaxil"]}
+      columns={["Kod", "Qəbul edildi", "Rədd edildi", "Net mədaxil"]}
       empty="Mədaxil sətri yoxdur."
       rows={lines.map((line) => {
         const poLine = poLines.find((item) => item.id === line.po_line_id);
         return [
-          poLine?.product_sku || "SKU yoxdur",
+          poLine?.product_sku || "Kod yoxdur",
           qty(line.qty_received),
           qty(line.qty_rejected),
           qty(Math.max(0, toNumber(line.qty_received) - toNumber(line.qty_rejected))),
@@ -210,12 +210,12 @@ export function InvoiceDetailTable({ lines, poLines, matchRows, currency }) {
   return (
     <div className="procurement-page-styles-stack-small">
       <DataTable
-        columns={["SKU", "Faktura miqdarı", "Faktura qiyməti", "ƏDV %", "ƏDV daxil cəm"]}
+        columns={["Kod", "Faktura miqdarı", "Faktura qiyməti", "ƏDV %", "ƏDV daxil cəm"]}
         empty="Faktura sətri yoxdur."
         rows={lines.map((line) => {
           const poLine = poLines.find((item) => item.id === line.po_line_id);
           return [
-            poLine?.product_sku || "SKU yoxdur",
+            poLine?.product_sku || "Kod yoxdur",
             qty(line.qty_invoiced),
             money(line.unit_price, currency),
             qty(line.tax_rate),
@@ -225,7 +225,7 @@ export function InvoiceDetailTable({ lines, poLines, matchRows, currency }) {
  />
       {matchRows && (
         <DataTable
-          columns={["SKU", "PO", "Mədaxil", "Faktura", "Qiymət", "Nəticə"]}
+          columns={["Kod", "Alış sifarişi", "Mədaxil", "Faktura", "Qiymət", "Nəticə"]}
           empty="Match nəticəsi yoxdur."
           rows={matchRows.map((row) => [
             row.product_sku,

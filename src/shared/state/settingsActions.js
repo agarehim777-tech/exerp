@@ -155,7 +155,7 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
   }
 
   function exportBackup() {
-    if (!requireSystemBackup("backup export")) return;
+    if (!requireSystemBackup("ehtiyat nüsxənin ixracı")) return;
 
     const exportedAt = new Date().toISOString();
     const payload = {
@@ -186,7 +186,7 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
         },
         {
           module: "Sistem/DB",
-          action: "Backup export",
+          action: "Ehtiyat nüsxənin ixracı",
           detail: `Schema v${localDbSchemaVersion} · ${sizeKb}`,
         },
       ),

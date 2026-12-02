@@ -122,7 +122,7 @@ function buildReportModuleRows({
       status: lowStockRows.length > 0 ? "Nəzarət" : "Hazır",
     },
     {
-      module: "Təchizatçı / PO",
+      module: "Təchizatçı / alış sifarişi",
       metric: money(approvedPoAmount),
       count: `${(purchaseOrders || []).length} PO`,
       signal: openPos.length > 0 ? `${openPos.length} təsdiqdə` : `${vendors.length} vendor aktiv`,
@@ -221,13 +221,13 @@ function buildReportRiskRows({
     .forEach((po) => {
       riskRows.push({
         id: po.id,
-        area: "Təchizatçı / PO",
+        area: "Təchizatçı / alış sifarişi",
         title: po.product,
         amount: Number(po.amount || 0),
         owner: po.vendor,
         action: `${po.qty || 0} ədəd sifariş`,
         priority: po.status === "Təsdiq gözləyir" ? "Orta" : "Aşağı",
-        status: po.status || "Açıq PO",
+        status: po.status || "Açıq alış sifarişi",
       });
     });
 

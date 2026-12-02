@@ -99,7 +99,7 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
             <div>
               <span className="u-color-0b7a5c u-font-weight-700 u-font-size-13px">MƏHSUL 360</span>
               <h2 id="product-360-title" className="u-margin-4px_0">{product.name}</h2>
-              <p className="u-margin-0">{product.sku || "SKU yoxdur"} · {product.category || "Kateqoriyasız"}</p>
+              <p className="u-margin-0">{product.sku || "Kod yoxdur"} · {product.category || "Kateqoriyasız"}</p>
             </div>
           </div>
           <div className="u-display-flex u-gap-8px">
@@ -114,8 +114,8 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
             <button type="button" className="product-360-metric product-360-summary-button" onClick={() => setTab("reservations")}><span>Rezerv</span><strong>{number(reserved)}</strong><small>{activeReservations.length} aktiv rezerv · bax</small></button>
             <button type="button" className={`product-360-metric product-360-summary-button ${problem > 0 ? "attention" : ""}`} onClick={() => setTab("returns")}><span>Problemli stok</span><strong>{number(problem)}</strong><small>{problem > 0 ? "idarəetmə tarixçəsinə bax" : "problemli məhsul yoxdur"}</small></button>
             <div className="product-360-metric"><span>Minimum stok</span><strong>{number(minimumStock)}</strong><small>təyin edilmiş hədd</small></div>
-            <div className="product-360-metric"><span>Açıq PO-da</span><strong>{number(orderedQty)}</strong><small>yolda olan məhsul</small></div>
-            <div className={`product-360-metric recommendation ${recommendation.additionalQty > 0 ? "attention" : ""}`}><span>Tövsiyə sifariş</span><strong>{number(recommendation.recommendedQty)}</strong><small>{recommendation.additionalQty > 0 ? `əlavə ${number(recommendation.additionalQty)} alınmalı` : recommendation.recommendedQty > 0 ? "açıq PO qarşılayır" : "hazırda tələb yoxdur"}</small></div>
+            <div className="product-360-metric"><span>Açıq alış sifarişində</span><strong>{number(orderedQty)}</strong><small>yolda olan məhsul</small></div>
+            <div className={`product-360-metric recommendation ${recommendation.additionalQty > 0 ? "attention" : ""}`}><span>Tövsiyə sifariş</span><strong>{number(recommendation.recommendedQty)}</strong><small>{recommendation.additionalQty > 0 ? `əlavə ${number(recommendation.additionalQty)} alınmalı` : recommendation.recommendedQty > 0 ? "açıq alış sifarişi qarşılayır" : "hazırda tələb yoxdur"}</small></div>
           </div>
 
           <div className="product-360-flow-strip">

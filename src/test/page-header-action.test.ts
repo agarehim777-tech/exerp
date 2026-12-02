@@ -31,7 +31,7 @@ describe("page header action", () => {
   });
 
   it("runs the page command instead of a modal", () => {
-    expect(setup("reports").exportReport).toHaveBeenCalledWith("PDF export");
+    expect(setup("reports").exportReport).toHaveBeenCalledWith("PDF ixracı");
     expect(setup("invoices").runInvoiceAction).toHaveBeenCalledTimes(1);
   });
 

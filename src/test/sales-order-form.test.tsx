@@ -41,7 +41,7 @@ describe("sales order form helpers", () => {
 
   it("builds product and seller search options", () => {
     expect(productSearchOptions([{ product: "Kabel", total: 5, reserved: 2, sku: "K-1", category: "Aksesuar" }])).toEqual([
-      { value: "Kabel", label: "Kabel", subtitle: "3 satış üçün · SKU: K-1", searchText: "K-1 Aksesuar" },
+      { value: "Kabel", label: "Kabel", subtitle: "3 satış üçün · Məhsul kodu: K-1", searchText: "K-1 Aksesuar" },
     ]);
     const sellers = sellerSearchOptions([{ name: "Orxan", role: "Satıcı" }], "Keçmiş satıcı");
     expect(sellers.map((option) => [option.value, option.subtitle])).toEqual([["Orxan", "Satıcı"], ["Keçmiş satıcı", "Təyin edilmiş satıcı"]]);

@@ -35,7 +35,7 @@ export function VendorsTab({ vendors, form, setForm, editingId, onSubmit, onCanc
 
       <Panel title="Təchizatçı reyestri" icon={Building2}>
         <DataTable
-          columns={["Təchizatçı", "Əlaqə", "PO sayı", "Status", "Əməl"]}
+          columns={["Təchizatçı", "Əlaqə", "Alış sifarişi sayı", "Status", "Əməl"]}
           empty="Təchizatçı yoxdur. Sol tərəfdən ilk təchizatçını yaradın."
           rows={vendors.map((vendor) => {
             const vendorPo = purchaseOrders.filter((po) => po.vendor_id === vendor.id);

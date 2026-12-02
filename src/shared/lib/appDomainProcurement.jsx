@@ -180,18 +180,18 @@ export function getBackorderPlan({
 
   if (!primaryPo) {
     expectedDate = addDays(baseDate, leadDays + backorderGrnDays);
-    step = "Satınalma sifarişi (PO) yaradılmalıdır";
-    stepHint = "Satınalma → PO təsdiqi → Anbar qəbulu (GRN) → Təhvil";
+    step = "Alış sifarişi yaradılmalıdır";
+    stepHint = "Satınalma → Alış sifarişi təsdiqi → Anbar qəbulu → Təhvil";
   } else {
     const poDate = parsePaymentDate(primaryPo.expectedAt) || addDays(parsePaymentDate(primaryPo.date) || baseDate, leadDays);
     expectedDate = addDays(poDate < baseDate ? baseDate : poDate, backorderGrnDays);
     const status = normalize(primaryPo.status);
     if (status.includes("gözl") || status.includes("gozl")) {
-      step = `${primaryPo.id} PO təsdiqi gözlənilir`;
-      stepHint = "PO təsdiqi → Anbar qəbulu (GRN) → Rezervin bağlanması → Təhvil";
+      step = `${primaryPo.id} alış sifarişi təsdiqi gözlənilir`;
+      stepHint = "Alış sifarişi təsdiqi → Anbar qəbulu → Rezervin bağlanması → Təhvil";
     } else {
-      step = `${primaryPo.id} üzrə anbar qəbulu (GRN)`;
-      stepHint = "Anbar qəbulu (GRN) → Rezervin bağlanması → Təhvil";
+      step = `${primaryPo.id} üzrə anbar qəbulu`;
+      stepHint = "Anbar qəbulu → Rezervin bağlanması → Təhvil";
     }
   }
 

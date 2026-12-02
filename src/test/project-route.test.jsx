@@ -9,17 +9,17 @@ it('exposes the existing ROI screen through a consistent navigation and route co
   expect(moduleRoutes.projects).toBe('/layiheler');
   expect(moduleFromPath('/layiheler')).toBe('projects');
   expect(pathForModule('projects')).toBe('/layiheler');
-  expect(navItems.find(item => item.id === 'projects')).toMatchObject({ label: 'Layihə ROI', group: 'analytics' });
-  expect(pageMeta.projects.action).toBe('ROI export');
+  expect(navItems.find(item => item.id === 'projects')).toMatchObject({ label: 'Layihə gəlirliliyi', group: 'analytics' });
+  expect(pageMeta.projects.action).toBe('Gəlirlilik ixracı');
   render(<ProjectsPage projects={[]} />);
   expect(screen.getByTestId('project-roi-control-panel')).toBeVisible();
-  expect(screen.getByText('Layihə və kampaniya ROI')).toBeVisible();
+  expect(screen.getByText('Layihə və kampaniya gəlirliliyi')).toBeVisible();
 });
 
 it('explains an empty portfolio instead of showing zero cards and empty tables', () => {
   render(<ProjectsPage projects={[]} />);
   expect(screen.getByText(/Satış sifarişi və ya xərc yaranan kimi/)).toBeVisible();
-  expect(screen.queryByText('Orta ROI')).toBeNull();
+  expect(screen.queryByText('Orta gəlirlilik')).toBeNull();
   expect(screen.queryByText('Axtarışa uyğun məlumat tapılmadı')).toBeNull();
 });
 
@@ -32,7 +32,7 @@ it('shows one card row in Azerbaijani and folds collection and risk into it', ()
   };
   render(<ProjectsPage projects={[project]} />);
   expect(screen.getByTestId('project-roi-control-panel')).toBeVisible();
-  for (const label of ['Gəlir', 'Xərc', 'Mənfəət', 'Orta ROI', 'Xərc bölgüsü', 'Son ROI hesabatı']) {
+  for (const label of ['Gəlir', 'Xərc', 'Mənfəət', 'Orta gəlirlilik', 'Xərc bölgüsü', 'Son gəlirlilik hesabatı']) {
     expect(screen.getAllByText(label).length).toBeGreaterThan(0);
   }
   for (const english of ['Committed xərc', 'Report status', 'breakdown', 'Budget usage']) {

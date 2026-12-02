@@ -47,13 +47,13 @@ export function PurchaseOrdersTab({
   return (
     <section className="procurement-page-styles-stack">
       <div className="procurement-page-styles-section-actions">
-        <IconButton icon={showForm ? X : Plus} label={showForm ? "Formanı bağla" : "Yeni PO yarat"} tone={showForm ? "ghost" : "primary"} onClick={() => {
+        <IconButton icon={showForm ? X : Plus} label={showForm ? "Formanı bağla" : "Yeni alış sifarişi yarat"} tone={showForm ? "ghost" : "primary"} onClick={() => {
           if (showForm && editingPoId) onCancel();
           setShowForm((value) => !value);
         }} />
       </div>
       {showForm && (
-      <Panel title={editingPoId ? "PO redaktəsi" : "Yeni satınalma sifarişi"} icon={ShoppingCart}>
+      <Panel title={editingPoId ? "Alış sifarişi redaktəsi" : "Yeni satınalma sifarişi"} icon={ShoppingCart}>
         <form onSubmit={onSubmit} className="procurement-page-styles-form">
           <label className="procurement-page-styles-field">
             <span>Təchizatçı</span>
@@ -65,7 +65,7 @@ export function PurchaseOrdersTab({
             </select>
           </label>
           <Field label="Zavod" value={form.factory_name} onChange={(value) => setForm({ ...form, factory_name: value })} />
-          <Field label="PO nömrəsi" value={form.po_number} onChange={(value) => setForm({ ...form, po_number: value })} required />
+          <Field label="Alış sifarişi nömrəsi" value={form.po_number} onChange={(value) => setForm({ ...form, po_number: value })} required />
           <Field label="Sifariş tarixi" type="date" value={form.order_date} onChange={(value) => setForm({ ...form, order_date: value })} />
           <Field label="Gözlənilən tarix" type="date" value={form.expected_date} onChange={(value) => setForm({ ...form, expected_date: value })} />
           <label className="procurement-page-styles-field">
@@ -97,7 +97,7 @@ export function PurchaseOrdersTab({
                   <IconButton icon={Trash2} label="Sil" tone="danger" disabled={draftLines.length === 1} onClick={() => setDraftLines(draftLines.filter((_, itemIndex) => itemIndex !== index))} />
                 </div>
                 <div className="po-line-grid po-line-grid--main">
-                  <label><span>SKU / məhsul kodu</span><input list="procurement-products" placeholder="Məsələn: SN-G5" value={line.product_sku} onChange={(event) => setProductOnLine(index, event.target.value)} /></label>
+                  <label><span>Məhsul kodu</span><input list="procurement-products" placeholder="Məsələn: SN-G5" value={line.product_sku} onChange={(event) => setProductOnLine(index, event.target.value)} /></label>
                   <label>
                     <span>Məhsul seçin</span>
                     <ProductAutocomplete products={products} value={line.product_id} onSelect={(product) => setProductOnLine(index, product.sku)} />
@@ -111,18 +111,18 @@ export function PurchaseOrdersTab({
           </div>
 
           <div className="procurement-page-styles-form-actions">
-            <IconButton icon={Save} label={editingPoId ? "PO yenilə" : "PO yarat"} tone="primary" disabled={saving || activeVendors.length === 0} submit />
+            <IconButton icon={Save} label={editingPoId ? "Alış sifarişini yenilə" : "Alış sifarişi yarat"} tone="primary" disabled={saving || activeVendors.length === 0} submit />
             {editingPoId && <IconButton icon={X} label="Ləğv et" onClick={onCancel} />}
           </div>
-          {activeVendors.length === 0 && <p className="procurement-page-styles-helper-text">PO yaratmaq üçün əvvəl aktiv təchizatçı yaradın.</p>}
+          {activeVendors.length === 0 && <p className="procurement-page-styles-helper-text">Alış sifarişi yaratmaq üçün əvvəl aktiv təchizatçı yaradın.</p>}
         </form>
       </Panel>
       )}
 
-      <Panel title="PO reyestri" icon={ClipboardCheck}>
+      <Panel title="Alış sifarişi reyestri" icon={ClipboardCheck}>
         <DataTable
           columns={["PO", "Təchizatçı", "Dəyər", "Ödənilib", "Qalıq ödəniş", "Status", "Mədaxil", "Əməl"]}
-          empty={allPurchaseOrders.length ? "Filtrə uyğun PO yoxdur." : "PO yoxdur. Yuxarıdakı formadan ilk sifarişi yaradın."}
+          empty={allPurchaseOrders.length ? "Filtrə uyğun alış sifarişi yoxdur." : "Alış sifarişi yoxdur. Yuxarıdakı formadan ilk sifarişi yaradın."}
           rows={purchaseOrders.map((po) => {
             const metrics = poMetrics.get(po.id) || {};
             const payment = (paymentByPo && paymentByPo.get(po.id)) || { billed: 0, paid: 0 };
@@ -196,7 +196,7 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
           <CreditCard size={18} /> PO ödənişləri
         </strong>
         <div className="u-display-flex u-gap-10px u-font-size-13px">
-          <span>PO dəyəri: <strong>{money(poValue, po.currency)}</strong></span>
+          <span>Alış sifarişi dəyəri: <strong>{money(poValue, po.currency)}</strong></span>
           <span>Ödənilib: <strong>{money(paid, po.currency)}</strong></span>
           <span>Qalıq ödəniş: <strong>{money(due, po.currency)}</strong></span>
         </div>
@@ -233,7 +233,7 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
           </tbody>
         </table>
       ) : (
-        <p className="procurement-page-styles-helper-text">Bu PO üzrə hələ ödəniş qeyd edilməyib.</p>
+        <p className="procurement-page-styles-helper-text">Bu alış sifarişi üzrə hələ ödəniş qeyd edilməyib.</p>
       )}
 
       {isOpen && (

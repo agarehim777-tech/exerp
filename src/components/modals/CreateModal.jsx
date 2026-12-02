@@ -185,11 +185,11 @@ function CreateModal({
         description={`${vendor.name} · ${vendor.country || "Ölkə qeyd edilməyib"}`}
         warning={
           openPoCount > 0
-            ? `${openPoCount} açıq PO var. Əvvəl PO-ları təsdiqləyin, sonra təchizatçı silinə bilər.`
-            : "Təchizatçı reyestrdən silinəcək. Bağlı təsdiqlənmiş PO tarixçəsi qalacaq."
+            ? `${openPoCount} açıq alış sifarişi var. Əvvəl alış sifarişlərini təsdiqləyin, sonra təchizatçı silinə bilər.`
+            : "Təchizatçı reyestrdən silinəcək. Bağlı təsdiqlənmiş alış sifarişi tarixçəsi qalacaq."
         }
         confirmDisabled={openPoCount > 0}
-        confirmLabel={openPoCount > 0 ? "PO açıqdır" : "Sil"}
+        confirmLabel={openPoCount > 0 ? "Alış sifarişi açıqdır" : "Sil"}
         onClose={onClose}
         onConfirm={() => onDeleteVendor(getVendorKey(vendor))}
       />
@@ -288,7 +288,7 @@ function CreateModal({
       <OperationDeleteModal
         title="Xərc əməliyyatını sil"
         description={`${expense.id} · ${expense.description} · ${money(expense.amount)}`}
-        warning="Bu xərc ledger, P&L və cash balans hesablamalarından çıxarılacaq."
+        warning="Bu xərc mühasibat kitabı, mənfəət-zərər və kassa qalığı hesablamalarından çıxarılacaq."
         onClose={onClose}
         onConfirm={() => onDeleteExpense(expense.id)}
       />

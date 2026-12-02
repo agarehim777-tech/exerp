@@ -16,10 +16,10 @@ export function ProjectsPage({ projects, snapshot = null }) {
     return (
       <div className="stack" data-testid="project-roi-control-panel">
         <Panel className="project-roi-empty">
-          <PanelHeader title="Layihə və kampaniya ROI" subtitle="Hələ hesablanacaq məlumat yoxdur" icon={BarChart3} />
+          <PanelHeader title="Layihə və kampaniya gəlirliliyi" subtitle="Hələ hesablanacaq məlumat yoxdur" icon={BarChart3} />
           <div className="project-roi-empty-body">
-            <p>Satış sifarişi və ya xərc yaranan kimi burada avtomatik satış layihəsi görünəcək: gəlir, xərc, mənfəət və ROI.</p>
-            <p>Hesabatı “ROI export” düyməsi ilə saxlaya bilərsiniz; o, layihə olandan sonra işləyir.</p>
+            <p>Satış sifarişi və ya xərc yaranan kimi burada avtomatik satış layihəsi görünəcək: gəlir, xərc, mənfəət və gəlirlilik.</p>
+            <p>Hesabatı “Gəlirlilik ixracı” düyməsi ilə saxlaya bilərsiniz; o, layihə olandan sonra işləyir.</p>
           </div>
         </Panel>
       </div>
@@ -32,10 +32,10 @@ export function ProjectsPage({ projects, snapshot = null }) {
         <MetricCard label="Gəlir" value={money(summary.revenue)} trend={`${percent(collectionRate)} yığılıb · ${money(collected)}`} icon={Wallet} tone="success" />
         <MetricCard label="Xərc" value={money(summary.committedCost)} trend={`Büdcə: ${money(budget)}`} icon={BarChart3} tone="warning" />
         <MetricCard label="Mənfəət" value={money(summary.profit)} trend={`Proqnoz: ${money(summary.projectedProfit)}`} icon={TrendingUp} tone={summary.profit >= 0 ? "success" : "danger"} />
-        <MetricCard label="Orta ROI" value={percent(summary.avgRoi)} trend={summary.riskCount ? `${summary.riskCount} riskli layihə` : "Risk yoxdur"} icon={SlidersHorizontal} tone={summary.riskCount ? "warning" : "primary"} />
+        <MetricCard label="Orta gəlirlilik" value={percent(summary.avgRoi)} trend={summary.riskCount ? `${summary.riskCount} riskli layihə` : "Risk yoxdur"} icon={SlidersHorizontal} tone={summary.riskCount ? "warning" : "primary"} />
       </section>
       <Panel className="project-roi-panel">
-        <PanelHeader title="Layihə və kampaniya ROI" subtitle="Satış, məhsul mayası və xərclərə görə hesablanır" icon={BarChart3} />
+        <PanelHeader title="Layihə və kampaniya gəlirliliyi" subtitle="Satış, məhsul mayası və xərclərə görə hesablanır" icon={BarChart3} />
         <DataTable
           columns={["Layihə", "Gəlir", "Xərc", "Mənfəət", "ROI", "Status"]}
           rows={projects.map((project) => [
@@ -63,7 +63,7 @@ export function ProjectsPage({ projects, snapshot = null }) {
           />
         </Panel>
         <Panel className="project-report-panel">
-          <PanelHeader title="Son ROI hesabatı" subtitle="“ROI export” ilə saxlanan son nəticə" icon={Download} />
+          <PanelHeader title="Son gəlirlilik hesabatı" subtitle="“Gəlirlilik ixracı” ilə saxlanan son nəticə" icon={Download} />
           {snapshot ? (
             <div className="project-report-card">
               <StatusBadge status={snapshot.summary?.riskCount ? "Nəzarət" : "Hazır"} />
@@ -73,7 +73,7 @@ export function ProjectsPage({ projects, snapshot = null }) {
                 <strong>{money(snapshot.summary?.revenue || 0)}</strong>
               </div>
               <div>
-                <span>ROI</span>
+                <span>Gəlirlilik</span>
                 <strong>{percent(snapshot.summary?.avgRoi || 0)}</strong>
               </div>
               <div>
@@ -82,7 +82,7 @@ export function ProjectsPage({ projects, snapshot = null }) {
               </div>
             </div>
           ) : (
-            <p className="project-report-hint">Hələ hesabat saxlanmayıb. Yuxarıdakı “ROI export” düyməsi indiki nəticəni bura yazır.</p>
+            <p className="project-report-hint">Hələ hesabat saxlanmayıb. Yuxarıdakı “Gəlirlilik ixracı” düyməsi indiki nəticəni bura yazır.</p>
           )}
         </Panel>
       </section>

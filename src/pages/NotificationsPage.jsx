@@ -101,7 +101,7 @@ export default function NotificationsPage({
       <Panel className="notification-automation-panel">
         <PanelHeader
           title="Avtomatik xatırlatma qaydaları"
-          subtitle="Kredit, anbar, PO, payroll və təhvil SLA siqnalları üçün göndəriş növbəsi"
+          subtitle="Kredit, anbar, alış sifarişi, payroll və təhvil SLA siqnalları üçün göndəriş növbəsi"
           icon={Bell}
         />
         <DataTable
