@@ -184,7 +184,7 @@ function ProcurementWorkspace({ tenantId, user }) {
       )}
 
       {!poPaymentsAvailable && !loading && (
-        <div role="status" className="procurement-page-styles-message procurement-page-styles-message-error">
+        <div role="status" className="procurement-page-styles-message procurement-page-styles-message-info">
           Birbaşa PO ödənişi bağlıdır. Ödəniş üçün uyğun təchizatçı fakturası tələb olunur.
         </div>
       )}

@@ -9,8 +9,10 @@ type IconComponent = ComponentType<{ size?: number | string }>;
 export interface MetricCardProps {
   label?: ReactNode; value?: ReactNode; trend?: ReactNode; icon: IconComponent;
   tone?: string; onClick?: () => void; title?: string;
+  /** Colour of the trend line: up (green, default), down (red) or neutral (grey). */
+  trendTone?: 'up' | 'down' | 'neutral';
 }
-export function MetricCard({ label, value, trend, icon: Icon, tone = 'primary', onClick, title }: MetricCardProps) {
+export function MetricCard({ label, value, trend, trendTone = 'up', icon: Icon, tone = 'primary', onClick, title }: MetricCardProps) {
   return (
     <article
       className={`metric-card${onClick ? ' metric-card-clickable' : ''}`}
@@ -25,7 +27,7 @@ export function MetricCard({ label, value, trend, icon: Icon, tone = 'primary', 
       <div>
         <span>{label}</span>
         <strong>{value}</strong>
-        {trend && <small>{trend}</small>}
+        {trend && <small className={`metric-trend-${trendTone}`}>{trend}</small>}
       </div>
       <div className={`metric-icon ${tone}`}><Icon size={20} /></div>
     </article>
