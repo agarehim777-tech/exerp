@@ -34,7 +34,7 @@ export async function readOrderById(tenantId, orderId, isCurrent) {
 // above never reaches them; they are read on their own and shown next to the sale credits.
 export function readOpeningCredits(tenantId, isCurrent) {
   return readPages(() => supabase.from('credit_contracts')
-    .select('id,customer_id,contract_no,principal,initial_payment,required_initial,term_months,start_date,status,created_at,customer:customers(id,name,fin),installments:credit_installments(id,installment_no,due_date,principal_due,principal_paid,status)', { count: 'exact' })
+    .select('id,customer_id,contract_no,principal,initial_payment,required_initial,term_months,start_date,status,created_at,customer:customers(id,name,fin),installments:credit_installments(id,installment_no,due_date,principal_due,principal_paid,penalty_due,penalty_paid,status)', { count: 'exact' })
     .eq('tenant_id', tenantId).is('order_id', null).neq('status', 'cancelled')
     .order('created_at', { ascending: false }).order('id'), Infinity, isCurrent);
 }
@@ -44,7 +44,7 @@ export async function readOrderRelations(tenantId, orderIds, isCurrent) {
   const query = (table, columns) => supabase.from(table).select(columns, { count: 'exact' })
     .eq('tenant_id', tenantId).in('order_id', orderIds);
   const credits = await readPages(() => query('credit_contracts',
-    'id,order_id,contract_no,principal,initial_payment,required_initial,term_months,start_date,status,created_at,installments:credit_installments(id,installment_no,due_date,principal_due,principal_paid,status)').order('id'), Infinity, isCurrent);
+    'id,order_id,contract_no,principal,initial_payment,required_initial,term_months,start_date,status,created_at,installments:credit_installments(id,installment_no,due_date,principal_due,principal_paid,penalty_due,penalty_paid,status)').order('id'), Infinity, isCurrent);
   if (!isCurrent()) return null;
   const bonuses = await readPages(() => query('order_bonus_assignments',
     'id,order_id,seller_name,rate,position,effective_from,effective_to')

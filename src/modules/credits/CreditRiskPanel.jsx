@@ -5,6 +5,7 @@ import { Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } fr
 import { useCreditPortfolio } from "../../shared/hooks/useCreditPortfolio.js";
 import { money } from "../../services/format.js";
 import { toLocalIsoDate, formatDateTime } from "../../services/date.js";
+import { todayIso } from "../../shared/lib/credit.js";
 
 const stages = ["current", "reminder", "soft_collection", "hard_collection", "legal", "restructured", "closed"];
 export function CreditRiskPanel() {
@@ -14,13 +15,20 @@ export function CreditRiskPanel() {
   const [history, setHistory] = useState(null);
   const [message, setMessage] = useState("");
   const open = async credit => { setSelected(credit); setMessage(""); try { setHistory(await audit(credit.id)); } catch (nextError) { setMessage(nextError.message); } };
+  // Cancelled and closed contracts are history, not collection work. Late means past due and still owed, by date,
+  // so the list is right even before the nightly overdue refresh has run.
+  const today = todayIso();
+  const liveContracts = contracts.filter((credit) => ["draft", "active", "overdue"].includes(credit.status));
+  const lateInstallments = (credit) => (credit.installments || []).filter((item) => !["paid", "waived"].includes(item.status)
+    && item.due_date < today
+    && Number(item.principal_due || 0) + Number(item.penalty_due || 0) > Number(item.principal_paid || 0) + Number(item.penalty_paid || 0));
   return <Panel className="credit-risk-panel">
-    <PanelHeader title="Risk və kolleksiya reyestri" subtitle={`${contracts.length} backend müqaviləsi · gecikmə, cərimə və kolleksiya mərhələsi`} icon={ShieldAlert}
+    <PanelHeader title="Risk və kolleksiya reyestri" subtitle={`${liveContracts.length} müqavilə · gecikmə, cərimə və kolleksiya mərhələsi`} icon={ShieldAlert}
       action={<button className="secondary-btn" type="button" onClick={recalculate} disabled={loading}><RefreshCw size={16} /> Gecikməni hesabla</button>} />
     {error && <div className="inline-alert danger">{error.message}</div>}
     <DataTable columns={["Müqavilə", "Müştəri", "Əsas məbləğ", "Risk", "Kolleksiya", "Gecikən taksit"]}
-      rows={contracts.slice(0, 20).map((credit) => {
-        const overdue = (credit.installments || []).filter((item) => item.status === "overdue");
+      rows={liveContracts.slice(0, 20).map((credit) => {
+        const overdue = lateInstallments(credit);
         return [
           <button type="button" className="text-btn" onClick={() => open(credit)}><TwoLine title={credit.contract_no} subtitle={credit.status} /></button>,
           <TwoLine title={credit.customer?.name || "Müştəri"} subtitle={credit.customer?.fin || ""} />,
