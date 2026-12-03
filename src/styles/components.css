@@ -266,6 +266,8 @@
 .ui-button-tab.active { background: var(--surface); color: var(--action); box-shadow: var(--tab-shadow); }
 .ui-tabs { display: flex; gap: 3px; padding: 3px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-subtle); }
 .ui-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
+.cashbook-summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.cashbook-summary .ui-stat-value { overflow-wrap: anywhere; }
 .ui-stat-card { min-width: 0; padding: var(--panel-padding); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
 .ui-stat-card span { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: var(--font-size-sm); font-weight: 700; text-transform: uppercase; }
 .ui-stat-card strong { color: var(--text-primary); font-size: 20px; font-variant-numeric: tabular-nums; }

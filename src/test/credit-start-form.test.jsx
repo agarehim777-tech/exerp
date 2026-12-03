@@ -27,6 +27,20 @@ it('lists credits dated in another year by default, such as a December start pai
   expect(view.getByText('2 kredit')).toBeTruthy();
 });
 
+it('keeps a credit visible when activation moves the next payment into the following year', () => {
+  const nextYear = new Date().getFullYear() + 1;
+  const props = { onClearSelectedCredit: vi.fn(), onCreateCredit: vi.fn(), onOpenSalesOrder: vi.fn(),
+    onPayCreditInitial: vi.fn(), onReceivePayment: vi.fn(), onRefresh: vi.fn(), onStartCredit: vi.fn(),
+    onUpdatePaymentDate: vi.fn(), selectedCreditId: '', sendCreditSms: vi.fn() };
+  const credit = { ...item(2000).credit, customer: 'Year rollover', contractId: 'YEAR-1',
+    date: `${nextYear - 1}-12-01`, status: 'Başlanmamış' };
+  const view = render(<CreditsPage {...props} credits={[credit]} />);
+  expect(view.getByRole('link', { name: 'Kredit kartına bax' })).toBeVisible();
+  view.rerender(<CreditsPage {...props} credits={[{ ...credit, status: 'active',
+    startDate: `${nextYear - 1}-12-01`, next: `${nextYear}-01-01` }]} />);
+  expect(view.getByRole('link', { name: 'Kredit kartına bax' })).toBeVisible();
+});
+
 it('exposes credit read failures and retries instead of presenting a successful empty portfolio', () => {
   const refresh = vi.fn();
   const view = render(<CreditsPage credits={[]} error={new Error('Credit query rejected')} onRefresh={refresh} />);
