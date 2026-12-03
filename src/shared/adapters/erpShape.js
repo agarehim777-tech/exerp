@@ -12,8 +12,8 @@ export function dbCustomerToLegacy(c) {
   return {
     id: c.id,
     name: c.name,
-    fin: customerMeta.fin_code || c.fin_code || c.tax_id || c.id,
-    fin_code: customerMeta.fin_code || c.fin_code || (c.tax_id && !/^\d{10}$/.test(c.tax_id) ? c.tax_id : ""),
+    fin: c.fin || customerMeta.fin_code || c.tax_id || c.id,
+    fin_code: c.fin || customerMeta.fin_code || (c.tax_id && !/^\d{10}$/.test(c.tax_id) ? c.tax_id : ""),
     identity_card_no: customerMeta.identity_card_no || "",
     tax_id: c.tax_id || "",
     phone: c.phone || "",

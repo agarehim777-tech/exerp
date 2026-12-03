@@ -8,7 +8,7 @@ import CustomerDrawer from './CustomerDrawer.jsx';
 import BirthDateInput from './BirthDateInput.jsx';
 import LoadMoreBar from '../../components/LoadMoreBar.jsx';
 import { PageAction } from '../../shared/ui/PageAction.jsx';
-import { appConfirm } from '../../shared/ui/dialogService.js';
+import { appAlert, appConfirm } from '../../shared/ui/dialogService.js';
 import { Badge, Button, Card, DataTable, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
 import { formatDayMonth } from '../../services/date.js';
 
@@ -145,7 +145,15 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
                 case 'contact': return <div><div>{customer.phone || '—'}</div><small>{customer.email || ''}</small></div>;
                 case 'identity': return <div>{customer.segment === 'business' ? (customer.tax_id || '—') : (customer.fin_code || customer.tax_id || '—')}{customer.segment !== 'business' && customer.identity_card_no && <small className="u-display-block">{customer.identity_card_no}</small>}</div>;
                 case 'activity': return timeAgo(customer.last_activity_at);
-                case 'actions': return <Button variant="danger" size="compact" onClick={async () => { if (await appConfirm(`"${customer.name}" silinsin?`, { danger: true })) remove(customer.id); }}>Sil</Button>;
+                case 'actions': return <Button variant="danger" size="compact" onClick={async () => {
+                  if (!(await appConfirm(`"${customer.name}" silinsin?`, { danger: true }))) return;
+                  try {
+                    const outcome = await remove(customer.id);
+                    if (outcome === 'archived') await appAlert(`"${customer.name}" arxivə köçürüldü: satış, kredit və CRM tarixçəsi saxlanılır, siyahılarda artıq görünməyəcək.`);
+                  } catch (error) {
+                    await appAlert(`"${customer.name}" silinmədi: ${String(error?.message || error).includes('permission_denied') ? 'CRM redaktə icazəsi tələb olunur.' : error?.message || error}`);
+                  }
+                }}>Sil</Button>;
                 default: return null;
               }
             }} />

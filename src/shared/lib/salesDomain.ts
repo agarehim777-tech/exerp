@@ -426,16 +426,21 @@ export function matchesCrmPipelineFilter(row: Row, filter: string) {
   return filter === "Hamısı" || row.stage === filter;
 }
 
+// Same customer: by id when both sides carry it (two customers may share a name); by FİN or name only for
+// older rows without an id.
+export function isSameCustomer(customer: Row, row: Row) {
+  const customerId = customer?.id;
+  const rowCustomerId = row?.customerId ?? row?.customer_id;
+  if (customerId && rowCustomerId) return String(customerId) === String(rowCustomerId);
+  return Boolean((customer?.fin && row?.fin === customer.fin) || normalize(row?.customer) === normalize(customer?.name));
+}
+
 export function getCustomerRelatedCredits(customer: Row, credits: Row[]) {
-  return credits.filter(
-    (credit) => credit.fin === customer.fin || normalize(credit.customer) === normalize(customer.name),
-  );
+  return credits.filter((credit) => isSameCustomer(customer, credit));
 }
 
 export function getCustomerOrders(customer: Row, orders: Row[]) {
-  return orders.filter(
-    (order) => order.fin === customer.fin || normalize(order.customer) === normalize(customer.name),
-  );
+  return orders.filter((order) => isSameCustomer(customer, order));
 }
 
 export function getLatestOrder(orders: Row[]) {
@@ -447,9 +452,7 @@ export function getLatestOrder(orders: Row[]) {
 }
 
 export function getCustomerContracts(customer: Row, contracts: Row[] = []) {
-  return contracts.filter(
-    (contract) => contract.fin === customer.fin || normalize(contract.customer) === normalize(customer.name),
-  );
+  return contracts.filter((contract) => isSameCustomer(customer, contract));
 }
 
 export function getCreditOrder(credit: Row, orders: Row[] = []) {

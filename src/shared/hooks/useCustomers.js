@@ -11,6 +11,9 @@ const customerPayload = (values, previousNotes = null) => {
   const meta = { ...readMeta(previousNotes), birth_date: birth_date || null, customer_level_override: customer_level_override || null, fin_code: fin_code || null, identity_card_no: identity_card_no || null };
   return {
     ...base,
+    // customers.fin is the one place the FİN lives (the opening-balance import, Borclar and the risk register
+    // read it); the note keeps a copy for older screens.
+    fin: String(fin_code || '').trim().toUpperCase() || null,
     // Empty strings participate in the tenant/email unique index. Store an
     // omitted optional e-mail as NULL so multiple customers can be e-mailless.
     email: String(base.email || '').trim() || null,
@@ -43,8 +46,9 @@ export function useCustomers(tenantId, { optionsOnly = false } = {}) {
     const isCurrent = begin();
     setLoading(true);
     const [customerResult, orderResult, levelResult] = await Promise.all([
+      // Archived customers (remove_customer) keep their history but leave the lists and pickers.
       readTenantPage(() => supabase.from('customers').select(optionsOnly ? 'id,name' : '*', { count: 'exact' }).eq('tenant_id', tenantId)
-        .order('created_at', { ascending: false }).order('id'), limit + 1, isCurrent),
+        .is('archived_at', null).order('created_at', { ascending: false }).order('id'), limit + 1, isCurrent),
       optionsOnly ? { data: [], error: null } : supabase.rpc('customer_sales_metrics', { _tenant: tenantId }),
       optionsOnly ? { data: null, error: null } : supabase.from('customer_level_settings').select('silver_min,gold_min,platinum_min').eq('tenant_id', tenantId).maybeSingle(),
     ]);
@@ -63,7 +67,7 @@ export function useCustomers(tenantId, { optionsOnly = false } = {}) {
       setCustomers(customerRows.slice(0, limit).map((customer) => {
         if (optionsOnly) return customer;
         const meta = readMeta(customer.notes);
-        customer = { ...customer, birth_date: customer.birth_date || meta.birth_date || null, customer_level_override: customer.customer_level_override || meta.customer_level_override || null, fin_code: meta.fin_code || (customer.segment !== 'business' && customer.tax_id && !/^\d{10}$/.test(customer.tax_id) ? customer.tax_id : null), identity_card_no: meta.identity_card_no || null };
+        customer = { ...customer, birth_date: customer.birth_date || meta.birth_date || null, customer_level_override: customer.customer_level_override || meta.customer_level_override || null, fin_code: customer.fin || meta.fin_code || (customer.segment !== 'business' && customer.tax_id && !/^\d{10}$/.test(customer.tax_id) ? customer.tax_id : null), identity_card_no: meta.identity_card_no || null };
         const paidTotal = paidByCustomer.get(customer.id) || 0;
         const automaticLevel = paidTotal >= nextLevels.platinum ? 'platinum' : paidTotal >= nextLevels.gold ? 'gold' : paidTotal >= nextLevels.silver ? 'silver' : 'standard';
         return { ...customer, paid_total: paidTotal, customer_level: customer.customer_level_override || automaticLevel };
@@ -109,9 +113,12 @@ export function useCustomers(tenantId, { optionsOnly = false } = {}) {
     return data;
   };
 
+  // The server archives a customer with any history and deletes an unused one. Resolves to 'deleted' or 'archived'.
   const remove = async (id) => {
-    const { error } = await supabase.from('customers').delete().eq('id', id);
+    const { data: outcome, error } = await supabase.rpc('remove_customer', { _customer_id: id });
     if (error) throw error;
+    setCustomers((current) => current.filter((customer) => customer.id !== id));
+    return outcome;
   };
 
   return { customers: loaded ? customers : EMPTY_ROWS, loaded, levels, loading, error, hasMore: loaded && hasMore, loadMore, refresh: fetchAll, create, update, remove, saveLevels };

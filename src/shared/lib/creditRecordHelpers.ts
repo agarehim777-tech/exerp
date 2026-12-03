@@ -80,7 +80,7 @@ function buildSalesCreditRecord(order: Row, storedCredit?: Row): CreditRecord {
     orderNo: order.openingBalance ? null : order.orderNo || order.order_no || order.id,
     date: storedCredit?.date || order.date || order.deliveryDate || null,
     customer: order.customer,
-
+    customerId: order.customerId || storedCredit?.customerId || null,
     fin: order.fin,
     contractId: order.contractId || storedCredit?.contractId || `MQ-${order.id}`,
     product: productSummary,
