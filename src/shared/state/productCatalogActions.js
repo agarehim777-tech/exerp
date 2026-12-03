@@ -1,3 +1,5 @@
+import { productRemovalError, productRemovalMessage } from "../../modules/warehouse/productRemoval.ts";
+
 // Focused domain commands; dependencies are explicit and supplied by App.
 export function createProductCatalogActions({ activeTenantId, appConfirm, auditCurrentState, dbProducts, deleteDbProduct, ensureStockItemSerials, normalize, notify, removeDbProductImage, requirePermission, setModal, setState, state, updateDbProduct, uploadDbProductImage }) {
 async function updateProduct(productId, values) {
@@ -105,7 +107,23 @@ async function deleteProduct(productId) {
     }
     if (!(await appConfirm(`${currentProduct.name} məhsulunu silmək istədiyinizə əminsiniz?`, { danger: true }))) return;
 
-    // Optimistic local removal + related stock cleanup
+    // The server decides first (remove_product: deleted, archived, or refused while stock remains). Removing it
+    // locally before that showed "silindi" for products the database kept, and they came back on reload.
+    let outcome = "deleted";
+    if (activeTenantId && deleteDbProduct) {
+      const dbRow =
+        (dbProducts || []).find((p) => p.id === productId) ||
+        (dbProducts || []).find((p) => String(p.sku).toLowerCase() === String(currentProduct.sku).toLowerCase());
+      if (dbRow) {
+        try {
+          outcome = await deleteDbProduct(dbRow.id);
+        } catch (err) {
+          notify(productRemovalError(err, currentProduct.name), "warning");
+          return;
+        }
+      }
+    }
+
     setState((current) => {
       const stripRows = (rows) => (rows || []).filter((row) => row.product !== currentProduct.name);
       const warehouseStock = Object.fromEntries(
@@ -118,23 +136,11 @@ async function deleteProduct(productId) {
           stock: stripRows(current.stock),
           warehouseStock,
         },
-        { module: "Məhsul", action: "Məhsul silindi", detail: `${currentProduct.sku} · ${currentProduct.name}` },
+        { module: "Məhsul", action: outcome === "archived" ? "Məhsul arxivləndi" : "Məhsul silindi", detail: `${currentProduct.sku} · ${currentProduct.name}` },
       );
     });
-
-    // Persist to DB
-    if (activeTenantId && deleteDbProduct) {
-      const dbRow =
-        (dbProducts || []).find((p) => p.id === productId) ||
-        (dbProducts || []).find((p) => String(p.sku).toLowerCase() === String(currentProduct.sku).toLowerCase());
-      if (dbRow) {
-        deleteDbProduct(dbRow.id).catch((err) => {
-          notify(`Məhsul DB-dən silinmədi: ${err.message || err}`, "warning");
-        });
-      }
-    }
     setModal(null);
-    notify(`${currentProduct.name} silindi.`);
+    notify(productRemovalMessage(outcome, currentProduct.name));
   }
 return { updateProduct, deleteProduct };
 }

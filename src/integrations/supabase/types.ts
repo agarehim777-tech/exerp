@@ -3774,6 +3774,9 @@ isOneToOne: false
 "post_manual_stock_movement":
 { Args: { "_document_no"?: string,"_kind": string,"_note"?: string,"_product_id": string,"_quantity": number,"_tenant_id": string,"_unit_cost"?: number,"_warehouse_id": string }; Returns: string
                            },
+"remove_product":
+{ Args: { "_product_id": string }; Returns: string
+                           },
 "reopen_accounting_period":
 { Args: { "_period_lock_id": string,"_reason": string,"_tenant_id": string }; Returns: undefined
                            },

@@ -10,7 +10,10 @@ import { readInventoryBase, readStockMovementHistory } from '../../services/inve
 import { formatNumber } from '../../services/format.js';
 
 const MOVEMENT_SELECT = '*, product:products(id,name,sku), warehouse:warehouses(id,name)';
-const BALANCE_SELECT = '*, product:products(id,name,sku,unit,price,minimum_stock), warehouse:warehouses(id,name,code)';
+const BALANCE_SELECT = '*, product:products(id,name,sku,unit,price,minimum_stock,is_active), warehouse:warehouses(id,name,code)';
+// An archived product (remove_product) has no stock left; its empty balance rows would bring it back as a
+// "köhnə məhsul" in the catalog and the stock lists.
+const isListedBalance = (row) => row?.product?.is_active !== false;
 const DEFAULT_PAGE_SIZE = 50;
 export const normalizeBalance = (row) => ({
   ...row,
@@ -92,7 +95,7 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
       if (!isCurrent() || !data) return;
       setError(null);
       setWarehouses(data.warehouses);
-      setBalances(data.balances.map(normalizeBalance));
+      setBalances(data.balances.filter(isListedBalance).map(normalizeBalance));
       setLoadedScope(scope);
     } catch (error) {
       if (isCurrent()) {
@@ -192,6 +195,7 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
         if (disposed) return;
         if (!row) { fallbackResync('balance-hydrate'); return; }
         const key = stockBalanceKey(row);
+        if (!isListedBalance(row)) { setBalances((prev) => prev.filter((item) => stockBalanceKey(item) !== key)); return; }
         setBalances((prev) => (prev.some((item) => stockBalanceKey(item) === key)
           ? prev.map((item) => (stockBalanceKey(item) === key ? row : item))
           : [...prev, row]));

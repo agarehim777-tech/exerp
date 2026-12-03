@@ -49,6 +49,8 @@ export function useProducts(tenantId) {
       .from('products')
       .select('*', { count: 'exact' })
       .eq('tenant_id', tenantId)
+      // Archived products (remove_product) keep their sales and stock history but leave the catalog.
+      .eq('is_active', true)
       .order('created_at', { ascending: false })
       .order('id'), limit + 1, isCurrent);
     if (!isCurrent() || !result) return;
@@ -122,12 +124,15 @@ export function useProducts(tenantId) {
     return next;
   };
 
+  // The server deletes an unused product, archives one with history and refuses one with stock
+  // (product_has_stock). Resolves to 'deleted' or 'archived'.
   const remove = async (id) => {
     const product = products.find((item) => item.id === id);
-    const { error } = await supabase.from('products').delete().eq('id', id);
+    const { data: outcome, error } = await supabase.rpc('remove_product', { _product_id: id });
     if (error) throw error;
-    if (product?.image_path) await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([product.image_path]);
+    if (outcome === 'deleted' && product?.image_path) await supabase.storage.from(PRODUCT_IMAGES_BUCKET).remove([product.image_path]);
     setProducts((current) => current.filter((item) => item.id !== id));
+    return outcome;
   };
 
   return { products: loaded ? products : EMPTY_ROWS, loaded, loading, error, hasMore: loaded && hasMore, loadMore, refresh: fetchAll, create, update, remove, uploadImage, removeImage };
