@@ -9,6 +9,7 @@ import { appConfirm } from "../../shared/ui/dialogService.js";
 import { Input, Select, Table } from "../../shared/ui/primitives.tsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
+import { productCreateError, productRemovalError, productRemovalMessage } from "./productRemoval.ts";
 
 const emptyProduct = { id: "", sku: "", name: "", description: "", unit: "ədəd", price: "", currency: "AZN", vat_rate: 18, is_active: true };
 
@@ -95,15 +96,15 @@ export default function ProductsPage({ legacyProducts = [], inventoryRows = [] }
       if (form.id && form._catalogSource === "db") await update(form.id, payload); else await create(payload);
       setMsg(form.id ? "Məhsul yeniləndi." : "Yeni məhsul yaradıldı.");
       setForm(emptyProduct);
-    } catch (nextError) { setMsg(`Xəta: ${nextError.message}`); }
+    } catch (nextError) { setMsg(productCreateError(nextError) || `Xəta: ${nextError.message}`); }
   };
 
   const edit = (product) => setForm({ ...emptyProduct, ...product, price: product.price ?? "", vat_rate: product.vat_rate ?? 18 });
   const deleteProduct = async (product) => {
     if (!(await appConfirm(`“${product.name}” məhsulu silinsin?`, { danger: true }))) return;
     if (product._catalogSource !== "db") { setMsg("Bu köhnə məhsul stok məlumatından gəlir. Əvvəl redaktə edib canlı kataloqa köçürün."); return; }
-    try { await remove(product.id); setMsg("Məhsul silindi."); }
-    catch (nextError) { setMsg(`Məhsul silinmədi: ${nextError.message}`); }
+    try { setMsg(productRemovalMessage(await remove(product.id), product.name)); }
+    catch (nextError) { setMsg(productRemovalError(nextError, product.name)); }
   };
 
   return <div className="u-display-grid u-gap-16px">
