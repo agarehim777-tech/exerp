@@ -64,7 +64,8 @@ Deno.serve(async (req) => {
         .lt("due_date", iso(today)).not("status", "in", "(paid,waived,cancelled)").order("due_date").limit(500),
       supabase.from("orders").select("order_no,order_date,status,total,payment_status,customer:customers(name)")
         .eq("tenant_id", tenantId)
-        .in("status", ["draft", "confirmed"]).order("order_date", { ascending: false }).limit(60),
+        // Open = not delivered and not cancelled, as on the dashboard and Satış paneli.
+        .not("status", "in", "(delivered,cancelled)").order("order_date", { ascending: false }).limit(60),
       supabase.from("purchase_orders").select("po_number,order_date,status,vendor:vendors(name)")
         .eq("tenant_id", tenantId)
         .in("status", ["draft", "approved", "partial"]).order("order_date", { ascending: false }).limit(60),

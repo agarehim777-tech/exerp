@@ -6,17 +6,9 @@ import { toLocalIsoDate } from "../../services/date.js";
 import { readAllRows } from '../../services/readAllRows.js';
 
 // The database stores canonical English status codes (shared with the cashbook
-// and the accept/cancel RPCs); the app state uses the Azerbaijani labels.
-const AZ_TO_CODE = {
-  "Təsdiq gözləyir": "pending", "Təsdiq edildi": "approved", "Qəbul edildi": "paid",
-  "Ləğv edildi": "cancelled", "İmtina edildi": "rejected",
-};
-const CODE_TO_AZ = {
-  pending: "Təsdiq gözləyir", draft: "Təsdiq gözləyir", approved: "Təsdiq edildi", paid: "Qəbul edildi",
-  cancelled: "Ləğv edildi", rejected: "İmtina edildi",
-};
-export const expenseStatusToCode = (status) => AZ_TO_CODE[status] || status || "pending";
-export const expenseStatusToLabel = (status) => CODE_TO_AZ[status] || status || "Təsdiq gözləyir";
+// and the accept/cancel RPCs); the app state uses the Azerbaijani labels from shared/lib/expenseStatus.ts.
+import { expenseStatusToCode, expenseStatusToLabel } from "../lib/expenseStatus.ts";
+export { expenseStatusToCode, expenseStatusToLabel };
 
 const SELECT_COLUMNS =
   "id,expense_no,description,category,amount,status,expense_date,note,source,currency,vat_amount";

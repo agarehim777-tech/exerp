@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ORDER_STATUS_LABELS } from "../../shared/lib/orderStatus.ts";
 import { ArrowUpRight, Mail, MessageSquare, Phone, Plus, StickyNote, Users, X } from 'lucide-react';
 import { useCustomer360 } from '../../shared/hooks/useCustomer360.js';
 import { useActivities } from '../../shared/hooks/useActivities.js';
@@ -176,7 +177,7 @@ const Stat = ({ label, value }) => (
   </div>
 );
 
-const orderStatusLabels = { draft: 'Yeni', pending: 'Yeni', confirmed: 'Təsdiqləndi', processing: 'Hazırlanır', shipped: 'Hazırlanır', delivered: 'Təhvil verildi', cancelled: 'Ləğv edildi' };
+const orderStatusLabels = ORDER_STATUS_LABELS;
 function OrdersTab({ orders, count, total, onOpen }) {
   return <div className="u-display-grid u-gap-10px">
     <div className="u-display-flex u-justify-content-space_between u-gap-12px u-color-text_secondary u-font-size-12px"><span><b>Sifariş sayı:</b> {count ?? orders.length}</span><span><b>Ümumi:</b> {formatAmount(Number(total || 0))}</span></div>
