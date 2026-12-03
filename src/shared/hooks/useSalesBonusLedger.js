@@ -68,7 +68,9 @@ export function useSalesBonusLedger(tenantId) {
     await refresh();
   };
 
-  const rows = entries.map((entry) => ({
+  // A cancelled or deleted sale, or a reversed payment, leaves its bonus entries as 'reversed' for the audit
+  // trail; they are no longer owed to the seller, so totals and counts skip them.
+  const rows = entries.filter((entry) => entry.status !== "reversed").map((entry) => ({
     id: entry.id,
     paymentId: entry.cash_transaction_id,
     orderId: entry.order?.order_no || entry.order_id,

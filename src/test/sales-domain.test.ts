@@ -59,6 +59,12 @@ describe("sales domain", () => {
     ]);
   });
 
+  it("gives no bonus for cancelled sales", () => {
+    const order = { id: "S-9", date: "2026-11-01", customer: "Aysel", paid: 1000, seller: "Elvin 2%" };
+    expect(buildSalesBonusRows([{ ...order, status: "cancelled" }, { ...order, id: "S-10", status: "Ləğv edilib" }])).toEqual([]);
+    expect(buildSalesBonusRows([{ ...order, status: "Təhvil verilib" }])).toHaveLength(1);
+  });
+
   it("filters, searches and dates sales orders", () => {
     const credit = { id: "S-2", paymentMethod: "Kredit", amount: 500, paid: 100, status: "Təhvil verilib", date: daysAgo(1), customer: "İsmayıl", seller: "Leyla 2%" };
     const fresh = { id: "S-3", amount: 200, paid: 200, status: "Gözləyir", date: daysAgo(1) };
