@@ -39,7 +39,9 @@ function inRange(date, start, end) {
 export default function BonusesPage({ salesBonuses = [] }) {
   const { activeMembership } = useAuth();
   const bonusLedger = useSalesBonusLedger(activeMembership?.tenant_id);
-  const effectiveBonusRows = bonusLedger.rows.length ? bonusLedger.rows : salesBonuses;
+  // The server ledger wins as soon as it has any entry, even when all are reversed; falling back to the order
+  // estimate then would bring cancelled sales back.
+  const effectiveBonusRows = bonusLedger.entries.length ? bonusLedger.rows : salesBonuses;
   const [startDate, setStartDate] = useState(() => startOfMonthIso());
   const [endDate, setEndDate] = useState(() => todayIso());
   const [seller, setSeller] = useState(null);

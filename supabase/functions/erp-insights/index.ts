@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
+import { buildInsights, buildSignals, LIVE_CREDIT_STATUSES } from "./signals.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,102 +12,6 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-const num = (value: unknown) => Number(value ?? 0) || 0;
-
-type Insight = {
-  key: string;
-  category: "sales" | "procurement" | "inventory" | "receivables" | "hr" | "general";
-  priority: "high" | "medium" | "low";
-  title: string;
-  detail: string;
-  action: string;
-  impact: string;
-};
-
-const money = (value: number) => `${value.toLocaleString("az-AZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₼`;
-
-function buildInsights(signals: any, dismissedKeys: Set<string>): Insight[] {
-  const insights: Insight[] = [];
-  const add = (insight: Insight) => {
-    if (!dismissedKeys.has(insight.key)) insights.push(insight);
-  };
-
-  if (signals.overdueCreditTotal > 0) {
-    add({
-      key: "overdue-credit-collection",
-      category: "receivables",
-      priority: "high",
-      title: "Gecikmiş kredit ödənişlərini toplayın",
-      detail: `${signals.overdueCredit.length} kredit üzrə ümumilikdə ${money(signals.overdueCreditTotal)} gecikmiş borc var.`,
-      action: "Ən köhnə gecikmələrdən başlayaraq müştərilərlə əlaqə saxlayın və ödəniş planını yeniləyin.",
-      impact: `${money(signals.overdueCreditTotal)} pul axını riski`,
-    });
-  }
-
-  if (signals.overdueInvoiceTotal > 0) {
-    add({
-      key: "overdue-invoice-collection",
-      category: "receivables",
-      priority: "high",
-      title: "Vaxtı keçmiş fakturaları bağlayın",
-      detail: `${signals.overdueInvoices.filter((row: any) => row.overdue).length} faktura üzrə ${money(signals.overdueInvoiceTotal)} vaxtı keçmiş debitor borcu var.`,
-      action: "Məsul şəxsləri təyin edin və fakturalar üzrə ödəniş tarixlərini təsdiqləyin.",
-      impact: `${money(signals.overdueInvoiceTotal)} debitor riski`,
-    });
-  }
-
-  if (signals.lowStockCount > 0) {
-    const sample = signals.lowStock.slice(0, 3).map((row: any) => `${row.product} (${row.qty})`).join(", ");
-    add({
-      key: "low-stock-replenishment",
-      category: "inventory",
-      priority: signals.lowStockCount >= 5 ? "high" : "medium",
-      title: "Azalan stokları tamamlayın",
-      detail: `${signals.lowStockCount} məhsul aşağı qalıqdadır${sample ? `: ${sample}` : ""}.`,
-      action: "Minimum stok və açıq satınalma sifarişlərini müqayisə edib çatışmayan miqdar üçün PO yaradın.",
-      impact: `${signals.lowStockCount} məhsul üzrə satış itkisi riski`,
-    });
-  }
-
-  if (signals.openOrders.length > 0) {
-    add({
-      key: "open-sales-orders",
-      category: "sales",
-      priority: "medium",
-      title: "Açıq satış sifarişlərini tamamlayın",
-      detail: `${signals.openOrders.length} satış sifarişi təsdiq və ya təhvil mərhələsini gözləyir.`,
-      action: "Anbar rezervini və təhvil imkanını yoxlayıb gecikən sifarişlərə məsul şəxs təyin edin.",
-      impact: `${signals.openOrders.length} açıq sifariş`,
-    });
-  }
-
-  if (signals.openPurchaseOrders.length > 0) {
-    add({
-      key: "open-purchase-orders",
-      category: "procurement",
-      priority: "medium",
-      title: "Açıq satınalma sifarişlərini izləyin",
-      detail: `${signals.openPurchaseOrders.length} satınalma sifarişi hələ tam qəbul edilməyib.`,
-      action: "Vendorlardan gözlənilən tarixləri dəqiqləşdirin və gecikən mədaxilləri prioritetləşdirin.",
-      impact: `${signals.openPurchaseOrders.length} açıq PO`,
-    });
-  }
-
-  if (!insights.length) {
-    insights.push({
-      key: "operations-stable",
-      category: "general",
-      priority: "low",
-      title: "Kritik əməliyyat riski görünmür",
-      detail: "Cari 30 günlük məlumatda gecikmiş borc, aşağı stok və açıq əməliyyat siqnalı tapılmadı.",
-      action: "Göstəriciləri mütəmadi izləməyə davam edin.",
-      impact: "Kritik risk yoxdur",
-    });
-  }
-
-  return insights.slice(0, 8);
 }
 
 Deno.serve(async (req) => {
@@ -147,13 +52,14 @@ Deno.serve(async (req) => {
     // ---- Deterministik siqnallar (RLS ilə cari şirkətə məhdudlaşır) ----
     const [balances, overdueInstallments, openOrders, openPos, invoices, dashboard] = await Promise.all([
       supabase.from("stock_balances")
-        .select("on_hand,reserved,problem_qty,minimum_level,product:products(name,sku,price,minimum_stock)")
-        .eq("tenant_id", tenantId)
+        .select("on_hand,reserved,problem_qty,minimum_level,product:products!inner(name,sku,price,minimum_stock,is_active)")
+        .eq("tenant_id", tenantId).eq("product.is_active", true)
         .limit(500),
+      // Only live credits: installments of cancelled or closed credits are history, not debt.
       supabase.from("credit_installments")
-        .select("due_date,principal_due,principal_paid,penalty_due,penalty_paid,status,credit:credit_contracts(contract_no,customer:customers(name))")
-        .eq("tenant_id", tenantId)
-        .lte("due_date", iso(today)).neq("status", "paid").order("due_date").limit(60),
+        .select("due_date,principal_due,principal_paid,penalty_due,penalty_paid,status,credit:credit_contracts!inner(contract_no,status,customer:customers(name))")
+        .eq("tenant_id", tenantId).in("credit.status", LIVE_CREDIT_STATUSES)
+        .lt("due_date", iso(today)).not("status", "in", "(paid,waived,cancelled)").order("due_date").limit(500),
       supabase.from("orders").select("order_no,order_date,status,total,payment_status,customer:customers(name)")
         .eq("tenant_id", tenantId)
         .in("status", ["draft", "confirmed"]).order("order_date", { ascending: false }).limit(60),
@@ -169,44 +75,10 @@ Deno.serve(async (req) => {
       return json({ error: "ERP insight data could not be loaded", code: "INSIGHT_DATA_UNAVAILABLE" }, 500);
     }
 
-    const lowStock = (balances.data ?? [])
-      .map((row: any) => ({
-        product: row.product?.name ?? "—",
-        sku: row.product?.sku ?? "",
-        qty: num(row.on_hand) - num(row.reserved) - num(row.problem_qty),
-        minimum: Math.max(num(row.minimum_level), num(row.product?.minimum_stock)),
-      }))
-      .filter((row: any) => row.qty <= row.minimum)
-      .slice(0, 25)
-      .map((row: any) => ({ product: row.product, sku: row.sku, qty: row.qty, minimum: row.minimum }));
-
-    const overdueCredit = (overdueInstallments.data ?? []).map((row: any) => ({
-      contract: row.credit?.contract_no ?? "—",
-      customer: row.credit?.customer?.name ?? "—",
-      dueDate: row.due_date,
-      remaining: num(row.principal_due) - num(row.principal_paid) + num(row.penalty_due) - num(row.penalty_paid),
-    })).filter((row) => row.remaining > 0);
-
-    const overdueInvoices = (invoices.data ?? []).map((row: any) => ({
-      invoice: row.invoice_no,
-      customer: row.customer?.name ?? "—",
-      dueDate: row.due_date,
-      remaining: num(row.total) - num(row.paid_amount),
-      overdue: row.due_date ? row.due_date < iso(today) : false,
-    })).filter((row) => row.remaining > 0);
-
-    const signals = {
-      period: { from: iso(from), to: iso(today) },
-      salesSummary: dashboard.data ?? null,
-      lowStock,
-      lowStockCount: lowStock.length,
-      overdueCredit: overdueCredit.slice(0, 20),
-      overdueCreditTotal: overdueCredit.reduce((sum, row) => sum + row.remaining, 0),
-      overdueInvoices: overdueInvoices.slice(0, 20),
-      overdueInvoiceTotal: overdueInvoices.filter((r) => r.overdue).reduce((sum, row) => sum + row.remaining, 0),
-      openOrders: (openOrders.data ?? []).slice(0, 20),
-      openPurchaseOrders: (openPos.data ?? []).slice(0, 20),
-    };
+    const signals = buildSignals({
+      balances, installments: overdueInstallments, openOrders, openPos, invoices, dashboard,
+      today: iso(today), from: iso(from),
+    });
 
     // ---- Özünüöyrənmə: keçmiş rəy (qəbul/rədd) modelə ötürülür ----
     const { data: feedback, error: feedbackError } = await supabase
