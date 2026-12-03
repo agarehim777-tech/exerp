@@ -27,7 +27,7 @@
   "src/modules/reports/ReportsPage.jsx": 1,
   "src/modules/sales/components/SalesOrderModal.jsx": 4,
   "src/modules/sales/LineItemsTable.jsx": 3,
-  "src/modules/sales/OrderDrawer.jsx": 5,
+  "src/modules/sales/OrderDrawer.jsx": 2,
   "src/modules/sales/ShipmentsPage.jsx": 14,
   "src/modules/settings/RolesPermissionsPage.jsx": 7,
   "src/modules/warehouse/InventoryUnitsPanel.jsx": 1,

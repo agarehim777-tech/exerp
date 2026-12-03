@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ORDER_STATUS_LABELS } from "../../shared/lib/orderStatus.ts";
 import { X } from 'lucide-react';
 import { Button, Card, DataTable, Input, Select } from '../../shared/ui/primitives.tsx';
 import StatusBadge from './StatusBadge.jsx';
@@ -13,15 +14,8 @@ const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigi
 // Sale lines are changed only through edit_sales_order_atomic (prices); currency, products and quantities stay fixed.
 const priceEditOnly = true;
 
-const SALES_STATUS = {
-  draft: { label: 'Təsdiqləndi' },
-  pending: { label: 'Təsdiqləndi' },
-  confirmed: { label: 'Təsdiqləndi' },
-  processing: { label: 'Təsdiqləndi' },
-  shipped: { label: 'Təsdiqləndi' },
-  delivered: { label: 'Təhvil verildi' },
-  cancelled: { label: 'Ləğv edildi' },
-};
+/** @type {Record<string, { label: string, next?: string, nextLabel?: string }>} */
+const SALES_STATUS = Object.fromEntries(Object.entries(ORDER_STATUS_LABELS).map(([code, label]) => [code, { label }]));
 
 export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false, onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
   const parsedOrderNotes = parseOrderNotes(order.notes || order.note);
@@ -207,7 +201,7 @@ function Totals({ order }) {
     </div>
   );
 }
-function Row({ label, v, bold }) {
+function Row({ label, v, bold = false }) {
   return (
     <div className={`ui-total-row${bold ? ' ui-total-row-emphasis' : ''}`}>
       <span>{label}</span><span>{formatAmount(Number(v || 0))}</span>

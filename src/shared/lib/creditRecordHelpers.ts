@@ -117,6 +117,8 @@ function buildSalesCreditRecords(orders: Row[], storedCredits: Row[]): CreditRec
       return status !== "cancelled" && !status.includes("ləğv") && !status.includes("legv");
     })
     .filter((order) => order.paymentMethod === "Kredit" || order.creditId)
+    // A credit cancelled on its own (the sale stays) showed as "Aktiv"; it is no live credit.
+    .filter((order) => normalize(order.creditStatus || "") !== "cancelled")
     .map((order) => {
       const storedCredit = storedByOrderId.get(order.id) || storedById.get(order.creditId) || storedById.get(getCreditIdForOrder(order));
       return buildSalesCreditRecord(order, storedCredit);

@@ -1,10 +1,10 @@
 import { supabase } from '../integrations/supabase/client';
 import { readAllRows } from './readAllRows';
+import { expenseStatusToLabel } from '../shared/lib/expenseStatus.ts';
 
 export const reportTables = Object.freeze(['expenses', 'cash_transactions', 'vendors', 'purchase_orders', 'sales_invoices', 'production_batches']);
 export const emptyReportData = Object.freeze({ expenses: [], cashEntries: [], vendors: [], purchaseOrders: [], invoices: [], productionPlans: [] });
 
-const expenseStatus = { pending: 'Təsdiq gözləyir', draft: 'Qaralama', approved: 'Təsdiqlənib', paid: 'Ödənilib', cancelled: 'İmtina edilib', rejected: 'İmtina edilib' };
 const poStatus = { draft: 'Qaralama', approved: 'Təsdiqlənib', partial: 'Qismən qəbul', received: 'Qəbul edilib', closed: 'Bağlanıb', cancelled: 'Ləğv edilib' };
 
 async function readAll(query) {
@@ -28,7 +28,7 @@ export async function loadReportData(tenantId) {
     return [row.reversal_of, String(row.description || '').match(/REVERSAL_OF:([0-9a-f-]{36})/i)?.[1]].filter(Boolean);
   }));
   return {
-    expenses: expenses.map(row => ({ ...row, date: row.expense_date, createdAt: row.created_at, status: expenseStatus[row.status] || row.status, cashImpact: row.status === 'paid' || row.status === 'approved' })),
+    expenses: expenses.map(row => ({ ...row, date: row.expense_date, createdAt: row.created_at, status: expenseStatusToLabel(row.status), cashImpact: row.status === 'paid' || row.status === 'approved' })),
     cashEntries: cash.filter(row => row.category !== 'transaction_reversal' && !row.reversal_of && !row.reversed_at && !reversedIds.has(row.id))
       .map(row => ({ ...row, date: row.occurred_at, at: row.occurred_at, type: row.direction === 'in' ? 'Mədaxil' : 'Məxaric' })),
     vendors,

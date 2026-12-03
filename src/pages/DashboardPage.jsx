@@ -69,7 +69,13 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
     return { month: monthLabels[start.getMonth()], amount, value: amount / 1000 };
   });
 
-  return { revenue, previousRevenue, revenueChange, activeCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
+  // "Aktiv müştəri" = customers with a (not cancelled) sale this month, as Hesabatlar counts active customers for
+  // a period; it was the size of the whole customer list.
+  const activeCustomers = new Set(validOrders.filter((order) => {
+    const date = orderDate(order);
+    return date && date >= currentStart && date < nextStart;
+  }).map((order) => order.customerId || order.customer).filter(Boolean)).size;
+  return { revenue, previousRevenue, revenueChange, activeCustomers, totalCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
 }
 
 /**
@@ -181,7 +187,7 @@ export default function DashboardPage({
         <MetricCard
           label="Aktiv müştəri"
           value={dashboard.activeCustomers}
-          trend={`+${dashboard.newCustomers} bu ay`}
+          trend={`${dashboard.totalCustomers} müştəridən · +${dashboard.newCustomers} yeni`}
           icon={Users}
           tone="primary"
         />
