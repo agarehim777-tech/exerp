@@ -44,6 +44,12 @@ export function useCreditInitialPayments(creditId) {
         .order("occurred_at", { ascending: true });
       const [auditResult, cashResult] = await Promise.all([auditQuery, cashQuery]);
       if (auditResult.error) throw auditResult.error;
+      // A down payment returned to the customer (its reversal row points back at it) is no longer paid.
+      const cashIds = (cashResult.data || []).map((row) => row.id);
+      const reversals = cashIds.length
+        ? await supabase.from("cash_transactions").select("reversal_of").in("reversal_of", cashIds)
+        : { data: [], error: null };
+      const reversedIds = new Set((reversals.data || []).map((row) => row.reversal_of));
       const auditRows = (auditResult.data || [])
         .map((row) => {
           const payload = row.payload || {};
@@ -66,7 +72,7 @@ export function useCreditInitialPayments(creditId) {
       // Kassa sorğusu uğursuz olarsa audit tarixçəsi göstərilməyə davam edir.
       const cashRows = cashResult.error
         ? []
-        : (cashResult.data || []).map((row) => ({
+        : (cashResult.data || []).filter((row) => !reversedIds.has(row.id)).map((row) => ({
             id: `cash-${row.id}`,
             date: row.occurred_at || row.created_at,
             amount: Number(row.amount || 0),

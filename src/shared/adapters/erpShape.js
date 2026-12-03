@@ -1,3 +1,4 @@
+import { ORDER_STATUS_LABELS } from "../lib/orderStatus.ts";
 import { toLocalIsoDate } from "../../services/date.js";
 // Adapters bridging Supabase DB shape <-> legacy App.jsx state shape.
 // Non-destructive: fills in fields the 100+ report/build* functions expect.
@@ -51,15 +52,7 @@ export function dbProductToLegacy(p) {
   };
 }
 
-const STATUS_MAP = {
-  draft: "Təsdiqlənib",
-  pending: "Təsdiqlənib",
-  confirmed: "Təsdiqlənib",
-  processing: "Təsdiqlənib",
-  shipped: "Təsdiqlənib",
-  delivered: "Təhvil verilib",
-  cancelled: "Ləğv edilib",
-};
+const STATUS_MAP = ORDER_STATUS_LABELS;
 
 export function dbOrderToLegacy(o) {
   if (!o) return null;
@@ -122,7 +115,10 @@ export function dbOrderToLegacy(o) {
     outstanding: Math.max(0, amount - paid),
     currency: o.currency || "AZN",
     date: o.order_date,
-    deliveryDate: o.order_date,
+    // Delivered date when the delivery is done; the order date before that.
+    deliveryDate: String((Array.isArray(o.delivery) ? o.delivery[0] : o.delivery)?.delivered_at || "").slice(0, 10) || o.order_date,
+    // The sale's own payment due date; receivables fall back to order date + payment terms only without it.
+    dueDate: o.due_date || null,
     status: STATUS_MAP[o.status] || "Yeni",
     paymentMethod: credit ? "Kredit" : "Nağd",
     paymentStatus: o.payment_status || (paid >= amount && amount > 0 ? "Ödənilib" : paid > 0 ? "Qismən ödənilib" : "Ödənilməyib"),

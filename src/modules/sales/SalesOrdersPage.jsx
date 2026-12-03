@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { ORDER_STATUS_LABELS } from "../../shared/lib/orderStatus.ts";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { AlertTriangle, ChevronLeft, ChevronRight, CreditCard, Download, PackageCheck, ReceiptText, X } from 'lucide-react';
 import { downloadReportCsv } from '../../shared/lib/reportDownload.js';
@@ -16,7 +17,7 @@ import './sales-reversal.css';
 import { formatDate } from '../../services/date.js';
 
 const KANBAN_STATUSES = ['confirmed', 'delivered', 'cancelled'];
-const STATUS_LABELS = { draft: 'Təsdiqləndi', pending: 'Təsdiqləndi', confirmed: 'Təsdiqləndi', processing: 'Təsdiqləndi', shipped: 'Təsdiqləndi', delivered: 'Təhvil verildi', cancelled: 'Ləğv edildi' };
+const STATUS_LABELS = ORDER_STATUS_LABELS;
 const canonicalStatus = status => ['draft', 'pending', 'processing', 'shipped'].includes(status) ? 'confirmed' : status;
 
 export default function SalesOrdersPage({ repository, customers = [], products = [], selectedOrderId = '', onSelectedOrderHandled = null }) {

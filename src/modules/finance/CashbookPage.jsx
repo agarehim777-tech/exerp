@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { EXPENSE_STATUS_LABELS } from "../../shared/lib/expenseStatus.ts";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { newTransactionNo, useCashbook } from "../../shared/hooks/useCashbook.js";
@@ -382,7 +383,7 @@ function ExpensesPanel({ book, canApprove }) {
       <div className="ui-form-grid ui-form-surface">
         <Input value={filters.search} onChange={event => setFilters({ ...filters, search: event.target.value })} placeholder="Axtar…"  />
         <Select value={filters.category} onChange={event => setFilters({ ...filters, category: event.target.value })} ><option value="">Bütün kateqoriyalar</option>{categoryNames.map(category => <option key={category}>{category}</option>)}</Select>
-        <Select value={filters.status} onChange={event => setFilters({ ...filters, status: event.target.value })} ><option value="">Bütün statuslar</option><option value="pending">Təsdiq gözləyir</option><option value="approved">Təsdiqləndi</option><option value="paid">Qəbul edildi</option><option value="refund_pending">Geri qaytarma gözləyir</option><option value="cancelled">Ləğv edildi</option></Select>
+        <Select value={filters.status} onChange={event => setFilters({ ...filters, status: event.target.value })} ><option value="">Bütün statuslar</option>{["pending", "approved", "paid", "refund_pending", "cancelled"].map(code => <option key={code} value={code}>{EXPENSE_STATUS_LABELS[code]}</option>)}</Select>
         <label className="ui-field"><span>Başlanğıc tarixi</span><Input type="date" value={filters.dateFrom} onChange={event => setFilters({ ...filters, dateFrom: event.target.value })}  /></label>
         <label className="ui-field"><span>Bitmə tarixi</span><Input type="date" value={filters.dateTo} min={filters.dateFrom || undefined} onChange={event => setFilters({ ...filters, dateTo: event.target.value })}  /></label>
         <Button type="button" variant="secondary" onClick={() => setFilters({ search: "", category: "", status: "", dateFrom: "", dateTo: "" })}>Təmizlə</Button>
@@ -407,7 +408,7 @@ function ExpensesPanel({ book, canApprove }) {
               case 'category': return e.category;
               case 'description': return e.description || "—";
               case 'amount': return <b className="money-value">{cashAmount(e.amount, currency)}</b>;
-              case 'status': return <span className={`ui-badge ui-badge-${isCancelled ? "danger" : isApproved ? "success" : e.status === "refund_pending" ? "danger" : "warning"}`}>{isAccepted ? "Qəbul edildi" : e.status === "approved" ? "Təsdiqləndi" : isCancelled ? "Ləğv edildi" : e.status === "refund_pending" ? "Geri qaytarma gözləyir" : "Təsdiq gözləyir"}</span>;
+              case 'status': return <span className={`ui-badge ui-badge-${isCancelled ? "danger" : isApproved ? "success" : e.status === "refund_pending" ? "danger" : "warning"}`}>{EXPENSE_STATUS_LABELS[isAccepted ? "paid" : isCancelled ? "cancelled" : e.status] || EXPENSE_STATUS_LABELS.pending}</span>;
               case 'approved': return isApproved ? "Bəli" : "—";
               case 'accepted': return isAccepted ? "Bəli" : "—";
               case 'cancelled': return isCancelled ? "Bəli" : "—";
