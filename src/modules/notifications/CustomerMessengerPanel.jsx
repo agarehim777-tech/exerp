@@ -25,7 +25,7 @@ export default function CustomerMessengerPanel({ companyName = "ExERP" }) {
     (async () => {
       // Every customer (paged past PostgREST's 1000-row cap), so none is missing from the picker.
       const [customerRes, deliveryRes] = await Promise.all([
-        readAllRows(() => supabase.from("customers").select("id,name,phone,telegram_chat_id").eq("tenant_id", activeTenantId).order("name").order("id")),
+        readAllRows(() => supabase.from("customers").select("id,name,phone,telegram_chat_id").eq("tenant_id", activeTenantId).is("archived_at", null).order("name").order("id")),
         supabase.from("notification_deliveries").select("id,channel,recipient,status,body,created_at").eq("tenant_id", activeTenantId).order("created_at", { ascending: false }).limit(20),
       ]);
       if (!current) return;

@@ -9,7 +9,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.from.mockImplementation(() => {
     const query = { select: mocks.select.mockImplementation(() => query),
-      eq: () => query, order: () => query, range: mocks.range };
+      eq: () => query, is: () => query, order: () => query, range: mocks.range };
     return query;
   });
 });
