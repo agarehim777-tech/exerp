@@ -82,9 +82,9 @@ export function buildTodayActions({ credits = [], expenses = [], cashAccounts = 
   const overdue = { count: 0, amount: 0 };
   for (const credit of credits) {
     const state = getCreditPaymentState(credit, getCreditDisplayPlan(credit));
-    const amount = Number(state.nextInstallment?.amount || 0);
-    const bucket = state.isOverdue ? overdue : state.isDueToday ? dueToday : null;
-    if (bucket) { bucket.count += 1; bucket.amount += amount; }
+    // Overdue: everything already late on the credit (same total as Kreditlər); due today: today's instalment.
+    if (state.isOverdue) { overdue.count += 1; overdue.amount += Number(state.overdueAmount || 0); }
+    else if (state.isDueToday) { dueToday.count += 1; dueToday.amount += Number(state.nextInstallment?.amount || 0); }
   }
   const waiting = expenses.filter((expense) => ["pending", "draft"].includes(expense.status));
   const pendingExpenses = { count: waiting.length, amount: waiting.reduce((sum, expense) => sum + Number(expense.amount || 0), 0) };

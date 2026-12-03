@@ -8,6 +8,35 @@ export const currentBusinessDate = formatDateInput(new Date());
 export const baseCreditDate = currentBusinessDate;
 export const dayInMs = 24 * 60 * 60 * 1000;
 
+// Today's date at the moment of the call. currentBusinessDate is fixed when the page loads, so a tab left open
+// overnight kept counting yesterday as today for due and overdue payments.
+export function todayIso() {
+  return formatDateInput(new Date());
+}
+
+// What is still owed on one instalment: principal plus late penalty (the Borclar page counts both).
+export function installmentRemaining(installment) {
+  return Math.max(0, Number(installment?.amount || 0)) + Math.max(0, Number(installment?.penalty || 0));
+}
+
+/**
+ * Every unpaid instalment whose due date has passed, and the instalments due in the current month. One
+ * definition for Kreditlər, the dashboard and AI Tövsiyələr: the overdue amount is everything already late
+ * (principal + penalty), not only the next instalment.
+ */
+export function getCreditDueSummary(plan, today = todayIso()) {
+  const month = today.slice(0, 7);
+  const dueOf = (row) => {
+    const date = parsePaymentDate(row.due);
+    return date ? formatDateInput(date) : null;
+  };
+  const open = (plan?.installments || []).filter((row) => installmentRemaining(row) > 0 && dueOf(row));
+  const overdue = open.filter((row) => dueOf(row) < today);
+  const thisMonth = open.filter((row) => dueOf(row) >= today && dueOf(row).slice(0, 7) === month);
+  const sum = (rows) => rows.reduce((total, row) => total + installmentRemaining(row), 0);
+  return { overdueCount: overdue.length, overdueAmount: sum(overdue), monthCount: thisMonth.length, monthAmount: sum(thisMonth) };
+}
+
 export function isCreditStarted(credit) {
   const status = normalize(credit?.status);
   if (status.includes("başlanmam") || status.includes("baslanmam") || status === "draft") return false;
@@ -148,41 +177,28 @@ export function isCreditClosed(credit, plan = getCreditDisplayPlan(credit)) {
 }
 
 export function getCreditPaymentState(credit, plan = getCreditDisplayPlan(credit)) {
-  if (!isCreditStarted(credit)) {
-    return {
-      nextInstallment: null,
-      dueDate: null,
-      daysOverdue: 0,
-      isDueToday: false,
-      isOverdue: false,
-    };
-  }
-
-  if (isCreditClosed(credit, plan)) {
-    return {
-      nextInstallment: null,
-      dueDate: null,
-      daysOverdue: 0,
-      isDueToday: false,
-      isOverdue: false,
-    };
-  }
+  const idle = { nextInstallment: null, dueDate: null, daysOverdue: 0, isDueToday: false, isOverdue: false,
+    overdueAmount: 0, overdueCount: 0, monthAmount: 0, monthCount: 0 };
+  if (!isCreditStarted(credit) || isCreditClosed(credit, plan)) return idle;
 
   const nextIndex = Math.min(Number(credit.paidMonths || 0), Math.max(0, plan.installments.length - 1));
   const scheduled = plan.installments[nextIndex] || plan.installments[0] || null;
   const due = credit.next && credit.next !== "—" ? credit.next : scheduled?.due;
   const nextInstallment = scheduled ? { ...scheduled, due } : null;
   const dueDate = parsePaymentDate(due);
-  const today = parsePaymentDate(baseCreditDate);
+  const todayValue = todayIso();
+  const today = parsePaymentDate(todayValue);
   const dayDelta = dueDate && today ? daysBetween(dueDate, today) : 0;
   const statusOverdue = normalize(credit.status).includes("gecik");
+  const summary = getCreditDueSummary(plan, todayValue);
 
   return {
     nextInstallment,
     dueDate,
     daysOverdue: Math.max(0, dayDelta),
     isDueToday: Boolean(dueDate && today && dayDelta === 0),
-    isOverdue: Boolean((dueDate && today && dayDelta > 0) || statusOverdue),
+    isOverdue: Boolean((dueDate && today && dayDelta > 0) || statusOverdue || summary.overdueCount > 0),
+    ...summary,
   };
 }
 
@@ -286,7 +302,7 @@ export function matchesCreditManagementFilter(item, filter) {
   if (filter === "Bugünkü") return item.paymentState.isDueToday;
   if (filter === "Cari ay") {
     const date = getCreditRowDate(item);
-    const today = parsePaymentDate(baseCreditDate);
+    const today = parsePaymentDate(todayIso());
     return Boolean(date && today && date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth());
   }
   return true;
