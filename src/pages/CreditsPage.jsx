@@ -63,14 +63,11 @@ function CreditsPage({
   const todayCredits = enrichedCredits.filter((item) => item.paymentState.isDueToday);
   const overdueCredits = enrichedCredits.filter((item) => item.paymentState.isOverdue);
   const completedCredits = enrichedCredits.filter((item) => isCreditClosed(item.credit, item.plan));
-  const monthlyDue = enrichedCredits.reduce((sum, item) => {
-    if (isCreditClosed(item.credit, item.plan)) return sum;
-    return sum + Number(item.paymentState.nextInstallment?.amount || 0);
-  }, 0);
-  const overdueAmount = overdueCredits.reduce(
-    (sum, item) => sum + Number(item.paymentState.nextInstallment?.amount || 0),
-    0,
-  );
+  // "Bu ay yığım": instalments falling due from today to the end of this month (earlier ones are overdue).
+  // "Gecikmiş": everything already late on each credit, principal + penalty, not only the next instalment.
+  const monthlyDue = enrichedCredits.reduce((sum, item) => sum + Number(item.paymentState.monthAmount || 0), 0);
+  const monthlyDueCredits = enrichedCredits.filter((item) => Number(item.paymentState.monthCount || 0) > 0).length;
+  const overdueAmount = overdueCredits.reduce((sum, item) => sum + Number(item.paymentState.overdueAmount || 0), 0);
   const portfolioBalance = enrichedCredits.reduce((sum, item) => sum + Number(getCreditDebtFormula(item).balance || 0), 0);
   const paidTotal = enrichedCredits.reduce(
     (sum, item) =>
@@ -84,7 +81,6 @@ function CreditsPage({
     const required = Number(item.credit.requiredInitial ?? item.credit.initialPayment ?? 0);
     return sum + Math.max(0, required - Number(item.credit.initialPaid || 0));
   }, 0);
-  const averageMonthly = activeCredits.length ? Math.round(monthlyDue / activeCredits.length) : 0;
   const collectionQueueCount = todayCredits.length + overdueCredits.length;
   const handoverItems = [
     {
@@ -210,7 +206,7 @@ function CreditsPage({
       <section className="metric-grid four">
         <MetricCard label="Aktiv kreditlər" value={activeCredits.length} icon={CreditCard} tone="primary" />
         <MetricCard label="Portfel qalığı" value={money(portfolioBalance)} trend={`${money(paidTotal)} ödənilib`} icon={Wallet} tone="success" />
-        <MetricCard label="Bu ay yığım" value={money(monthlyDue)} trend={`Orta ${money(averageMonthly)}`} icon={CalendarClock} tone="info" />
+        <MetricCard label="Bu ay yığım" value={money(monthlyDue)} trend={`${monthlyDueCredits} kredit üzrə`} icon={CalendarClock} tone="info" />
         <MetricCard label="Gecikmiş" value={overdueCredits.length} trend={money(overdueAmount)} icon={CircleAlert} tone="danger" />
       </section>
 

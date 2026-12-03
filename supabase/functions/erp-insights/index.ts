@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
     if (membershipError) return json({ error: "Tenant access check failed" }, 500);
     if (!membership) return json({ error: "Tenant access denied" }, 403);
 
-    const today = new Date();
+    // Baku calendar date (UTC+4, no daylight saving): toISOString() below would otherwise give the UTC date,
+    // a day behind the app between 00:00 and 04:00.
+    const today = new Date(Date.now() + 4 * 60 * 60 * 1000);
     const iso = (d: Date) => d.toISOString().slice(0, 10);
     const from = new Date(today);
     from.setDate(from.getDate() - 30);

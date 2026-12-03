@@ -1,4 +1,5 @@
 import { cashAmount } from "../../services/format.js";
+import { todayIso } from "../../shared/lib/credit.js";
 
 const amount = value => Number(value || 0);
 const dateValue = value => value ? new Date(value).getTime() : 0;
@@ -8,8 +9,12 @@ export function buildCustomerScore({ orders = [], credits = [], payments = [] })
   const revenue = orders.filter(row => row.status !== "cancelled").reduce((sum, row) => sum + amount(row.total), 0);
   const paid = payments.reduce((sum, row) => sum + amount(row.amount), 0);
   const activeCredits = credits.filter(row => !['closed', 'cancelled'].includes(row.status));
-  const overdue = activeCredits.flatMap(row => row.installments || []).filter(row => row.status === "overdue");
-  const overduePrincipal = overdue.reduce((sum, row) => sum + Math.max(0, amount(row.principal_due) - amount(row.principal_paid)), 0);
+  // Late by date (past due and still owed), not by the stored status, which waits for the nightly refresh.
+  const today = todayIso();
+  const owed = row => Math.max(0, amount(row.principal_due) - amount(row.principal_paid)) + Math.max(0, amount(row.penalty_due) - amount(row.penalty_paid));
+  const overdue = activeCredits.flatMap(row => row.installments || [])
+    .filter(row => !['paid', 'waived'].includes(row.status) && row.due_date && row.due_date < today && owed(row) > 0);
+  const overduePrincipal = overdue.reduce((sum, row) => sum + owed(row), 0);
   const maxRisk = Math.max(0, ...activeCredits.map(row => amount(row.risk_score)));
   const valueScore = Math.min(100, Math.round(Math.log10(Math.max(1, revenue + paid)) * 22));
   const paymentDiscipline = Math.max(0, 100 - maxRisk - Math.min(40, overdue.length * 8));
