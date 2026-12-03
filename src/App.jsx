@@ -15,6 +15,8 @@ import { readSaleStockShortages } from "./services/inventoryRead.js";
 import { useTenantUiPersistence } from "./shared/hooks/useTenantUiPersistence.js";
 import { useExpensesSync } from "./shared/hooks/useExpensesSync.js";
 import { useKpiLedger } from "./shared/hooks/useFinancialSettlement.js";
+import { useSalesBonusLedger } from "./shared/hooks/useSalesBonusLedger.js";
+import { useDayChangeReload } from "./shared/hooks/useDayChangeReload.ts";
 import { useCollectionSync } from "./shared/hooks/useCollectionSync.js";
 import { useDbReadBridge } from "./shared/hooks/useDbReadBridge.js";
 import { useKpiViews } from "./shared/selectors/kpiViews.js";
@@ -258,6 +260,7 @@ function App() {
     }
   }, [modal?.type, activeTenantId, refreshDbCustomers, refreshDbProducts, refreshDbInventory]);
   const { toasts, notify } = useToasts();
+  useDayChangeReload();
   const [selectedKpiPeriod, setSelectedKpiPeriod] = useState(getKpiPeriodKey);
   const [kpiAccountId, setKpiAccountId] = useState("");
   const kpiLedger = useKpiLedger(active === "kpi" ? activeTenantId : null);
@@ -279,7 +282,8 @@ function App() {
     () => buildAllCreditRecords(creditSourceOrders, []),
     [creditSourceOrders],
   );
-  const { salesBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger });
+  const bonusLedger = useSalesBonusLedger(activeTenantId);
+  const { salesBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger });
   const legacyCurrentUser = useMemo(() => getCurrentUser(state.settings), [state.settings]);
   const salesUsers = useMemo(() => {
     const byName = new Map();
