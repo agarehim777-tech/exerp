@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 import { useRealtimeResync } from "./useRealtimeResync";
 import { useTenantRequestScope } from "./useTenantRequestScope";
@@ -70,7 +70,7 @@ export function useSalesBonusLedger(tenantId) {
 
   // A cancelled or deleted sale, or a reversed payment, leaves its bonus entries as 'reversed' for the audit
   // trail; they are no longer owed to the seller, so totals and counts skip them.
-  const rows = entries.filter((entry) => entry.status !== "reversed").map((entry) => ({
+  const rows = useMemo(() => entries.filter((entry) => entry.status !== "reversed").map((entry) => ({
     id: entry.id,
     paymentId: entry.cash_transaction_id,
     orderId: entry.order?.order_no || entry.order_id,
@@ -84,7 +84,7 @@ export function useSalesBonusLedger(tenantId) {
     paid: Number(entry.payment_amount || 0),
     bonusAmount: Number(entry.bonus_amount || 0),
     status: entry.status,
-  }));
+  })), [entries]);
 
   return { assignments, entries, rows, loading, error, refresh, replaceAssignments };
 }

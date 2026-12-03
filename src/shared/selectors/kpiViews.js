@@ -4,8 +4,12 @@ import { buildKpiPeriodSnapshot, buildKpiTargetRows } from "../lib/appHelpers.js
 import { kpiPeriodView } from "../../services/financialSettlement.js";
 
 // Sales bonuses, KPI scores and the selected KPI period (ledger period when settled, snapshot otherwise).
-export function useKpiViews({ state, selectedKpiPeriod, kpiLedger }) {
-  const salesBonusRows = useMemo(() => buildSalesBonusRows(state.orders), [state.orders]);
+// Bonuses come from the server bonus ledger (one entry per cash receipt, the Bonuslar page's source) as soon as it
+// has entries; the estimate from orders is only the fallback. KPI used the estimate (paid × rate, rounded to whole
+// manats) while Bonuslar used the ledger, so the same seller's bonus differed between the two pages.
+export function useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger = null }) {
+  const estimatedBonusRows = useMemo(() => buildSalesBonusRows(state.orders), [state.orders]);
+  const salesBonusRows = bonusLedger?.entries?.length ? bonusLedger.rows : estimatedBonusRows;
   const kpiEmployeeRows = useMemo(
     () => buildKpiEmployeeScoreRows(state.employees, salesBonusRows),
     [state.employees, salesBonusRows],

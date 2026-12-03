@@ -8,6 +8,10 @@ import { toLocalIsoDate, formatDateTime } from "../../services/date.js";
 import { todayIso } from "../../shared/lib/credit.js";
 
 const stages = ["current", "reminder", "soft_collection", "hard_collection", "legal", "restructured", "closed"];
+// The stored codes stay; the select shows them in Azerbaijani.
+const creditStatusLabels = { draft: "Başlanmamış", active: "Aktiv", overdue: "Gecikmiş", closed: "Bağlanıb", cancelled: "Ləğv edilib" };
+const stageLabels = { current: "Cari", reminder: "Xatırlatma", soft_collection: "Yumşaq yığım", hard_collection: "Sərt yığım",
+  legal: "Məhkəmə", restructured: "Restrukturizasiya", closed: "Bağlanıb" };
 export function CreditRiskPanel() {
   const { activeTenantId } = useAuth();
   const { contracts, loading, error, recalculate, setCollection, audit, restructure, requestAdjustment, decideAdjustment } = useCreditPortfolio(activeTenantId);
@@ -30,11 +34,11 @@ export function CreditRiskPanel() {
       rows={liveContracts.slice(0, 20).map((credit) => {
         const overdue = lateInstallments(credit);
         return [
-          <button type="button" className="text-btn" onClick={() => open(credit)}><TwoLine title={credit.contract_no} subtitle={credit.status} /></button>,
+          <button type="button" className="text-btn" onClick={() => open(credit)}><TwoLine title={credit.contract_no} subtitle={creditStatusLabels[credit.status] || credit.status} /></button>,
           <TwoLine title={credit.customer?.name || "Müştəri"} subtitle={credit.customer?.fin || ""} />,
           money(Number(credit.principal || 0) - Number(credit.initial_payment || 0)),
           <TwoLine title={`${credit.risk_score || 0}/100`} subtitle={credit.last_risk_calculated_at ? "Yenilənib" : "Hesablanmayıb"} />,
-          <select value={credit.collection_stage || "current"} onChange={(event) => setCollection(credit, event.target.value)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select>,
+          <select value={credit.collection_stage || "current"} onChange={(event) => setCollection(credit, event.target.value)}>{stages.map((stage) => <option key={stage} value={stage}>{stageLabels[stage]}</option>)}</select>,
           overdue.length ? <StatusBadge status={`${overdue.length} gecikmə`} /> : "—",
         ];
       })} />
