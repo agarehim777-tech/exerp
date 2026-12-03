@@ -1,4 +1,5 @@
 import { createPrefixedId } from "../utils/id.js";
+import { PAYMENT_METHOD_CODES } from "../lib/orderStatus.ts";
 // Focused domain commands; dependencies are explicit and supplied by App.
 export function createRecordCreationActions({ activeTenantId, adjustStockRows, appConfirm, auditCurrentState, auditOperation, beginTenantRequest, buildCreditPlan, buildQuantityMap, buildSellerBonusRows, createDbCustomer, createDbOrder, createDbProduct, createIdempotencyKey, creditRecords, currentBusinessDate, dbCustomers, dbOrders, dbProducts, describeStockError, getCreateAudit, getEmployeeKey, getFreeQuantity, hasCreatePermission, isStockShortageError, nextContractNumber, nextSalesOrderNumber, normalize, normalizeVendor, notify, readSaleStockShortages, resolveOrderCustomer, serializeOrderNotes, setModal, setSelectedWarehouseId, setState, state, toLocalIsoDate, updateSerialStatuses, uploadDbProductImage }) {
 async function createRecord(type, values) {
@@ -120,6 +121,8 @@ async function createRecord(type, values) {
             rate: Number(row.bonus || 0),
           })),
           items,
+          // Card or transfer is remembered on the sale; a credit sale is marked by its credit contract.
+          payment_method: values.paymentMethod === "Kredit" ? null : PAYMENT_METHOD_CODES[values.paymentMethod] || "cash",
           credit: values.paymentMethod === "Kredit"
             ? {
                 contract_no: nextContractNumber({

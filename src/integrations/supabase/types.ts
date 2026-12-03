@@ -1819,14 +1819,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"discount_total": number,"due_date": string | null,"id": string,"notes": string | null,"order_date": string,"order_no": string,"paid_amount": number,"payment_status": Database["public"]['Enums']["payment_status"],"quote_id": string | null,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"tax_total": number,"tenant_id": string,"total": number,"updated_at": string,"vat_total": number
+                    "created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"discount_total": number,"due_date": string | null,"id": string,"notes": string | null,"order_date": string,"order_no": string,"paid_amount": number,"payment_method": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"quote_id": string | null,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"tax_total": number,"tenant_id": string,"total": number,"updated_at": string,"vat_total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no": string,"paid_amount"?: number,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id": string,"total"?: number,"updated_at"?: string,"vat_total"?: number
+                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no": string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id": string,"total"?: number,"updated_at"?: string,"vat_total"?: number
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no"?: string,"paid_amount"?: number,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string,"vat_total"?: number
+                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no"?: string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string,"vat_total"?: number
                   }
                   Relationships: [
                     {
@@ -3776,6 +3776,9 @@ isOneToOne: false
                            },
 "remove_customer":
 { Args: { "_customer_id": string }; Returns: string
+                           },
+"set_sales_order_payment_method":
+{ Args: { "_method": string,"_order_id": string,"_tenant_id": string }; Returns: string
                            },
 "remove_product":
 { Args: { "_product_id": string }; Returns: string
