@@ -12,7 +12,7 @@ import { foldSearchText } from "./searchText.ts";
 type Row = Record<string, any>;
 
 // A cancelled sale earns no bonus (status "cancelled" from the server, "Ləğv edilib" in older local rows).
-const isCancelledOrder = (order: Row) => {
+export const isCancelledOrder = (order: Row) => {
   const status = String(order.status || "").toLocaleLowerCase("az-AZ");
   return status === "cancelled" || status.includes("ləğv");
 };

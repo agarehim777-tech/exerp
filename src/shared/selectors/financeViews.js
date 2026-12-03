@@ -1,28 +1,31 @@
 import { useMemo } from "react";
 import { buildHrEmployeeRecords } from "../lib/appDomain.jsx";
+import { isCancelledOrder } from "../lib/salesDomain.ts";
 import { buildAccountingData, buildCurrencyExposureRows, buildInvoiceRows, buildPayrollTaxCalculatorRows, buildReceivableRows, buildTaxCalendarRows, buildTodayActionRows } from "../lib/appHelpers.jsx";
 
 // Receivables, invoices, accounting, tax and currency views derived from the tenant snapshot.
 export function useFinanceViews({ state, creditRecords }) {
+  // A cancelled sale is no receivable, invoice, sale or currency exposure; it only stays in the sales list.
+  const activeOrders = useMemo(() => (state.orders || []).filter((order) => !isCancelledOrder(order)), [state.orders]);
   const receivableRows = useMemo(
     () =>
       buildReceivableRows({
         customers: state.customers,
-        orders: state.orders,
+        orders: activeOrders,
         credits: creditRecords,
         vendors: state.vendors,
         purchaseOrders: state.purchaseOrders || [],
       }),
-    [state.customers, state.orders, creditRecords, state.vendors, state.purchaseOrders],
+    [state.customers, activeOrders, creditRecords, state.vendors, state.purchaseOrders],
   );
   const invoiceRows = useMemo(
     () =>
       buildInvoiceRows({
-        orders: state.orders,
+        orders: activeOrders,
         settings: state.settings,
         invoiceSettings: state.invoiceSettings,
       }),
-    [state.orders, state.settings, state.invoiceSettings],
+    [activeOrders, state.settings, state.invoiceSettings],
   );
   const payrollTaxRows = useMemo(
     () => buildPayrollTaxCalculatorRows(buildHrEmployeeRecords(state.employees)),
@@ -31,13 +34,13 @@ export function useFinanceViews({ state, creditRecords }) {
   const accountingData = useMemo(
     () =>
       buildAccountingData({
-        orders: state.orders,
+        orders: activeOrders,
         expenses: state.expenses,
         credits: creditRecords,
         stock: state.stock,
         invoices: invoiceRows,
       }),
-    [state.orders, state.expenses, creditRecords, state.stock, invoiceRows],
+    [activeOrders, state.expenses, creditRecords, state.stock, invoiceRows],
   );
   const taxCalendarRows = useMemo(
     () =>
@@ -53,23 +56,23 @@ export function useFinanceViews({ state, creditRecords }) {
     () =>
       buildCurrencyExposureRows({
         currencyRates: state.currencyRates || [],
-        orders: state.orders,
+        orders: activeOrders,
         credits: creditRecords,
       }),
-    [state.currencyRates, state.orders, creditRecords],
+    [state.currencyRates, activeOrders, creditRecords],
   );
   const todayActionRows = useMemo(
     () =>
       buildTodayActionRows({
         credits: creditRecords,
-        orders: state.orders,
+        orders: activeOrders,
         expenses: state.expenses,
         stock: state.stock,
         products: state.products || [],
         invoices: invoiceRows,
         taxRows: taxCalendarRows,
       }),
-    [creditRecords, state.orders, state.expenses, state.stock, state.products, invoiceRows, taxCalendarRows],
+    [creditRecords, activeOrders, state.expenses, state.stock, state.products, invoiceRows, taxCalendarRows],
   );
   return { receivableRows, invoiceRows, payrollTaxRows, accountingData, taxCalendarRows, currencyExposureRows, todayActionRows };
 }

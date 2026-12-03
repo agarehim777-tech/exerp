@@ -20,6 +20,7 @@ import { useLiveReportData } from "../../shared/hooks/useLiveReportData.js";
 import { mapModuleSummary, useReportModules, useReportSeries, useReportTotals } from "../../shared/hooks/useReportTotals.ts";
 import { useTenantRequestScope } from "../../shared/hooks/useTenantRequestScope.js";
 import { downloadReportCsv, downloadReportPdf } from "../../shared/lib/reportDownload.js";
+import { isCancelledOrder } from "../../shared/lib/salesDomain.ts";
 import { creditReportBalance } from "../../shared/lib/creditReportBalance.ts";
 
 function sumRows(rows, key) {
@@ -116,6 +117,7 @@ export function ReportsPage({
     () =>
       orders.filter(
         (row) =>
+          !isCancelledOrder(row) &&
           inSelectedPeriod(row, period, snapshotDate) &&
           (warehouseFilter === "all" || row.warehouseId === warehouseFilter),
       ),

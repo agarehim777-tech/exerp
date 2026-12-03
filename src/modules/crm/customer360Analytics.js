@@ -4,7 +4,8 @@ const amount = value => Number(value || 0);
 const dateValue = value => value ? new Date(value).getTime() : 0;
 
 export function buildCustomerScore({ orders = [], credits = [], payments = [] }) {
-  const revenue = orders.reduce((sum, row) => sum + amount(row.total), 0);
+  // A cancelled sale stays in the timeline but is no revenue.
+  const revenue = orders.filter(row => row.status !== "cancelled").reduce((sum, row) => sum + amount(row.total), 0);
   const paid = payments.reduce((sum, row) => sum + amount(row.amount), 0);
   const activeCredits = credits.filter(row => !['closed', 'cancelled'].includes(row.status));
   const overdue = activeCredits.flatMap(row => row.installments || []).filter(row => row.status === "overdue");

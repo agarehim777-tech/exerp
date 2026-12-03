@@ -70,6 +70,9 @@ export function dbOrderToLegacy(o) {
     product: it.description || "",
     qty: Number(it.qty) || 0,
     unitPrice: Number(it.unit_price) || 0,
+    // Order screens, the dashboard's product sales and the reports read line.price (normalizeOrderProductLines);
+    // without it every server order line counted as 0 ₼.
+    price: Number(it.unit_price) || 0,
     total: Number(it.line_total) || 0,
   }));
   const amount = Number(o.total) || 0;
