@@ -55,6 +55,7 @@ export function useFinancialStatements(tenantId?: string | null, initialRange: D
   const [accounts, setAccounts] = useState<any[]>([]);
   const [stock, setStock] = useState<any[]>([]);
   const [vendorInvoices, setVendorInvoices] = useState<any[]>([]);
+  const [creditInstallments, setCreditInstallments] = useState<any[]>([]);
   const [source] = useState<'journal'>('journal');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -66,7 +67,7 @@ export function useFinancialStatements(tenantId?: string | null, initialRange: D
     setLoadedScope(null);
     setError(null);
     try {
-    const [tb, ar, cash, accountResult, stockResult, payableResult] = await Promise.all([
+    const [tb, ar, cash, accountResult, stockResult, payableResult, installmentResult] = await Promise.all([
       supabase.rpc('trial_balance', { _tenant: tenantId, _from: range.from, _to: range.to }),
       readAllRows(() => supabase
         .from('sales_invoices')
@@ -82,9 +83,13 @@ export function useFinancialStatements(tenantId?: string | null, initialRange: D
       readAllRows(() => supabase.from('cash_accounts').select('id,opening_balance,is_active').eq('tenant_id', tenantId).eq('is_active', true).order('id')),
       readAllRows(() => supabase.from('stock_balances').select('product_id,on_hand,avg_cost').eq('tenant_id', tenantId).order('warehouse_id').order('product_id')),
       readAllRows(() => supabase.from('vendor_invoices').select('id,status,invoice_date,due_date,lines:vendor_invoice_lines(qty_invoiced,unit_price,tax_rate)').eq('tenant_id', tenantId).order('id')),
+      // Credit instalments are expected cash too; the forecast showed 0 ₼ while the credits page expected payments.
+      readAllRows(() => supabase.from('credit_installments')
+        .select('id,due_date,principal_due,principal_paid,penalty_due,penalty_paid,status,credit:credit_contracts!inner(status)')
+        .eq('tenant_id', tenantId).in('credit.status', ['active', 'overdue']).order('due_date').order('id')),
     ]);
     if (!isCurrent()) return;
-    const failure = tb.error || ar.error || cash.error || accountResult.error || stockResult.error || payableResult.error;
+    const failure = tb.error || ar.error || cash.error || accountResult.error || stockResult.error || payableResult.error || installmentResult?.error;
     if (failure) throw failure;
     const journalRows = (tb.data as TrialBalanceRow[]) || [];
     const cleanCash = cleanReversedTransactions(cash.data || []);
@@ -97,6 +102,7 @@ export function useFinancialStatements(tenantId?: string | null, initialRange: D
     setAccounts(accountResult.data || []);
     setStock(stockResult.data || []);
     setVendorInvoices(payableResult.data || []);
+    setCreditInstallments((installmentResult?.data || []).filter((row: any) => !['paid', 'waived'].includes(row.status)));
     setLoadedScope(scope);
     } catch (error) {
       if (isCurrent()) { setError(error); setLoadedScope(null); }
@@ -125,22 +131,29 @@ export function useFinancialStatements(tenantId?: string | null, initialRange: D
     const today = new Date(range.to);
     const monthlyOutflow = cashFlow.rows.length ? cashFlow.outflow / cashFlow.rows.length : 0;
     let cumulative = cashFlow.net;
+    // The current month and the next two; anything already due before this month is expected in the current one.
     const rows = Array.from({ length: 3 }, (_, index) => {
-      const start = new Date(today.getFullYear(), today.getMonth() + index + 1, 1);
-      const end = new Date(today.getFullYear(), today.getMonth() + index + 2, 0);
+      const start = new Date(today.getFullYear(), today.getMonth() + index, 1);
+      const end = new Date(today.getFullYear(), today.getMonth() + index + 1, 0);
       // Compared as calendar dates: new Date("YYYY-MM-DD") is UTC midnight, 04:00 in Baku, which fell
       // after `end` (local midnight) and dropped invoices due on the last day of the month.
-      const [from, to] = [toLocalIsoDate(start), toLocalIsoDate(end)];
-      const expectedInflow = invoices.filter(invoice => {
+      const [from, to] = [index === 0 ? '0000-01-01' : toLocalIsoDate(start), toLocalIsoDate(end)];
+      const invoiceInflow = invoices.filter(invoice => {
         const due = String(invoice.due_date || invoice.invoice_date || "").slice(0, 10);
         return due >= from && due <= to && Number(invoice.total || 0) > Number(invoice.paid_amount || 0);
       }).reduce((sum, invoice) => sum + Math.max(0, Number(invoice.total || 0) - Number(invoice.paid_amount || 0)), 0);
+      const creditInflow = creditInstallments.filter(row => {
+        const due = String(row.due_date || "").slice(0, 10);
+        return due >= from && due <= to;
+      }).reduce((sum, row) => sum + Math.max(0, Number(row.principal_due || 0) - Number(row.principal_paid || 0))
+        + Math.max(0, Number(row.penalty_due || 0) - Number(row.penalty_paid || 0)), 0);
+      const expectedInflow = invoiceInflow + creditInflow;
       const expectedOutflow = monthlyOutflow;
       cumulative += expectedInflow - expectedOutflow;
       return { month: toLocalIsoDate(start).slice(0, 7), expectedInflow, expectedOutflow, net: expectedInflow - expectedOutflow, cumulative };
     });
     return { rows, opening: cashFlow.net, monthlyOutflow };
-  }, [cashFlow, invoices, range.to]);
+  }, [cashFlow, invoices, creditInstallments, range.to]);
 
   const ready = Boolean(tenantId && loadedScope === scope && !loading && !error);
   return { range, setRange, ready, loading, error, degraded, source, reload: load,

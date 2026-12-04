@@ -117,15 +117,15 @@ function buildReportModuleRows({
     {
       module: "Anbar",
       metric: `${availableStock}/${totalStock}`,
-      count: `${products.length} SKU`,
+      count: `${products.length} məhsul`,
       signal: lowStockRows.length > 0 ? `${lowStockRows.length} minimum qalıq` : "Stok sağlam",
       status: lowStockRows.length > 0 ? "Nəzarət" : "Hazır",
     },
     {
       module: "Təchizatçı / alış sifarişi",
       metric: money(approvedPoAmount),
-      count: `${(purchaseOrders || []).length} PO`,
-      signal: openPos.length > 0 ? `${openPos.length} təsdiqdə` : `${vendors.length} vendor aktiv`,
+      count: `${(purchaseOrders || []).length} alış sifarişi`,
+      signal: openPos.length > 0 ? `${openPos.length} təsdiqdə` : `${vendors.length} aktiv təchizatçı`,
       status: openPos.length > 0 ? "Nəzarət" : "Hazır",
     },
     {
