@@ -49,3 +49,33 @@ jobs:
             echo "::error::Production is behind supabase/migrations. Run Migrate Production Database: plan, then apply."
             exit 1
           fi
+
+  # The ledger must agree with Kassa and Anbar: on 2026-12-04 the balance sheet showed 2050 Mal ehtiyatları
+  # at 0 ₼ against 25.391,80 ₼ of stock and nobody noticed. Read-only (READ ONLY transaction). This
+  # repository's logs are public, so it prints only check names and how many companies differ — never
+  # company names or amounts; those are on Mühasibat → Uçot tutuşdurması.
+  ledger-reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build the pooler connection string
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: node scripts/production-db-url.mjs
+      - name: Ledger agrees with Kassa and Anbar
+        run: |
+          result=$(psql "$PRODUCTION_DB_URL" -X -q -A -t -v ON_ERROR_STOP=1 \
+            -c "BEGIN READ ONLY" \
+            -c "SELECT c->>'key', count(*) FROM public.tenants t CROSS JOIN LATERAL jsonb_array_elements(private.ledger_reconciliation(t.id)) c WHERE NOT (c->>'ok')::boolean GROUP BY 1 ORDER BY 1" \
+            -c "COMMIT")
+          if [ -n "$result" ]; then
+            echo "$result" | while IFS='|' read -r key companies; do
+              echo "::error::Uçot tutuşdurması: '$key' yoxlamasında $companies şirkətdə fərq var (Mühasibat → Uçot tutuşdurması)"
+            done
+            exit 1
+          fi
+          echo "Uçot tutuşdurması: bütün yoxlamalar tutuşur"

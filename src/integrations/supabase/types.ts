@@ -1575,6 +1575,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ledger_reconciliation_runs": {
+                  Row: {
+                    "checked_at": string,"created_by": string | null,"id": string,"mismatch_count": number,"results": NonNullable<Json>,"source": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string,"created_by"?: string | null,"id"?: string,"mismatch_count"?: number,"results"?: NonNullable<Json>,"source"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "checked_at"?: string,"created_by"?: string | null,"id"?: string,"mismatch_count"?: number,"results"?: NonNullable<Json>,"source"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_reconciliation_runs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"knowledge_base_articles": {
                   Row: {
                     "metadata": NonNullable<Json>,"record_key": string,"sort_position": number,"tenant_id": string
@@ -3776,6 +3796,9 @@ isOneToOne: false
                            },
 "remove_customer":
 { Args: { "_customer_id": string }; Returns: string
+                           },
+"run_ledger_reconciliation":
+{ Args: { "_tenant_id": string }; Returns: Json
                            },
 "set_sales_order_payment_method":
 { Args: { "_method": string,"_order_id": string,"_tenant_id": string }; Returns: string
