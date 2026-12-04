@@ -164,7 +164,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
               <span>Qalıq: <b className="u-color-danger">{formatAmount((Number(order.total) - Number(order.paid_amount || 0)))}</b></span>
               <span>Ödəniş üsulu: <b>{PAYMENT_METHOD_LABELS[order.payment_method] || 'Təyin edilməyib'}</b></span>
             </div>
-            <div className="ui-form-grid">
+            {/* A credit sale's money goes to its instalments; paid here it would reduce the sale but no instalment. */}
+            {order.payment_method === 'credit' ? <div className="u-color-text_secondary u-font-size-12px">Kredit satışının ödənişləri Kreditlər səhifəsində qəbul edilir ki, taksitlərə düşsün.</div> : <div className="ui-form-grid">
               <Select aria-label="Kassa hesabı" value={cashAccountId} onChange={e => setCashAccountId(e.target.value)} >
                 <option value="">Kassa hesabını seçin</option>
                 {cashAccounts.map(account => <option key={account.id} value={account.id}>{account.name} ({account.currency})</option>)}
@@ -175,8 +176,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
                >
                 Qeyd et
               </Button>
-            </div>
-            {!cashAccounts.length && <div className="u-margin-top-8px u-color-text_secondary u-font-size-12px">Hesab seçilməyibsə ödəniş zamanı “Əsas kassa” avtomatik yaradılacaq.</div>}
+            </div>}
+            {order.payment_method !== 'credit' && !cashAccounts.length && <div className="u-margin-top-8px u-color-text_secondary u-font-size-12px">Hesab seçilməyibsə ödəniş zamanı “Əsas kassa” avtomatik yaradılacaq.</div>}
           </Section>}
 
           {canManageOrder && <Button variant="danger" onClick={() => onDelete(order.id)} disabled={busy}>
