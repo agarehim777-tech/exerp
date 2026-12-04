@@ -367,3 +367,20 @@
   .ui-table .mobile-hidden { display: none; }
 }
 
+
+/* Below-cost price warning (sale lines, product form, product list). Warns only; never blocks. */
+.loss-price-note {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border: 1px solid var(--warning-border);
+  border-radius: 6px;
+  background: var(--warning-surface);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.warehouse-balance-table td .loss-price-note { padding: 2px 6px; white-space: nowrap; }
+.loss-price-button { color: var(--warning); border-color: var(--warning-border); }

@@ -90,6 +90,8 @@ export function buildSalesProductOptions(stockRows: Row[] = [], catalogProducts:
         total: Number(stockItem?.total || 0),
         reserved: Number(stockItem?.reserved || 0),
         price: Number(stockItem?.price || product.salePrice || product.price || 0),
+        // Average cost of the stock (catalog cost price when there is none) for the below-cost warning.
+        costPrice: Number(stockItem?.costPrice || product.costPrice || 0),
         serialTracked: stockItem?.serialTracked ?? product.serialTracked ?? false,
       });
     });

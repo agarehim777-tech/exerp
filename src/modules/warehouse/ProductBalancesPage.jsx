@@ -10,6 +10,7 @@ import ProductReturnsPanel from "./ProductReturnsPanel.jsx";
 import { buildAverageCostHistory, movementKind } from "./inventory360.js";
 import { Button, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
+import { getPriceMargin } from "../../shared/lib/priceMargin.ts";
 
 const money = (value) => formatAmount(value);
 const number = (value) => formatNumber(Number(value || 0));
@@ -80,6 +81,12 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
   const soldValue = sales.reduce((sum, item) => sum + item.total, 0);
   const receivedQty = incoming.reduce((sum, item) => sum + Math.abs(Number(item.qty ?? item.quantity ?? 0)), 0);
   const available = total - reserved - problem;
+  // Average cost of the stock on hand (catalog cost price when there is none) against the sale price.
+  const productBalanceRows = inventoryBalances.filter((row) => String(row.product_id || row.product?.id || "") === String(product.id));
+  const stockQty = productBalanceRows.reduce((sum, row) => sum + Number(row.on_hand ?? row.qty ?? 0), 0);
+  const stockCost = productBalanceRows.reduce((sum, row) => sum + Number(row.on_hand ?? row.qty ?? 0) * Number(row.avg_cost || 0), 0);
+  const unitCost = stockQty > 0 && stockCost > 0 ? stockCost / stockQty : Number(product.costPrice || 0);
+  const priceMargin = getPriceMargin(product.salePrice || product.price || 0, unitCost);
   const minimumStock = Math.max(0, Number(product.reorderLevel || 0));
   const baseOrderQty = Math.max(0, Number(product.recommendedOrderQty || 0));
   const orderedQty = (purchaseOrders || []).reduce((sum, po) => {
@@ -111,6 +118,7 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
           <div className="product-360-metrics">
             <div className="product-360-metric"><span>Cari qalıq</span><strong>{number(total)}</strong><small>{balances.length} anbarda</small></div>
             <div className="product-360-metric success"><span>Satışa uyğun</span><strong>{number(available)}</strong><small>{money(available * Number(product.salePrice || product.price || 0))}</small></div>
+            <div className={`product-360-metric ${priceMargin.isLoss ? "attention" : ""}`} data-testid="product-360-margin"><span>Satış marjası</span><strong>{priceMargin.cost > 0 ? money(priceMargin.margin) : "—"}</strong><small>{priceMargin.isLoss ? `Zərərə satılır: maya ${money(priceMargin.cost)}` : priceMargin.cost > 0 ? `${percent(priceMargin.marginPct || 0)} · maya ${money(priceMargin.cost)}` : "maya dəyəri yoxdur"}</small></div>
             <button type="button" className="product-360-metric product-360-summary-button" onClick={() => setTab("reservations")}><span>Rezerv</span><strong>{number(reserved)}</strong><small>{activeReservations.length} aktiv rezerv · bax</small></button>
             <button type="button" className={`product-360-metric product-360-summary-button ${problem > 0 ? "attention" : ""}`} onClick={() => setTab("returns")}><span>Problemli stok</span><strong>{number(problem)}</strong><small>{problem > 0 ? "idarəetmə tarixçəsinə bax" : "problemli məhsul yoxdur"}</small></button>
             <div className="product-360-metric"><span>Minimum stok</span><strong>{number(minimumStock)}</strong><small>təyin edilmiş hədd</small></div>

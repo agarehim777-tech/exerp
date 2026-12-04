@@ -8,6 +8,7 @@ import { sellableQty } from "./stockMath.js";
 import { csvCell } from "./csvCell.js";
 import { buildProductLookup, buildPurchaseOrderCoverage, getRecommendedOrderPlan, getReorderPoint } from "./appDomainProcurement.jsx";
 import { foldSearchText } from "./searchText.ts";
+import { isLossPrice } from "./priceMargin.ts";
 
 type Row = Record<string, any>;
 export type WarehouseStock = Record<string, Row[] | null | undefined>;
@@ -217,6 +218,7 @@ export const warehouseBalanceFilterDefaults = {
   stockStatus: "all",
   reserveStatus: "all",
   serialStatus: "all",
+  priceStatus: "all",
   belowMinimum: false,
 };
 
@@ -428,7 +430,8 @@ export function filterWarehouseBalanceRows(rows: Row[], filters: Row, globalQuer
       (filters.serialStatus === "serial" && row.serialTracked) ||
       (filters.serialStatus === "batch" && !row.serialTracked);
     const matchesMinimum = !filters.belowMinimum || row.status === "Aşağı stok" || row.status === "Kritik stok" || row.status === "Stok tükənib" || row.status === "Çatışmazlıq";
-    return matchesSearch && matchesCategory && matchesStock && matchesReserve && matchesSerial && matchesMinimum;
+    const matchesPrice = filters.priceStatus !== "loss" || isLossPrice(row.salePrice, row.costPrice);
+    return matchesSearch && matchesCategory && matchesStock && matchesReserve && matchesSerial && matchesMinimum && matchesPrice;
   });
 }
 

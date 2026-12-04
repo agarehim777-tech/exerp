@@ -20,6 +20,7 @@ import {
   sellerSearchOptions,
 } from "../services/salesOrderForm.ts";
 import { SearchableOrderSelect } from "./SearchableOrderSelect.tsx";
+import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
 
 export function SalesOrderModal({ type, onClose, onCreate, orderOptions, defaults = {} }) {
   const submittingRef = useRef(false);
@@ -155,6 +156,12 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
         };
       }),
     );
+  }
+
+  // Warns (never blocks) when a line is priced below the product's average cost.
+  function lineLossNote(row) {
+    if (!row.product) return "";
+    return lossPriceNote(row.price, availableStock.find((item) => item.product === row.product)?.costPrice);
   }
 
   function changeProduct(rowId, field, value) {
@@ -378,6 +385,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                   >
                     <Trash2 size={16} />
                   </Button>
+                  {lineLossNote(row) && <p className="loss-price-note" role="status">{lineLossNote(row)}</p>}
                   {getRowSerialOptions(row).length > 0 && (
                     <div className="serial-pick-list">
                       {Array.from({ length: Math.max(1, Number(row.qty || 1)) }).map((_, index) => (
