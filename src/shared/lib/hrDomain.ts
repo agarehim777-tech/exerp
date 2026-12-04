@@ -35,34 +35,60 @@ export interface HrDocumentRow {
   progress: number;
 }
 
+const roundMoney = (value: number) => Math.round(Number(value || 0) * 100) / 100;
+
+/**
+ * KPI rows per employee, with the seller bonuses they earned. Orders are counted once per sale (bonus rows are
+ * one per payment), bonuses keep their cents like the Bonuslar page, and a seller with bonuses but no HR card
+ * still gets a row: leaving them out made the KPI payout fund smaller than the bonuses owed.
+ */
 export function buildKpiEmployeeScoreRows(employees: Row[] = [], salesBonuses: Row[] = []): Row[] {
-  const bonusBySeller = salesBonuses.reduce((map: Map<string, { orders: number; paid: number; bonus: number }>, row) => {
+  const bonusBySeller = salesBonuses.reduce((map: Map<string, { name: string; orders: Set<string>; paid: number; bonus: number }>, row) => {
     const key = normalize(row.seller);
     if (!key) return map;
-    const current = map.get(key) || { orders: 0, paid: 0, bonus: 0 };
-    current.orders += 1;
+    const current = map.get(key) || { name: String(row.seller), orders: new Set<string>(), paid: 0, bonus: 0 };
+    current.orders.add(String(row.orderId ?? row.id));
     current.paid += Number(row.paid || 0);
     current.bonus += Number(row.bonusAmount || 0);
     map.set(key, current);
     return map;
   }, new Map());
 
-  return buildHrEmployeeRecords(employees).map((employee) => {
-    const sellerBonus = bonusBySeller.get(normalize(employee.name)) || { orders: 0, paid: 0, bonus: 0 };
+  const employeeRows = buildHrEmployeeRecords(employees).map((employee) => {
+    const key = normalize(employee.name);
+    const sellerBonus = bonusBySeller.get(key);
+    bonusBySeller.delete(key);
     const performanceBonus = Number(employee.bonus || 0);
-    const salesBonus = Math.round(sellerBonus.bonus || 0);
-    const payoutAmount = performanceBonus + salesBonus;
+    const salesBonus = roundMoney(sellerBonus?.bonus || 0);
+    const payoutAmount = roundMoney(performanceBonus + salesBonus);
 
     return {
       ...employee,
-      salesOrders: sellerBonus.orders,
-      salesPaid: Math.round(sellerBonus.paid || 0),
+      kpi: Number(employee.kpi || 0),
+      salesOrders: sellerBonus?.orders.size || 0,
+      salesPaid: roundMoney(sellerBonus?.paid || 0),
       salesBonus,
       performanceBonus,
       payoutAmount,
-      payoutStatus: payoutAmount > 0 ? "Payout hazır" : Number(employee.kpi || 0) < 95 ? "Hədəfdən aşağı" : "İzləmə",
+      payoutStatus: payoutAmount > 0 ? "Ödənişə hazır" : Number(employee.kpi || 0) < 95 ? "Hədəfdən aşağı" : "İzləmə",
     };
   });
+  const sellersWithoutCard = [...bonusBySeller.values()].map((seller) => ({
+    id: `seller:${seller.name}`,
+    employeeKey: `seller:${seller.name}`,
+    name: seller.name,
+    initials: seller.name.slice(0, 2).toUpperCase(),
+    department: "HR kartı yoxdur",
+    position: "Satıcı",
+    kpi: 0,
+    salesOrders: seller.orders.size,
+    salesPaid: roundMoney(seller.paid),
+    salesBonus: roundMoney(seller.bonus),
+    performanceBonus: 0,
+    payoutAmount: roundMoney(seller.bonus),
+    payoutStatus: "HR kartı yoxdur",
+  }));
+  return [...employeeRows, ...sellersWithoutCard];
 }
 
 export function getKpiPeriodKey(date: unknown = currentBusinessDate): string {

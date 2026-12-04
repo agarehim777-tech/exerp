@@ -26,7 +26,7 @@ describe("KPI and API integration helpers", () => {
     expect(ensureKpiTargets([])).toBe(initialState.kpiTargets);
     expect(getKpiActualValue("companyKpi", { employees })).toBe(92);
     expect(getKpiActualValue("highPerformers", { employees })).toBe(50);
-    expect(getKpiActualValue("salesBonus", { salesBonuses: [{ bonusAmount: 10.4 }, { bonusAmount: 5 }] })).toBe(15);
+    expect(getKpiActualValue("salesBonus", { salesBonuses: [{ bonusAmount: 10.4 }, { bonusAmount: 5 }] })).toBe(15.4);
     expect(getKpiActualValue("unknown")).toBe(0);
 
     const rows = buildKpiTargetRows({

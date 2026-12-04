@@ -17,6 +17,9 @@ import { formatNumber, money, percent } from "../services/format.js";
 import { total } from "../shared/utils/aggregate.js";
 import { useState } from "react";
 import { buildKpiEmployeeScoreRows, getKpiPeriodKey } from "../shared/lib/appDomain.jsx";
+// Bonus ledger statuses are stored as codes; the list shows them in Azerbaijani.
+const BONUS_STATUS_LABELS = { accrued: "Hesablanıb", approved: "Təsdiqlənib", paid: "Ödənilib", reversed: "Ləğv edilib" };
+
 /** @param {Record<string, any>} props Page props come from App state (untyped rows). */
 export default function KpiPage({
   employees,
@@ -56,7 +59,7 @@ export default function KpiPage({
   return (
     <div className="stack">
       <div className="filter-bar">
-        <label>Period <Input aria-label="KPI periodu" type="month" value={period || activePeriod.period || ''}
+        <label>Dövr <Input aria-label="KPI periodu" type="month" value={period || activePeriod.period || ''}
           onChange={event => onSelectPeriod?.(event.target.value)} disabled={busy} /></label>
         <label>Kassa <Select aria-label="KPI ödəniş hesabı" value={accountId || ''} onChange={event => onSelectAccount?.(event.target.value)} disabled={busy}>
           <option value="">Hesab seçin</option>{accounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}
@@ -67,7 +70,7 @@ export default function KpiPage({
         <MetricCard label="Şirkət ümumi KPI" value={percent(companyKpi)} trend={`${ranking.length} əməkdaş üzrə`} icon={TrendingUp} tone="success" />
         <MetricCard label="Dövr balı" value={percent(activePeriod.companyScore || 0)} trend={activePeriod.period || getKpiPeriodKey()} icon={CalendarClock} tone="primary" />
         <MetricCard label="Ödəniş fondu" value={money(activePeriod.payoutAmount || 0)} trend={`${payoutRows.length} əməkdaş`} icon={Wallet} tone="warning" />
-        <MetricCard label="Top performer" value={topPerformer?.name || "Məlumat yoxdur"} trend={topPerformer ? `${topPerformer.kpi}% KPI` : "Əməkdaş əlavə edilməyib"} icon={ShieldCheck} tone="primary" />
+        <MetricCard label="Ən yüksək KPI" value={Number(topPerformer?.kpi || 0) > 0 ? topPerformer.name : "Məlumat yoxdur"} trend={topPerformer ? `${percent(topPerformer.kpi || 0)} KPI` : "Əməkdaş əlavə edilməyib"} icon={ShieldCheck} tone="primary" />
       </section>
 
       <section className="kpi-control-grid">
@@ -76,10 +79,10 @@ export default function KpiPage({
           <DataTable
             columns={["Hədəf", "Məsul", "Çəki", "Faktiki / Hədəf", "Progress", "Status"]}
             rows={displayedTargets.map((row) => [
-              <TwoLine title={row.name} subtitle={row.metricKey} />,
+              <TwoLine title={row.name} subtitle={row.owner} />,
               row.owner,
               `${row.weight}%`,
-              <strong>{`${formatNumber(row.actual)}${row.unit} / ${formatNumber(row.target)}${row.unit}`}</strong>,
+              <strong>{row.unit === "AZN" ? `${money(row.actual)} / ${money(row.target)}` : `${formatNumber(row.actual)}${row.unit} / ${formatNumber(row.target)}${row.unit}`}</strong>,
               <ProgressRow value={row.progress} caption={percent(row.progress)} compact />,
               <StatusBadge status={row.status} />,
             ])}
@@ -117,7 +120,7 @@ export default function KpiPage({
               disabled={!canClose}
               onClick={() => onRunPeriodAction?.("close")}
             >
-              Periodu bağla
+              Dövrü bağla
             </Button>
             <Button
               className="secondary-btn"
@@ -133,7 +136,7 @@ export default function KpiPage({
               disabled={!canPayout}
               onClick={() => onRunPeriodAction?.("payout")}
             >
-              Payout et
+              Ödənişi et
             </Button>
           </div>
           {lastPayout && (
@@ -147,7 +150,7 @@ export default function KpiPage({
       </section>
 
       <Panel className="kpi-payout-plan-panel" data-testid="kpi-payout-plan-panel">
-        <PanelHeader title="Əməkdaş payout planı" subtitle="HR performans bonusu və satış bonuslarının yekun ödəniş siyahısı" icon={Wallet} />
+        <PanelHeader title="Əməkdaş ödəniş planı" subtitle="HR performans bonusu və satış bonuslarının yekun ödəniş siyahısı" icon={Wallet} />
         <DataTable
           columns={["Əməkdaş", "KPI", "Satış", "Performans bonusu", "Satış bonusu", "Ödəniş", "Status"]}
           rows={rankingSource.map((row) => [
@@ -170,7 +173,7 @@ export default function KpiPage({
               <div className="rank-row" key={employee.employeeKey || employee.name}>
                 <span>{index + 1}</span>
                 <AvatarLine initials={employee.initials} title={employee.name} subtitle={employee.position} />
-                <strong>{employee.kpi}%</strong>
+                <strong>{percent(employee.kpi || 0)}</strong>
               </div>
             ))}
             {ranking.length === 0 && <EmptyState title="Əməkdaş məlumatı yoxdur" />}
@@ -224,7 +227,7 @@ export default function KpiPage({
             <TwoLine title={money(row.paid)} subtitle={row.paymentMethod} />,
             `${row.rate}%`,
             <strong>{money(row.bonusAmount)}</strong>,
-            <StatusBadge status={row.status} />,
+            <StatusBadge status={BONUS_STATUS_LABELS[row.status] || row.status} />,
           ])}
         />
       </Panel>
