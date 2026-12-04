@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 import { money } from "../../services/format.js";
 import { formatDateTime } from "../../services/date.js";
+// Same name as the Kassa category, so one down payment is not called two different things.
+import { CREDIT_INITIAL_PAYMENT_LABEL } from "../../shared/lib/cashCategories.ts";
 
 function formatStamp(value) {
   if (!value) return "—";
@@ -62,7 +64,7 @@ export function useCreditInitialPayments(creditId) {
             id: row.id,
             date: row.created_at,
             amount,
-            kind: row.action === "create_draft" ? "Beh (satış anında)" : "Əlavə ilkin ödəniş",
+            kind: row.action === "create_draft" ? "Beh (satış anında)" : CREDIT_INITIAL_PAYMENT_LABEL,
             note: payload.note || row.detail || "",
             paidTotal: Number(payload.paid_initial || 0),
             target: Number(payload.required_initial || 0),
@@ -76,7 +78,7 @@ export function useCreditInitialPayments(creditId) {
             id: `cash-${row.id}`,
             date: row.occurred_at || row.created_at,
             amount: Number(row.amount || 0),
-            kind: "Əlavə ilkin ödəniş",
+            kind: CREDIT_INITIAL_PAYMENT_LABEL,
             note: row.description || "Kassaya daxil olub",
           }));
       setRows(auditRows.length ? auditRows : cashRows);
