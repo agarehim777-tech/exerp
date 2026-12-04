@@ -19,7 +19,7 @@ export function FinancePages({ active, runAccountingAction, activeKpiPeriod, app
               error={dbOrdersError}
               onRefresh={refreshDbOrders}
               sendCreditSms={sendCreditSms}
-              onUpdatePaymentDate={updateCreditPaymentDate}
+              onUpdatePaymentDate={can("credits.manage") ? updateCreditPaymentDate : undefined}
               onReceivePayment={receiveCreditPayment}
               onStartCredit={startCredit}
               onPayCreditInitial={payCreditInitial}

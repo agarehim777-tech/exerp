@@ -36,6 +36,19 @@ function getCreditIdForOrder(order: Row): string {
   return order.creditId || `KR-${String(order.id || "").replace(/\D/g, "")}`;
 }
 
+// The most common scheduled instalment amount (the regular month; the last one may differ).
+function regularInstallment(installments: Row[]): number | null {
+  const counts = new Map<number, number>();
+  for (const row of installments) {
+    const value = Number(row.scheduled);
+    if (Number.isFinite(value) && value > 0) counts.set(value, (counts.get(value) || 0) + 1);
+  }
+  let best: number | null = null;
+  let bestCount = 0;
+  for (const [value, count] of counts) if (count > bestCount) { best = value; bestCount = count; }
+  return best;
+}
+
 function buildSalesCreditRecord(order: Row, storedCredit?: Row): CreditRecord {
   if (order._source === "db") {
     const installments = order.creditInstallments || [];
@@ -48,11 +61,17 @@ function buildSalesCreditRecord(order: Row, storedCredit?: Row): CreditRecord {
       startDate, startedAt: startDate,
       status: status === "closed" ? "Tamamlandı" : !startDate || ["draft", "pending"].includes(status)
         ? "Başlanmamış" : status === "overdue" ? "Gecikmiş" : "Aktiv",
-      installments, payments: [],
+      installments, payments: order.creditPayments || [],
       paidMonths: installments.filter((row: Row) => row.amount <= 0).length,
-      monthly: next?.amount ?? 0, lastPayment: installments.at(-1)?.amount ?? 0,
+      // The monthly payment is the scheduled instalment (the usual one), not what is left open on the next
+      // instalment: a part-paid month showed "aylıq 26 ₼" for a 63 ₼ plan.
+      monthly: regularInstallment(installments) ?? next?.amount ?? 0,
+      lastPayment: installments.at(-1)?.scheduled ?? installments.at(-1)?.amount ?? 0,
       next: next?.due || "—",
-      rate: installments.length ? Math.round(installments.filter((row: Row) => row.amount <= 0).length / installments.length * 100) : 0,
+      // Share of the contract amount already paid (down payment + principal), as "Ödənilib" shows it.
+      rate: Number(order.creditPrincipal) > 0
+        ? Math.round(Math.max(0, Number(order.creditPrincipal) - Number(order.creditBalance || 0)) / Number(order.creditPrincipal) * 100)
+        : 0,
     };
   }
   const totalAmount = Number(order.creditPrincipal ?? order.amount ?? storedCredit?.total ?? 0);

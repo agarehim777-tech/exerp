@@ -22,7 +22,8 @@ describe("credit portfolio DB source", () => {
       startDate: null, startedAt: null, installments: [], payments: [{ id: "browser-only-receipt" }],
     }]);
     expect(credit).toMatchObject({ id: "credit-active", status: "Aktiv", startDate: "2026-10-08", initialPaid: 200.15,
-      requiredInitial: 200.15, balance: 550.1, paidMonths: 1, monthly: 149.9, next: "2026-12-08" });
+      requiredInitial: 200.15, balance: 550.1, paidMonths: 1, monthly: 200.1, next: "2026-12-08" });
+    // "Aylıq" is the scheduled instalment; what is still open on the next one is installments[1].amount below.
     expect(isCreditStarted(credit)).toBe(true);
     expect(credit.installments.map(row => row.amount)).toEqual([0, 149.9, 200.1, 200.1]);
     expect(credit.payments).toEqual([]);
