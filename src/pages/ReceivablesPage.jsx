@@ -154,7 +154,7 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
         </div>
         <DataTable
           onRowClick={(index) => setSelectedDebt(visibleRows[index])}
-          columns={["Tip", "Tərəf", "Mənbə", "Məbləğ", "Aging", "Risk", "Kolleksiya", "Növbəti addım", "Məsul", "Bağlanış"]}
+          columns={["Tip", "Tərəf", "Mənbə", "Məbləğ", "Yaşlanma", "Risk", "Kolleksiya", "Növbəti addım", "Məsul", "Bağlanış"]}
           rows={visibleRows.map((row) => [
             <StatusBadge status={row.type} />,
             <TwoLine title={row.party} subtitle={row.detail} />,
@@ -217,7 +217,7 @@ function DebtDetail({ row, onClose, onOpenSalesOrder }) {
     ["Tip", row.type], ["Tərəf", row.party], ["Mənbə", row.source],
     ["Mənbə növü", row.sourceTypeLabel || row.sourceType], ["Qalıq borc", money(row.amount)],
     ["Sifariş qalığı", money(row.orderBalance || 0)], ["Kredit qalığı", money(row.creditBalance || 0)],
-    ["Manual borc", money(row.customerDebt || 0)], ["Aging", row.agingBucket],
+    ["Manual borc", money(row.customerDebt || 0)], ["Yaşlanma", row.agingBucket],
     ["Gecikmə", Number(row.overdueDays || 0) > 0 ? `${row.overdueDays} gün` : "Gecikmə yoxdur"],
     ["Risk", row.riskCategory], ["Kolleksiya", row.collectionStatus],
     ["Məsul", row.owner], ["Növbəti addım", row.nextAction], ["Ətraflı", row.detail],

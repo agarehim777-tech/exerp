@@ -77,6 +77,8 @@ export function dbOrderToLegacy(o) {
     .sort((a, b) => Number(a.installment_no) - Number(b.installment_no))
     .map(row => ({ id: row.id, month: Number(row.installment_no), due: row.due_date,
       amount: Number(Math.max(0, Number(row.principal_due) - Number(row.principal_paid)).toFixed(2)),
+      // The scheduled instalment itself; amount above is what is still open on it.
+      scheduled: Number(Number(row.principal_due || 0).toFixed(2)),
       // Late penalty still owed; the Borclar page and the overdue totals count it with the principal.
       penalty: Number(Math.max(0, Number(row.penalty_due || 0) - Number(row.penalty_paid || 0)).toFixed(2)),
       waived: row.status === 'waived' }))
@@ -84,6 +86,12 @@ export function dbOrderToLegacy(o) {
   // A started credit owes what its schedule still shows (principal + penalty), like Borclar; before the schedule
   // exists (draft) it owes the principal less what was paid.
   const scheduleBalance = creditInstallments.reduce((sum, row) => sum + row.amount + row.penalty, 0);
+  // Credit payments for the credit card's history (reversed ones are gone from the debt, so from the list too).
+  const creditPayments = (credit?.payments || [])
+    .filter(row => !row.reversed_at)
+    .sort((a, b) => String(b.paid_at || "").localeCompare(String(a.paid_at || "")))
+    .map(row => ({ id: row.id, date: String(row.paid_at || "").slice(0, 10), principal: Number(row.principal_amount || 0),
+      penalty: Number(row.penalty_amount || 0), cashIn: Number(row.amount || 0) }));
   const delivery = Array.isArray(o.delivery) ? o.delivery[0] : o.delivery;
   const reservation = o.reservations?.find(row => row.status === 'active');
   let acceptanceNote = delivery?.acceptance_note || "";
@@ -135,6 +143,7 @@ export function dbOrderToLegacy(o) {
       ? Number((creditInstallments.length && credit.start_date ? scheduleBalance : Math.max(0, Number(credit.principal ?? amount) - paid)).toFixed(2))
       : 0,
     creditInstallments,
+    creditPayments,
     creditStatus: credit?.status || null,
     creditStartDate: credit?.start_date || null,
     products: productLines.map((l) => l.product).filter(Boolean).join(", ") || "—",

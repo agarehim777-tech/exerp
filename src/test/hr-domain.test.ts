@@ -78,7 +78,7 @@ describe("HR domain logic", () => {
 
   it("joins sales bonuses onto KPI rows", () => {
     const [lead, member] = buildKpiEmployeeScoreRows(team, [{ seller: "Orxan", paid: 500, bonusAmount: 25.4 }]);
-    expect(member).toMatchObject({ salesOrders: 1, salesBonus: 25, performanceBonus: 70, payoutAmount: 95, payoutStatus: "Payout hazır" });
+    expect(member).toMatchObject({ salesOrders: 1, salesBonus: 25.4, performanceBonus: 70, payoutAmount: 95.4, payoutStatus: "Ödənişə hazır" });
     expect(lead.salesOrders).toBe(0);
   });
 

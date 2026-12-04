@@ -151,7 +151,7 @@ export const pageMeta = {
   kpi: {
     title: "KPI",
     subtitle: "Şöbələr və əməkdaşlar üzrə açar performans göstəriciləri.",
-    action: "Periodu işlə",
+    action: "Dövrü işlə",
   },
   contracts: {
     title: "Müqavilələr",

@@ -34,11 +34,11 @@ describe("credit record helpers", () => {
 
   it("lets canonical DB contract fields win over the stored projection", () => {
     const record = buildSalesCreditRecord(
-      { ...creditOrder, _source: "db", creditId: "KR-DB", creditStatus: "overdue", creditStartDate: "2026-10-01", creditBalance: 500,
+      { ...creditOrder, _source: "db", creditId: "KR-DB", creditStatus: "overdue", creditStartDate: "2026-10-01", creditBalance: 500, creditPrincipal: 1000,
         creditInstallments: [{ due: "2026-10-01", amount: 0 }, { due: "2026-11-01", amount: 250 }, { due: "2026-12-01", amount: 250 }] },
       { id: "KR-OLD", balance: 9999, status: "Aktiv" },
     );
-    expect(record).toMatchObject({ id: "KR-DB", balance: 500, status: "Gecikmiş", paidMonths: 1, monthly: 250, next: "2026-11-01", rate: 33 });
+    expect(record).toMatchObject({ id: "KR-DB", balance: 500, status: "Gecikmiş", paidMonths: 1, monthly: 250, next: "2026-11-01", rate: 50 });
   });
 
   it("skips cancelled orders and drops orphaned sales credits from the manual list", () => {

@@ -26,7 +26,7 @@ function getKpiActualValue(metricKey: unknown, { employees = [], employeeRows = 
   if (metricKey === "companyKpi") {
     return employees.length ? Math.round(total(employees, "kpi") / employees.length) : 0;
   }
-  if (metricKey === "salesBonus") return Math.round(total(salesBonuses, "bonusAmount"));
+  if (metricKey === "salesBonus") return Math.round(total(salesBonuses, "bonusAmount") * 100) / 100;
   if (metricKey === "hrBonus") return Math.round(total(employeeRows, "performanceBonus"));
   if (metricKey === "highPerformers") {
     return employees.length
@@ -63,9 +63,9 @@ function buildKpiPeriodSnapshot({ period, targetRows = [], employeeRows = [], sa
 } = {}): Row {
   const totalWeight = Math.max(1, total(targetRows, "weight"));
   const companyScore = Math.round((total(targetRows, "weightedScore") / totalWeight) * 100);
-  const salesBonusTotal = Math.round(total(salesBonuses, "bonusAmount"));
+  const salesBonusTotal = Math.round(total(salesBonuses, "bonusAmount") * 100) / 100;
   const performanceBonusTotal = Math.round(total(employeeRows, "performanceBonus"));
-  const payoutAmount = Math.round(total(employeeRows, "payoutAmount"));
+  const payoutAmount = Math.round(total(employeeRows, "payoutAmount") * 100) / 100;
 
   return {
     id: existing.id || `KPI-PER-${period}`,

@@ -227,6 +227,13 @@ export function ReportsPage({
   );
   const productionCost = serverTotals ? serverTotals.production_cost : filteredProduction.reduce((sum, row) => sum + Number(row.totalCost || 0), 0);
   const activeCustomers = serverTotals ? serverTotals.active_customers : new Set(filteredOrders.map((order) => order.fin || order.customer).filter(Boolean)).size;
+  // Debtors behind "Açıq borc": customers with an open credit or invoice balance ("0 müştəri" stood next to 650 ₼
+  // because it counted this period's buyers).
+  const debtorCount = new Set([
+    ...credits.filter((credit) => Number(credit.balance || 0) > 0).map((credit) => credit.customerId || credit.customer),
+    ...(reportInvoices || []).filter((row) => row.status !== "cancelled" && Number(row.total || 0) > Number(row.paid_amount || 0))
+      .map((row) => row.customer_id || row.customer?.name),
+  ].filter(Boolean)).size;
   const orderCount = serverTotals ? serverTotals.order_count : filteredOrders.length;
   const averageOrder = orderCount ? revenue / orderCount : 0;
   // Chart and risk register come from the database; row-based builders are the offline fallback.
@@ -384,7 +391,7 @@ export function ReportsPage({
         <MetricCard label="Satış gəliri" value={money(revenue)} trend={`${orderCount} sifariş · orta ${money(averageOrder)}`} icon={Wallet} tone="success" />
         <MetricCard label="Ümumi mənfəət" value={money(grossProfit)} trend={`Marja ${percent(revenue ? (grossProfit / revenue) * 100 : 0)}${estimatedSalesCost > 0 ? ` · ${money(estimatedSalesCost)} təxmini maya` : ""}`} icon={TrendingUp} tone={grossProfit >= 0 ? "success" : "danger"} />
         <MetricCard label="Xalis nəticə" value={money(netResult)} trend={`${money(operatingExpense)} xərc`} icon={BarChart3} tone={netResult >= 0 ? "primary" : "danger"} />
-        <MetricCard label="Açıq borc" value={money(reportPackage.creditBalance + reportPackage.invoiceBalance)} trend={`${activeCustomers} müştəri`} icon={CreditCard} tone="warning" />
+        <MetricCard label="Açıq borc" value={money(reportPackage.creditBalance + reportPackage.invoiceBalance)} trend={`${debtorCount} borclu müştəri`} icon={CreditCard} tone="warning" />
       </section>
 
       {/* Production cost is in the module table (İstehsalat row); the readiness score stays in each export. */}
@@ -452,7 +459,7 @@ export function ReportsPage({
             columns={["Sahə", "Mövzu", "Məbləğ", "Məsul/Mənbə", "Növbəti addım", "Prioritet", "Status"]}
             rows={visibleRiskRows.map((row) => [
               row.area,
-              <TwoLine title={row.title} subtitle={row.id} />,
+              row.title,
               money(row.amount),
               row.owner || "—",
               row.action,

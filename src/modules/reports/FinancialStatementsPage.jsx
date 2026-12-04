@@ -13,7 +13,7 @@ const TABS = [
   ["pl", "Mənfəət-Zərər"],
   ["bs", "Balans"],
   ["cf", "Pul axını"],
-  ["forecast", "Cash-flow proqnozu"],
+  ["forecast", "Pul axını proqnozu"],
   ["ar", "Debitor yaşlanması"],
 ];
 
@@ -185,7 +185,7 @@ export default function FinancialStatementsPage() {
           </Table></div>
         </Card>
       )}
-      {tab === "forecast" && <Card><h3 className="ui-section-title">Növbəti 3 ay üzrə cash-flow proqnozu</h3><p className="ui-help-text">Mədaxil açıq fakturaların son tarixindən, məxaric isə seçilmiş dövrün aylıq ortalamasından hesablanır.</p><div className="ui-table-wrap"><Table className="ui-table"><thead><tr><th >Ay</th><th >Gözlənilən mədaxil</th><th >Proqnoz məxaric</th><th >Xalis dəyişmə</th><th >Proqnoz qalıq</th></tr></thead><tbody>{fs.cashFlowForecast.rows.map(row=><tr key={row.month}><td >{row.month}</td><td >{azn(row.expectedInflow)}</td><td >{azn(row.expectedOutflow)}</td><td className={row.net < 0 ? "amount-due is-numeric" : "amount-positive is-numeric"}>{azn(row.net)}</td><td className={`ui-emphasis is-numeric ${row.cumulative < 0 ? "amount-due" : ""}`}>{azn(row.cumulative)}</td></tr>)}</tbody></Table></div></Card>}
+      {tab === "forecast" && <Card><h3 className="ui-section-title">Cari və növbəti 2 ay üzrə pul axını proqnozu</h3><p className="ui-help-text">Mədaxil açıq fakturaların və aktiv kreditlərin ödəniş tarixlərindən (gecikmişlər cari aya), məxaric isə seçilmiş dövrün aylıq ortalamasından hesablanır.</p><div className="ui-table-wrap"><Table className="ui-table"><thead><tr><th >Ay</th><th >Gözlənilən mədaxil</th><th >Proqnoz məxaric</th><th >Xalis dəyişmə</th><th >Proqnoz qalıq</th></tr></thead><tbody>{fs.cashFlowForecast.rows.map(row=><tr key={row.month}><td >{row.month}</td><td >{azn(row.expectedInflow)}</td><td >{azn(row.expectedOutflow)}</td><td className={row.net < 0 ? "amount-due is-numeric" : "amount-positive is-numeric"}>{azn(row.net)}</td><td className={`ui-emphasis is-numeric ${row.cumulative < 0 ? "amount-due" : ""}`}>{azn(row.cumulative)}</td></tr>)}</tbody></Table></div></Card>}
     </PageStack>
   );
 }

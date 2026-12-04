@@ -17,7 +17,8 @@ type ReceivePayment = (creditId: string, payment: { principalAmount: number; pen
 type CreditDetailProps = {
   item: Row;
   sendCreditSms: (creditId: string) => void;
-  onUpdatePaymentDate: (creditId: string, month: number, due: string) => void;
+  // Absent for users without credit management: the schedule is shown read-only.
+  onUpdatePaymentDate?: (creditId: string, month: number, due: string) => void;
   onReceivePayment: ReceivePayment;
   onOpenSalesOrder?: (orderId: string) => void;
 };
@@ -116,7 +117,7 @@ export function CreditDetail({ item, sendCreditSms, onUpdatePaymentDate, onRecei
                 Son ay <strong>{money(plan.lastPayment)}</strong>
               </span>
             </div>
-            <ProgressRow label={`${credit.paidMonths}/${plan.months} ay`} value={progress} />
+            <ProgressRow label={`${credit.paidMonths}/${plan.months} ay`} value={Math.round(Number(credit.paidMonths || 0) / Math.max(1, Number(plan.months || 0)) * 100)} />
           </div>
           <div className="credit-detail-records">
             <CreditPaymentHistory payments={credit.payments || []} />
@@ -124,12 +125,12 @@ export function CreditDetail({ item, sendCreditSms, onUpdatePaymentDate, onRecei
               <div className="credit-schedule-head">
                 <div>
                   <h3>Ödəniş tarixləri</h3>
-                  <p>Hələlik tarix redaktəsi bütün istifadəçilər üçün açıqdır.</p>
+                  <p>{onUpdatePaymentDate ? "Tarixi dəyişmək gecikmə və cərimə hesablamasını da dəyişir." : "Tarixləri yalnız kredit idarəsi icazəsi olan istifadəçi dəyişə bilər."}</p>
                 </div>
               </div>
               <CreditSchedule
                 installments={plan.installments}
-                onUpdatePaymentDate={(month: number, due: string) => onUpdatePaymentDate(credit.id, month, due)}
+                onUpdatePaymentDate={onUpdatePaymentDate ? (month: number, due: string) => onUpdatePaymentDate(credit.id, month, due) : undefined}
               />
             </div> : null}
           </div>
@@ -261,7 +262,7 @@ export function CreditPaymentHistory({ payments }: { payments?: Row[] | null }) 
       <div className="credit-history-head">
         <div>
           <h3>Ödəniş tarixçəsi</h3>
-          <p>Əsas məbləğ borcdan silinir, gecikmə faizi yalnız kassaya gəlir.</p>
+          <p>Əsas məbləğ borcdan silinir, gecikmə faizi cərimə gəliri kimi yazılır.</p>
         </div>
         <span>{rows.length} əməliyyat</span>
       </div>
@@ -294,7 +295,7 @@ export function CreditPaymentHistory({ payments }: { payments?: Row[] | null }) 
   );
 }
 
-export function CreditSchedule({ installments, onUpdatePaymentDate }: { installments: Row[]; onUpdatePaymentDate: (month: number, due: string) => void }) {
+export function CreditSchedule({ installments, onUpdatePaymentDate }: { installments: Row[]; onUpdatePaymentDate?: (month: number, due: string) => void }) {
   const firstOpenMonth = installments.find((installment) => Number(installment.amount || 0) > 0)?.month;
 
   return (
@@ -312,7 +313,8 @@ export function CreditSchedule({ installments, onUpdatePaymentDate }: { installm
               aria-label={`${installment.month}. ay ödəniş tarixi`}
               type="date"
               value={toDateInputValue(installment.due)}
-              onChange={(event) => onUpdatePaymentDate(installment.month, event.target.value)}
+              disabled={!onUpdatePaymentDate}
+              onChange={(event) => onUpdatePaymentDate?.(installment.month, event.target.value)}
             />
           </label>
         );
@@ -391,7 +393,7 @@ export function CreditPaymentForm({ credit, paymentState, onReceivePayment }: { 
       <div className="credit-payment-form-head">
         <div>
           <h3>Ödəniş qəbul et</h3>
-          <p>Əsas məbləğ borcdan silinir, gecikmə faizi yalnız kassaya daxil olur.</p>
+          <p>Əsas məbləğ borcdan silinir, gecikmə faizi cərimə gəliri kimi yazılır.</p>
         </div>
       </div>
       <div className="credit-payment-inputs">
