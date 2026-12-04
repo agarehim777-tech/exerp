@@ -103,7 +103,7 @@ export function useOrders(tenantId) {
 
   // Sales are created only through create_sales_order_complete: order, credit, bonus split and initial payment
   // commit in one server transaction (the old client-side multi-step paths were removed).
-  const create = async ({ items = [], request_key: requestKey, credit = null, bonus_allocations: bonusAllocations = [], ...header }) => {
+  const create = async ({ items = [], request_key: requestKey, credit = null, bonus_allocations: bonusAllocations = [], payment_method: paymentMethod = null, ...header }) => {
     if (!header.customer_id) throw new Error('Satış üçün müştəri seçilməlidir.');
     const isCurrent = begin('create');
     const initialPayment = Number(credit?.initial_payment || 0);
@@ -114,6 +114,13 @@ export function useOrders(tenantId) {
       currency: header.currency || 'AZN', notes: header.notes || null, items, credit,
       bonusAllocations, initialPayment, accountId: resolvedAccount?.id || null,
     });
+    // Card or transfer chosen on the form; cash is also stored so the sale does not wait for its first payment.
+    if (paymentMethod && !credit) {
+      const { error: methodError } = await supabase.rpc('set_sales_order_payment_method', {
+        _tenant_id: tenantId, _order_id: completeResult.order_id, _method: paymentMethod,
+      });
+      if (methodError && isCurrent()) setError(methodError);
+    }
     // Hydrate only the committed order; refreshing a whole portfolio must not hold the form open.
     try {
       const row = await readOrderById(tenantId, completeResult.order_id, isCurrent);

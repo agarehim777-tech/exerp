@@ -287,6 +287,8 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                 onChange={(event) => setPaymentMethod(event.target.value)}
               >
                 <option>Nağd</option>
+                <option>Kart</option>
+                <option>Köçürmə</option>
                 <option>Kredit</option>
               </Select>
             </div>

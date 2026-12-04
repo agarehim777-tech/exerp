@@ -1,4 +1,4 @@
-import { ORDER_STATUS_LABELS } from "../lib/orderStatus.ts";
+import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "../lib/orderStatus.ts";
 import { toLocalIsoDate } from "../../services/date.js";
 // Adapters bridging Supabase DB shape <-> legacy App.jsx state shape.
 // Non-destructive: fills in fields the 100+ report/build* functions expect.
@@ -120,7 +120,8 @@ export function dbOrderToLegacy(o) {
     // The sale's own payment due date; receivables fall back to order date + payment terms only without it.
     dueDate: o.due_date || null,
     status: STATUS_MAP[o.status] || "Yeni",
-    paymentMethod: credit ? "Kredit" : "Nağd",
+    // The stored method (orders.payment_method); every non-credit sale used to read as "Nağd".
+    paymentMethod: credit ? "Kredit" : PAYMENT_METHOD_LABELS[o.payment_method] || "Nağd",
     paymentStatus: o.payment_status || (paid >= amount && amount > 0 ? "Ödənilib" : paid > 0 ? "Qismən ödənilib" : "Ödənilməyib"),
     payment_status: o.payment_status || (paid >= amount && amount > 0 ? "paid" : paid > 0 ? "partial" : "unpaid"),
     creditId: credit?.id || null,

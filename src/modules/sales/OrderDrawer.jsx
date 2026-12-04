@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ORDER_STATUS_LABELS } from "../../shared/lib/orderStatus.ts";
+import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "../../shared/lib/orderStatus.ts";
 import { X } from 'lucide-react';
 import { Button, Card, DataTable, Input, Select } from '../../shared/ui/primitives.tsx';
 import StatusBadge from './StatusBadge.jsx';
@@ -20,7 +20,12 @@ const SALES_STATUS = Object.fromEntries(Object.entries(ORDER_STATUS_LABELS).map(
 export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false, onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
   const parsedOrderNotes = parseOrderNotes(order.notes || order.note);
   const [paidInput, setPaidInput] = useState('');
-  const [cashAccountId, setCashAccountId] = useState(() => cashAccounts.find(account => account.currency === (order.currency || 'AZN'))?.id || cashAccounts[0]?.id || '');
+  // Card and transfer payments land on a bank account, cash on a cash desk; the sale's method picks the default.
+  const prefersBank = ['card', 'transfer'].includes(order.payment_method);
+  const [cashAccountId, setCashAccountId] = useState(() => {
+    const sameCurrency = cashAccounts.filter(account => account.currency === (order.currency || 'AZN'));
+    return (sameCurrency.find(account => (account.type === 'bank') === prefersBank) || sameCurrency[0] || cashAccounts[0])?.id || '';
+  });
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(() => ({
@@ -157,6 +162,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
             <div className="u-display-flex u-justify-content-space_between u-margin-bottom-8px u-font-size-13px">
               <span>Ödənilib: <b>{formatAmount(Number(order.paid_amount || 0))}</b></span>
               <span>Qalıq: <b className="u-color-danger">{formatAmount((Number(order.total) - Number(order.paid_amount || 0)))}</b></span>
+              <span>Ödəniş üsulu: <b>{PAYMENT_METHOD_LABELS[order.payment_method] || 'Təyin edilməyib'}</b></span>
             </div>
             <div className="ui-form-grid">
               <Select aria-label="Kassa hesabı" value={cashAccountId} onChange={e => setCashAccountId(e.target.value)} >
