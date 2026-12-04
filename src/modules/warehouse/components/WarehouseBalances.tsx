@@ -1,9 +1,10 @@
 // Anbar qalıqları: qalıq iş sahəsi (filtr, CSV ixrac, çap, ehtiyat tamamlama), filtr paneli, səhifələnən qalıq cədvəli
 // və anbarlar üzrə paylanma. Məntiq shared/lib/warehouseDomain.ts-dədir; appDomainWarehouse.jsx bunları yenidən ixrac edir.
-import { ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, Upload, Warehouse } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, TrendingDown, Upload, Warehouse } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, TwoLine } from "../../../shared/ui/primitives.tsx";
 import { money } from "../../../services/format.js";
+import { getPriceMargin, isLossPrice } from "../../../shared/lib/priceMargin.ts";
 import { warehouseBalanceFilterDefaults, buildWarehouseBalanceRows, filterWarehouseBalanceRows, exportWarehouseBalanceCsv, type WarehouseStock } from "../../../shared/lib/warehouseDomain.ts";
 
 type Row = Record<string, any>;
@@ -78,6 +79,16 @@ export function WarehouseBalancesWorkspace({
     onTrackAction?.("Ehtiyat tamamlama siyahısı açıldı", `${replenishmentCount} məhsul/anbar sətrinə minimum stok filtri tətbiq edildi`);
   }
 
+  const lossRowCount = balanceRows.filter((row) => isLossPrice(row.salePrice, row.costPrice)).length;
+
+  function showLossPriceRows() {
+    const next = { ...warehouseBalanceFilterDefaults, priceStatus: "loss" };
+    setDraftFilters(next);
+    setActiveFilters(next);
+    setFiltersOpen(true);
+    onTrackAction?.("Zərərli qiymət siyahısı açıldı", `${lossRowCount} məhsul satış qiyməti mayadan aşağıdır`);
+  }
+
   function handleExport() {
     exportWarehouseBalanceCsv(visibleRows, view);
     onTrackAction?.("Anbar qalıqları CSV ixrac edildi", `${visibleRows.length} məhsul/anbar sətri`);
@@ -115,6 +126,11 @@ export function WarehouseBalancesWorkspace({
           <button type="button" className="secondary-btn" onClick={showReplenishmentRows}>
             <RefreshCw size={16} /> Ehtiyatı tamamla
           </button>
+          {lossRowCount > 0 && (
+            <button type="button" className="secondary-btn loss-price-button" onClick={showLossPriceRows}>
+              <TrendingDown size={16} /> Zərərli qiymət ({lossRowCount})
+            </button>
+          )}
           <div className="warehouse-action-menu">
             <button type="button" className="primary-btn" aria-expanded={actionMenuOpen} onClick={() => setActionMenuOpen((open) => !open)}>
               <ShoppingCart size={16} /> Əməliyyatlar <ChevronRight size={16} />
@@ -215,6 +231,13 @@ export function WarehouseBalanceFilters({ filters, warehouses, categories, open,
           <option value="batch">Partiya</option>
         </select>
       </label>
+      <label>
+        <span>Qiymət</span>
+        <select value={filters.priceStatus ?? "all"} onChange={(event) => onChange("priceStatus", event.target.value)}>
+          <option value="all">Hamısı</option>
+          <option value="loss">Zərərli qiymət (mayadan aşağı)</option>
+        </select>
+      </label>
       <label className="warehouse-minimum-toggle">
         <input type="checkbox" checked={filters.belowMinimum} onChange={(event) => onChange("belowMinimum", event.target.checked)} />
         <span>Minimumdan aşağı olanlar</span>
@@ -289,7 +312,14 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
               <td>{row.unit}</td>
               <td>{money(row.costPrice)}</td>
               <td>{money(row.stockValue)}</td>
-              <td>{money(row.salePrice)}</td>
+              <td>
+                {money(row.salePrice)}
+                {isLossPrice(row.salePrice, row.costPrice) && (
+                  <small className="loss-price-note" title="Satış qiyməti orta maya dəyərindən aşağıdır">
+                    Zərər: −{money(Math.abs(getPriceMargin(row.salePrice, row.costPrice).margin))}
+                  </small>
+                )}
+              </td>
               <td><StatusBadge status={row.status} /></td>
               {view === "products" && <td>
                 {row.productId ? (

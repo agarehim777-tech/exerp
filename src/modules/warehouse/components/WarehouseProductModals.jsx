@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, ImagePlus, Trash2, X } from "lucide-react";
 import { Button, Input, Select } from "../../../shared/ui/primitives.tsx";
+import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
 
 export function WarehouseFormModal({ mode, warehouse, onClose, onSubmit }) {
   const [values, setValues] = useState({
@@ -217,6 +218,7 @@ export function ProductFormModal({ product, onClose, onSubmit, onDelete }) {
           <label>
             <span>Satış qiyməti</span>
             <Input type="number" min="0" step="0.01" value={values.salePrice} onChange={(event) => updateValue("salePrice", event.target.value)} />
+            {lossPriceNote(values.salePrice, values.costPrice) && <small className="loss-price-note" role="status">{lossPriceNote(values.salePrice, values.costPrice)}</small>}
           </label>
           <label className="full">
             <span>IMEI / serial izləmə</span>
