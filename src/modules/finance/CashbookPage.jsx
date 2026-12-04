@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXPENSE_STATUS_LABELS } from "../../shared/lib/expenseStatus.ts";
-import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { newTransactionNo, useCashbook } from "../../shared/hooks/useCashbook.js";
 import { appConfirm, appPrompt } from "../../shared/ui/dialogService.js";
@@ -10,25 +9,20 @@ import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { toLocalIsoDate, formatDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 
 const ACCOUNT_TYPE = { cash: "Kassa", bank: "Bank", card: "Kart", other: "Digər" };
 const EXPENSE_CATEGORIES = ["icarə", "kommunal", "əmək haqqı", "marketinq", "nəqliyyat", "digər"];
 
 export default function CashbookPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [query, setQuery] = usePageQuery({ tab: 'accounts', status: '' });
   const { activeMembership, isPlatformAdmin } = useAuth();
   const tenantId = activeMembership?.tenant_id;
   const canApproveExpenses = Boolean(isPlatformAdmin || ["owner", "admin", "audit", "auditor"].includes(activeMembership?.role));
   const book = useCashbook(tenantId);
-  const tab = ['accounts', 'transactions', 'expenses'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'accounts';
-  const setTab = value => setSearchParams(previous => {
-    const next = new URLSearchParams(previous);
-    next.set('tab', value);
-    next.delete('status');
-    return next;
-  });
+  const tab = ['accounts', 'transactions', 'expenses'].includes(query.tab) ? query.tab : 'accounts';
+  const setTab = value => setQuery({ tab: value, status: '' });
 
   const [currency, setCurrency] = useState("AZN");
   const currencies = book.summary?.currencies || [];
@@ -42,7 +36,7 @@ export default function CashbookPage() {
       <Select aria-label="Hesabat valyutası" value={selectedCurrency} onChange={event => setCurrency(event.target.value)}  disabled={!book.ledgerReady}>
         {(currencies.length ? currencies : [{ currency: "AZN" }]).map(item => <option key={item.currency}>{item.currency}</option>)}
       </Select>
-      <div className="ui-table-actions ui-spacer-bottom">
+      <div className="ui-stat-grid cashbook-summary ui-spacer-bottom">
         <div className="ui-stat-card"><div className="ui-stat-label">Cari qalıq</div><div className="ui-stat-value">{cashAmount(totals?.balance ?? null, selectedCurrency)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Mədaxil</div><div className="ui-stat-value">{cashAmount(totals?.inflow ?? null, selectedCurrency)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Məxaric</div><div className={`ui-stat-value ${Number(totals?.outflow) > 0 ? "amount-due" : ""}`}>{cashAmount(totals?.outflow ?? null, selectedCurrency)}</div></div>
@@ -52,7 +46,12 @@ export default function CashbookPage() {
 
       <Tabs items={[["accounts", "Hesablar"], ["transactions", "Əməliyyatlar"], ["expenses", "Xərclər"]]} value={tab} onChange={setTab} />
 
-      {book.error && <div className="ui-notice ui-notice-warning">Xəta: {book.error.message}</div>}
+      {book.loading && <div className="ui-notice" role="status">Kassa məlumatları yüklənir...</div>}
+      {book.error && <div className="ui-notice ui-notice-danger ui-toolbar" role="alert">
+        <span>Xəta: {book.error.message}</span>
+        <Button variant="secondary" disabled={book.loading} onClick={() => book.refresh()}><RefreshCw size={16} /> Yenidən yüklə</Button>
+      </div>}
+      <div hidden={book.loading || Boolean(book.error)} aria-busy={book.loading}>
       {tab === "accounts" && <AccountsPanel book={book} />}
       {tab === "transactions" && <TransactionsPanel book={book} tenantId={tenantId} />}
       {tab === "expenses" && (
@@ -61,6 +60,7 @@ export default function CashbookPage() {
           canApprove={canApproveExpenses}
         />
       )}
+      </div>
     </div>
   );
 }

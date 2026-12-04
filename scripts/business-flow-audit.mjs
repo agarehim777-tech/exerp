@@ -506,7 +506,7 @@ async function auditCreditPayment(browser) {
     const principalPayment = round2(currentDue + 50);
     const penaltyPayment = 17;
 
-    await page.locator(".credit-directory-panel tr").filter({ hasText: sale.contract.id }).locator(".credit-table-actions .icon-btn").first().click();
+    await creditRow.getByRole('link', { name: 'Kredit kartına bax', exact: true }).click();
     await page.locator(".credit-detail-modal-card .credit-payment-form").waitFor({ state: "visible" });
     await page.locator('[data-testid="credit-total-tile"]').waitFor({ state: "visible" });
     await page.locator('[data-testid="credit-paid-tile"]').waitFor({ state: "visible" });
@@ -927,7 +927,7 @@ async function auditFinanceModuleIntegration(browser) {
     await waitForCanonical(() => read('credit_contracts', '&id=eq.' + sale.credit.id),
       rows => rows[0]?.status === 'active', 'Finance credit was not activated');
     const beforePayment = await summary();
-    await creditRow.locator('.credit-table-actions .icon-btn').first().click();
+    await creditRow.getByRole('link', { name: 'Kredit kartına bax', exact: true }).click();
     const paymentForm = page.locator('.credit-detail-modal-card .credit-payment-form');
     await paymentForm.getByLabel('Əsas məbləğ', { exact: true }).fill('150');
     await paymentForm.getByLabel('Gecikmə faizi', { exact: true }).fill('25');

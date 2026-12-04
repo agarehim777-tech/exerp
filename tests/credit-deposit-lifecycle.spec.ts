@@ -49,6 +49,9 @@ test("@lifecycle credit deposit → cash once → shortfall guard → activation
     // A retry with the same key replays the first result instead of posting the deposit twice.
     expect(await call("post", "rpc/post_credit_initial_payment", keyed)).toBe(0);
     await expect(call("post", "rpc/post_credit_initial_payment", { ...keyed, _amount: 10 })).rejects.toThrow("idempotency_key_payload_mismatch");
+    expect(Number((await loadCredit())[0].initial_payment)).toBe(2000);
+    const afterDeposit = await call("get", `cash_transactions?tenant_id=eq.${tenantId}&account_id=eq.${accountId}&select=amount,direction`);
+    expect(afterDeposit).toHaveLength(2);
     await call("post", "rpc/start_credit_contract", start);
     expect((await loadCredit())[0].status).toBe("active");
     const loadInstallments = () => call("get", `credit_installments?tenant_id=eq.${tenantId}&credit_id=eq.${creditId}&select=id,principal_due&order=installment_no.asc`);
