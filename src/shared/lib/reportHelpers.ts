@@ -207,7 +207,8 @@ function buildReportRiskRows({
         id: `${item.warehouseId}-${item.product}`,
         area: "Anbar",
         title: item.product,
-        amount: getAvailableQuantity(item) * Number(item.price || 0),
+        // Valued at cost (average cost of the balance), as the Anbar page and the balance sheet value stock.
+        amount: getAvailableQuantity(item) * Number(item.costPrice || 0),
         owner: item.warehouseName || item.warehouseId || "Anbar",
         action: `${getAvailableQuantity(item)} qalıq / min ${reorderPoint}`,
         priority: getAvailableQuantity(item) === 0 ? "Yüksək" : "Orta",
