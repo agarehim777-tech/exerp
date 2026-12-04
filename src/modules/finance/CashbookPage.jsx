@@ -11,13 +11,9 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
 import { ArrowLeftRight, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
+import { CASH_CATEGORY_LABELS } from "../../shared/lib/cashCategories.ts";
 
 const ACCOUNT_TYPE = { cash: "Kassa", bank: "Bank", card: "Kart", other: "Digər" };
-// Cash categories are stored as codes; the list shows them in Azerbaijani (manual lines keep their own text).
-const CASH_CATEGORY_LABELS = { sales_payment: "Satış ödənişi", credit_payment: "Kredit ödənişi", credit_initial: "Kreditin ilkin ödənişi",
-  receivable_payment: "Borc ödənişi", invoice_payment: "Faktura ödənişi", vendor_invoice_payment: "Təchizatçı ödənişi",
-  expense: "Xərc", expense_reversal: "Xərcin ləğvi", transaction_reversal: "Ləğv", internal_transfer: "Kassalar arası köçürmə",
-  sales_refund: "Satış qaytarılması", other_income: "Digər mədaxil", other_expense: "Digər məxaric" };
 const EXPENSE_CATEGORIES = ["icarə", "kommunal", "əmək haqqı", "marketinq", "nəqliyyat", "digər"];
 
 export default function CashbookPage() {
