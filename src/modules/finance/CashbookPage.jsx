@@ -13,6 +13,11 @@ import { ArrowLeftRight, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 
 const ACCOUNT_TYPE = { cash: "Kassa", bank: "Bank", card: "Kart", other: "Digər" };
+// Cash categories are stored as codes; the list shows them in Azerbaijani (manual lines keep their own text).
+const CASH_CATEGORY_LABELS = { sales_payment: "Satış ödənişi", credit_payment: "Kredit ödənişi", credit_initial: "Kreditin ilkin ödənişi",
+  receivable_payment: "Borc ödənişi", invoice_payment: "Faktura ödənişi", vendor_invoice_payment: "Təchizatçı ödənişi",
+  expense: "Xərc", expense_reversal: "Xərcin ləğvi", transaction_reversal: "Ləğv", internal_transfer: "Kassalar arası köçürmə",
+  sales_refund: "Satış qaytarılması", other_income: "Digər mədaxil", other_expense: "Digər məxaric" };
 const EXPENSE_CATEGORIES = ["icarə", "kommunal", "əmək haqqı", "marketinq", "nəqliyyat", "digər"];
 
 export default function CashbookPage() {
@@ -287,13 +292,13 @@ function TransactionsPanel({ book, tenantId }) {
               case 'amount': return <b className="money-value">{cashAmount(t.amount, t.account?.currency || 'AZN')}</b>;
               case 'party': return <><b>{partyName}</b>{t.customer?.fin && <div className="muted">FİN: {t.customer.fin}</div>}</>;
               case 'reference': return t.reference || "—";
-              case 'category': return t.category || "—";
+              case 'category': return CASH_CATEGORY_LABELS[t.category] || t.category || "—";
               case 'employee': return <>{employee?.full_name || "Sistem"}{employee?.position && <div className="muted">{employee.position}</div>}</>;
               case 'description': return t.description || "—";
               case 'actions': return showHidden && hiddenIds.has(t.id)
                 ? <Button variant="secondary" type="button" onClick={() => restoreHidden(t)}>Bərpa et</Button>
                 : t.reversal_of
-                ? <span className={`ui-badge ui-badge-${"neutral"}`}>Reversal</span>
+                ? <span className={`ui-badge ui-badge-${"neutral"}`}>Ləğv yazılışı</span>
                 : reversedIds.has(t.id)
                   ? <div className="ui-page-stack"><span className={`ui-badge ui-badge-${"neutral"}`}>Ləğv edilib</span><Button variant="danger" type="button" onClick={() => hideCanceled(t)}>Siyahıdan sil</Button></div>
                   : <Button variant="danger" onClick={() => reverse(t)}>Ləğv et</Button>;

@@ -9,7 +9,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useSalesDashboard } from '../../shared/hooks/useSalesDashboard.js';
 import { Table } from "../../shared/ui/primitives.tsx";
 
-const money = (value) => formatAmount(value, { decimals: 0 });
+const money = (value) => formatAmount(value);
 
 const STATUS_META = {
   draft: { label: 'Qaralama', color: '#94a3b8' },
