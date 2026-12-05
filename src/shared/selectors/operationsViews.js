@@ -10,8 +10,9 @@ export function useOperationsViews({ state }) {
         orders: state.orders,
         expenses: state.expenses,
         products: state.products || [],
+        warehouseStock: state.warehouseStock || {},
       }),
-    [state.projects, state.orders, state.expenses, state.products],
+    [state.projects, state.orders, state.expenses, state.products, state.warehouseStock],
   );
   const productionRows = useMemo(
     () => buildProductionPlanRows(state.productionPlans || [], state.stock, state.warehouseStock, state.products || [], state.warehouses),
