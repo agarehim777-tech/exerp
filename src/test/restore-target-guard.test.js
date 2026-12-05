@@ -23,3 +23,21 @@ it('checks the actual connection target, not just an environment label', () => {
   expect(() => validateRestoreTarget({ ...valid, RESTORE_DATABASE_URL: 'postgres://postgres:password@other-host/postgres' })).toThrow('Unexpected');
   expect(validateRestoreTarget(valid)).toBe(ref);
 });
+
+it('accepts a direct database connection for the configured project', () => {
+  expect(validateRestoreTarget({ ...valid, RESTORE_DATABASE_URL:
+    `postgresql://postgres:test@db.${ref}.supabase.co/postgres` })).toBe(ref);
+});
+
+it.each([
+  `postgresql://postgres.${ref}:test@pooler.supabase.com/other_db`,
+  `postgresql://postgres.${ref}:test@pooler.supabase.com:6543/postgres`,
+  `postgresql://postgres.${ref}:test@pooler.supabase.com/postgres?sslmode=disable`,
+])('rejects inconsistent restore connection %s', (url) => {
+  expect(() => validateRestoreTarget({ ...valid, RESTORE_DATABASE_URL: url })).toThrow('Restore requires');
+});
+
+it('requires a Supabase host even when the pooler username matches', () => {
+  expect(() => validateRestoreTarget({ ...valid, RESTORE_DATABASE_URL:
+    `postgresql://postgres.${ref}:test@other-host/postgres` })).toThrow('Unexpected');
+});

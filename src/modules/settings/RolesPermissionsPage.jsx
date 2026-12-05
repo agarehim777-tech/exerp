@@ -8,6 +8,12 @@ import { normalizeUserModuleAccess } from "../../shared/lib/appDomain.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { formatDate } from "../../services/date.js";
 
+function inviteLink(token) {
+  const url = new URL('accept-invite', new URL(import.meta.env.BASE_URL || '/', window.location.origin));
+  url.searchParams.set('token', token);
+  return url.href;
+}
+
 const ROLES = [
   { key: "owner", label: "Sahib", locked: true, hint: "Bütün icazələr avtomatik" },
   { key: "admin", label: "Admin" },
@@ -31,17 +37,18 @@ export default function RolesPermissionsPage({
   requiresPassword = false,
   canManageUsers = false,
 }) {
-  const { activeMembership } = useAuth();
+  const { activeMembership, user: authUser } = useAuth();
   const { isAdmin, role: currentRole } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
   const [rows, setRows] = useState([]);
   const [members, setMembers] = useState([]);
+  const [suspendedMembers, setSuspendedMembers] = useState([]);
+  const [supportRestrictions, setSupportRestrictions] = useState(/** @type {Record<string, string> | null} */ (null));
   const [invites, setInvites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [permissionsReady, setPermissionsReady] = useState(false);
   const reloadSeq = useRef(0);
   const loadedTenantRef = useRef(tenantId);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -58,11 +65,12 @@ export default function RolesPermissionsPage({
       // Never leave the previous company's members on screen if this company's read fails.
       loadedTenantRef.current = tenantId;
       setMembers([]);
+      setSuspendedMembers([]);
       setInvites([]);
     }
     setLoading(true);
     try {
-      const [perms, mems, invs] = await Promise.all([
+      const [perms, mems, invs, suspended, restrictions] = await Promise.all([
         supabase.from("role_permissions").select("*"),
         tenantId
           // Members with their name and e-mail come from a server command: profiles are readable only by their
@@ -79,25 +87,33 @@ export default function RolesPermissionsPage({
               .eq("tenant_id", tenantId).is("accepted_at", null)
               .order("created_at", { ascending: false })
           : Promise.resolve({ data: [] }),
+        tenantId && isAdmin
+          ? supabase.rpc("list_suspended_tenant_members", { _tenant_id: tenantId })
+          : Promise.resolve({ data: [], error: null }),
+        tenantId && isAdmin
+          ? supabase.rpc("list_support_access_restrictions", { _tenant_id: tenantId })
+          : Promise.resolve({ data: [], error: null }),
       ]);
       if (!isCurrent()) return;
       // A failed read keeps what was last loaded instead of looking like an empty company.
       if (!perms.error) setRows(perms.data || []);
       if (!mems.error) setMembers(mems.data || []);
       if (!invs.error) setInvites(invs.data || []);
-      // Toggles write the next value from the matrix, so they stay off until it has loaded.
-      setPermissionsReady(!perms.error);
-      const failed = [perms.error && "icazə matrisi", mems.error && "üzvlər", invs.error && "dəvətlər"].filter(Boolean);
-      const firstError = perms.error || mems.error || invs.error;
+      if (!suspended.error) setSuspendedMembers(suspended.data || []);
+      setSupportRestrictions(restrictions.error ? null : Object.fromEntries(
+        (restrictions.data || []).map(row => [row.user_id, row.access_level]),
+      ));
+      const failed = [perms.error && "icazə matrisi", mems.error && "üzvlər", invs.error && "dəvətlər", suspended.error && "bloklanmış üzvlər", restrictions.error && "fərdi Dəstək icazələri"].filter(Boolean);
+      const firstError = perms.error || mems.error || invs.error || suspended.error || restrictions.error;
       setLoadError(failed.length ? `Yüklənmədi: ${failed.join(", ")} — ${firstError.message || "naməlum xəta"}` : "");
     } catch (error) {
       if (!isCurrent()) return;
-      setPermissionsReady(false);
+      setSupportRestrictions(null);
       setLoadError(`Yüklənmədi: ${error?.message || "naməlum xəta"}`);
     } finally {
       if (isCurrent()) setLoading(false);
     }
-  }, [tenantId]);
+  }, [tenantId, isAdmin]);
 
   useEffect(() => { reload(); }, [reload]);
 
@@ -112,9 +128,12 @@ export default function RolesPermissionsPage({
 
   const unifiedUsers = useMemo(() => {
     const normalizedEmail = (value) => String(value || "").trim().toLowerCase();
-    const remoteEmails = new Set(members.map((member) => normalizedEmail(member.profiles?.email)).filter(Boolean));
+    const allMembers = [...members, ...suspendedMembers.map((member) => ({
+      ...member, suspended: true, profiles: { email: member.email, full_name: member.full_name },
+    }))];
+    const remoteEmails = new Set(allMembers.map((member) => normalizedEmail(member.profiles?.email)).filter(Boolean));
     const appUsersByEmail = new Map(appUsers.map((user) => [normalizedEmail(user.email), user]));
-    const remoteUsers = members.map((member) => ({
+    const remoteUsers = allMembers.map((member) => ({
       id: `member-${member.id}`,
       memberId: member.id,
       userId: member.user_id,
@@ -122,7 +141,7 @@ export default function RolesPermissionsPage({
       email: member.profiles?.email || "—",
       role: member.role,
       source: "Supabase üzvü",
-      status: "Aktiv",
+      status: member.suspended ? "Bloklanıb" : "Aktiv",
       appUser: appUsersByEmail.get(normalizedEmail(member.profiles?.email)) || null,
     }));
     const invitedEmails = new Set(invites.map((invite) => normalizedEmail(invite.email)));
@@ -143,7 +162,7 @@ export default function RolesPermissionsPage({
         appUser: user,
       }));
     return [...remoteUsers, ...localOnly];
-  }, [members, appUsers, invites]);
+  }, [members, suspendedMembers, appUsers, invites]);
 
   const selectedUser = unifiedUsers.find((user) => user.id === selectedUserId) || null;
   const selectedAppUser = selectedUser?.appUser || null;
@@ -186,27 +205,58 @@ export default function RolesPermissionsPage({
     );
   }
 
-  const toggle = async (role, module, field) => {
-    if (role === "owner" || !permissionsReady) return;
+  const changeRole = async (memberId, newRole) => {
+    if (!tenantId) return;
     setSaving(true); setMsg("");
-    const cur = matrix[role]?.[module] || { view: false, edit: false };
-    const next = { ...cur, [field]: !cur[field] };
-    if (field === "view" && !next.view) next.edit = false;
-    if (field === "edit" && next.edit) next.view = true;
-    const { error } = await supabase
-      .from("role_permissions")
-      .upsert({ role, module, can_view: next.view, can_edit: next.edit }, { onConflict: "role,module" });
-    if (error) setMsg("Xəta: " + error.message);
-    await reload();
-    setSaving(false);
+    try {
+      const { data, error } = await supabase.from("tenant_members").update({ role: newRole })
+        .eq("tenant_id", tenantId).eq("id", memberId).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) setMsg("Rol dəyişdirilmədi. Üzvlüyü və icazələri yoxlayın.");
+      await reload();
+    } catch (error) {
+      setMsg(error?.message === "tenant_last_owner_required"
+        ? "Şirkətdə ən azı bir sahib qalmalıdır."
+        : "Rol dəyişdirilmədi: " + (error?.message || "naməlum xəta"));
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const changeRole = async (memberId, newRole) => {
+  const changeSuspension = async (memberId, name, suspended) => {
+    if (!tenantId || saving) return;
+    const confirmed = await appConfirm(suspended
+      ? `${name} bu şirkətə daxil ola bilməyəcək. Bloklansın?`
+      : `${name} üçün bu şirkətə giriş bərpa edilsin?`, { danger: suspended });
+    if (!confirmed || loadedTenantRef.current !== tenantId) return;
     setSaving(true); setMsg("");
-    const { error } = await supabase.from("tenant_members").update({ role: newRole }).eq("id", memberId);
-    if (error) setMsg("Xəta: " + error.message);
-    await reload();
-    setSaving(false);
+    try {
+      const { error } = await supabase.rpc("set_tenant_membership_suspended", {
+        _tenant_id: tenantId, _member_id: memberId, _suspended: suspended,
+      });
+      if (error) throw error;
+      if (loadedTenantRef.current === tenantId) await reload();
+    } catch (error) {
+      if (loadedTenantRef.current === tenantId) setMsg("Üzvlük dəyişdirilmədi: " + (error?.message || "naməlum xəta"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const changeSupportAccess = async (memberId, level) => {
+    if (!tenantId || !supportRestrictions || saving || loading) return;
+    setSaving(true); setMsg("");
+    try {
+      const { error } = await supabase.rpc("set_support_access_restriction", {
+        _tenant_id: tenantId, _member_id: memberId, _access_level: level,
+      });
+      if (error) throw error;
+      if (loadedTenantRef.current === tenantId) await reload();
+    } catch (error) {
+      if (loadedTenantRef.current === tenantId) setMsg("Dəstək icazəsi dəyişdirilmədi: " + (error?.message || "naməlum xəta"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const sendInvite = async (e) => {
@@ -223,9 +273,9 @@ export default function RolesPermissionsPage({
     if (error) setMsg("Xəta: " + error.message);
     else if (!row?.token) setMsg("Xəta: dəvət yaradıla bilmədi");
     else {
-      const link = `${window.location.origin}/accept-invite?token=${row.token}`;
-      await navigator.clipboard?.writeText(link).catch(() => {});
-      setMsg(`Dəvət yaradıldı — link kopyalandı: ${link}`);
+      const link = inviteLink(row.token);
+      const copied = await navigator.clipboard?.writeText(link).then(() => true, () => false);
+      setMsg(`Dəvət yaradıldı. ${copied ? 'Link kopyalandı' : 'Dəvət linki'}: ${link}`);
       setInviteEmail("");
     }
     await reload();
@@ -243,9 +293,9 @@ export default function RolesPermissionsPage({
   const copyInviteLink = async (inviteId) => {
     const { data, error } = await supabase.rpc("get_tenant_invite_token", { _invite: inviteId });
     if (error || !data) { setMsg("Xəta: link alına bilmədi"); return; }
-    const link = `${window.location.origin}/accept-invite?token=${data}`;
-    await navigator.clipboard?.writeText(link).catch(() => {});
-    setMsg("Link kopyalandı: " + link);
+    const link = inviteLink(data);
+    const copied = await navigator.clipboard?.writeText(link).then(() => true, () => false);
+    setMsg((copied ? "Link kopyalandı: " : "Dəvət linki: ") + link);
   };
 
 
@@ -353,12 +403,10 @@ export default function RolesPermissionsPage({
                       return (
                         <>
                           <td key={r.key + mod.id + "v"} className={""}>
-                            <Input type="checkbox" checked={!!cell.view || locked} disabled={locked || saving || !permissionsReady}
-                              onChange={() => toggle(r.key, mod.id, "view")} />
+                            <Input type="checkbox" checked={!!cell.view || locked} disabled aria-label={`${r.label}, ${mod.label}, baxış`} />
                           </td>
                           <td key={r.key + mod.id + "e"} className={""}>
-                            <Input type="checkbox" checked={!!cell.edit || locked} disabled={locked || saving || !permissionsReady}
-                              onChange={() => toggle(r.key, mod.id, "edit")} />
+                            <Input type="checkbox" checked={!!cell.edit || locked} disabled aria-label={`${r.label}, ${mod.label}, redaktə`} />
                           </td>
                         </>
                       );
@@ -399,11 +447,11 @@ export default function RolesPermissionsPage({
                   {user.memberId ? (
                     <Select
                       value={user.role}
-                      disabled={saving || user.userId === activeMembership?.user_id}
+                      disabled={saving || user.status === "Bloklanıb" || user.userId === (authUser?.id || activeMembership?.user_id) || (user.role === "owner" && currentRole !== "owner")}
                       onChange={(event) => changeRole(user.memberId, event.target.value)}
                       className={"ui-input"}
                     >
-                      {ROLES.map((role) => <option key={role.key} value={role.key}>{role.label}</option>)}
+                      {ROLES.filter((role) => role.key !== "owner" || currentRole === "owner" || user.role === "owner").map((role) => <option key={role.key} value={role.key}>{role.label}</option>)}
                     </Select>
                   ) : (
                     <Select
@@ -419,13 +467,34 @@ export default function RolesPermissionsPage({
                 <td className={""}>{user.source}</td>
                 <td className={""}><span className={user.status === "Aktiv" ? "ui-badge ui-badge-success" : "ui-badge ui-badge-warning"}>{user.status}</span></td>
                 <td className={""}><div className={"ui-table-actions"}>
-                  <Button type="button" disabled={!user.appUser || !canManageUsers} onClick={() => openUserEditor(user)} className={user.appUser ? "ui-button ui-button-secondary" : "ui-button ui-button-secondary"}>Redaktə et</Button>
+                  {user.memberId && user.status === "Aktiv" && ["member", "viewer"].includes(user.role) && (
+                    <label className="ui-field">
+                      <span>Dəstək icazəsi</span>
+                      <Select aria-label={`Dəstək icazəsi: ${user.name}`}
+                        value={supportRestrictions?.[user.userId] ?? (supportRestrictions ? "role_default" : "")}
+                        disabled={saving || loading || !supportRestrictions}
+                        onChange={(event) => changeSupportAccess(user.memberId, event.target.value)}>
+                        {!supportRestrictions && <option value="">Yüklənməyib</option>}
+                        <option value="role_default">Rol üzrə</option>
+                        <option value="read_only">Yalnız baxış</option>
+                        <option value="denied">Giriş yoxdur</option>
+                      </Select>
+                    </label>
+                  )}
+                  {user.memberId && user.userId !== (authUser?.id || activeMembership?.user_id)
+                    && user.role !== "owner" && (user.role !== "admin" || currentRole === "owner") && (
+                    <Button type="button" disabled={saving || loading} variant={user.status === "Bloklanıb" ? "secondary" : "danger"}
+                      onClick={() => changeSuspension(user.memberId, user.name, user.status !== "Bloklanıb")}>
+                      {user.status === "Bloklanıb" ? "Girişi bərpa et" : "Blokla"}
+                    </Button>
+                  )}
+                  <Button type="button" disabled={Boolean(user.memberId) || !user.appUser || !canManageUsers} onClick={() => openUserEditor(user)} variant="secondary">Redaktə et</Button>
                   <Button
                     type="button"
-                    disabled={!user.appUser || user.appUser.role === "Super Admin"}
+                    disabled={Boolean(user.memberId) || !user.appUser || user.appUser.role === "Super Admin"}
                     onClick={() => setSelectedUserId((current) => current === user.id ? null : user.id)}
                     className={user.appUser ? "ui-button ui-button-secondary" : "ui-button ui-button-secondary"}
-                    title={!user.appUser ? "Bu üzv üçün tətbiq profili yaradılmalıdır" : "Modul icazələrini idarə et"}
+                    title={user.memberId ? "Şirkət üzvünün icazələri server rolundan gəlir" : "Modul icazələrini idarə et"}
                   >
                     {selectedUserId === user.id ? "Bağla" : "İdarə et"}
                   </Button>

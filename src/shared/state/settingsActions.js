@@ -1,12 +1,12 @@
 import { defaultRoles } from "../../services/permissions.js";
-import { appendAudit, defaultDbProvider, localDbSchemaVersion } from "../../services/persistence.js";
+import { appendAudit, localDbSchemaVersion } from "../../services/persistence.js";
 import { baseFinanceDate, getActiveRole, getDefaultModuleAccessForRole } from "../lib/appDomain.jsx";
-import { buildAllCreditRecords, buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport, hydrateState } from "../lib/appHelpers.jsx";
+import { buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport } from "../lib/appHelpers.jsx";
 import { formatNumber } from "../../services/format.js";
 
 // Settings, notification, readiness check, backup and role switch commands,
 // moved out of App.jsx unchanged. App-local values are passed in.
-export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, setState, state }) {
+export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, saveTenantSettings, setState, state }) {
   function markAllNotificationsRead() {
     if (!requirePermission("notifications.manage", "bildirişləri idarə etmək")) return;
 
@@ -65,9 +65,15 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     });
   }
 
-  function saveSettings() {
+  async function saveSettings() {
     if (!requirePermission("settings.manage", "ayarları yadda saxlamaq")) return;
 
+    try {
+      await saveTenantSettings();
+    } catch {
+      notify("Tənzimləmələr saxlanmadı. Yenidən cəhd edin.", "warning");
+      return;
+    }
     notify("Sistem tənzimləmələri yadda saxlanıldı.");
     auditOperation({
       module: "Ayarlar",
@@ -122,13 +128,7 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     if (!requireSystemBackup("production hardening yoxlaması")) return;
 
     const report = buildProductionHardeningReport(
-      {
-        ...state,
-        productionHardeningSnapshot: {
-          ...(state.productionHardeningSnapshot || {}),
-          backupCheckedAt: new Date().toISOString(),
-        },
-      },
+      state,
       {
         goLiveReport,
         auditServerSynced: Boolean(auditServerSyncedAt),
@@ -194,54 +194,9 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     notify("Backup JSON faylı hazırlandı.");
   }
 
-  function importBackup(file) {
+  function importBackup() {
     if (!requireSystemBackup("backup import")) return;
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result || "{}"));
-        const incomingState = parsed.state || parsed;
-        const hydrated = hydrateState(incomingState);
-        const restoredCredits = buildAllCreditRecords(hydrated.orders || [], []);
-        const report = buildStateIntegrityReport(hydrated, restoredCredits);
-        const importedAt = new Date().toISOString();
-
-        setState(
-          appendAudit(
-            {
-              ...hydrated,
-              integritySnapshot: report,
-              dbMeta: {
-                ...(hydrated.dbMeta || {}),
-                provider:
-                  hydrated.dbMeta?.provider && hydrated.dbMeta.provider !== "Local persistent DB"
-                    ? hydrated.dbMeta.provider
-                    : defaultDbProvider,
-                runtime: hydrated.dbMeta?.runtime || "browser",
-                version: localDbSchemaVersion,
-                schemaVersion: localDbSchemaVersion,
-                lastRestoreAt: importedAt,
-                lastRestoreFile: file.name,
-              },
-            },
-            {
-              module: "Sistem/DB",
-              action: "Backup import",
-              detail: `${file.name} · ${report.issueCount} integrity siqnalı`,
-              status: report.status,
-              role: activeRoleInfo?.name || "System",
-            },
-          ),
-        );
-        notify(`Backup import edildi. Integrity: ${report.status}.`);
-      } catch {
-        notify("Backup faylı oxunmadı. JSON strukturunu yoxlayın.", "warning");
-      }
-    };
-    reader.onerror = () => notify("Backup faylı oxunarkən xəta baş verdi.", "warning");
-    reader.readAsText(file);
+    notify("JSON faylından məlumat bərpası deaktivdir. Baza bərpası serverdə aparılmalıdır.", "warning");
   }
 
   function changeCurrentRole(roleName) {

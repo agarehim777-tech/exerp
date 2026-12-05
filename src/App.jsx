@@ -214,7 +214,7 @@ function App() {
   const { orders: dbOrders, openingCredits: dbOpeningCredits, loaded: dbOrdersLoaded, loading: dbOrdersLoading, error: dbOrdersError, refresh: refreshDbOrders, create: createDbOrder, updateHeader: updateDbOrder, remove: deleteDbOrder } = dbSales;
   const dbInventory = useStock(activeTenantId);
   const refreshDbInventory = dbInventory.refresh;
-  const { ready: tenantStateReady, cleared: tenantStateCleared } = useTenantUiPersistence({
+  const { ready: tenantStateReady, cleared: tenantStateCleared, saveTenantSettings } = useTenantUiPersistence({
     tenantId: activeTenantId, userId: authUser?.id, state, setState, hydrateState,
     localKey: localDbKey, schemaVersion: localDbSchemaVersion,
     onWarning: useCallback((error) => console.warn('[tenant-ui-state]', error), []),
@@ -508,7 +508,7 @@ function App() {
   });
 
   const { markAllNotificationsRead, toggleSetting, updateCompany, saveSettings, runIntegrityCheck, runGoLiveCheck, runProductionHardeningCheck, exportBackup, importBackup, changeCurrentRole } = createSettingsActions({
-    activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, setState, state,
+    activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, saveTenantSettings, setState, state,
   });
 
   const { addSupportTicketComment, updateSupportTicketStatus, openSupportConversation, openSupportTicket, openLinkedCustomer, selectMessageThread, createMessageConversation, archiveMessageConversation, deleteMessageConversation, sendMessage } = createMessagingActions({
