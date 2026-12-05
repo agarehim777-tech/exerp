@@ -1,5 +1,10 @@
 import { createPrefixedId } from "../utils/id.js";
 import { PAYMENT_METHOD_CODES } from "../lib/orderStatus.ts";
+import { supabase } from "../../integrations/supabase/client";
+
+// A sale or contract number someone else took between reading and saving (unique index on order_no/contract_no).
+export const isDuplicateNumberError = (error) => error?.code === "23505"
+  || /duplicate key|orders_tenant_orderno_uniq|contract_no/i.test(String(error?.message || ""));
 // Focused domain commands; dependencies are explicit and supplied by App.
 export function createRecordCreationActions({ activeTenantId, adjustStockRows, appConfirm, auditCurrentState, auditOperation, beginTenantRequest, buildCreditPlan, buildQuantityMap, buildSellerBonusRows, createDbCustomer, createDbOrder, createDbProduct, createIdempotencyKey, creditRecords, currentBusinessDate, dbCustomers, dbOrders, dbProducts, describeStockError, getCreateAudit, getEmployeeKey, getFreeQuantity, hasCreatePermission, isStockShortageError, nextContractNumber, nextSalesOrderNumber, normalize, normalizeVendor, notify, readSaleStockShortages, resolveOrderCustomer, serializeOrderNotes, setModal, setSelectedWarehouseId, setState, state, toLocalIsoDate, updateSerialStatuses, uploadDbProductImage }) {
 async function createRecord(type, values) {
@@ -105,10 +110,20 @@ async function createRecord(type, values) {
               warehouse_id: prod?.id && isUuidWarehouse ? warehouseId : null,
             };
           });
-        const orderNo = nextSalesOrderNumber(dbOrders);
-        const savedOrder = await createDbOrder({
+        // Numbers come from the database (next_sales_numbers): computed from the loaded sales they could repeat one
+        // already taken. The loaded sales are only the fallback when that read fails.
+        const readNumbers = async () => {
+          const { data, error } = await supabase.rpc("next_sales_numbers", { _tenant_id: activeTenantId });
+          const numbers = /** @type {{ order_no?: string, contract_no?: string } | null} */ (data);
+          if (!error && numbers?.order_no) return numbers;
+          return {
+            order_no: nextSalesOrderNumber(dbOrders),
+            contract_no: nextContractNumber({ contracts: state.contracts, orders: state.orders, credits: creditRecords }),
+          };
+        };
+        const buildOrder = (numbers) => ({
           request_key: createIdempotencyKey("sales-order"),
-          order_no: orderNo,
+          order_no: numbers.order_no,
           customer_id: customerRow.id,
           order_date: values.date || toLocalIsoDate(),
           // Satış ayrıca təsdiq mərhələsi gözləmir. Yaradılan kimi anbarın
@@ -125,11 +140,7 @@ async function createRecord(type, values) {
           payment_method: values.paymentMethod === "Kredit" ? null : PAYMENT_METHOD_CODES[values.paymentMethod] || "cash",
           credit: values.paymentMethod === "Kredit"
             ? {
-                contract_no: nextContractNumber({
-                  contracts: state.contracts,
-                  orders: state.orders,
-                  credits: creditRecords,
-                }),
+                contract_no: numbers.contract_no,
                 principal: Number(values.orderTotal || 0),
                 initial_payment: Number(values.depositPaid ?? values.initialPayment ?? 0),
                 required_initial: Number(values.initialPayment || 0),
@@ -137,9 +148,21 @@ async function createRecord(type, values) {
                 start_date: values.date || toLocalIsoDate(),
               }
             : null,
-        }).catch((err) => {
+        });
+        const saveOrder = async () => {
+          try {
+            return await createDbOrder(buildOrder(await readNumbers()));
+          } catch (err) {
+            // Someone saved a sale with the same number in that moment: take the next free one and try once more.
+            if (!isDuplicateNumberError(err)) throw err;
+            return createDbOrder(buildOrder(await readNumbers()));
+          }
+        };
+        const savedOrder = await saveOrder().catch((err) => {
           console.error("[orders] DB insert failed:", err);
-          notify(describeStockError(err, "DB-yə saxlanılmadı"), "warning");
+          notify(isDuplicateNumberError(err)
+            ? "Satış nömrəsi eyni anda başqa satışa verildi. Bir azdan yenidən cəhd edin."
+            : describeStockError(err, "Satış saxlanılmadı"), "warning");
           if (isStockShortageError(err)) {
             auditOperation({
               module: "Satış/Anbar",

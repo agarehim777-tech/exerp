@@ -785,6 +785,7 @@ body {
 .sales-analytics-kpi > div { min-width: 0; display: grid; gap: 9px; }
 .sales-analytics-kpi span { color: #72847d; font-size: 12px; font-weight: 600; }
 .sales-analytics-kpi strong { overflow-wrap: anywhere; font-size: clamp(21px, 2vw, 28px); line-height: 1.05; color: #173a30; }
+.sales-analytics-kpi-hint { overflow-wrap: anywhere; color: #72847d; font-size: 12px; font-weight: 500; }
 .sales-analytics-kpi i { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: var(--radius-dashboard); font-style: normal; }
 .sales-analytics-kpi.tone-green i { color: #08775a; background: #e5f4ee; }
 .sales-analytics-kpi.tone-blue i { color: #2563eb; background: #e9f0ff; }

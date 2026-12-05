@@ -6,6 +6,7 @@ import { createIdempotencyKey, createSalesOrderComplete, editSalesOrderAtomic, m
 import { ensureMainCashAccount } from '../../services/cashAccounts';
 import { readOpeningCredits, readOrderById, readOrderPage, readOrderRelations } from '../../services/orderRead.js';
 import { toLocalIsoDate } from '../../services/date.js';
+import { cashAmount } from '../../services/format.js';
 
 function isMissingRpc(error) {
   return error?.code === 'PGRST202'
@@ -171,7 +172,7 @@ export function useOrders(tenantId) {
     const outstanding = Math.max(0, total - alreadyPaid);
     if (!order?.id) throw new Error('Sifariş tapılmadı.');
     if (!Number.isFinite(payment) || payment <= 0) throw new Error('Düzgün ödəniş məbləği daxil edin.');
-    if (payment > outstanding) throw new Error(`Ödəniş qalıq borcdan (${outstanding.toFixed(2)} ${order.currency || 'AZN'}) çox ola bilməz.`);
+    if (payment > outstanding) throw new Error(`Ödəniş qalıq borcdan (${cashAmount(outstanding, order.currency || 'AZN')}) çox ola bilməz.`);
 
     let resolvedAccountId = accountId;
     if (!resolvedAccountId) {

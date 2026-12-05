@@ -34,7 +34,9 @@ it('dates sales by order_date and counts shipped orders as open', async () => {
   const november = (await db.query('SELECT public.sales_dashboard($1, $2, $3) AS d', [TENANT, '2026-11-01', '2026-11-30'])).rows[0].d;
   // SF-B was entered in November but belongs to October.
   expect(Number(november.revenue)).toBe(120);
-  expect(november.orders_count).toBe(3);
+  // 20261205100000: the cancelled SF-X is counted apart, like the revenue leaves it out.
+  expect(november.orders_count).toBe(2);
+  expect(november.cancelled_count).toBe(1);
   const october = (await db.query('SELECT public.sales_dashboard($1, $2, $3) AS d', [TENANT, '2026-10-01', '2026-10-31'])).rows[0].d;
   expect(Number(october.revenue)).toBe(100);
   expect(november.open_orders).toBe(2);
