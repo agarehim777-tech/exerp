@@ -3806,6 +3806,12 @@ isOneToOne: false
 "next_sales_numbers":
 { Args: { "_tenant_id": string }; Returns: Json
                            },
+"find_customer_duplicates":
+{ Args: { "_email"?: string | null,"_exclude_id"?: string | null,"_fin"?: string | null,"_phone"?: string | null,"_tenant_id": string }; Returns: Json
+                           },
+"customer_duplicate_pairs":
+{ Args: { "_limit"?: number,"_tenant_id": string }; Returns: Json
+                           },
 "set_sales_order_payment_method":
 { Args: { "_method": string,"_order_id": string,"_tenant_id": string }; Returns: string
                            },

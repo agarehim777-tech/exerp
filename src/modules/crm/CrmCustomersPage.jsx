@@ -66,7 +66,7 @@ function getNextBirthday(value) {
 
 export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
   const { activeTenantId } = useAuth();
-  const { customers, loaded: customersLoaded = true, levels, create, update, remove, saveLevels, hasMore, loadMore, loading: customersLoading } = useCustomers(activeTenantId);
+  const { customers, loaded: customersLoaded = true, levels, create, update, remove, saveLevels, hasMore, loadMore, loading: customersLoading, total, duplicatePairs, search } = useCustomers(activeTenantId);
   const [q, setQ] = useState('');
   const [seg, setSeg] = useState('all');
   const [openId, setOpenId] = useState(null);
@@ -74,34 +74,59 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
   const [showLevels, setShowLevels] = useState(false);
   const tradingIds = useRecentlyTradingCustomers(activeTenantId);
 
+  // The list holds the newest 500 customers. When there are more, a search also asks the database and its rows join
+  // the loaded ones (loaded rows are the fresher copy).
+  const searchText = hasMore && search ? q.trim() : '';
+  const [remote, setRemote] = useState({ text: '', rows: [], truncated: false, loading: false, error: '' });
+  useEffect(() => {
+    if (!searchText) { setRemote({ text: '', rows: [], truncated: false, loading: false, error: '' }); return undefined; }
+    let current = true;
+    setRemote(prev => ({ ...prev, loading: true, error: '' }));
+    const timer = setTimeout(() => {
+      search(searchText)
+        .then(result => { if (current && result) setRemote({ text: searchText, rows: result.rows, truncated: result.truncated, loading: false, error: '' }); })
+        .catch(error => { if (current) setRemote(prev => ({ ...prev, loading: false, error: error?.message || 'Axtarış alınmadı.' })); });
+    }, 300);
+    return () => { current = false; clearTimeout(timer); };
+  }, [searchText, search, customers]);
+  const searchable = useMemo(() => {
+    if (!searchText || remote.text !== searchText) return customers;
+    const byId = new Map(remote.rows.map(row => [row.id, row]));
+    customers.forEach(row => byId.set(row.id, row));
+    return [...byId.values()];
+  }, [customers, remote, searchText]);
+
   const filtered = useMemo(() => {
     const term = foldSearchText(q.trim());
-    return customers.filter(c => {
+    return searchable.filter(c => {
       if (seg !== 'all' && c.segment !== seg) return false;
       if (!term) return true;
       return [c.name, c.email, c.phone, c.tax_id, c.fin_code, c.identity_card_no, c.address].some(v => foldSearchText(v).includes(term));
     });
-  }, [customers, q, seg]);
+  }, [searchable, q, seg]);
 
   const stats = useMemo(() => {
     const now = Date.now();
     const monthAgo = now - 30 * 86400 * 1000;
     return {
-      total: customers.length,
+      total: total ?? customers.length,
       newMonth: customers.filter(c => new Date(c.created_at).getTime() > monthAgo).length,
       active: customers.filter(c => tradingIds.has(c.id) || (c.last_activity_at && new Date(c.last_activity_at).getTime() > monthAgo)).length,
       platinum: customers.filter(c => c.customer_level === 'platinum').length,
     };
-  }, [customers, tradingIds]);
+  }, [customers, tradingIds, total]);
 
   const birthdays = useMemo(() => customers.map(customer => ({ customer, next: getNextBirthday(customer.birth_date) }))
     .filter(item => item.next && item.next.days <= 30).sort((a, b) => a.next.days - b.next.days), [customers]);
   const birthdaysToday = birthdays.filter(item => item.next.days === 0);
   const birthdaysUpcoming = birthdays.filter(item => item.next.days > 0);
-  const duplicateGroups = useMemo(() => customers.flatMap((customer, index) => {
-    const matches = findCustomerDuplicates(customer, customers.slice(index + 1));
-    return matches.map(match => [customer, match]);
-  }), [customers]);
+  // Pairs come from the database over every customer; the loaded list is the fallback when that read failed.
+  const duplicateGroups = useMemo(() => (duplicatePairs
+    ? duplicatePairs.map(pair => [{ id: pair.left_id, name: pair.left_name }, { id: pair.right_id, name: pair.right_name }])
+    : customers.flatMap((customer, index) => {
+      const matches = findCustomerDuplicates(customer, customers.slice(index + 1));
+      return matches.map(match => [customer, match]);
+    })), [customers, duplicatePairs]);
 
   return (
     <div className="u-padding-24px u-display-flex u-flex-direction-column u-gap-20px">
@@ -137,6 +162,9 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
           <option value="business">Hüquqi</option>
         </Select>
       </Toolbar>
+      {searchText && remote.loading && <p role="status" className="u-color-text_secondary u-font-size-12px u-margin-0">Bütün müştərilərdə axtarılır…</p>}
+      {searchText && remote.error && <div role="alert" className="form-error">Bütün müştərilərdə axtarış alınmadı: {remote.error}. Yalnız yüklənmiş müştərilər göstərilir.</div>}
+      {searchText && !remote.loading && remote.text === searchText && remote.truncated && <p role="status" className="u-color-text_secondary u-font-size-12px u-margin-0">Ən yeni 200 uyğun müştəri göstərilir — axtarışı dəqiqləşdirin.</p>}
 
       <section className="ui-detail-stack">
         <div className="u-display-flex u-justify-content-space_between u-gap-12px u-align-items-center u-margin-bottom-12px">
