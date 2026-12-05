@@ -308,8 +308,9 @@ export function HrPayrollPlatform({ rows, totalNet, onMarkPaid }: {
                 className="text-btn"
                 disabled={row.status === "Sənəd gözləyir" || !onMarkPaid}
                 onClick={() => onMarkPaid!(row.employeeKey)}
+                title="Yalnız HR qeydidir, kassaya yazılmır. Əmək haqqı aşağıdakı “Dövrü ödə” ilə kassadan ödənilir."
               >
-                Ödənişi bağla
+                HR qeydi: ödənildi
               </button>
             </div>
           ),

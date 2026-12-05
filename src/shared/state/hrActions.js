@@ -273,7 +273,7 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
         : 100;
     const documentHealth = getHrDocumentHealth({ ...employee, documentsComplete });
     if (documentHealth.missingCount > 0 && !employee.payrollPaidAt) {
-      notify("Sənədlər tamamlanmadan payroll ödənişi bağlana bilməz.", "warning");
+      notify("Sənədlər tamamlanmadan əmək haqqı qeydi bağlana bilməz.", "warning");
       return;
     }
 
@@ -300,7 +300,7 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
         },
       );
     });
-    notify("Payroll statusu ödənildi kimi bağlandı.");
+    notify("HR qeydində ödənildi kimi işarələndi. Kassadan ödəniş üçün Əmək haqqı bölməsində “Dövrü ödə” düyməsini istifadə edin.");
     queueMicrotask(() => syncHrWorkflow(
       "payroll_line",
       { ...employee, id: `${employeeId}-${baseFinanceDate.slice(0, 7)}`, employeeId, employeeName: employee.name, payrollPaidAt: stamp },
