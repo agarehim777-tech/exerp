@@ -23,6 +23,12 @@ import { downloadReportCsv, downloadReportPdf } from "../../shared/lib/reportDow
 import { isCancelledOrder } from "../../shared/lib/salesDomain.ts";
 import { creditReportBalance } from "../../shared/lib/creditReportBalance.ts";
 
+// Older export rows stored "2026-11-21 09:52", newer ones "05.12.2026, 10:09"; show both the newer way.
+const formatExportTime = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(value || ""));
+  return match ? `${match[3]}.${match[2]}.${match[1]}, ${match[4]}:${match[5]}` : value || "—";
+};
+
 function sumRows(rows, key) {
   return rows.reduce((sum, row) => sum + Number(row[key] || 0), 0);
 }
@@ -308,7 +314,7 @@ export function ReportsPage({
       title,
       period,
       summary: [
-        ["Satış gəliri", money(revenue)], ["Ümumi mənfəət", money(grossProfit)],
+        ["Satış dövriyyəsi (ƏDV daxil)", money(revenue)], ["Ümumi mənfəət", money(grossProfit)],
         ["Xalis nəticə", money(netResult)], ["Anbar dəyəri", money(stockValue)],
         ["Açıq borc", money(reportPackage.creditBalance + reportPackage.invoiceBalance)],
       ],
@@ -388,9 +394,10 @@ export function ReportsPage({
       {exportError && <div className="inline-alert danger">{exportError}</div>}
 
       <section className="metric-grid four">
-        <MetricCard label="Satış gəliri" value={money(revenue)} trend={`${orderCount} sifariş · orta ${money(averageOrder)}`} icon={Wallet} tone="success" />
+        {/* Order-date sales including VAT; the ledger's revenue (delivered sales, without VAT) is on Maliyyə hesabatları. */}
+        <MetricCard label="Satış dövriyyəsi" value={money(revenue)} trend={`${orderCount} sifariş · orta ${money(averageOrder)} · ƏDV daxil`} icon={Wallet} tone="success" />
         <MetricCard label="Ümumi mənfəət" value={money(grossProfit)} trend={`Marja ${percent(revenue ? (grossProfit / revenue) * 100 : 0)}${estimatedSalesCost > 0 ? ` · ${money(estimatedSalesCost)} təxmini maya` : ""}`} icon={TrendingUp} tone={grossProfit >= 0 ? "success" : "danger"} />
-        <MetricCard label="Xalis nəticə" value={money(netResult)} trend={`${money(operatingExpense)} xərc`} icon={BarChart3} tone={netResult >= 0 ? "primary" : "danger"} />
+        <MetricCard label="Xalis nəticə" value={money(netResult)} trend={`${money(operatingExpense)} xərc (təsdiq gözləyənlər daxil)`} icon={BarChart3} tone={netResult >= 0 ? "primary" : "danger"} />
         <MetricCard label="Açıq borc" value={money(reportPackage.creditBalance + reportPackage.invoiceBalance)} trend={`${debtorCount} borclu müştəri`} icon={CreditCard} tone="warning" />
       </section>
 
@@ -476,7 +483,7 @@ export function ReportsPage({
           <div className="report-list">
             {[...reportTemplates, { title: `İdarəetmə paketi · ${period}`, desc: "Bütün modullar üzrə əsas göstərici, həcm və siqnallar", cadence: period, isPackage: true }].map((report) => (
               <article key={report.title} className="report-row report-template-row">
-                <div><strong>{report.title}</strong><span>{report.desc}</span><small>{report.cadence} · {reportPackage.rows} data sətri</small></div>
+                <div><strong>{report.title}</strong><span>{report.desc}</span><small>{report.cadence}</small></div>
                 <StatusBadge status={report.cadence} />
                 <div className="report-actions">
                   <Button variant="secondary" size="compact"  onClick={() => runDownload(report, "PDF")} disabled={!exportReady || Boolean(exporting)}><Download size={16} /> {exporting === `${report.title}:PDF` ? "Hazırlanır" : "PDF"}</Button>
@@ -503,7 +510,7 @@ export function ReportsPage({
           columns={["Hesabat", "Format", "Dövr", "Vaxt", "İcraçı", "Status"]}
           rows={exports.map((row) => [
             <strong>{row.title}</strong>, row.format || "PDF", row.period || row.snapshot?.period || "—",
-            row.at, row.owner, <StatusBadge status={row.status} />,
+            formatExportTime(row.at), row.owner, <StatusBadge status={row.status} />,
           ])}
  />
         {!exports.length && <EmptyState title="Hələ hesabat yüklənməyib" />}

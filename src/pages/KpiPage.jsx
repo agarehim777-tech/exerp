@@ -17,8 +17,7 @@ import { formatNumber, money, percent } from "../services/format.js";
 import { total } from "../shared/utils/aggregate.js";
 import { useState } from "react";
 import { buildKpiEmployeeScoreRows, getKpiPeriodKey } from "../shared/lib/appDomain.jsx";
-// Bonus ledger statuses are stored as codes; the list shows them in Azerbaijani.
-const BONUS_STATUS_LABELS = { accrued: "Hesablanıb", approved: "Təsdiqlənib", paid: "Ödənilib", reversed: "Ləğv edilib" };
+import { BONUS_STATUS_LABELS } from "../shared/lib/bonusStatus.ts";
 
 /** @param {Record<string, any>} props Page props come from App state (untyped rows). */
 export default function KpiPage({

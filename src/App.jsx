@@ -283,7 +283,7 @@ function App() {
     [creditSourceOrders],
   );
   const bonusLedger = useSalesBonusLedger(activeTenantId);
-  const { salesBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger });
+  const { salesBonusRows, periodBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger });
   const legacyCurrentUser = useMemo(() => getCurrentUser(state.settings), [state.settings]);
   const salesUsers = useMemo(() => {
     const byName = new Map();
@@ -631,7 +631,7 @@ function App() {
             active, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading,
             exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, markPayrollPaid,
             openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLeaveRequestCreator, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial,
-            productionRows, receiveCreditPayment, refreshDbOrders, runAccountingAction, runKpiPeriodAction, salesBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId,
+            productionRows, receiveCreditPayment, refreshDbOrders, runAccountingAction, runKpiPeriodAction, salesBonusRows, periodBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId,
             setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus,
           }} />
           </Suspense>

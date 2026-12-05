@@ -31,7 +31,8 @@ export function useSalesBonusLedger(tenantId) {
       let customersById = new Map();
       if (orderIds.length) {
         const { data: orderRows, error: orderError } = await readRowsByIds(orderIds, (chunk) => supabase.from("orders")
-          .select("id,order_no,customer_id").eq("tenant_id", tenantId).in("id", chunk).order("id"));
+          .select("id,order_no,customer_id,items:order_items(qty,unit_price,description,line_no,product:products(name))")
+          .eq("tenant_id", tenantId).in("id", chunk).order("id"));
         if (!isCurrent()) return;
         if (orderError) setError(orderError);
         else {
@@ -70,21 +71,30 @@ export function useSalesBonusLedger(tenantId) {
 
   // A cancelled or deleted sale, or a reversed payment, leaves its bonus entries as 'reversed' for the audit
   // trail; they are no longer owed to the seller, so totals and counts skip them.
-  const rows = useMemo(() => entries.filter((entry) => entry.status !== "reversed").map((entry) => ({
+  const rows = useMemo(() => entries.filter((entry) => entry.status !== "reversed").map((entry) => {
+    // The sold products, so the bonus lists name them (they read "Kassa daxilolması") and show the order lines.
+    const productLines = [...(entry.order?.items || [])]
+      .sort((a, b) => Number(a.line_no || 0) - Number(b.line_no || 0))
+      .map((item) => ({ product: item.product?.name || item.description || "Məhsul", qty: Number(item.qty || 0), price: Number(item.unit_price || 0) }));
+    const product = productLines.length
+      ? `${productLines[0].product}${productLines.length > 1 ? ` +${productLines.length - 1}` : ""}`
+      : "Kassa daxilolması";
+    return {
     id: entry.id,
     paymentId: entry.cash_transaction_id,
     orderId: entry.order?.order_no || entry.order_id,
     date: entry.accrued_on,
     customer: entry.order?.customer?.name || "—",
-    product: "Kassa daxilolması",
-    productLines: [],
+    product,
+    productLines,
     paymentMethod: "Kassa/bank",
     seller: entry.seller_name,
     rate: Number(entry.rate || 0),
     paid: Number(entry.payment_amount || 0),
     bonusAmount: Number(entry.bonus_amount || 0),
     status: entry.status,
-  })), [entries]);
+    };
+  }), [entries]);
 
   return { assignments, entries, rows, loading, error, refresh, replaceAssignments };
 }
