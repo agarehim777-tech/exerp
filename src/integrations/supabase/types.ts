@@ -3803,6 +3803,9 @@ isOneToOne: false
 "run_ledger_reconciliation":
 { Args: { "_tenant_id": string }; Returns: Json
                            },
+"next_sales_numbers":
+{ Args: { "_tenant_id": string }; Returns: Json
+                           },
 "set_sales_order_payment_method":
 { Args: { "_method": string,"_order_id": string,"_tenant_id": string }; Returns: string
                            },
