@@ -1,4 +1,5 @@
 import { readEnvironment } from './read-environment.mjs';
+import { publicHealthSummary, publicScanSummary } from './operational-health-public-log.mjs';
 
 const env = readEnvironment();
 const base = env.VITE_SUPABASE_URL;
@@ -21,7 +22,8 @@ const tenant = memberships[0].tenant_id;
 const get = async (path) => {
   const response = await fetch(`${base}/rest/v1/${path}`, { headers });
   const body = await response.json();
-  if (!response.ok) throw new Error(`${path}: ${JSON.stringify(body).slice(0, 200)}`);
+  // Table name and status only: the response body can carry row data and this log is public.
+  if (!response.ok) throw new Error(`${path.split('?')[0]}: HTTP ${response.status}`);
   return body;
 };
 const [orders, credits, payments, reservations, balances, invoices, deliveries, accountingEvents] = await Promise.all([
@@ -36,7 +38,10 @@ const [orders, credits, payments, reservations, balances, invoices, deliveries, 
 ]);
 const { buildOperationalHealth } = await import('../src/shared/lib/operationalHealth.js');
 const report = buildOperationalHealth({ orders, credits, cashTransactions: payments, reservations, balances, invoices, deliveries, accountingEvents });
-console.log(JSON.stringify({ tenant, ...report.summary, issues: report.issues }, null, 2));
+// Counts per issue kind only (no tenant id, document numbers or descriptions): the log is public.
+console.log(JSON.stringify(publicHealthSummary(report), null, 2));
+// Run locally (npm run verify:operations), outside CI, the full list is still printed.
+if (!process.env.CI) console.log(JSON.stringify({ tenant, issues: report.issues }, null, 2));
 if (!report.summary.healthy) process.exit(1);
 
 const scanResponse = await fetch(`${base}/rest/v1/rpc/scan_erp_integrity`, {
@@ -44,7 +49,8 @@ const scanResponse = await fetch(`${base}/rest/v1/rpc/scan_erp_integrity`, {
   body: JSON.stringify({ _tenant_id: tenant }),
 });
 const scan = await scanResponse.json();
-if (!scanResponse.ok) throw new Error(`Server reconciliation scan failed: ${JSON.stringify(scan).slice(0, 300)}`);
-console.log(JSON.stringify({ serverReconciliation: scan }, null, 2));
+if (!scanResponse.ok) throw new Error(`Server reconciliation scan failed: HTTP ${scanResponse.status}`);
+console.log(JSON.stringify({ serverReconciliation: publicScanSummary(scan) }, null, 2));
+if (!process.env.CI) console.log(JSON.stringify({ serverReconciliationIssues: scan.issues }, null, 2));
 if (Number(scan.critical_count || 0) > 0) process.exit(1);
 
