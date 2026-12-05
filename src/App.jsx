@@ -659,9 +659,9 @@ function App() {
               : null
           }
           contract={
-            modal.contractId
-              ? state.contracts.find((contract) => contract.id === modal.contractId)
-              : null
+            // Rows built from the sales are passed whole; the id lookup stays for older callers.
+            modal.contract
+              || (modal.contractId ? state.contracts.find((contract) => contract.id === modal.contractId) : null)
           }
           salesOrder={
             modal.orderId
