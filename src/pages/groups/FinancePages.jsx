@@ -76,7 +76,9 @@ export function FinancePages({ active, runAccountingAction, activeKpiPeriod, app
           {active === "contracts" && (
             <ContractsPage
               contracts={filtered.contracts}
-              onExport={(id) => setModal({ type: "contractPrint", contractId: id })}
+              orders={state.orders || []}
+              customers={state.customers || []}
+              onExport={(contract) => setModal({ type: "contractPrint", contract })}
             />
           )}
           {active === "projects" && <ProjectsPage projects={filtered.projects} snapshot={state.projectRoiSnapshot} />}
