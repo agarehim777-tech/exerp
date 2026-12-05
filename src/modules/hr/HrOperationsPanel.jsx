@@ -1,12 +1,13 @@
 import { formatAmount, formatNumber } from "../../services/format.js";
 import { Badge, Button, DataTable, Input, Select } from '../../shared/ui/primitives';
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { CalendarCheck, CheckCircle2, Clock, Info, Plus, Users, Wallet } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useHrOperations } from "../../shared/hooks/useHrOperations.js";
 import { calcPayroll, periodLabel, workDaysInMonth } from "./payroll.js";
 import { attendanceForPeriod, closedPayrollSnapshot } from "./payrollSnapshot";
 import { toLocalIsoDate } from "../../services/date.js";
+import { supabase } from "../../integrations/supabase/client";
 
 const TABS = [
   { id: "attendance", label: "Davamiyyət", icon: Clock, description: "Əməkdaşın gündəlik işlədiyi saatı qeyd edin və aylıq davamiyyət faizini izləyin." },
@@ -29,6 +30,17 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
 
   const [attendance, setAttendance] = useState({ employeeId: "", date: todayIso(), hours: 8, note: "" });
   const [leave, setLeave] = useState({ employeeId: "", startDate: todayIso(), endDate: todayIso(), kind: "Əmək məzuniyyəti" });
+  // Cash accounts a closed month is paid from (pay_payroll_period, migration 20261205090000).
+  const [cashAccounts, setCashAccounts] = useState([]);
+  const [payAccountId, setPayAccountId] = useState("");
+  useEffect(() => {
+    if (!activeTenantId) { setCashAccounts([]); return undefined; }
+    let active = true;
+    Promise.resolve(supabase.from("cash_accounts").select("id,name,currency").eq("tenant_id", activeTenantId).eq("is_active", true).order("name"))
+      .then(({ data }) => { if (active) setCashAccounts(data || []); })
+      .catch(() => { if (active) setCashAccounts([]); });
+    return () => { active = false; };
+  }, [activeTenantId]);
 
   const guard = async (fn) => {
     setBusy(true);
@@ -63,6 +75,15 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
     return { employee, ...snapshot, calculation: snapshot, workedDays: days, posted, attendanceReady: days > 0 };
   }), [attendanceSummary, ops.byType.payroll, period, norm]);
 
+  // Closed (approved) lines of the month that are not paid yet; "Dövrü ödə" pays them from the chosen cash account.
+  const unpaidPayrollRows = payrollRows.filter((row) => row.posted?.status === "approved");
+  const unpaidPayrollTotal = unpaidPayrollRows.reduce((sum, row) => sum + Number(row.net || 0), 0);
+  const payPayrollPeriod = () => guard(async () => {
+    const { data, error } = await supabase.rpc("pay_payroll_period", { _tenant_id: activeTenantId, _period: period, _account_id: payAccountId });
+    if (error) throw new Error(error.message === "insufficient_funds" ? "Seçilmiş kassada kifayət qədər vəsait yoxdur." : error.message);
+    await ops.refresh();
+    return data;
+  });
   const payrollTotals = payrollRows.reduce((acc, row) => ({
     gross: acc.gross + row.gross,
     net: acc.net + row.net,
@@ -214,6 +235,20 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
             <Total label="Vergi və ayırmalar" value={money(payrollTotals.tax)} tone="#b45309" />
             <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="#4338ca" />
           </div>
+          <div className={"ui-toolbar"} data-testid="payroll-payout">
+            <span className={"ui-help-text"}>
+              {unpaidPayrollRows.length
+                ? `Bağlanmış, ödənilməmiş: ${unpaidPayrollRows.length} əməkdaş · ${money(unpaidPayrollTotal)}. Netto məbləğ kassadan çıxır və "Əmək haqqı" xərci kimi mühasibata yazılır.`
+                : "Bu dövrdə ödəniləcək bağlanmış əmək haqqı yoxdur."}
+            </span>
+            <Select aria-label="Əmək haqqı ödəniş hesabı" value={payAccountId} onChange={(event) => setPayAccountId(event.target.value)} className={"ui-input"}>
+              <option value="">Kassa seçin</option>
+              {cashAccounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}
+            </Select>
+            <Button className={"ui-button ui-button-primary"} disabled={busy || !payAccountId || unpaidPayrollRows.length === 0} onClick={payPayrollPeriod}>
+              Dövrü ödə
+            </Button>
+          </div>
           <Table
             columns={["Əməkdaş", "Brutto", "Gəlir vergisi", "DSMF", "İşsizlik", "Tibbi", "Netto", ""]}
             rows={payrollRows.map((row) => [
@@ -224,8 +259,10 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
               row.unemploymentEmployee == null ? "—" : money(row.unemploymentEmployee),
               row.medicalEmployee == null ? "—" : money(row.medicalEmployee),
               <strong key="n">{money(row.net)}</strong>,
-              row.posted
-                ? <span key="p" className="u-color-15803d u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Bağlanıb</span>
+              row.posted?.status === "paid"
+                ? <span key="p" className="u-color-15803d u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Ödənilib</span>
+                : row.posted
+                ? <span key="p" className="u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Bağlanıb, ödənilməyib</span>
                 : <Button
                     key="b"
                     className={"ui-button ui-button-secondary ui-button-compact"}
@@ -250,7 +287,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
 }
 
 function StatusChip({ status }) {
-  const labels = { draft: "Gözləyir", approved: "Təsdiqləndi", rejected: "İmtina" };
+  const labels = { draft: "Gözləyir", approved: "Təsdiqləndi", rejected: "İmtina", paid: "Ödənilib" };
   const tone = status === 'approved' ? 'success' : status === 'rejected' ? 'danger' : 'warning';
   return <Badge tone={tone}>{labels[status] || status}</Badge>;
 }

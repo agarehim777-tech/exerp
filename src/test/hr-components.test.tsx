@@ -55,7 +55,7 @@ describe("HR components", () => {
 
     const onMarkPaid = vi.fn();
     const payroll = render(<HrPayrollPlatform rows={[{ employeeKey: "E1", employee: "Rəna", salary: 1000, bonus: 0, deductions: 115, netSalary: 885, employerCost: 1169, status: "Hesablama hazırdır" }]} onMarkPaid={onMarkPaid} />);
-    fireEvent.click(payroll.getByText("Ödənişi bağla"));
+    fireEvent.click(payroll.getByText("HR qeydi: ödənildi"));
     expect(onMarkPaid).toHaveBeenCalledWith("E1");
   });
 
