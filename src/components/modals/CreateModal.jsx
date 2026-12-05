@@ -18,7 +18,6 @@ const HrVacancyModal = lazy(() => import("../../modules/hr/components/HrModals.j
 const StockIntakeModal = lazy(() => import("../../modules/warehouse/components/StockIntakeModal.jsx").then((module) => ({ default: module.StockIntakeModal })));
 const FactoryPurchaseOrderModal = lazy(() => import("../../modules/procurement/components/ProcurementModals.jsx").then((module) => ({ default: module.FactoryPurchaseOrderModal })));
 const VendorFormModal = lazy(() => import("../../modules/procurement/components/ProcurementModals.jsx").then((module) => ({ default: module.VendorFormModal })));
-const SalesOperationModal = lazy(() => import("../../modules/sales/components/SalesOrderModals.jsx").then((module) => ({ default: module.SalesOperationModal })));
 const SalesOrderModal = lazy(() => import("../../modules/sales/components/SalesOrderModals.jsx").then((module) => ({ default: module.SalesOrderModal })));
 
 /**
@@ -80,7 +79,6 @@ function CreateModal({
   product,
   employee,
   vendor,
-  salesOrder,
   expense,
   contract,
   companySettings,
@@ -94,8 +92,6 @@ function CreateModal({
   onImportWarehouseStock,
   onUpdateProduct,
   onDeleteProduct,
-  onUpdateSalesOrder,
-  onDeleteSalesOrder,
   onUpdateExpense,
   onDeleteExpense,
   onSaveVendor,
@@ -248,29 +244,6 @@ function CreateModal({
 
   if (modalKind === "contractPrint" && contract) {
     return <ContractPrintModal contract={contract} settings={companySettings} onClose={onClose} />;
-  }
-
-  if (modalKind === "salesOperation" && salesOrder) {
-    return (
-      <SalesOperationModal
-        order={salesOrder}
-        orderOptions={orderOptions}
-        onClose={onClose}
-        onSubmit={(values) => onUpdateSalesOrder(salesOrder.id, values)}
-      />
-    );
-  }
-
-  if (modalKind === "salesOperationDelete" && salesOrder) {
-    return (
-      <OperationDeleteModal
-        title="Satış əməliyyatını sil"
-        description={`${salesOrder.id} · ${salesOrder.customer} · ${money(salesOrder.amount)}`}
-        warning="Təhvil verilməyibsə rezerv açılacaq. Kreditli satışdırsa bağlı kredit, müqavilə və kassa daxilolmaları da təmizlənəcək."
-        onClose={onClose}
-        onConfirm={() => onDeleteSalesOrder(salesOrder.id)}
-      />
-    );
   }
 
   if (modalKind === "expenseOperation" && expense) {

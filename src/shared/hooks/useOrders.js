@@ -4,7 +4,7 @@ import { useRealtimeResync } from './useRealtimeResync';
 import { useTenantRequestScope } from './useTenantRequestScope';
 import { createIdempotencyKey, createSalesOrderComplete, editSalesOrderAtomic, migrationRequiredError, reverseSalesOrder } from '../../services/coreOperations';
 import { ensureMainCashAccount } from '../../services/cashAccounts';
-import { readOpeningCredits, readOrderById, readOrderPage, readOrderRelations } from '../../services/orderRead.js';
+import { readOpeningCredits, readOrderById, readOrderPage, readOrderRelations, searchOrders } from '../../services/orderRead.js';
 import { toLocalIsoDate } from '../../services/date.js';
 import { cashAmount } from '../../services/format.js';
 
@@ -15,6 +15,33 @@ function isMissingRpc(error) {
 }
 
 const ORDERS_PAGE_SIZE = 200;
+export const ORDER_SEARCH_LIMIT = 200;
+
+// Credit, seller bonus and delivery rows are attached to each sale the same way for the page load and a search.
+async function withRelations(tenantId, rows, isCurrent) {
+  const orderIds = rows.map((row) => row.id).filter(Boolean);
+  let creditsByOrder = new Map();
+  let bonusesByOrder = new Map();
+  let deliveriesByOrder = new Map();
+  if (orderIds.length) {
+    const related = await readOrderRelations(tenantId, orderIds, isCurrent);
+    if (!related || !isCurrent()) return null;
+    creditsByOrder = new Map(related.credits.map((credit) => [credit.order_id, credit]));
+    for (const bonus of related.bonuses) {
+      const list = bonusesByOrder.get(bonus.order_id) || [];
+      list.push(bonus);
+      bonusesByOrder.set(bonus.order_id, list);
+    }
+    deliveriesByOrder = new Map((related.deliveries || []).map((delivery) => [delivery.order_id, delivery]));
+    if (related.deliveryError) console.warn('[orders] delivery history could not be loaded:', related.deliveryError);
+  }
+  return rows.map((row) => ({
+    ...row,
+    credit: creditsByOrder.get(row.id) || null,
+    bonus_assignments: bonusesByOrder.get(row.id) || [],
+    delivery: deliveriesByOrder.get(row.id) || null,
+  }));
+}
 
 export function useOrders(tenantId) {
   const { scope, begin } = useTenantRequestScope(tenantId);
@@ -39,36 +66,15 @@ export function useOrders(tenantId) {
     try {
       const rows = await readOrderPage(tenantId, limit + 1, isCurrent);
       if (!isCurrent()) return;
-      const visibleRows = rows.slice(0, limit);
-      const orderIds = visibleRows.map((row) => row.id).filter(Boolean);
-      let creditsByOrder = new Map();
-      let bonusesByOrder = new Map();
-      let deliveriesByOrder = new Map();
-      if (orderIds.length) {
-        const related = await readOrderRelations(tenantId, orderIds, isCurrent);
-        if (!isCurrent()) return;
-        creditsByOrder = new Map(related.credits.map((credit) => [credit.order_id, credit]));
-        for (const bonus of related.bonuses) {
-          const rows = bonusesByOrder.get(bonus.order_id) || [];
-          rows.push(bonus);
-          bonusesByOrder.set(bonus.order_id, rows);
-        }
-        deliveriesByOrder = new Map((related.deliveries || []).map((delivery) => [delivery.order_id, delivery]));
-        if (related.deliveryError) console.warn('[orders] delivery history could not be loaded:', related.deliveryError);
-      }
-      if (!isCurrent()) return;
+      const visibleRows = await withRelations(tenantId, rows.slice(0, limit), isCurrent);
+      if (!visibleRows || !isCurrent()) return;
       const opening = await readOpeningCredits(tenantId, isCurrent);
       if (!isCurrent()) return;
       setError(null);
       setLoadedScope(scope);
       setOpeningCredits(opening || []);
       setHasMore(rows.length > limit);
-      setOrders(visibleRows.map((row) => ({
-        ...row,
-        credit: creditsByOrder.get(row.id) || null,
-        bonus_assignments: bonusesByOrder.get(row.id) || [],
-        delivery: deliveriesByOrder.get(row.id) || null,
-      })));
+      setOrders(visibleRows);
       setLoaded(true);
     } catch (error) {
       if (isCurrent()) { setError(error); setLoadedScope(null); setLoaded(false); }
@@ -85,6 +91,17 @@ export function useOrders(tenantId) {
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const loadMore = useCallback(() => setLimit((value) => value + ORDERS_PAGE_SIZE), []);
+
+  // Searches every sale in the database (see searchOrders); returns null when a newer request replaced this one.
+  const search = useCallback(async (filters) => {
+    if (!tenantId) return { rows: [], truncated: false };
+    const isCurrent = begin('order-search');
+    const rows = await searchOrders(tenantId, { ...filters, limit: ORDER_SEARCH_LIMIT + 1 }, isCurrent);
+    if (!rows || !isCurrent()) return null;
+    const withLinks = await withRelations(tenantId, rows.slice(0, ORDER_SEARCH_LIMIT), isCurrent);
+    if (!withLinks || !isCurrent()) return null;
+    return { rows: withLinks, truncated: rows.length > ORDER_SEARCH_LIMIT };
+  }, [tenantId, begin]);
 
   const getById = useCallback(async orderId => {
     if (!tenantId || !orderId) return null;
@@ -211,7 +228,7 @@ export function useOrders(tenantId) {
   };
 
   const current = Boolean(tenantId && loadedScope === scope && loaded);
-  return { orders: current ? orders : EMPTY_ROWS, openingCredits: current ? openingCredits : EMPTY_ROWS, loading, loaded: current, error, hasMore: current && hasMore, loadMore, getById, pageSize: limit, refresh: fetchAll, create, update, updateStatus, updateHeader, registerPayment, remove, previewRemoval };
+  return { orders: current ? orders : EMPTY_ROWS, openingCredits: current ? openingCredits : EMPTY_ROWS, loading, loaded: current, error, hasMore: current && hasMore, loadMore, getById, search, pageSize: limit, refresh: fetchAll, create, update, updateStatus, updateHeader, registerPayment, remove, previewRemoval };
 }
 
 // Frozen so no caller can fill the shared empty list; typed as the hook's row array so pages that take
