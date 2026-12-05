@@ -491,8 +491,8 @@ function App() {
   
 
 
-  const { openLinkedSalesOrder, openLinkedCredit, openVendorDelete, updateExpense, deleteExpense } = createSalesOrderActions({
-    auditCurrentState, auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, setState, state,
+  const { openLinkedSalesOrder, openLinkedCredit, openVendorDelete } = createSalesOrderActions({
+    auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, state,
   });
 
   const { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, openLeaveRequestCreator, createLeaveRequest, updateLeaveRequestStatus, markPayrollPaid, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee } = createHrActions({
@@ -663,11 +663,6 @@ function App() {
             modal.contract
               || (modal.contractId ? state.contracts.find((contract) => contract.id === modal.contractId) : null)
           }
-          expense={
-            modal.expenseId
-              ? state.expenses.find((expense) => expense.id === modal.expenseId)
-              : null
-          }
           employee={
             modal.employeeId
               ? state.employees.find((employee) => getEmployeeKey(employee) === modal.employeeId)
@@ -703,8 +698,6 @@ function App() {
           onImportWarehouseStock={importWarehouseStock}
           onUpdateProduct={updateProduct}
           onDeleteProduct={deleteProduct}
-          onUpdateExpense={updateExpense}
-          onDeleteExpense={deleteExpense}
           onSaveVendor={updateVendor}
           onRequestVendorDelete={openVendorDelete}
           onDeleteVendor={deleteVendor}

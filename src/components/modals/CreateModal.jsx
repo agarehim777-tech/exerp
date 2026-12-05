@@ -6,7 +6,6 @@ import { money, normalize } from "../../services/format.js";
 import { getEmployeeKey, isPurchaseOrderOpen, getVendorKey } from "../../shared/lib/appDomain.jsx";
 import { WarehouseImportModal } from "../../modules/warehouse/components/WarehouseImportModal.jsx";
 
-const ExpenseOperationModal = lazy(() => import("./OperationModals.jsx").then((module) => ({ default: module.ExpenseOperationModal })));
 const OperationDeleteModal = lazy(() => import("./OperationModals.jsx").then((module) => ({ default: module.OperationDeleteModal })));
 const ProductFormModal = lazy(() => import("../../modules/warehouse/components/WarehouseProductModals.jsx").then((module) => ({ default: module.ProductFormModal })));
 const WarehouseFormModal = lazy(() => import("../../modules/warehouse/components/WarehouseProductModals.jsx").then((module) => ({ default: module.WarehouseFormModal })));
@@ -79,7 +78,6 @@ function CreateModal({
   product,
   employee,
   vendor,
-  expense,
   contract,
   companySettings,
   orderOptions,
@@ -92,8 +90,6 @@ function CreateModal({
   onImportWarehouseStock,
   onUpdateProduct,
   onDeleteProduct,
-  onUpdateExpense,
-  onDeleteExpense,
   onSaveVendor,
   onRequestVendorDelete,
   onDeleteVendor,
@@ -244,28 +240,6 @@ function CreateModal({
 
   if (modalKind === "contractPrint" && contract) {
     return <ContractPrintModal contract={contract} settings={companySettings} onClose={onClose} />;
-  }
-
-  if (modalKind === "expenseOperation" && expense) {
-    return (
-      <ExpenseOperationModal
-        expense={expense}
-        onClose={onClose}
-        onSubmit={(values) => onUpdateExpense(expense.id, values)}
-      />
-    );
-  }
-
-  if (modalKind === "expenseOperationDelete" && expense) {
-    return (
-      <OperationDeleteModal
-        title="Xərc əməliyyatını sil"
-        description={`${expense.id} · ${expense.description} · ${money(expense.amount)}`}
-        warning="Bu xərc mühasibat kitabı, mənfəət-zərər və kassa qalığı hesablamalarından çıxarılacaq."
-        onClose={onClose}
-        onConfirm={() => onDeleteExpense(expense.id)}
-      />
-    );
   }
 
   if (modalKind === "salesOrder") {
