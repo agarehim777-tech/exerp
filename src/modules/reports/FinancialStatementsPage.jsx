@@ -101,12 +101,12 @@ export default function FinancialStatementsPage() {
 
       {tab === "bs" && (
         <Card>
-          <h3 className="ui-section-title">Balans hesabatı</h3>
+          <h3 className="ui-section-title">Balans hesabatı ({fs.range.to} tarixinə)</h3>
           <SectionTable title="Aktivlər" rows={bs.assets} total={bs.totalAssets} />
           <SectionTable title="Öhdəliklər" rows={bs.liabilities} total={bs.totalLiabilities} />
           <SectionTable
             title="Kapital"
-            rows={[...bs.equity, { code: "—", name: "Dövrün mənfəəti", amount: bs.netProfit }]}
+            rows={[...bs.equity, { code: "—", name: "Əvvəlki dövrlərin mənfəəti", amount: bs.retainedEarnings }, { code: "—", name: "Dövrün mənfəəti", amount: bs.netProfit }]}
             total={bs.totalEquity}
           />
           <div className="ui-spacer-top">
@@ -124,10 +124,11 @@ export default function FinancialStatementsPage() {
             <thead>
               <tr>
                 <th >Ay</th><th >Mədaxil</th><th >Məxaric</th>
-                <th >Xalis</th><th >Kumulyativ</th>
+                <th >Xalis</th><th >Qalıq</th>
               </tr>
             </thead>
             <tbody>
+              <tr><td colSpan={4}>Dövrün əvvəlinə qalıq</td><td className="ui-emphasis is-numeric">{azn(cf.opening)}</td></tr>
               {cf.rows.map((row) => (
                 <tr key={row.month}>
                   <td >{row.month}</td>
@@ -141,7 +142,7 @@ export default function FinancialStatementsPage() {
             </tbody>
           </Table></div>
           <div className="ui-summary-line">
-            Ümumi: mədaxil {azn(cf.inflow)} · məxaric {azn(cf.outflow)} · xalis {azn(cf.net)}
+            Açılış qalığı {azn(cf.opening)} · mədaxil {azn(cf.inflow)} · məxaric {azn(cf.outflow)} · son qalıq {azn(cf.closing)}
           </div>
         </Card>
       )}
@@ -185,7 +186,7 @@ export default function FinancialStatementsPage() {
           </Table></div>
         </Card>
       )}
-      {tab === "forecast" && <Card><h3 className="ui-section-title">Cari və növbəti 2 ay üzrə pul axını proqnozu</h3><p className="ui-help-text">Mədaxil açıq fakturaların və aktiv kreditlərin ödəniş tarixlərindən (gecikmişlər cari aya), məxaric isə seçilmiş dövrün aylıq ortalamasından hesablanır.</p><div className="ui-table-wrap"><Table className="ui-table"><thead><tr><th >Ay</th><th >Gözlənilən mədaxil</th><th >Proqnoz məxaric</th><th >Xalis dəyişmə</th><th >Proqnoz qalıq</th></tr></thead><tbody>{fs.cashFlowForecast.rows.map(row=><tr key={row.month}><td >{row.month}</td><td >{azn(row.expectedInflow)}</td><td >{azn(row.expectedOutflow)}</td><td className={row.net < 0 ? "amount-due is-numeric" : "amount-positive is-numeric"}>{azn(row.net)}</td><td className={`ui-emphasis is-numeric ${row.cumulative < 0 ? "amount-due" : ""}`}>{azn(row.cumulative)}</td></tr>)}</tbody></Table></div></Card>}
+      {tab === "forecast" && <Card><h3 className="ui-section-title">Cari və növbəti 2 ay üzrə pul axını proqnozu</h3><p className="ui-help-text">Mədaxil açıq fakturaların və aktiv kreditlərin ödəniş tarixlərindən (gecikmişlər cari aya), məxaric isə seçilmiş dövrün aylıq ortalamasından hesablanır. Başlanğıc qalıq — dövrün sonuna kassa və bank qalığı ({azn(fs.cashFlowForecast.opening)}).</p><div className="ui-table-wrap"><Table className="ui-table"><thead><tr><th >Ay</th><th >Gözlənilən mədaxil</th><th >Proqnoz məxaric</th><th >Xalis dəyişmə</th><th >Proqnoz qalıq</th></tr></thead><tbody>{fs.cashFlowForecast.rows.map(row=><tr key={row.month}><td >{row.month}</td><td >{azn(row.expectedInflow)}</td><td >{azn(row.expectedOutflow)}</td><td className={row.net < 0 ? "amount-due is-numeric" : "amount-positive is-numeric"}>{azn(row.net)}</td><td className={`ui-emphasis is-numeric ${row.cumulative < 0 ? "amount-due" : ""}`}>{azn(row.cumulative)}</td></tr>)}</tbody></Table></div></Card>}
     </PageStack>
   );
 }
