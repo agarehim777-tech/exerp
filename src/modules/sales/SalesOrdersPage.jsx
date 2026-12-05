@@ -51,12 +51,37 @@ export default function SalesOrdersPage({ repository, customers = [], products =
 
   // Kanban shows every status, the cancelled column included; the table follows the status filter.
   const statusScope = view === 'kanban' ? 'all' : statusFilter;
-  const filtered = useMemo(() => orders.filter(o =>
+  // The loaded list holds the newest 200 active sales only. A search text, a date or another status scope asks the
+  // database (repository.search) so older and cancelled sales are found too; loaded rows stay the fresher copy.
+  const serverSearch = repository.search;
+  const searchKey = (q.trim() || fromDate || toDate || statusScope !== 'active')
+    ? JSON.stringify([q.trim(), fromDate, toDate, statusScope]) : '';
+  const [remote, setRemote] = useState({ key: '', rows: [], truncated: false, loading: false, error: '' });
+  useEffect(() => {
+    if (!searchKey || !serverSearch) { setRemote({ key: '', rows: [], truncated: false, loading: false, error: '' }); return undefined; }
+    let current = true;
+    const [text, from, to, status] = JSON.parse(searchKey);
+    setRemote(prev => ({ ...prev, loading: true, error: '' }));
+    const timer = setTimeout(() => {
+      serverSearch({ q: text, from, to, status })
+        .then(result => { if (current && result) setRemote({ key: searchKey, rows: result.rows, truncated: result.truncated, loading: false, error: '' }); })
+        .catch(error => { if (current) setRemote(prev => ({ ...prev, loading: false, error: error?.message || 'Axtarış alınmadı.' })); });
+    }, 300);
+    return () => { current = false; clearTimeout(timer); };
+  }, [searchKey, serverSearch, orders]);
+  const candidates = useMemo(() => {
+    if (!searchKey || remote.key !== searchKey) return orders;
+    const byId = new Map(remote.rows.map(row => [row.id, row]));
+    orders.forEach(row => byId.set(row.id, row));
+    return [...byId.values()].sort((a, b) => String(b.order_date || '').localeCompare(String(a.order_date || ''))
+      || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }, [orders, remote, searchKey]);
+  const filtered = useMemo(() => candidates.filter(o =>
     (statusScope === 'all' || (statusScope === 'cancelled' ? o.status === 'cancelled' : o.status !== 'cancelled'))
     && (!fromDate || String(o.order_date || '').slice(0, 10) >= fromDate)
     && (!toDate || String(o.order_date || '').slice(0, 10) <= toDate)
     && (!q || foldSearchText(o.order_no).includes(foldSearchText(q)) || foldSearchText(o.customer?.name).includes(foldSearchText(q)))
-  ), [orders, q, fromDate, toDate, statusScope]);
+  ), [candidates, q, fromDate, toDate, statusScope]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 50));
   const currentPage = Math.min(page, pageCount - 1);
   const pageRows = filtered.slice(currentPage * 50, (currentPage + 1) * 50);
@@ -95,6 +120,9 @@ export default function SalesOrdersPage({ repository, customers = [], products =
     <div className="ui-page-stack sales-registry">
       {detailLoading && <p role="status">Sifariş yüklənir...</p>}
       {ordersError && <div role="alert" className="form-error">{ordersError.message || 'Satış məlumatları oxunmadı.'}</div>}
+      {searchKey && remote.loading && <p role="status" className="u-color-text_secondary u-font-size-12px">Bütün satışlarda axtarılır…</p>}
+      {searchKey && remote.error && <div role="alert" className="form-error">Bütün satışlarda axtarış alınmadı: {remote.error}. Yalnız yüklənmiş satışlar göstərilir.</div>}
+      {searchKey && !remote.loading && remote.key === searchKey && remote.truncated && <p role="status" className="u-color-text_secondary u-font-size-12px">Ən yeni 200 uyğun satış göstərilir — axtarışı və ya tarixi dəqiqləşdirin.</p>}
       {actionError && <div role="alert" className="u-padding-10px_14px u-border-1px_solid_fecaca u-border-radius-10px u-background-fff1f2 u-color-danger u-font-size-13px">{actionError}</div>}
       <div className="ui-toolbar sales-registry-toolbar">
         <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar..."

@@ -211,7 +211,7 @@ function App() {
   const { customers: dbCustomers, loaded: dbCustomersLoaded, refresh: refreshDbCustomers, create: createDbCustomer } = useCustomers(activeTenantId);
   const { products: dbProducts, loaded: dbProductsLoaded, refresh: refreshDbProducts, create: createDbProduct, update: updateDbProduct, remove: deleteDbProduct, uploadImage: uploadDbProductImage, removeImage: removeDbProductImage } = useProducts(activeTenantId);
   const dbSales = useOrders(activeTenantId);
-  const { orders: dbOrders, openingCredits: dbOpeningCredits, loaded: dbOrdersLoaded, loading: dbOrdersLoading, error: dbOrdersError, refresh: refreshDbOrders, create: createDbOrder, updateHeader: updateDbOrder, remove: deleteDbOrder } = dbSales;
+  const { orders: dbOrders, openingCredits: dbOpeningCredits, loaded: dbOrdersLoaded, loading: dbOrdersLoading, error: dbOrdersError, refresh: refreshDbOrders, create: createDbOrder } = dbSales;
   const dbInventory = useStock(activeTenantId);
   const refreshDbInventory = dbInventory.refresh;
   const { ready: tenantStateReady, cleared: tenantStateCleared } = useTenantUiPersistence({
@@ -491,8 +491,8 @@ function App() {
   
 
 
-  const { openLinkedSalesOrder, openLinkedCredit, openVendorDelete, updateSalesOrder, deleteSalesOrder, updateExpense, deleteExpense } = createSalesOrderActions({
-    activeTenantId, auditCurrentState, auditOperation, creditRecords, dbCustomers, deleteDbOrder, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, setState, state, updateDbOrder,
+  const { openLinkedSalesOrder, openLinkedCredit, openVendorDelete, updateExpense, deleteExpense } = createSalesOrderActions({
+    auditCurrentState, auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, setState, state,
   });
 
   const { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, openLeaveRequestCreator, createLeaveRequest, updateLeaveRequestStatus, markPayrollPaid, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee } = createHrActions({
@@ -663,11 +663,6 @@ function App() {
             modal.contract
               || (modal.contractId ? state.contracts.find((contract) => contract.id === modal.contractId) : null)
           }
-          salesOrder={
-            modal.orderId
-              ? state.orders.find((order) => order.id === modal.orderId)
-              : null
-          }
           expense={
             modal.expenseId
               ? state.expenses.find((expense) => expense.id === modal.expenseId)
@@ -708,8 +703,6 @@ function App() {
           onImportWarehouseStock={importWarehouseStock}
           onUpdateProduct={updateProduct}
           onDeleteProduct={deleteProduct}
-          onUpdateSalesOrder={updateSalesOrder}
-          onDeleteSalesOrder={deleteSalesOrder}
           onUpdateExpense={updateExpense}
           onDeleteExpense={deleteExpense}
           onSaveVendor={updateVendor}
