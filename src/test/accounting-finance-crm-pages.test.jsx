@@ -14,6 +14,7 @@ vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => mocks.auth }));
 vi.mock('../shared/hooks/usePipelines.js', () => ({ usePipelines: () => mocks.pipelines }));
 vi.mock('../shared/hooks/useDeals.js', () => ({ useDeals: () => mocks.deals }));
 vi.mock('../shared/hooks/useCustomers.js', () => ({ useCustomers: () => ({ customers: [] }) }));
+vi.mock('../shared/hooks/usePermissions.js', () => ({ usePermissions: () => ({ canEdit: () => true }) }));
 vi.mock('../services/coreOperations.js', () => ({
   listAccountingPeriodLocks: vi.fn(async () => mocks.locks),
   lockAccountingPeriod: (...args) => mocks.lock(...args),
@@ -67,9 +68,13 @@ describe('finance period close panel', () => {
 });
 
 describe('CRM deal board', () => {
-  it('seeds the default pipeline when the company has none', async () => {
+  // Stages are no longer created just by opening the page: an editor creates them with the button.
+  it('seeds the default pipeline only when an editor asks', async () => {
+    mocks.pipelines.seedDefault = vi.fn(async () => {});
     render(<CrmDealsPage />);
-    expect(screen.getByText('Satış mərhələləri hazırlanır...')).toBeTruthy();
+    expect(screen.getByText('Satış mərhələləri hələ yaradılmayıb.')).toBeTruthy();
+    expect(mocks.pipelines.seedDefault).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Standart satış mərhələlərini yarat' }));
     await waitFor(() => expect(mocks.pipelines.seedDefault).toHaveBeenCalled());
   });
 

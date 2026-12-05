@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useTasks } from '../../shared/hooks/useTasks.js';
+import { useCustomers } from '../../shared/hooks/useCustomers.js';
+import { appConfirm } from '../../shared/ui/dialogService.js';
 import { Button, Input, Select } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 
@@ -8,14 +10,21 @@ const priColor = { high: '#ef4444', medium: '#f59e0b', low: '#94a3b8' };
 
 export default function CrmTasksPage() {
   const { activeTenantId } = useAuth();
-  const { items, error: loadError, create, toggle, remove } = useTasks(activeTenantId);
+  // "Mənə aid" shows the tasks assigned to the signed-in user (a task is assigned to its creator by default).
+  const [mineOnly, setMineOnly] = useState(false);
+  const { items, error: loadError, create, toggle, remove } = useTasks(activeTenantId, { mineOnly });
+  const { customers } = useCustomers(activeTenantId, { optionsOnly: true });
+  const [customerId, setCustomerId] = useState('');
+  // Re-bucket every minute so a task moves to "Gecikən" when its time passes, not only after a reload.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 60000); return () => clearInterval(timer); }, []);
   const [actionError, setActionError] = useState('');
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
   const [pri, setPri] = useState('medium');
 
   const buckets = useMemo(() => {
-    const now = new Date();
+    const now = new Date(clock);
     const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endToday = new Date(startToday.getTime() + 86400000);
     const endWeek = new Date(startToday.getTime() + 7 * 86400000);
@@ -30,7 +39,7 @@ export default function CrmTasksPage() {
       else b.later.push(t);
     }
     return b;
-  }, [items]);
+  }, [items, clock]);
 
   // Writes report a refused save or delete instead of failing silently (unhandled promise).
   const run = async (action) => {
@@ -39,12 +48,17 @@ export default function CrmTasksPage() {
   };
   const add = async () => {
     if (!title.trim()) return;
-    if (await run(() => create({ title, due_at: due ? new Date(due).toISOString() : null, priority: pri }))) {
+    if (await run(() => create({ title, due_at: due ? new Date(due).toISOString() : null, priority: pri, customer_id: customerId || null }))) {
       setTitle(''); setDue('');
     }
   };
   const toggleTask = (id, done) => run(() => toggle(id, done));
-  const removeTask = (id) => run(() => remove(id));
+  // Deleting cannot be undone, so it asks first (the × removed the task at once).
+  const removeTask = async (id) => {
+    const task = items.find((item) => item.id === id);
+    if (!(await appConfirm(`“${task?.title || 'Tapşırıq'}” silinsin? Bunu geri qaytarmaq olmur.`, { danger: true }))) return false;
+    return run(() => remove(id));
+  };
 
   return (
     <div className="u-padding-24px u-display-flex u-flex-direction-column u-gap-16px">
@@ -57,6 +71,13 @@ export default function CrmTasksPage() {
         <Select value={pri} onChange={e => setPri(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
           <option value="low">Aşağı</option><option value="medium">Orta</option><option value="high">Yüksək</option>
         </Select>
+        <Select aria-label="Tapşırığın müştərisi" value={customerId} onChange={e => setCustomerId(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
+          <option value="">Müştərisiz</option>
+          {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select>
+        <label className="u-display-inline_flex u-gap-4px u-align-items-center u-font-size-13px">
+          <input type="checkbox" checked={mineOnly} onChange={e => setMineOnly(e.target.checked)} /> Yalnız mənə aid
+        </label>
         <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-700">+ Əlavə et</Button>
       </div>
 
@@ -106,9 +127,10 @@ function TaskRow({ t, onToggle, onRemove }) {
       <span className="sx-dd518b1 sx-eeb774e sx-0384986" style={{ background: priColor[t.priority] }} />
       <div className={`sx-da5cd67 ${t.done ? "sx-c9b77c9" : "sx-116e33d"} ${t.done ? "sx-8cd4ae7" : "sx-5cfb91b"} sx-3044b60`}>
         <div>{t.title}</div>
+        {t.customer?.name && <div className="u-font-size-11px u-color-action">{t.customer.name}</div>}
         {t.due_at && <div className="u-font-size-11px u-color-text_secondary">{formatDateTime(t.due_at)}</div>}
       </div>
-      <Button variant="ghost" onClick={() => onRemove(t.id)} className="u-background-none u-border-0 u-cursor-pointer u-color-text_secondary u-font-size-16px">×</Button>
+      <Button variant="ghost" aria-label="Tapşırığı sil" onClick={() => onRemove(t.id)} className="u-background-none u-border-0 u-cursor-pointer u-color-text_secondary u-font-size-16px">×</Button>
     </div>
   );
 }

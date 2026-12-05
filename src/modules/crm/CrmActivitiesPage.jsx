@@ -1,15 +1,20 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useActivities } from '../../shared/hooks/useActivities.js';
+import { useCustomers } from '../../shared/hooks/useCustomers.js';
 import { Button, Input, Select } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 import { Mail, MessageSquare, Phone, StickyNote, Users } from "lucide-react";
 
 const icon = { call: Phone, meeting: Users, email: Mail, note: StickyNote, sms: MessageSquare };
+// The filter buttons rendered `${icon} ${type}`: the icon object became "[object Object]" next to "call".
+export const ACTIVITY_TYPE_LABELS = { call: 'Zəng', meeting: 'Görüş', email: 'E-poçt', note: 'Qeyd', sms: 'SMS' };
 
 export default function CrmActivitiesPage() {
   const { activeTenantId } = useAuth();
   const { items, error: loadError, create } = useActivities(activeTenantId, { limit: 200 });
+  const { customers } = useCustomers(activeTenantId, { optionsOnly: true });
+  const [customerId, setCustomerId] = useState('');
   const [actionError, setActionError] = useState('');
   const [filter, setFilter] = useState('all');
   const [subject, setSubject] = useState('');
@@ -20,7 +25,8 @@ export default function CrmActivitiesPage() {
   const add = async () => {
     if (!subject.trim()) return;
     try {
-      await create({ type, subject });
+      // Linked to a customer when one is chosen, so it shows on the customer card and counts as their activity.
+      await create({ type, subject, customer_id: customerId || null });
       setSubject('');
       setActionError('');
     } catch (createError) {
@@ -35,6 +41,10 @@ export default function CrmActivitiesPage() {
           <option value="note">Qeyd</option><option value="call">Zəng</option><option value="meeting">Görüş</option>
           <option value="email">E-poçt</option><option value="sms">SMS</option>
         </Select>
+        <Select aria-label="Aktivliyin müştərisi" value={customerId} onChange={e => setCustomerId(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
+          <option value="">Müştərisiz</option>
+          {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select>
         <Input value={subject} onChange={e => setSubject(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()}
           placeholder="Sürətli aktivlik əlavə et..."
  className="u-flex-1 u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px u-font-size-14px" />
@@ -44,7 +54,9 @@ export default function CrmActivitiesPage() {
       <div className="u-display-flex u-gap-6px u-flex-wrap-wrap">
         {['all', 'call', 'meeting', 'email', 'note', 'sms'].map(t => (
           <button key={t} onClick={() => setFilter(t)}
-            className={`sx-0352431 sx-1eb7905 sx-4fd67c1 sx-b202c6d ${filter === t ? "sx-534bc5a" : "sx-0695ff9"} ${filter === t ? "sx-4eb23a8" : "sx-53deb6e"} sx-e634e6d sx-6b9c179`}>{t === 'all' ? 'Hamısı' : `${icon[t] || ''} ${t}`}</button>
+            className={`sx-0352431 sx-1eb7905 sx-4fd67c1 sx-b202c6d ${filter === t ? "sx-534bc5a" : "sx-0695ff9"} ${filter === t ? "sx-4eb23a8" : "sx-53deb6e"} sx-e634e6d sx-6b9c179 u-display-inline_flex u-gap-4px u-align-items-center`}>
+            {t === 'all' ? 'Hamısı' : <>{(() => { const Icon = icon[t]; return <Icon size={14} aria-hidden="true" />; })()} {ACTIVITY_TYPE_LABELS[t]}</>}
+          </button>
         ))}
       </div>
 

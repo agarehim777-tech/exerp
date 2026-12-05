@@ -698,6 +698,7 @@ function App() {
           }}
           salesDefaults={{
             paymentMethod: modal.presetPaymentMethod,
+            customerId: modal.presetCustomerId,
           }}
           onClose={() => setModal(null)}
           onCreate={createRecord}

@@ -1,5 +1,5 @@
 import { ArrowLeftRight } from "lucide-react";
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { findCustomerDuplicates, useCustomers } from '../../shared/hooks/useCustomers.js';
@@ -10,16 +10,41 @@ import LoadMoreBar from '../../components/LoadMoreBar.jsx';
 import { PageAction } from '../../shared/ui/PageAction.jsx';
 import { appAlert, appConfirm } from '../../shared/ui/dialogService.js';
 import { Badge, Button, Card, DataTable, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
-import { formatDayMonth } from '../../services/date.js';
+import { formatDayMonth, toLocalIsoDate } from '../../services/date.js';
+import { supabase } from '../../integrations/supabase/client';
+import { readAllRows } from '../../services/readAllRows.js';
 
-function timeAgo(iso) {
+// Seconds and hours were both written "s" ("45s" could be either).
+export function timeAgo(iso, now = Date.now()) {
   if (!iso) return '—';
-  const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return `${s}s`;
-  if (s < 3600) return `${Math.floor(s/60)}dəq`;
-  if (s < 86400) return `${Math.floor(s/3600)}s`;
-  if (s < 2592000) return `${Math.floor(s/86400)}g əvvəl`;
-  return `${Math.floor(s/2592000)}ay əvvəl`;
+  const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
+  if (s < 60) return 'indicə';
+  if (s < 3600) return `${Math.floor(s/60)} dəq əvvəl`;
+  if (s < 86400) return `${Math.floor(s/3600)} saat əvvəl`;
+  if (s < 2592000) return `${Math.floor(s/86400)} gün əvvəl`;
+  return `${Math.floor(s/2592000)} ay əvvəl`;
+}
+
+// Customers who bought or paid in the last 30 days. "Aktiv (30g)" counted only CRM activities, so a customer who
+// bought or paid that month was not active here while the dashboard counted them.
+function useRecentlyTradingCustomers(tenantId) {
+  const [ids, setIds] = useState(() => new Set());
+  useEffect(() => {
+    if (!tenantId) { setIds(new Set()); return undefined; }
+    let active = true;
+    const since = new Date(Date.now() - 30 * 86400 * 1000);
+    Promise.all([
+      readAllRows(() => supabase.from('orders').select('id,customer_id').eq('tenant_id', tenantId)
+        .neq('status', 'cancelled').gte('order_date', toLocalIsoDate(since)).order('id')),
+      readAllRows(() => supabase.from('cash_transactions').select('id,customer_id').eq('tenant_id', tenantId)
+        .eq('direction', 'in').not('customer_id', 'is', null).gte('occurred_at', since.toISOString()).order('id')),
+    ]).then(([orders, receipts]) => {
+      if (!active) return;
+      setIds(new Set([...(orders.data || []), ...(receipts.data || [])].map((row) => row.customer_id).filter(Boolean)));
+    }).catch(() => { if (active) setIds(new Set()); });
+    return () => { active = false; };
+  }, [tenantId]);
+  return ids;
 }
 
 const segmentBadge = {
@@ -47,6 +72,7 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
   const [openId, setOpenId] = useState(null);
   const [showNew, setShowNew] = useState(false);
   const [showLevels, setShowLevels] = useState(false);
+  const tradingIds = useRecentlyTradingCustomers(activeTenantId);
 
   const filtered = useMemo(() => {
     const term = foldSearchText(q.trim());
@@ -63,10 +89,10 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
     return {
       total: customers.length,
       newMonth: customers.filter(c => new Date(c.created_at).getTime() > monthAgo).length,
-      active: customers.filter(c => c.last_activity_at && new Date(c.last_activity_at).getTime() > monthAgo).length,
+      active: customers.filter(c => tradingIds.has(c.id) || (c.last_activity_at && new Date(c.last_activity_at).getTime() > monthAgo)).length,
       platinum: customers.filter(c => c.customer_level === 'platinum').length,
     };
-  }, [customers]);
+  }, [customers, tradingIds]);
 
   const birthdays = useMemo(() => customers.map(customer => ({ customer, next: getNextBirthday(customer.birth_date) }))
     .filter(item => item.next && item.next.days <= 30).sort((a, b) => a.next.days - b.next.days), [customers]);
@@ -93,10 +119,10 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
         {[
           { label: 'Ümumi', value: stats.total },
           { label: 'Yeni bu ay', value: stats.newMonth },
-          { label: 'Aktiv (30g)', value: stats.active },
+          { label: <span title="Son 30 gündə alış, ödəniş və ya CRM aktivliyi olan müştərilər">Aktiv (30 gün)</span>, value: stats.active },
           { label: 'Platin', value: stats.platinum },
           { label: 'Dublikat riski', value: duplicateGroups.length, tone: duplicateGroups.length ? 'danger' : 'default' },
-        ].map(stat => <StatCard key={stat.label} {...stat} />)}
+        ].map((stat, index) => <StatCard key={index} {...stat} />)}
       </StatGrid>
 
       {duplicateGroups.length > 0 && <section className="u-background-fff7ed u-border-1px_solid_fdba74 u-border-radius-10px u-padding-14px"><b className="u-color-9a3412">Dublikat ola bilən müştərilər</b><div className="u-display-flex u-gap-8px u-flex-wrap-wrap u-margin-top-8px">{duplicateGroups.map(([left, right]) => <Button key={`${left.id}-${right.id}`} type="button" onClick={() => setOpenId(left.id)} variant="secondary" size="compact">{left.name} <ArrowLeftRight size={14} aria-hidden="true" className="u-vertical-align-middle" /> {right.name}</Button>)}</div></section>}
