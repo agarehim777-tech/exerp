@@ -38,8 +38,9 @@ describe("project and production helpers", () => {
     expect(isDateWithinProject("2026-12-01", range)).toBe(false);
     expect(isDateWithinProject("", range)).toBe(true);
     expect(getProjectOrderCost(orders[0], new Map([["laptop", products[0]]]))).toBe(600);
-    expect(getProjectOrderCost(orders[1])).toBe(340);
-    expect(getProjectOrderCost({ amount: 100 })).toBe(68);
+    // Unknown cost is 0 (and counted as missing), never an invented 68% of the price.
+    expect(getProjectOrderCost(orders[1])).toBe(0);
+    expect(getProjectOrderCost({ amount: 100 })).toBe(0);
   });
 
   it("computes project ROI from matched orders and expenses", () => {

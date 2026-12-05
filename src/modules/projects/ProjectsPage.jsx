@@ -35,13 +35,13 @@ export function ProjectsPage({ projects, snapshot = null }) {
         <MetricCard label="Orta gəlirlilik" value={percent(summary.avgRoi)} trend={summary.riskCount ? `${summary.riskCount} riskli layihə` : "Risk yoxdur"} icon={SlidersHorizontal} tone={summary.riskCount ? "warning" : "primary"} />
       </section>
       <Panel className="project-roi-panel">
-        <PanelHeader title="Layihə və kampaniya gəlirliliyi" subtitle="Satış, məhsul mayası və xərclərə görə hesablanır" icon={BarChart3} />
+        <PanelHeader title="Layihə və kampaniya gəlirliliyi" subtitle="Ləğv edilməmiş satışlar, anbarın orta mayası və təsdiqli/ödənilmiş xərclərə görə" icon={BarChart3} />
         <DataTable
           columns={["Layihə", "Gəlir", "Xərc", "Mənfəət", "ROI", "Status"]}
           rows={projects.map((project) => [
             <TwoLine title={project.name} subtitle={`${project.owner || "—"} · ${project.start} → ${project.end}`} />,
             <TwoLine title={money(project.revenue)} subtitle={`${project.orders} sifariş · ${percent(project.collectionRate)} yığılıb`} />,
-            <TwoLine title={money(project.totalCost)} subtitle={`Öhdəlik daxil: ${money(project.committedCost)}`} />,
+            <TwoLine title={money(project.totalCost)} subtitle={project.missingCostLines ? `${project.missingCostLines} məhsulun mayası məlum deyil` : `Öhdəlik daxil: ${money(project.committedCost)}`} />,
             <TwoLine title={money(project.profit)} subtitle={`Proqnoz: ${money(project.projectedProfit)}`} />,
             <ProgressRow value={Math.max(0, Math.min(100, project.roi))} caption={percent(project.roi)} compact />,
             <TwoLine title={<StatusBadge status={project.status} />} subtitle={project.nextAction} />,

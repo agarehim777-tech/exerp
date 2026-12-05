@@ -6,6 +6,8 @@ import { total } from "../utils/aggregate.js";
 import { currentBusinessDate } from "./businessDate.ts";
 import { buildProductLookup } from "./appDomainProcurement.jsx";
 import { daysBetween } from "./credit.js";
+import { isCancelledOrder } from "./salesDomain.ts";
+import { expenseStatusToCode } from "./expenseStatus.ts";
 
 type Row = Record<string, any>;
 
@@ -20,7 +22,30 @@ export interface ProjectRoiRow extends Row {
   status: string;
 }
 
-function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], orders: Row[] = [], expenses: Row[] | null | undefined = [], products: Row[] = []): Row[] {
+const cents = (value: number) => Math.round(value * 100) / 100;
+
+// Average cost of the stock on hand per product (by normalised name) across warehouses.
+function buildStockCostLookup(warehouseStock: Record<string, Row[]> | null | undefined = {}): Map<string, number> {
+  const sums = new Map<string, { qty: number; value: number }>();
+  Object.values(warehouseStock || {}).flat().forEach((row: Row) => {
+    const key = normalize(row.product || row.name);
+    const qty = Number(row.total ?? row.qty ?? row.on_hand ?? 0);
+    const cost = Number(row.costPrice ?? row.avg_cost ?? 0);
+    if (!key || qty <= 0 || cost <= 0) return;
+    const current = sums.get(key) || { qty: 0, value: 0 };
+    sums.set(key, { qty: current.qty + qty, value: current.value + qty * cost });
+  });
+  return new Map([...sums].map(([key, { qty, value }]) => [key, value / qty]));
+}
+
+// Unit cost of a sold product: the stock's average cost, else the catalog cost price. It used to fall back to 68% of
+// the sale price, which showed a 32% profit on a sale made below cost. Unknown stays 0 and is counted as missing.
+function getProjectUnitCost(productName: unknown, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map()): number {
+  const key = normalize(productName);
+  return Number(stockCosts.get(key) || productsByName.get(key)?.costPrice || 0);
+}
+
+function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], orders: Row[] = [], expenses: Row[] | null | undefined = [], products: Row[] = [], stockCosts: Map<string, number> = new Map()): Row[] {
   if ((projects || []).length > 0) return projects as Row[];
   if ((orders || []).length === 0 && (expenses || []).length === 0) return [];
 
@@ -31,15 +56,8 @@ function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], or
   ].slice(0, 8);
   const expenseCategories = [...new Set((expenses || []).map((expense) => expense.category).filter(Boolean))].slice(0, 8);
   const revenue = total(orders, "amount");
-  const catalogCostBase = orders.reduce(
-    (sum, order) =>
-      sum +
-      (order.productLines || []).reduce((lineSum: number, line: Row) => {
-        const product = products.find((item) => normalize(item.name) === normalize(line.product));
-        return lineSum + Number(line.qty || 0) * Number(product?.costPrice || Math.round(Number(line.price || 0) * 0.68));
-      }, 0),
-    0,
-  );
+  const productsByName = buildProductLookup(products);
+  const catalogCostBase = orders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName, stockCosts), 0);
   const budget = Math.max(revenue || 0, catalogCostBase + total(expenses as Row[], "amount"));
 
   return [
@@ -68,18 +86,28 @@ function isDateWithinProject(dateValue: unknown, project: Row): boolean {
   return true;
 }
 
-function getProjectOrderCost(order: Row, productsByName: Map<string, Row> = new Map()): number {
+function getProjectOrderCost(order: Row, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map()): number {
   const lines = Array.isArray(order.productLines) ? order.productLines : [];
-  const lineCost = lines.reduce((sum: number, line: Row) => {
-    const product = productsByName.get(normalize(line.product));
-    const unitCost = Number(product?.costPrice || Math.round(Number(line.price || 0) * 0.68));
-    return sum + Number(line.qty || 0) * unitCost;
-  }, 0);
-  return Math.round(lineCost || Number(order.amount || 0) * 0.68);
+  return cents(lines.reduce((sum: number, line: Row) =>
+    sum + Number(line.qty || 0) * getProjectUnitCost(line.product, productsByName, stockCosts), 0));
 }
 
-function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { projects?: Row[] | null; orders: Row[]; expenses: Row[]; products?: Row[] }): ProjectRoiRow[] {
-  const portfolio = buildProjectPortfolioSource(projects, orders, expenses, products);
+function countMissingCostLines(order: Row, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map()): number {
+  const lines = Array.isArray(order.productLines) ? order.productLines : [];
+  return lines.filter((line: Row) => line.product && !getProjectUnitCost(line.product, productsByName, stockCosts)).length;
+}
+
+// Expenses that happened (approved or paid) are cost; pending ones only enter the projection; cancelled and
+// rejected ones are left out. Only "Təsdiq edildi" used to count, so paid expenses landed in "pending".
+const EXPENSE_ACTUAL = new Set(["approved", "paid", "refund_pending"]);
+const EXPENSE_DROPPED = new Set(["cancelled", "rejected"]);
+
+function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpenses, products = [], warehouseStock = {} }: { projects?: Row[] | null; orders: Row[]; expenses: Row[]; products?: Row[]; warehouseStock?: Record<string, Row[]> | null }): ProjectRoiRow[] {
+  // A cancelled sale is neither revenue nor cost.
+  const orders = (allOrders || []).filter((order) => !isCancelledOrder(order));
+  const expenses = (allExpenses || []).filter((expense) => !EXPENSE_DROPPED.has(expenseStatusToCode(expense.status)));
+  const stockCosts = buildStockCostLookup(warehouseStock);
+  const portfolio = buildProjectPortfolioSource(projects, orders, expenses, products, stockCosts);
   const productsByName = buildProductLookup(products);
 
   return portfolio.map((project) => {
@@ -96,17 +124,18 @@ function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { pr
       const explicitMatch = expense.projectId === project.id || normalize(expense.description).includes(normalize(project.name));
       return (categoryMatch || explicitMatch) && isDateWithinProject(expense.date, project);
     });
-    const approvedExpenses = matchedExpenses.filter((expense) => expense.status === "Təsdiq edildi");
-    const pendingExpenses = matchedExpenses.filter((expense) => expense.status !== "Təsdiq edildi");
+    const approvedExpenses = matchedExpenses.filter((expense) => EXPENSE_ACTUAL.has(expenseStatusToCode(expense.status)));
+    const pendingExpenses = matchedExpenses.filter((expense) => !EXPENSE_ACTUAL.has(expenseStatusToCode(expense.status)));
     const revenue = projectOrders.reduce((sum, order) => sum + Number(order.amount || 0), 0);
     const collected = projectOrders.reduce((sum, order) => sum + Number(order.paid || 0), 0);
-    const productCost = projectOrders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName), 0);
+    const productCost = cents(projectOrders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName, stockCosts), 0));
+    const missingCostLines = projectOrders.reduce((sum, order) => sum + countMissingCostLines(order, productsByName, stockCosts), 0);
     const approvedExpenseCost = total(approvedExpenses, "amount");
     const pendingExpenseCost = total(pendingExpenses, "amount");
-    const totalCost = productCost + approvedExpenseCost;
-    const committedCost = totalCost + pendingExpenseCost;
-    const profit = revenue - totalCost;
-    const projectedProfit = revenue - committedCost;
+    const totalCost = cents(productCost + approvedExpenseCost);
+    const committedCost = cents(totalCost + pendingExpenseCost);
+    const profit = cents(revenue - totalCost);
+    const projectedProfit = cents(revenue - committedCost);
     const investmentBase = Number(project.budget || committedCost || totalCost || revenue || 1);
     const roi = investmentBase > 0 ? (profit / investmentBase) * 100 : 0;
     const budgetUsage = Number(project.budget || 0) > 0 ? (committedCost / Number(project.budget || 1)) * 100 : 0;
@@ -131,6 +160,7 @@ function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { pr
       revenue,
       collected,
       productCost,
+      missingCostLines,
       approvedExpenseCost,
       pendingExpenseCost,
       totalCost,
@@ -149,4 +179,4 @@ function buildProjectRoiRows({ projects, orders, expenses, products = [] }: { pr
   });
 }
 
-export { buildProjectPortfolioSource, isDateWithinProject, getProjectOrderCost, buildProjectRoiRows };
+export { buildProjectPortfolioSource, isDateWithinProject, getProjectOrderCost, buildProjectRoiRows, buildStockCostLookup };
