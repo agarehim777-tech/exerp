@@ -69,8 +69,9 @@ it('shows older and cancelled sales the database finds', async () => {
   expect(screen.getByText(/Ən yeni 200 uyğun satış göstərilir/)).toBeVisible();
 });
 
-it('no longer carries the unopened sales operation modal', () => {
-  expect(readFileSync('src/components/modals/CreateModal.jsx', 'utf8')).not.toMatch(/SalesOperationModal|salesOperation/);
-  expect(readFileSync('src/config/modal-registry.js', 'utf8')).not.toMatch(/salesOperation/);
-  expect(readFileSync('src/shared/state/salesOrderActions.js', 'utf8')).not.toMatch(/function (updateSalesOrder|deleteSalesOrder)/);
+it('no longer carries the unopened sales and expense operation modals', () => {
+  expect(readFileSync('src/components/modals/CreateModal.jsx', 'utf8')).not.toMatch(/SalesOperationModal|salesOperation|ExpenseOperationModal|expenseOperation/);
+  expect(readFileSync('src/config/modal-registry.js', 'utf8')).not.toMatch(/salesOperation|expenseOperation/);
+  expect(readFileSync('src/shared/state/salesOrderActions.js', 'utf8')).not.toMatch(/function (updateSalesOrder|deleteSalesOrder|updateExpense|deleteExpense)/);
+  expect(readFileSync('src/components/modals/OperationModals.jsx', 'utf8')).not.toMatch(/ExpenseOperationModal/);
 });

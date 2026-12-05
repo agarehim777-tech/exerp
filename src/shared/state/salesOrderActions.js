@@ -1,11 +1,10 @@
 import { pathForRecord } from "../../config/routes.js";
-import { money, normalize } from "../../services/format.js";
-import { currentBusinessDate } from "../lib/appDomain.jsx";
+import { normalize } from "../../services/format.js";
 import { getCreditIdForOrder } from "../lib/appHelpers.jsx";
 
-// Linked order/credit navigation, vendor delete prompt and expense commands. The old sales edit/delete commands (and their
-// SalesOperationModal) were removed: nothing opened them; sales are edited and reversed from the sale drawer.
-export function createSalesOrderActions({ auditCurrentState, auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, setState, state }) {
+// Linked order/credit navigation and the vendor delete prompt. The old sales and expense edit/delete commands (and their
+// modals) were removed: nothing opened them; sales are edited in the sale drawer and expenses in Kassa.
+export function createSalesOrderActions({ auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, state }) {
   function getSalesOrderLinkedCredit(snapshot, order) {
     if (!order) return null;
     return (creditRecords || []).find(
@@ -56,67 +55,5 @@ export function createSalesOrderActions({ auditCurrentState, auditOperation, cre
     setModal({ type: "vendorDelete", vendorKey });
   }
 
-  function updateExpense(expenseId, values) {
-    if (!requirePermission("finance.manage", "xərc əməliyyatını redaktə etmək")) return;
-    const amount = Math.max(0, Number(values.amount || 0));
-    if (!values.description || !values.category || amount <= 0) {
-      notify("Xərc üçün təsvir, kateqoriya və düzgün məbləğ daxil edin.", "warning");
-      return;
-    }
-
-    setState((current) =>
-      auditCurrentState(
-        {
-          ...current,
-          expenses: current.expenses.map((expense) =>
-            expense.id === expenseId
-              ? {
-                  ...expense,
-                  description: values.description,
-                  category: values.category,
-                  date: values.date || expense.date || currentBusinessDate,
-                  amount,
-                  status: values.status || expense.status,
-                  note: values.note || expense.note || "",
-                }
-              : expense,
-          ),
-        },
-        {
-          module: "Maliyyə",
-          action: "Xərc əməliyyatı redaktə edildi",
-          detail: `${expenseId} · ${values.description} · ${money(amount)}`,
-        },
-      ),
-    );
-    setModal(null);
-    notify(`${expenseId} xərc əməliyyatı yeniləndi.`);
-  }
-
-  function deleteExpense(expenseId) {
-    if (!requirePermission("finance.manage", "xərc əməliyyatını silmək")) return;
-    const targetExpense = state.expenses.find((expense) => expense.id === expenseId);
-    if (!targetExpense) {
-      notify("Xərc əməliyyatı tapılmadı.", "warning");
-      return;
-    }
-
-    setState((current) =>
-      auditCurrentState(
-        {
-          ...current,
-          expenses: current.expenses.filter((expense) => expense.id !== expenseId),
-        },
-        {
-          module: "Maliyyə",
-          action: "Xərc əməliyyatı silindi",
-          detail: `${expenseId} · ${targetExpense.description} · ${money(targetExpense.amount)}`,
-        },
-      ),
-    );
-    setModal(null);
-    notify(`${expenseId} xərc əməliyyatı silindi.`);
-  }
-
-  return { getSalesOrderLinkedCredit, openLinkedSalesOrder, openLinkedCredit, openVendorDelete, updateExpense, deleteExpense };
+  return { getSalesOrderLinkedCredit, openLinkedSalesOrder, openLinkedCredit, openVendorDelete };
 }

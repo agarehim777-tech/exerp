@@ -12,8 +12,6 @@ export const modalRegistry = Object.freeze({
   employeeDelete: "employeeDelete",
   product: "product",
   contractPrint: "contractPrint",
-  expenseOperation: "expenseOperation",
-  expenseOperationDelete: "expenseOperationDelete",
   sales: "salesOrder",
   dashboard: "salesOrder",
 });
