@@ -115,6 +115,20 @@ it('diffs top-level keys by JSON value', () => {
   expect(changedSnapshotKeys({ a: [1], b: { x: 2 }, c: undefined, d: 'new' }, saved)).toEqual({ b: { x: 2 }, d: 'new' });
 });
 
+it('requires server acknowledgement for manual settings saves and allows retry', async () => {
+  mocks.snapshot = { settings: { company: 'Old' } };
+  mocks.rpc.mockImplementationOnce(async () => ({ data: { saved: [], denied: ['settings'] }, error: null }));
+  mocks.rpc.mockImplementationOnce(async () => ({ data: { saved: ['settings'], denied: [] }, error: null }));
+  const options = { tenantId: 'tenant-a', userId: 'user-a', setState: vi.fn(), hydrateState, localKey: 'test-ui', schemaVersion: 3, onError: undefined, onWarning: undefined };
+  const { result, rerender } = renderHook(({ state }) => useTenantUiPersistence({ ...options, state }),
+    { initialProps: { state: mocks.snapshot } });
+  await waitFor(() => expect(result.current.ready).toBe(true));
+  rerender({ state: { settings: { company: 'New' } } });
+  await expect(result.current.saveTenantSettings()).rejects.toThrow('təsdiqlənmədi');
+  await expect(result.current.saveTenantSettings()).resolves.toBeUndefined();
+  expect(patches()).toEqual([{ settings: { company: 'New' } }, { settings: { company: 'New' } }]);
+});
+
 it('reports the tenant as cleared before the snapshot arrives and keeps collections loaded meanwhile', async () => {
   // Collection tables start loading after the reset instead of after the snapshot read.
   let release;
