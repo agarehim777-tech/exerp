@@ -66,7 +66,7 @@ function getNextBirthday(value) {
 
 export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
   const { activeTenantId } = useAuth();
-  const { customers, levels, create, update, remove, saveLevels, hasMore, loadMore, loading: customersLoading } = useCustomers(activeTenantId);
+  const { customers, loaded: customersLoaded = true, levels, create, update, remove, saveLevels, hasMore, loadMore, loading: customersLoading } = useCustomers(activeTenantId);
   const [q, setQ] = useState('');
   const [seg, setSeg] = useState('all');
   const [openId, setOpenId] = useState(null);
@@ -149,7 +149,16 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
         </div>}
       </section>
 
-      {filtered.length === 0 ? (
+      {/* Until the first read answers the list is unknown, not empty ("Hələ müştəri yoxdur" flashed on every visit);
+          with customers but none matching the search or type, say so instead of "no customers yet". */}
+      {!customersLoaded ? (
+        <Card className="ui-empty-box"><p role="status" className="u-margin-0">Yüklənir…</p></Card>
+      ) : filtered.length === 0 && customers.length > 0 ? (
+        <Card className="ui-empty-box">
+          <h3 className="u-margin-12px_0_4px">Axtarışa uyğun müştəri yoxdur</h3>
+          <p className="u-color-text_secondary u-margin-0">Axtarışı və ya müştəri tipini dəyişin.</p>
+        </Card>
+      ) : filtered.length === 0 ? (
         <Card className="ui-empty-box">
           <div className="u-font-size-48px">👥</div>
           <h3 className="u-margin-12px_0_4px">Hələ müştəri yoxdur</h3>

@@ -17,7 +17,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
   const { activeTenantId } = useAuth();
   const { canEdit } = usePermissions();
   const canManage = canEdit('crm');
-  const { activePipeline, stagesFor, seedDefault } = usePipelines(activeTenantId);
+  const { activePipeline, stagesFor, seedDefault, loaded: pipelinesLoaded = true, error: pipelinesError } = usePipelines(activeTenantId);
   const { deals, error: dealsError, move, create, update, remove } = useDeals(activeTenantId, activePipeline?.id);
   const [editing, setEditing] = useState(null);
   const [seedError, setSeedError] = useState('');
@@ -30,6 +30,12 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
 
   // No stages are created just by opening the page (a viewer's silent failed write left "hazırlanır…" forever):
   // an editor creates them with the button, anyone else is told to ask one.
+  if (!activePipeline && !pipelinesLoaded) {
+    return <div className="u-padding-40px u-text-align-center" role="status">Yüklənir…</div>;
+  }
+  if (!activePipeline && pipelinesError) {
+    return <div role="alert" className="ui-notice ui-notice-warning">Satış mərhələləri yüklənmədi: {pipelinesError.message}</div>;
+  }
   if (!activePipeline) {
     return <div className="u-padding-40px u-text-align-center">
       <p>Satış mərhələləri hələ yaradılmayıb.</p>
