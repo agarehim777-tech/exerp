@@ -35,6 +35,8 @@ export interface BalanceSheet {
   totalLiabilities: number;
   baseEquity: number;
   netProfit: number;
+  /** Profit of the periods before the selected one (cumulative profit minus the period's). */
+  retainedEarnings: number;
   totalEquity: number;
   difference: number;
   balanced: boolean;
@@ -121,7 +123,10 @@ export function buildProfitAndLoss(trialRows: TrialBalanceRow[] = []): ProfitAnd
  * Balans hesabatı — aktiv / öhdəlik / kapital.
  * Dövrün mənfəəti kapitala əlavə olunur ki, balans bərabərləşsin.
  */
-export function buildBalanceSheet(trialRows: TrialBalanceRow[] = [], netProfit: number = 0): BalanceSheet {
+// trialRows must be cumulative (every posted line up to the report date): a balance sheet from one period's
+// lines showed Kassa 26 ₼ for "Bu ay" while the real balance was 196 ₼. netProfit is the selected period's
+// profit, retainedEarnings the profit of everything before it.
+export function buildBalanceSheet(trialRows: TrialBalanceRow[] = [], netProfit: number = 0, retainedEarnings: number = 0): BalanceSheet {
   const assets: ReportLine[] = [];
   const liabilities: ReportLine[] = [];
   const equity: ReportLine[] = [];
@@ -138,7 +143,7 @@ export function buildBalanceSheet(trialRows: TrialBalanceRow[] = [], netProfit: 
   const totalAssets = round2(assets.reduce((sum, r) => sum + r.amount, 0));
   const totalLiabilities = round2(liabilities.reduce((sum, r) => sum + r.amount, 0));
   const baseEquity = round2(equity.reduce((sum, r) => sum + r.amount, 0));
-  const totalEquity = round2(baseEquity + num(netProfit));
+  const totalEquity = round2(baseEquity + num(netProfit) + num(retainedEarnings));
   const difference = round2(totalAssets - (totalLiabilities + totalEquity));
   return {
     assets,
@@ -148,6 +153,7 @@ export function buildBalanceSheet(trialRows: TrialBalanceRow[] = [], netProfit: 
     totalLiabilities,
     baseEquity,
     netProfit: round2(netProfit),
+    retainedEarnings: round2(retainedEarnings),
     totalEquity,
     difference,
     balanced: Math.abs(difference) < 0.01,
@@ -222,11 +228,15 @@ export function buildReceivablesAging(
 /**
  * Pul axını — kassa/bank əməliyyatları üzrə aylıq mədaxil/məxaric.
  */
-export function buildCashFlow(transactions: CashTransactionLike[] = []): {
+// opening is the cash on hand when the period starts (account opening balances plus every earlier receipt and
+// payment); the running balance and the forecast start from it instead of from zero.
+export function buildCashFlow(transactions: CashTransactionLike[] = [], opening: number = 0): {
   rows: CashFlowRow[];
   inflow: number;
   outflow: number;
   net: number;
+  opening: number;
+  closing: number;
 } {
   const months = new Map<string, CashFlowRow>();
   let inflow = 0;
@@ -251,11 +261,12 @@ export function buildCashFlow(transactions: CashTransactionLike[] = []): {
   });
 
   const rows = [...months.values()].sort((a, b) => a.month.localeCompare(b.month));
-  let running = 0;
+  let running = round2(num(opening));
   rows.forEach((row) => {
     running = round2(running + row.net);
     row.cumulative = running;
   });
 
-  return { rows, inflow, outflow, net: round2(inflow - outflow) };
+  const net = round2(inflow - outflow);
+  return { rows, inflow, outflow, net, opening: round2(num(opening)), closing: round2(num(opening) + net) };
 }
