@@ -1,15 +1,18 @@
 import { formatAmount, formatNumber } from "../../services/format.js";
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BarChart3, CircleDollarSign, ReceiptText, ShoppingCart, TrendingUp } from 'lucide-react';
-import {
-  CartesianGrid, Cell, Line, LineChart, Pie, PieChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useSalesDashboard } from '../../shared/hooks/useSalesDashboard.js';
 import { Table } from "../../shared/ui/primitives.tsx";
 
 const money = (value) => formatAmount(value);
+// Charts (recharts, ~400 KB) load separately so the figures and rankings show without waiting for them.
+// One import shared by both charts, so the chunk is requested once.
+let chartsModule;
+const loadCharts = () => (chartsModule ||= import('./SalesDashboardCharts.jsx'));
+const DailySalesChart = lazy(() => loadCharts().then((module) => ({ default: module.DailySalesChart })));
+const StatusDonutChart = lazy(() => loadCharts().then((module) => ({ default: module.StatusDonutChart })));
+const ChartLoading = () => <div className="sales-analytics-empty" role="status"><BarChart3 size={24} /><span>Qrafik yüklənir…</span></div>;
 
 const STATUS_META = {
   draft: { label: 'Qaralama', color: '#94a3b8' },
@@ -52,15 +55,7 @@ export default function SalesDashboardPage() {
         <Card title="Gündəlik satış dinamikası" subtitle="Son 30 gün üzrə satış məbləği">
           <div className="sales-analytics-chart">
             {(data.daily || []).length ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data.daily} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e7ece9" vertical={false} />
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#70827b' }} tickFormatter={(day) => day?.slice(5)} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#70827b' }} width={58} tickFormatter={(value) => formatNumber(Number(value))} />
-                  <Tooltip formatter={(value) => [money(value), 'Satış']} labelFormatter={(label) => `Tarix: ${label}`} contentStyle={{ borderRadius: 10, borderColor: '#dbe4df' }} />
-                  <Line type="monotone" dataKey="amount" stroke="#0f9f75" strokeWidth={3} dot={{ r: 3, fill: '#fff', strokeWidth: 2 }} activeDot={{ r: 5 }} />
-                </LineChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<ChartLoading />}><DailySalesChart daily={data.daily} /></Suspense>
             ) : <EmptyBlock text="Bu dövr üzrə satış yoxdur." />}
           </div>
         </Card>
@@ -69,14 +64,7 @@ export default function SalesDashboardPage() {
           {statusData.length ? (
             <div className="sales-status-layout">
               <div className="sales-status-chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={statusData} dataKey="value" nameKey="name" outerRadius="88%" innerRadius="62%" paddingAngle={2} stroke="none">
-                      {statusData.map((status) => <Cell key={status.name} fill={status.color} />)}
-                    </Pie>
-                    <Tooltip formatter={(value, name) => [value, name]} contentStyle={{ borderRadius: 10, borderColor: '#dbe4df' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <Suspense fallback={<ChartLoading />}><StatusDonutChart statusData={statusData} /></Suspense>
                 <div className="sales-status-total"><strong>{statusTotal}</strong><span>sifariş</span></div>
               </div>
               <div className="sales-status-legend">
