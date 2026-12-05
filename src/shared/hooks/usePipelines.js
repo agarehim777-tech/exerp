@@ -8,8 +8,11 @@ export function usePipelines(tenantId) {
   const [stages, setStages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  // True once the first read for this tenant has answered: until then "no pipeline" means "not read yet", and the
+  // deals page showed "not created" with a create button for a moment on every visit.
+  const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => { setPipelines([]); setStages([]); }, [tenantId]);
+  useEffect(() => { setPipelines([]); setStages([]); setLoaded(false); }, [tenantId]);
   const fetchAll = useCallback(async () => {
     if (!tenantId) return;
     const isCurrent = begin();
@@ -21,6 +24,7 @@ export function usePipelines(tenantId) {
     if (!isCurrent()) return;
     if (pe || se) setError(pe || se);
     else { setError(null); setPipelines(p || []); setStages(s || []); }
+    setLoaded(true);
     setLoading(false);
   }, [tenantId, begin]);
 
@@ -45,5 +49,5 @@ export function usePipelines(tenantId) {
   const activePipeline = pipelines.find(p => p.is_default) || pipelines[0] || null;
   const stagesFor = (pid) => stages.filter(s => s.pipeline_id === pid);
 
-  return { pipelines, stages, activePipeline, stagesFor, loading, error, refresh: fetchAll, seedDefault };
+  return { pipelines, stages, activePipeline, stagesFor, loading, loaded, error, refresh: fetchAll, seedDefault };
 }
