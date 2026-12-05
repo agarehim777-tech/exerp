@@ -20,7 +20,7 @@ const currentPeriod = () => toLocalIsoDate().slice(0, 7);
 
 export default function HrOperationsPanel({ employees = [], controlledTab = null }) {
   const { activeTenantId } = useAuth();
-  const ops = useHrOperations(activeTenantId, employees);
+  const ops = useHrOperations(activeTenantId);
   const [internalTab, setInternalTab] = useState("attendance");
   const tab = controlledTab || internalTab;
   const [busy, setBusy] = useState(false);
@@ -183,7 +183,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
             rows={periodLeaveRows.map((row) => {
               const employee = ops.employeeMap[row.employee_id];
               const days = row.start_date && row.end_date
-                ? Math.round((new Date(row.end_date) - new Date(row.start_date)) / 86400000) + 1
+                ? Math.round((new Date(row.end_date).getTime() - new Date(row.start_date).getTime()) / 86400000) + 1
                 : 1;
               return [
                 employee?.full_name || "—",
@@ -255,6 +255,7 @@ function StatusChip({ status }) {
   return <Badge tone={tone}>{labels[status] || status}</Badge>;
 }
 
+/** @param {{ label: string, value: import('react').ReactNode, tone?: string }} props */
 function Total({ label, value, tone }) {
   return (
     <div className={"ui-stat-card"}>

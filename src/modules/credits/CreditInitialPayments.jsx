@@ -54,7 +54,7 @@ export function useCreditInitialPayments(creditId) {
       const reversedIds = new Set((reversals.data || []).map((row) => row.reversal_of));
       const auditRows = (auditResult.data || [])
         .map((row) => {
-          const payload = row.payload || {};
+          const payload = /** @type {Record<string, any>} */ (row.payload || {});
           const amount =
             row.action === "create_draft"
               ? Number(payload.paid_initial || 0)
@@ -99,7 +99,7 @@ export function useCreditInitialPayments(creditId) {
 }
 
 export function CreditInitialPaymentsHistory({ creditId, orderId, orderNo, refreshKey = 0 }) {
-  const { rows, loading, error, refresh } = useCreditInitialPayments(creditId, orderId, orderNo);
+  const { rows, loading, error, refresh } = useCreditInitialPayments(creditId);
 
   useEffect(() => {
     if (refreshKey) refresh();
