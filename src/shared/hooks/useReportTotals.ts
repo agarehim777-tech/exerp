@@ -123,7 +123,8 @@ export function mapModuleSummary(raw: unknown, money: (value: number) => string)
       signal: low > 0 ? `${low} minimum qalıq` : "Stok sağlam", status: low > 0 ? "Nəzarət" : "Hazır" },
     { module: "Təchizatçı / alış sifarişi", metric: money(num(po, "approved_amount")), count: `${num(po, "count")} alış sifarişi`,
       signal: openPo > 0 ? `${openPo} təsdiqdə` : `${num(po, "vendors")} aktiv təchizatçı`, status: openPo > 0 ? "Nəzarət" : "Hazır" },
-    { module: "Maliyyə", metric: money(num(fin, "cash_inflow")), count: `${num(fin, "count")} xərc`,
+    // The metric is cash received; it sat next to "N xərc" with no word saying so.
+    { module: "Maliyyə", metric: `${money(num(fin, "cash_inflow"))} mədaxil`, count: `${num(fin, "count")} xərc`,
       signal: pending > 0 ? `${pending} xərc təsdiqdə` : `${money(num(fin, "approved_amount"))} təsdiqli xərc`, status: pending > 0 ? "Nəzarət" : "Hazır" },
     { module: "Faktura", metric: money(invOpen), count: `${num(inv, "count")} faktura`,
       signal: invOverdue > 0 ? `${invOverdue} gecikmiş faktura` : "Gecikmiş faktura yoxdur", status: invOverdue > 0 || invOpen > 0 ? "Nəzarət" : "Hazır" },

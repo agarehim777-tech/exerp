@@ -10,9 +10,15 @@ import { kpiPeriodView } from "../../services/financialSettlement.js";
 export function useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger = null }) {
   const estimatedBonusRows = useMemo(() => buildSalesBonusRows(state.orders), [state.orders]);
   const salesBonusRows = bonusLedger?.entries?.length ? bonusLedger.rows : estimatedBonusRows;
+  // A KPI period pays the bonuses accrued in that month only. The snapshot used to carry every bonus ever accrued,
+  // and closing a period stores the snapshot's payout, so each month would have paid all earlier bonuses again.
+  const periodBonusRows = useMemo(
+    () => (selectedKpiPeriod ? salesBonusRows.filter((row) => String(row.date || "").slice(0, 7) === selectedKpiPeriod) : salesBonusRows),
+    [salesBonusRows, selectedKpiPeriod],
+  );
   const kpiEmployeeRows = useMemo(
-    () => buildKpiEmployeeScoreRows(state.employees, salesBonusRows),
-    [state.employees, salesBonusRows],
+    () => buildKpiEmployeeScoreRows(state.employees, periodBonusRows),
+    [state.employees, periodBonusRows],
   );
   const kpiTargetRows = useMemo(
     () =>
@@ -20,9 +26,9 @@ export function useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger =
         targets: state.kpiTargets || [],
         employees: state.employees,
         employeeRows: kpiEmployeeRows,
-        salesBonuses: salesBonusRows,
+        salesBonuses: periodBonusRows,
       }),
-    [state.kpiTargets, state.employees, kpiEmployeeRows, salesBonusRows],
+    [state.kpiTargets, state.employees, kpiEmployeeRows, periodBonusRows],
   );
   const activeKpiPeriod = useMemo(() => {
     const period = selectedKpiPeriod;
@@ -32,8 +38,8 @@ export function useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger =
       period,
       targetRows: kpiTargetRows,
       employeeRows: kpiEmployeeRows,
-      salesBonuses: salesBonusRows,
+      salesBonuses: periodBonusRows,
     });
-  }, [selectedKpiPeriod, kpiLedger.data, kpiTargetRows, kpiEmployeeRows, salesBonusRows]);
-  return { salesBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod };
+  }, [selectedKpiPeriod, kpiLedger.data, kpiTargetRows, kpiEmployeeRows, periodBonusRows]);
+  return { salesBonusRows, periodBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod };
 }

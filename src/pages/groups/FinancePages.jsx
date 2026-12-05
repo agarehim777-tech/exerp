@@ -6,7 +6,7 @@ import { kpiPeriodView } from "../../services/financialSettlement.js";
 import { currentBusinessDate } from "../../shared/lib/appDomain.jsx";
 import { buildExecutiveInsights, buildReportPackage } from "../../shared/lib/appHelpers.jsx";
 
-export function FinancePages({ active, runAccountingAction, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading, exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, markPayrollPaid, openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLeaveRequestCreator, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial, productionRows, receiveCreditPayment, refreshDbOrders, runKpiPeriodAction, salesBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId, setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus }) {
+export function FinancePages({ active, runAccountingAction, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading, exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, markPayrollPaid, openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLeaveRequestCreator, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial, productionRows, receiveCreditPayment, refreshDbOrders, runKpiPeriodAction, salesBonusRows, periodBonusRows = salesBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId, setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus }) {
   return (
     <>
           {active === "cashbook" && <CashbookPage />}
@@ -54,7 +54,7 @@ export function FinancePages({ active, runAccountingAction, activeKpiPeriod, app
           {active === "kpi" && (
             <KpiPage
               employees={state.employees}
-              salesBonuses={salesBonusRows}
+              salesBonuses={periodBonusRows}
               targetRows={kpiTargetRows}
               employeeRows={kpiEmployeeRows}
               activePeriod={activeKpiPeriod}

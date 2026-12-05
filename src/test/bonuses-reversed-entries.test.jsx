@@ -14,7 +14,7 @@ const { default: BonusesPage } = await import('../pages/BonusesPage.jsx');
 
 it('skips reversed ledger entries in the hook', () => {
   const source = readFileSync('src/shared/hooks/useSalesBonusLedger.js', 'utf8');
-  expect(source).toContain('const rows = useMemo(() => entries.filter((entry) => entry.status !== "reversed").map((entry) => ({');
+  expect(source).toContain('const rows = useMemo(() => entries.filter((entry) => entry.status !== "reversed").map((entry) => {');
 });
 
 it('shows no bonus when every ledger entry is reversed, instead of the order estimate', () => {

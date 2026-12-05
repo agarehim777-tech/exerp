@@ -6,6 +6,7 @@ import BonusAssignmentsPanel from "./BonusAssignmentsPanel.jsx";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useSalesBonusLedger } from "../shared/hooks/useSalesBonusLedger.js";
 import { formatPaymentDate, toLocalIsoDate } from "../services/date.js";
+import { bonusStatusLabel } from "../shared/lib/bonusStatus.ts";
 
 function todayIso() {
   return toLocalIsoDate();
@@ -26,8 +27,12 @@ function daysAgoIso(days) {
 }
 
 function formatDateRange(start, end) {
-  if (!start || !end) return "—";
-  return `${formatPaymentDate(new Date(`${start}T00:00:00`))} – ${formatPaymentDate(new Date(`${end}T00:00:00`))}`;
+  const day = (value) => formatPaymentDate(new Date(`${value}T00:00:00`));
+  // "Hamısı" clears both dates; the seller card showed a bare "—" then.
+  if (!start && !end) return "Bütün dövrlər";
+  if (!start) return `${day(end)} tarixinədək`;
+  if (!end) return `${day(start)} tarixindən`;
+  return `${day(start)} – ${day(end)}`;
 }
 
 function inRange(date, start, end) {
@@ -106,7 +111,11 @@ export default function BonusesPage({ salesBonuses = [] }) {
 
   const detailLineItems = useMemo(() => {
     const rows = [];
+    // Each order's lines once, however many receipts it had.
+    const seenOrders = new Set();
     detailRows.forEach((row) => {
+      if (seenOrders.has(row.orderId)) return;
+      seenOrders.add(row.orderId);
       (row.productLines || []).forEach((line) => {
         const qty = Number(line.qty || 0);
         const price = Number(line.price || 0);
@@ -128,13 +137,14 @@ export default function BonusesPage({ salesBonuses = [] }) {
     const map = new Map();
     detailRows.forEach((row) => {
       const name = row.customer || "Müştəri yoxdur";
-      const current = map.get(name) || { customer: name, bonus: 0, paid: 0, orders: 0 };
+      // Distinct orders: one row is one cash receipt, so a sale paid four times showed "4 sifariş".
+      const current = map.get(name) || { customer: name, bonus: 0, paid: 0, orderIds: new Set() };
       current.bonus += Number(row.bonusAmount || 0);
       current.paid += Number(row.paid || 0);
-      current.orders += 1;
+      if (row.orderId) current.orderIds.add(row.orderId);
       map.set(name, current);
     });
-    return [...map.values()].sort((a, b) => b.bonus - a.bonus);
+    return [...map.values()].map(({ orderIds, ...row }) => ({ ...row, orders: orderIds.size })).sort((a, b) => b.bonus - a.bonus);
   }, [detailRows]);
 
   const totalBonus = sellerRows.reduce((sum, row) => sum + row.bonus, 0);
@@ -204,7 +214,7 @@ export default function BonusesPage({ salesBonuses = [] }) {
                 money(row.paid),
                 percent(row.rate),
                 <strong>{money(row.bonusAmount)}</strong>,
-                <StatusBadge status={row.status} />,
+                <StatusBadge status={bonusStatusLabel(row.status)} />,
               ])}
             />
           ) : (
