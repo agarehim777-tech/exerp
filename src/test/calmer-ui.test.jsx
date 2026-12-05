@@ -22,7 +22,7 @@ it('describes the revenue trend in words when a percentage would mislead, and co
 it('counts pending expenses once, in "Bu gün", and shows three top tiles', () => {
   const view = render(<DashboardPage orders={[]} customers={[]} onOpenPendingExpenses={() => {}} />);
   const labels = [...view.container.querySelectorAll('.metric-card > div:first-child > span')].map((node) => node.textContent);
-  expect(labels).toEqual(['Aylıq gəlir', 'Aktiv müştəri', 'Açıq sifariş']);
+  expect(labels).toEqual(['Aylıq gəlir', 'Bu ay alış edən', 'Açıq sifariş']);
   expect(view.container.querySelector('.metric-grid.three')).toBeTruthy();
   expect(view.getByText('Bu ay hələ satış yoxdur').className).toBe('metric-trend-neutral');
   expect(view.getByTestId('today-expenses')).toBeTruthy();

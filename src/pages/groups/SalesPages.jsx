@@ -34,7 +34,7 @@ export function SalesPages({ active, auditOperation, choosePage, completeWarehou
             />
           )}
           {active === "crm" && <CrmCustomersPageV2 onOpenSalesOrder={openLinkedSalesOrder} onOpenCredit={openLinkedCredit} />}
-          {active === "crm-deals" && <CrmDealsPage />}
+          {active === "crm-deals" && <CrmDealsPage onCreateSale={(customerId) => setModal({ type: "sales", presetCustomerId: customerId })} />}
           {active === "crm-activities" && <CrmActivitiesPage />}
           {active === "crm-tasks" && <CrmTasksPage />}
           {active === "sales-dashboard" && <SalesDashboardPage />}

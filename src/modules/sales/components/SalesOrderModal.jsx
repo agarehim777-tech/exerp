@@ -35,7 +35,12 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
   const [warehouseId, setWarehouseId] = useState(warehouses[0]?.id || "");
   const warehouseRows = Array.isArray(warehouseStock[warehouseId]) ? warehouseStock[warehouseId] : stock;
   const availableStock = buildSalesProductOptions(warehouseRows, catalogProducts);
-  const [customerFin, setCustomerFin] = useState("");
+  // A won CRM deal opens the sale with its customer already chosen.
+  const [customerFin, setCustomerFin] = useState(() => {
+    const presetId = /** @type {{ customerId?: string }} */ (defaults).customerId;
+    const preset = presetId ? customers.find((customer) => String(customer.id) === String(presetId)) : null;
+    return preset ? getCustomerIdentity(preset).value : "";
+  });
   const [paymentMethod, setPaymentMethod] = useState(defaults.paymentMethod || "Nağd");
   const [creditMonths, setCreditMonths] = useState(12);
   const [initialPayment, setInitialPayment] = useState(0);

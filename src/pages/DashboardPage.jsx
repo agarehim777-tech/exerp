@@ -185,7 +185,7 @@ export default function DashboardPage({
           tone="success"
         />
         <MetricCard
-          label="Aktiv müştəri"
+          label="Bu ay alış edən"
           value={dashboard.activeCustomers}
           trend={`${dashboard.totalCustomers} müştəridən · +${dashboard.newCustomers} yeni`}
           icon={Users}
