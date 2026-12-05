@@ -5,7 +5,8 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import { usePipelines } from '../../shared/hooks/usePipelines.js';
 import { useDeals } from '../../shared/hooks/useDeals.js';
 import { useCustomers } from '../../shared/hooks/useCustomers.js';
-import { Button, Input, Select } from "../../shared/ui/primitives.tsx";
+import { Button, Input, Select, Table, Tabs } from "../../shared/ui/primitives.tsx";
+import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { formatDate } from "../../services/date.js";
 import { cashAmount } from '../../services/format.js';
 import { usePermissions } from '../../shared/hooks/usePermissions.js';
@@ -25,6 +26,8 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
   const [showNew, setShowNew] = useState(false);
   const [defaultStage, setDefaultStage] = useState(null);
   const [moveError, setMoveError] = useState('');
+  const [pageQuery, setPageQuery] = usePageQuery({ view: 'kanban' });
+  const view = pageQuery.view === 'list' ? 'list' : 'kanban';
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -49,13 +52,8 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
   const stages = stagesFor(activePipeline.id);
   const openDeals = deals.filter(d => d.status === 'open');
 
-  const onDragEnd = async (e) => {
-    const { active, over } = e;
-    if (!over || active.id === over.id) return;
-    const deal = deals.find(d => d.id === active.id);
-    if (!deal) return;
-    const newStageId = over.id;
-    if (deal.stage_id === newStageId) return;
+  const moveDeal = async (deal, newStageId) => {
+    if (!deal || !newStageId || deal.stage_id === newStageId) return;
     const stage = stages.find(s => s.id === newStageId);
     const status = stage?.is_won ? 'won' : stage?.is_lost ? 'lost' : 'open';
     try {
@@ -67,6 +65,19 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
       setMoveError(`Sövdələşmə köçürülmədi: ${failure?.message || 'naməlum xəta'}`);
     }
   };
+  const onDragEnd = (e) => {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+    moveDeal(deals.find(d => d.id === active.id), over.id);
+  };
+  // Cards could only be dragged with a mouse. With the keyboard, the left/right arrows move a focused card one stage.
+  const moveByKey = (deal, step) => {
+    const index = stages.findIndex(s => s.id === deal.stage_id);
+    const target = stages[index + step];
+    if (index >= 0 && target) moveDeal(deal, target.id);
+  };
+  const stageName = (id) => stages.find(s => s.id === id)?.name || '—';
+  const statusLabel = { open: 'Açıq', won: 'Qazanılıb', lost: 'İtirilib' };
 
   return (
     <div className="u-padding-24px u-display-flex u-flex-direction-column u-gap-16px u-height-100">
@@ -80,20 +91,40 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
         <Button variant="ghost" onClick={() => { setDefaultStage(stages[0]?.id); setShowNew(true); }}
           className="sx-ef4ac23 sx-4eb23a8 sx-012333e sx-618e663 sx-3c85720 sx-83e4487 sx-b202c6d">+ Sövdələşmə</Button>
       </header>
+      <Tabs items={[['kanban', 'Kanban'], ['list', 'Siyahı']]} value={view} onChange={value => setPageQuery({ view: value })} />
 
-      <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+      {view === 'list' ? (
+        <div className="u-overflow-x-auto">
+          {deals.length ? <Table className="ui-table">
+            <thead><tr><th>Sövdələşmə</th><th>Müştəri</th><th>Mərhələ</th><th>Status</th><th className="is-right">Məbləğ</th><th>Gözlənilən tarix</th></tr></thead>
+            <tbody>
+              {deals.map(d => (
+                <tr key={d.id} className="u-cursor-pointer" tabIndex={0} onClick={() => setEditing(d)}
+                  onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); setEditing(d); } }}>
+                  <td><b>{d.title}</b></td>
+                  <td>{d.customer?.name || '—'}</td>
+                  <td>{stageName(d.stage_id)}</td>
+                  <td>{statusLabel[d.status] || d.status}</td>
+                  <td className="is-right">{cashAmount(Number(d.amount), d.currency || 'AZN')}</td>
+                  <td>{d.expected_close ? formatDate(d.expected_close) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table> : <p className="u-color-text_secondary">Hələ sövdələşmə yoxdur.</p>}
+        </div>
+      ) : <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
         <div className="u-display-flex u-gap-12px u-overflow-x-auto u-padding-bottom-12px u-flex-1">
           {stages.map(stage => {
             const stageDeals = deals.filter(d => d.stage_id === stage.id);
             return (
               <StageColumn key={stage.id} stage={stage} count={stageDeals.length} sum={formatCurrencyTotals(stageDeals)}
                 onAdd={() => { setDefaultStage(stage.id); setShowNew(true); }}>
-                {stageDeals.map(d => <DealCard key={d.id} deal={d} onOpen={() => setEditing(d)} />)}
+                {stageDeals.map(d => <DealCard key={d.id} deal={d} onOpen={() => setEditing(d)} onMove={canManage ? step => moveByKey(d, step) : null} />)}
               </StageColumn>
             );
           })}
         </div>
-      </DndContext>
+      </DndContext>}
 
       {showNew && (
         <NewDealModal
@@ -148,7 +179,7 @@ function StageColumn({ stage, count, sum, onAdd, children }) {
   );
 }
 
-function DealCard({ deal, onOpen }) {
+function DealCard({ deal, onOpen, onMove }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: deal.id });
   const style = {
     background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12,
@@ -157,7 +188,12 @@ function DealCard({ deal, onOpen }) {
   };
   return (
     // A click (no drag: the sensor needs 5px of movement) opens the deal to edit, delete or turn into a sale.
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} onClick={onOpen}>
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} onClick={onOpen}
+      aria-keyshortcuts={onMove ? 'Enter ArrowLeft ArrowRight' : 'Enter'} title={onMove ? 'Enter: aç · sol/sağ ox: mərhələni dəyiş' : undefined}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(); }
+        else if (onMove && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); onMove(event.key === 'ArrowRight' ? 1 : -1); }
+      }}>
       <div className="u-font-weight-600 u-font-size-14px">{deal.title}</div>
       {deal.status === 'lost' && deal.lost_reason && <div className="u-font-size-11px u-color-text_secondary">Səbəb: {deal.lost_reason}</div>}
       {deal.customer && <div className="u-font-size-12px u-color-text_secondary u-margin-top-2px">{deal.customer.name}</div>}
