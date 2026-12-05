@@ -33,11 +33,11 @@ it("shows loading, not the create-stages button, until the pipelines are read", 
 
 it("shows loading, an empty list or a no-match message for customers", () => {
   m.customers = customersHook({ loaded: false });
-  render(<CrmCustomersPage />);
+  render(<CrmCustomersPage onOpenSalesOrder={vi.fn()} onOpenCredit={vi.fn()} />);
   expect(screen.getByText("Yüklənir…")).toBeTruthy();
   expect(screen.queryByText("Hələ müştəri yoxdur")).toBeNull();
   cleanup();
   m.customers = customersHook();
-  render(<CrmCustomersPage />);
+  render(<CrmCustomersPage onOpenSalesOrder={vi.fn()} onOpenCredit={vi.fn()} />);
   expect(screen.getByText("Hələ müştəri yoxdur")).toBeTruthy();
 });
