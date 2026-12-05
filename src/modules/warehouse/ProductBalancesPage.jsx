@@ -17,6 +17,7 @@ const number = (value) => formatNumber(Number(value || 0));
 const dateTime = (value) => value ? formatDateTime(value) : "—";
 const movementType = (item) => item?.movement_type || item?.move_type || "";
 
+/** @param {{ children?: import('react').ReactNode, onClick?: (() => void) | null, title?: string }} props */
 function DocumentButton({ children, onClick, title }) {
   if (!onClick) return children || "—";
   return <button type="button" className="product-history-link" onClick={onClick} title={title}>
@@ -134,7 +135,7 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
           </div>
 
           <div className="warehouse-balance-tabs u-margin-bottom-16px" role="tablist" >
-            {[["stock", `Qalıq (${balances.length})`, Package], ["cost", `Maya tarixçəsi (${costHistory.length})`, CircleDollarSign], ["returns", "Problemli stok", RotateCcw], ["reservations", `Rezervlər (${activeReservations.length})`, Users], ["sales", `Satışlar (${sales.length})`, ShoppingCart], ["receipts", `Daxilolmalar (${incoming.length})`, ArrowDownToLine], ["history", `Stok 360 (${productMovements.length})`, History]].map(([key, label, Icon]) => (
+            {/** @type {Array<[string, string, typeof Package]>} */ ([["stock", `Qalıq (${balances.length})`, Package], ["cost", `Maya tarixçəsi (${costHistory.length})`, CircleDollarSign], ["returns", "Problemli stok", RotateCcw], ["reservations", `Rezervlər (${activeReservations.length})`, Users], ["sales", `Satışlar (${sales.length})`, ShoppingCart], ["receipts", `Daxilolmalar (${incoming.length})`, ArrowDownToLine], ["history", `Stok 360 (${productMovements.length})`, History]]).map(([key, label, Icon]) => (
               <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}><Icon size={16} /> {label}</button>
             ))}
           </div>
@@ -152,6 +153,7 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
   );
 }
 
+/** @param {{ title: string, headers: string[], rows: any[][], empty: string, loading?: boolean }} props */
 function HistoryTable({ title, headers, rows, empty, loading }) {
   return <section>
     <h3 className="u-margin-0_0_12px u-color-173a30 u-font-size-16px">{title}</h3>

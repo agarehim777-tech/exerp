@@ -53,5 +53,8 @@ export default function ShipmentsPage() {
     </div>
   );
 }
+/** @param {{ children?: import('react').ReactNode, align?: string }} props */
 const Th = ({ children, align }) => <th className={`sx-f5c04ae sx-d2abea5 sx-83e4487 sx-6b9c179 sx-5f7abeb sx-03c5603 shipments-align-${align || 'left'}`}>{children}</th>;
-const Td = ({ children, align }) => <td className={`shipments-td shipments-align-${align || 'left'}`}>{children}</td>;
+// className used to be dropped here, so the tracking number never got its monospace style.
+/** @param {{ children?: import('react').ReactNode, align?: string, className?: string }} props */
+const Td = ({ children, align, className }) => <td className={`shipments-td shipments-align-${align || 'left'}${className ? ` ${className}` : ''}`}>{children}</td>;
