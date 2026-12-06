@@ -477,7 +477,8 @@ async function createRecord(type, values) {
               managerName: manager?.name || values.managerName || "",
               level: values.level || "Komanda üzvü",
               salary: Number(values.salary || 0),
-              kpi: Number(values.kpi || 85),
+              // Empty KPI = does not apply (hasKpi in hrDomain); a new card no longer gets 85 on its own.
+              kpi: values.kpi === "" || values.kpi == null ? null : Number(values.kpi),
               hireDate: values.hireDate || currentBusinessDate,
               workMode: values.workMode || "Ofis",
               shift: values.shift || "09:00-18:00",

@@ -24,3 +24,9 @@ it('keeps the performance bonus rule unchanged (no KPI means no bonus, as with 0
   const records = buildHrEmployeeRecords([{ id: 'X', name: 'A', salary: 1000, kpi: null }, { id: 'Y', name: 'B', salary: 1000, kpi: 0 }, { id: 'Z', name: 'C', salary: 1000, kpi: 100 }]);
   expect(records.map((row) => row.bonus)).toEqual([0, 0, 70]);
 });
+
+it('creates new employees without a made-up 85% KPI', async () => {
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync('src/shared/state/recordCreationActions.js', 'utf8')).toMatch(/kpi: values\.kpi === "" \|\| values\.kpi == null \? null : Number\(values\.kpi\)/);
+  expect(readFileSync('src/config/createConfig.js', 'utf8')).not.toMatch(/name: "kpi"[^}]*value: "85"/);
+});
