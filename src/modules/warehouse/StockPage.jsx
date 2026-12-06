@@ -13,6 +13,7 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
 import { sellableQty } from "../../shared/lib/stockMath.js";
+import { stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
 
 const MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş", transfer: "Transfer" };
 const MANUAL_MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş" };
@@ -246,6 +247,9 @@ function BalancesPanel({ stock }) {
   );
 }
 
+// Receipts read +, issues and minus count corrections read −, so a shortage never looks like stock coming in.
+const formatSignedQty = (qty) => (qty > 0 ? `+${formatNumber(qty)}` : qty < 0 ? `−${formatNumber(-qty)}` : formatNumber(0));
+
 function MovementsPanel({ stock, products }) {
   const [form, setForm] = useState({
     warehouse_id: "", product_id: "", move_type: "in", qty: "", unit_cost: "", doc_no: "", note: "",
@@ -302,8 +306,8 @@ function MovementsPanel({ stock, products }) {
               <td className="ui-tok-td">{formatDate(m.moved_at)}</td>
               <td className="ui-tok-td">{m.warehouse?.name || "—"}</td>
               <td className="ui-tok-td">{m.product?.name || m.sku || "—"}</td>
-              <td className="ui-tok-td"><span className={`${badgeClass(m.move_type === "out" ? "red" : "green")}`}>{MOVE_LABEL[m.move_type]}</span></td>
-              <td className="ui-tok-td">{formatNumber(Number(m.qty))}</td>
+              <td className="ui-tok-td"><span className={`${badgeClass(stockMovementTone(m))}`}>{MOVE_LABEL[m.move_type]}</span></td>
+              <td className="ui-tok-td">{formatSignedQty(stockMovementSignedQty(m))}</td>
               <td className="ui-tok-td">{m.doc_no || "—"}</td>
             </tr>
           ))}
