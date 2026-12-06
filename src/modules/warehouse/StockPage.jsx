@@ -12,6 +12,7 @@ import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
+import { sellableQty } from "../../shared/lib/stockMath.js";
 
 const MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş", transfer: "Transfer" };
 const MANUAL_MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş" };
@@ -49,7 +50,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       0,
     );
     const low = stock.balances.filter(
-      (b) => Number(b.reorder_point) > 0 && Number(b.qty) - Number(b.reserved || 0) - Number(b.problem_qty || 0) <= Number(b.reorder_point),
+      (b) => Number(b.reorder_point) > 0 && sellableQty(b) <= Number(b.reorder_point),
     ).length;
     return { qty, value, low };
   }, [stock.balances]);
@@ -107,8 +108,7 @@ function BalancesPanel({ stock }) {
   const filteredBalances = useMemo(() => {
     const query = foldSearchText(filters.query.trim());
     return stock.balances.filter((balance) => {
-      const saleable = Number(balance.qty) - Number(balance.reserved || 0) - Number(balance.problem_qty || 0);
-      const low = Number(balance.reorder_point) > 0 && saleable <= Number(balance.reorder_point);
+      const low = Number(balance.reorder_point) > 0 && sellableQty(balance) <= Number(balance.reorder_point);
       const matchesWarehouse = !filters.warehouseId || balance.warehouse_id === filters.warehouseId;
       const matchesStatus = filters.status === "all"
         || (filters.status === "low" && low)
@@ -187,7 +187,7 @@ function BalancesPanel({ stock }) {
         </thead>
         <tbody>
           {balancePage.rows.map((b) => {
-            const saleable = Number(b.qty) - Number(b.reserved || 0) - Number(b.problem_qty || 0);
+            const saleable = sellableQty(b);
             const low = Number(b.reorder_point) > 0 && saleable <= Number(b.reorder_point);
             const key = balanceKey(b);
             const isEditing = editingKey === key;
@@ -285,6 +285,7 @@ function MovementsPanel({ stock, products }) {
         <Input required type="number" step="0.001" placeholder="Say" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" />
         <Input type="number" step="0.01" placeholder="Maya dəyəri" value={form.unit_cost} onChange={(e) => setForm({ ...form, unit_cost: e.target.value })} className="ui-tok-input" />
         <Input placeholder="Sənəd №" value={form.doc_no} onChange={(e) => setForm({ ...form, doc_no: e.target.value })} className="ui-tok-input" />
+        <Input placeholder="Qeyd" aria-label="Hərəkət qeydi" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="ui-tok-input" />
         <button type="submit" disabled={busy || !stock.warehouses.length} className="ui-tok-primary-btn">+ Qeyd et</button>
       </form>
       {!stock.warehouses.length && <div className="ui-tok-msg-box">Əvvəlcə «Anbarlar» bölməsindən anbar yaradın.</div>}
@@ -342,7 +343,8 @@ function TransferPanel({ stock }) {
   const [form, setForm] = useState({ fromWarehouseId: "", toWarehouseId: "", productId: "", qty: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const sourceBalances = stock.balances.filter((row) => row.warehouse_id === form.fromWarehouseId && Number(row.qty || 0) > 0);
+  // Only stock that is free to move: reserved (sold, not delivered) and problem stock stay where they are.
+  const sourceBalances = stock.balances.filter((row) => row.warehouse_id === form.fromWarehouseId && sellableQty(row) > 0);
   const selectedBalance = sourceBalances.find((row) => row.product_id === form.productId);
 
   const submit = async (event) => {
@@ -363,8 +365,8 @@ function TransferPanel({ stock }) {
       <form onSubmit={submit} className="stock-page-form-grid">
         <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
         <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
-        <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: row.qty }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd`} /></label>
-        <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance?.qty || undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
+        <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: sellableQty(row) }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd köçürülə bilər`} /></label>
+        <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance ? sellableQty(selectedBalance) : undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
         <label className="stock-page-field-label sx-b452654">Qeyd<Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Transfer səbəbi" className="ui-tok-input" /></label>
         <div className="u-grid-column-1_1 u-display-flex u-justify-content-flex_end"><button type="submit" disabled={busy || stock.warehouses.length < 2} className="ui-tok-primary-btn">{busy ? "Köçürülür…" : "Transfer et"}</button></div>
       </form>
