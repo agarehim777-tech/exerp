@@ -38,7 +38,8 @@ export default function KpiPage({
     payoutStatus: activePeriod.payoutStatus,
   })) : employeeRows.length > 0 ? employeeRows : buildKpiEmployeeScoreRows(employees, salesBonuses);
   const displayedTargets = activePeriod.status === "Period bağlandı" ? activePeriod.targetRows || [] : targetRows;
-  const ranking = [...rankingSource].sort((a, b) => Number(b.kpi || 0) - Number(a.kpi || 0));
+  // People KPI does not apply to are left out of the ranking.
+  const ranking = rankingSource.filter((row) => row.kpi != null).sort((a, b) => Number(b.kpi) - Number(a.kpi));
   const companyKpi = activePeriod.status === "Period bağlandı" ? activePeriod.companyScore || 0
     : targetRows.find((row) => row.metricKey === "companyKpi")?.actual || 0;
   const topPerformer = ranking[0];
@@ -154,7 +155,7 @@ export default function KpiPage({
           columns={["Əməkdaş", "KPI", "Satış", "Performans bonusu", "Satış bonusu", "Ödəniş", "Status"]}
           rows={rankingSource.map((row) => [
             <AvatarLine initials={row.initials} title={row.name} subtitle={`${row.department} · ${row.position}`} />,
-            <strong>{percent(row.kpi || 0)}</strong>,
+            row.kpi == null ? <span className="ui-help-text">Tətbiq olunmur</span> : <strong>{percent(row.kpi)}</strong>,
             <TwoLine title={`${row.salesOrders || 0} sifariş`} subtitle={money(row.salesPaid || 0)} />,
             money(row.performanceBonus || 0),
             money(row.salesBonus || 0),

@@ -42,6 +42,17 @@ const roundMoney = (value: number) => Math.round(Number(value || 0) * 100) / 100
  * one per payment), bonuses keep their cents like the Bonuslar page, and a seller with bonuses but no HR card
  * still gets a row: leaving them out made the KPI payout fund smaller than the bonuses owed.
  */
+// An empty KPI on the card means KPI does not apply to that person (founders, treasurer...). Such people are left
+// out of KPI averages and shown as "KPI tətbiq olunmur" instead of 0% "Hədəfdən aşağı".
+export function hasKpi(employee: Row = {}): boolean {
+  return employee.kpi !== null && employee.kpi !== undefined && employee.kpi !== "" && Number.isFinite(Number(employee.kpi));
+}
+
+export function averageKpi(employees: Row[] = []): number {
+  const rated = employees.filter(hasKpi);
+  return rated.length ? rated.reduce((sum, employee) => sum + Number(employee.kpi), 0) / rated.length : 0;
+}
+
 export function buildKpiEmployeeScoreRows(employees: Row[] = [], salesBonuses: Row[] = []): Row[] {
   const bonusBySeller = salesBonuses.reduce((map: Map<string, { name: string; orders: Set<string>; paid: number; bonus: number }>, row) => {
     const key = normalize(row.seller);
@@ -64,13 +75,13 @@ export function buildKpiEmployeeScoreRows(employees: Row[] = [], salesBonuses: R
 
     return {
       ...employee,
-      kpi: Number(employee.kpi || 0),
+      kpi: hasKpi(employee) ? Number(employee.kpi) : null,
       salesOrders: sellerBonus?.orders.size || 0,
       salesPaid: roundMoney(sellerBonus?.paid || 0),
       salesBonus,
       performanceBonus,
       payoutAmount,
-      payoutStatus: payoutAmount > 0 ? "Ödənişə hazır" : Number(employee.kpi || 0) < 95 ? "Hədəfdən aşağı" : "İzləmə",
+      payoutStatus: payoutAmount > 0 ? "Ödənişə hazır" : !hasKpi(employee) ? "KPI tətbiq olunmur" : Number(employee.kpi) < 95 ? "Hədəfdən aşağı" : "İzləmə",
     };
   });
   const sellersWithoutCard = [...bonusBySeller.values()].map((seller) => ({
@@ -80,7 +91,7 @@ export function buildKpiEmployeeScoreRows(employees: Row[] = [], salesBonuses: R
     initials: seller.name.slice(0, 2).toUpperCase(),
     department: "HR kartı yoxdur",
     position: "Satıcı",
-    kpi: 0,
+    kpi: null,
     salesOrders: seller.orders.size,
     salesPaid: roundMoney(seller.paid),
     salesBonus: roundMoney(seller.bonus),
@@ -347,7 +358,7 @@ export function buildHrStructure(employees: Row[], departmentRecords: Row[] = []
       parentDepartment: departmentRows.map((employee) => getDepartmentParentName(employee)).find(Boolean) || "",
       leadCount: departmentRows.filter((employee) => isHrLeadershipLevel(employee.level)).length,
       salary: total(departmentRows, "salary"),
-      avgKpi: departmentRows.length ? Math.round(total(departmentRows, "kpi") / departmentRows.length) : 0,
+      avgKpi: Math.round(averageKpi(departmentRows)),
       roots: (byManager.get("") || []).sort((a, b) => a.name.localeCompare(b.name, "az")).map((employee) => buildNode(employee)),
       count: departmentRows.length,
     };
