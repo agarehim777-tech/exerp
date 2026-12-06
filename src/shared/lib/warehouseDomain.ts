@@ -466,6 +466,21 @@ export function exportWarehouseBalanceCsv(rows: Row[], view: string): void {
   URL.revokeObjectURL(url);
 }
 
+// A movement row as normalizeStockMovement returns it: in/out carry an absolute qty, an adjustment keeps its sign.
+// Counting a shortage is a minus adjustment, so it must not look like a receipt.
+export function stockMovementSignedQty(movement: Row): number {
+  const qty = Number(movement?.qty) || 0;
+  if (movement?.move_type === "in") return Math.abs(qty);
+  if (movement?.move_type === "out") return -Math.abs(qty);
+  return qty;
+}
+
+export function stockMovementTone(movement: Row): "green" | "red" | "amber" {
+  if (movement?.move_type === "in") return "green";
+  if (movement?.move_type === "out") return "red";
+  return stockMovementSignedQty(movement) < 0 ? "red" : "amber";
+}
+
 export function getWarehouseBalanceStatus(available: number, reorderPoint: number): string {
   if (available <= 0) return "Stok tükənib";
   if (reorderPoint > 0 && available <= Math.max(1, Math.floor(reorderPoint / 2))) return "Kritik stok";
