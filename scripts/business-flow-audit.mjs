@@ -1681,45 +1681,31 @@ async function auditHrStructure(browser) {
     );
 
     const ledgerBeforePayroll = await auditBackend.command('cashbook_ledger_summary', { _tenant_id: auditBackend.tenantId });
+    // İş vaxtı, Məzuniyyət and Əmək haqqı run on the daily HR records (employee_events) only. The page reads them
+    // when it opens, so reload it to see the employees created above.
+    await page.reload();
     const hrTabs = page.locator(".hr-platform-toolbar").getByRole('tab');
+    await hrTabs.first().waitFor();
+    const opsForm = page.locator(".hr-ops-form");
+
+    await hrTabs.nth(1).click();
+    await opsForm.locator("select").first().selectOption({ label: specialistName });
+    await opsForm.getByRole("button", { name: "Davamiyyəti qeyd et" }).click();
+    await page.locator("tbody tr").filter({ hasText: specialistName }).filter({ hasText: "8.0" }).waitFor();
+
     await hrTabs.nth(3).click();
-    await page.locator(".hr-platform-section tbody tr").filter({ hasText: specialistName }).locator(".hr-payroll-actions .text-btn").click();
-    await page.waitForTimeout(100);
-    const payrollState = await waitForHrState(s => s.employees.some(e => e.name === specialistName && e.payrollStatus === 'Ödənildi'), 'Payroll status was not persisted');
-    const payrollEmployee = payrollState.employees.find((employee) => employee.name === specialistName);
-    assert(
-      payrollEmployee?.payrollStatus === "Ödənildi" && payrollEmployee?.payrollPaidAt,
-      "Payroll paid status did not persist on employee record",
-    );
-    assert(
-      payrollState.auditLog?.some((row) => row.action === "Payroll ödəniş statusu dəyişdi"),
-      "Payroll status update did not create an audit log entry",
-    );
+    assert(await page.locator(".hr-payroll-actions").count() === 0, "The card-based payroll table is still shown");
+    const payrollRow = page.locator("tbody tr").filter({ hasText: specialistName });
+    await payrollRow.getByRole("button", { name: "Bağla", exact: true }).click();
+    await payrollRow.getByText("Bağlanıb, ödənilməyib").waitFor();
 
     await hrTabs.nth(2).click();
-    // Target the button by name: right after a tab switch the toolbar can still belong to the previous tab.
-    await page.locator(".hr-operation-toolbar").getByRole("button", { name: "Məzuniyyət qeydi" }).click();
-    const leaveModal = page.locator('[role="dialog"]');
-    await leaveModal.getByLabel(/^Əməkdaş/).selectOption(updatedEmployee.id);
-    const previousLeaveIds = new Set((await readHrState()).leaveRequests?.map(request => request.id) || []);
-    await leaveModal.locator('button[type="submit"]').click();
-    await leaveModal.waitFor({ state: "hidden" });
-    const leaveState = await waitForHrState(s => s.leaveRequests?.some(request => !previousLeaveIds.has(request.id) && request.employeeId === updatedEmployee.id),
-      'New HR leave request was not persisted');
-    const leaveRequest = leaveState.leaveRequests.find(request => !previousLeaveIds.has(request.id) && request.employeeId === updatedEmployee.id);
-    assert(leaveRequest, "Leave request did not persist");
-    await page.locator(".hr-platform-section tbody tr").filter({ hasText: leaveRequest.employeeName }).locator(".hr-leave-actions .text-btn").first().click();
-    await page.waitForTimeout(100);
-    const approvedLeaveState = await waitForHrState(s => s.leaveRequests?.some(request => request.id === leaveRequest.id && request.status === 'Təsdiq edildi'),
-      'HR leave approval was not persisted');
-    assert(
-      approvedLeaveState.leaveRequests?.find(request => request.id === leaveRequest.id)?.status === "Təsdiq edildi",
-      "Leave approval did not persist the approved status",
-    );
-    assert(
-      approvedLeaveState.auditLog?.some((row) => row.action === "Məzuniyyət statusu dəyişdi"),
-      "Leave status update did not create an audit log entry",
-    );
+    assert(await page.getByRole("button", { name: "Məzuniyyət qeydi" }).count() === 0, "The old leave request button is still shown");
+    await opsForm.locator("select").first().selectOption({ label: specialistName });
+    await opsForm.getByRole("button", { name: "Sorğu yarat" }).click();
+    const leaveRow = page.locator("tbody tr").filter({ hasText: specialistName });
+    await leaveRow.getByRole("button", { name: "Təsdiq", exact: true }).click();
+    await leaveRow.getByText("Təsdiqləndi").waitFor();
 
     await hrTabs.nth(4).click();
     await page.locator(".hr-operation-toolbar").getByRole("button", { name: "Vakansiya əlavə et" }).click();
@@ -1744,7 +1730,7 @@ async function auditHrStructure(browser) {
     );
     const ledgerAfterPayroll = await auditBackend.command('cashbook_ledger_summary', { _tenant_id: auditBackend.tenantId });
     assert(JSON.stringify(ledgerAfterPayroll) === JSON.stringify(ledgerBeforePayroll),
-      'An HR-only payroll status marker changed the canonical cash ledger');
+      'Closing a payroll month (without paying it) changed the canonical cash ledger');
     assert(errors.length === 0, `HR structure produced browser errors: ${errors.join(" | ")}`);
     return { employees: employees.length, selectedEmployee: specialistName, updatedSalary: updatedEmployee.salary, department: departmentName };
   } finally {
