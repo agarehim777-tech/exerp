@@ -1,4 +1,8 @@
 import HrOperationsPanel from "../modules/hr/HrOperationsPanel.jsx";
+import { buildHrActivity } from "../modules/hr/hrActivity.ts";
+import { useAuth } from "../auth/AuthProvider.jsx";
+import { useHrOperations } from "../shared/hooks/useHrOperations.js";
+import { toLocalIsoDate } from "../services/date.js";
 import {
   AvatarLine,
   Button,
@@ -20,7 +24,7 @@ import { total } from "../shared/utils/aggregate.js";
 import { useMemo, useState } from "react";
 import { usePageQuery } from '../shared/hooks/usePageQuery.jsx';
 import { getEmployeeKey } from "../shared/lib/appDomain.jsx";
-import { HrAttendancePlatform, HrEmployeePlatform, HrLeavePlatform, HrPayrollPlatform, HrRecruitmentPlatform, HrStructureBuilder, HrStructureTree, buildHrAttendanceRows, buildHrEmployeeRecords, buildHrLeaveRows, buildHrPayrollRows, buildHrPlanningRows, buildHrRecruitmentRows, buildHrStructure, getEmployeeLevel, getEmployeeManagerName, hrPlatformTabLabels, hrPlatformTabs, isHrLeadershipLevel } from "../shared/lib/appDomain.jsx";
+import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform, HrStructureBuilder, HrStructureTree, buildHrEmployeeRecords, buildHrLeaveRows, buildHrPlanningRows, buildHrRecruitmentRows, buildHrStructure, getEmployeeLevel, getEmployeeManagerName, hrPlatformTabLabels, hrPlatformTabs, isHrLeadershipLevel } from "../shared/lib/appDomain.jsx";
 export default function HrPage({
   employees,
   allEmployees = employees,
@@ -31,12 +35,22 @@ export default function HrPage({
   onEditEmployee,
   onDeleteEmployee,
   onCreateDepartment,
-  onCreateLeaveRequest,
   onCreateVacancy,
   onUpdateLeaveStatus,
-  onMarkPayrollPaid,
   onUpdateEmployeeDocuments,
 }) {
+  // One read of the daily HR records (employee_events) feeds both the employee profiles and the
+  // İş vaxtı / Məzuniyyət / Əmək haqqı tabs. The month is taken at render time, so it follows the calendar.
+  const { activeTenantId } = useAuth();
+  const ops = useHrOperations(activeTenantId);
+  const hrPeriod = toLocalIsoDate().slice(0, 7);
+  const hrActivity = useMemo(() => buildHrActivity({
+    employees: ops.employees,
+    attendance: ops.byType.attendance,
+    leave: ops.byType.leave,
+    payroll: ops.byType.payroll,
+    period: hrPeriod,
+  }), [ops.employees, ops.byType, hrPeriod]);
   const structure = useMemo(() => buildHrStructure(allEmployees, departments), [allEmployees, departments]);
   const [pageQuery, setPageQuery] = usePageQuery({ tab: 'Komanda', q: '', department: 'Hamısı', status: 'Hamısı' });
   const hrView = hrPlatformTabs.includes(pageQuery.tab) ? pageQuery.tab : 'Komanda';
@@ -51,9 +65,8 @@ export default function HrPage({
   const departmentCount = structure.length;
   const leaders = allEmployees.filter((employee) => isHrLeadershipLevel(getEmployeeLevel(employee)));
   const averageKpi = employees.length ? total(employees, "kpi") / employees.length : 0;
-  const hrPlanningRows = useMemo(() => buildHrPlanningRows(structure), [structure]);
-  const vacancyCount = hrPlanningRows.reduce((sum, row) => sum + Number(row.vacancyNeed || 0), 0);
-  const hrEmployeeRecords = useMemo(() => buildHrEmployeeRecords(allEmployees, leaveRequests), [allEmployees, leaveRequests]);
+  const hrPlanningRows = useMemo(() => buildHrPlanningRows(structure, vacancies), [structure, vacancies]);
+  const hrEmployeeRecords = useMemo(() => buildHrEmployeeRecords(allEmployees, leaveRequests, hrActivity), [allEmployees, leaveRequests, hrActivity]);
   const teamDepartments = useMemo(
     () => [...new Set(hrEmployeeRecords.map((record) => record.department).filter(Boolean))].sort((a, b) => a.localeCompare(b, "az")),
     [hrEmployeeRecords],
@@ -75,13 +88,13 @@ export default function HrPage({
   const visibleRegistryEmployees = employees.filter((employee) => visibleEmployeeKeys.has(getEmployeeKey(employee)));
   const selectedHrRecord =
     visibleHrEmployeeRecords.find((record) => record.employeeKey === selectedEmployeeKey) || visibleHrEmployeeRecords[0] || null;
-  const attendanceRows = useMemo(() => buildHrAttendanceRows(hrEmployeeRecords), [hrEmployeeRecords]);
-  const leaveRows = useMemo(() => buildHrLeaveRows(hrEmployeeRecords, leaveRequests), [hrEmployeeRecords, leaveRequests]);
-  const payrollRows = useMemo(() => buildHrPayrollRows(hrEmployeeRecords), [hrEmployeeRecords]);
-  const recruitmentRows = useMemo(() => buildHrRecruitmentRows(hrPlanningRows, vacancies), [hrPlanningRows, vacancies]);
-  const payrollTotal = payrollRows.reduce((sum, row) => sum + Number(row.netSalary || 0), 0);
-  const pendingLeaveCount = leaveRows.filter((row) => row.status === "Təsdiq gözləyir").length;
-  const paidPayrollCount = payrollRows.filter((row) => row.status === "Ödənildi").length;
+  const legacyLeaveRows = useMemo(() => buildHrLeaveRows(hrEmployeeRecords, leaveRequests), [hrEmployeeRecords, leaveRequests]);
+  const recruitmentRows = useMemo(() => buildHrRecruitmentRows(vacancies), [vacancies]);
+  const vacancyCount = recruitmentRows.filter((row) => !["Bağlanıb", "Ləğv edilib"].includes(String(row.status || ""))).length;
+  const pendingLeaveCount = legacyLeaveRows.filter((row) => row.status === "Təsdiq gözləyir").length
+    + ops.byType.leave.filter((row) => row.status === "draft").length;
+  const monthPayroll = ops.byType.payroll.filter((row) => row.payload?.period === hrPeriod);
+  const paidPayrollCount = monthPayroll.filter((row) => row.status === "paid").length;
   const documentRiskCount = hrEmployeeRecords.filter((row) => row.missingDocumentCount > 0).length;
 
   return (
@@ -101,14 +114,14 @@ export default function HrPage({
       <Panel className="hr-platform-panel">
         <PanelHeader
           title="HR Platform"
-          subtitle="Əməkdaş 360, iş vaxtı, məzuniyyət, payroll və recruitment axınları"
+          subtitle="Əməkdaş 360, iş vaxtı, məzuniyyət, əmək haqqı və işə qəbul"
           icon={UserCog}
         />
         <div className="hr-platform-toolbar">
           <Tabs items={hrPlatformTabs.map(tab => [tab, hrPlatformTabLabels[tab] || tab])} value={hrView} onChange={setHrView} />
           <div className="hr-platform-kpis">
             <span>{pendingLeaveCount} məzuniyyət təsdiqdə</span>
-            <span>{paidPayrollCount}/{payrollRows.length} payroll ödənildi</span>
+            <span>Bu ay əmək haqqı: {paidPayrollCount}/{ops.employees.length} ödənildi</span>
             <span>{documentRiskCount} sənəd açığı</span>
             <span>{vacancyCount} vakansiya</span>
           </div>
@@ -141,49 +154,29 @@ export default function HrPage({
             />
           </div>
         )}
-        {hrView === "İş vaxtı" && <HrAttendancePlatform rows={attendanceRows} />}
-        {hrView === "Məzuniyyət" && <HrLeavePlatform rows={leaveRows} onCreate={onCreateLeaveRequest} onUpdateStatus={onUpdateLeaveStatus} />}
-        {hrView === "Payroll" && <HrPayrollPlatform rows={payrollRows} totalNet={payrollTotal} onMarkPaid={onMarkPayrollPaid} />}
+        {hrView === "Məzuniyyət" && <HrLeavePlatform rows={legacyLeaveRows} onUpdateStatus={onUpdateLeaveStatus} />}
         {hrView === "Recruitment" && <HrRecruitmentPlatform rows={recruitmentRows} onCreate={onCreateVacancy} />}
       </Panel>
 
-      {hrView === "İş vaxtı" && <HrOperationsPanel employees={allEmployees} controlledTab="attendance" />}
-      {hrView === "Məzuniyyət" && <HrOperationsPanel employees={allEmployees} controlledTab="leave" />}
-      {hrView === "Payroll" && <HrOperationsPanel employees={allEmployees} controlledTab="payroll" />}
+      {hrView === "İş vaxtı" && <HrOperationsPanel ops={ops} controlledTab="attendance" />}
+      {hrView === "Məzuniyyət" && <HrOperationsPanel ops={ops} controlledTab="leave" />}
+      {hrView === "Payroll" && <HrOperationsPanel ops={ops} controlledTab="payroll" />}
 
       {hrView === "Recruitment" && <Panel className="hr-planning-panel">
         <PanelHeader
-          title="HR planlama"
-          subtitle="Vakansiya, adaptasiya, təlim və maaş proqnozu göstəriciləri"
+          title="Şöbələr üzrə say və maaş fondu"
+          subtitle="İşçi sayı, rəhbərlər, aylıq maaş fondu və açıq vakansiyalar"
           icon={UserCog}
         />
-        <div className="hr-planning-summary">
-          <div>
-            <span>Açılacaq vakansiya</span>
-            <strong>{vacancyCount}</strong>
-            <small>Şöbə yükünə görə</small>
-          </div>
-          <div>
-            <span>Növbəti maaş proqnozu</span>
-            <strong>{money(hrPlanningRows.reduce((sum, row) => sum + row.payrollForecast, 0))}</strong>
-            <small>8% artım modeli</small>
-          </div>
-          <div>
-            <span>Təlim ehtiyacı</span>
-            <strong>{hrPlanningRows.filter((row) => row.status === "Təlim lazımdır").length}</strong>
-            <small>KPI 95%-dən aşağı</small>
-          </div>
-        </div>
         <DataTable
-          columns={["Şöbə", "İşçi sayı", "Rəhbər", "Orta KPI", "Adaptasiya", "Maaş proqnozu", "Status"]}
+          columns={["Şöbə", "İşçi sayı", "Rəhbər", "Orta KPI", "Aylıq maaş fondu", "Açıq vakansiya"]}
           rows={hrPlanningRows.map((row) => [
             <strong>{row.department}</strong>,
             row.headcount,
             row.leaders,
             `${row.avgKpi}%`,
-            row.onboarding,
-            money(row.payrollForecast),
-            <StatusBadge status={row.status} />,
+            money(row.salaryFund),
+            row.openVacancies,
           ])}
         />
       </Panel>}

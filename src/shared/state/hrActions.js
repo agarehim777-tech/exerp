@@ -1,6 +1,5 @@
-import { parsePaymentDate } from "../../services/date.js";
 import { normalize } from "../../services/format.js";
-import { baseFinanceDate, dayInMs, getDepartmentParentName, getEmployeeKey, getEmployeeManagerName, getHrDocumentHealth } from "../lib/appDomain.jsx";
+import { getDepartmentParentName, getEmployeeKey } from "../lib/appDomain.jsx";
 import { createPrefixedId } from "../utils/id.js";
 
 // HR commands for the browser state (employees, departments, leave, payroll, documents,
@@ -182,49 +181,6 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
     notify(`${name} şöbəsi əlavə edildi.`);
   }
 
-  function openLeaveRequestCreator() {
-    if (!requirePermission("hr.manage", "məzuniyyət qeydi yaratmaq")) return;
-    setModal({ type: "leaveRequest" });
-  }
-
-  function createLeaveRequest(values) {
-    if (!requirePermission("hr.manage", "məzuniyyət qeydi yaratmaq")) return;
-
-    const employee = state.employees.find((item) => getEmployeeKey(item) === values.employeeId);
-    const from = parsePaymentDate(values.from);
-    const to = parsePaymentDate(values.to);
-    if (!employee || !from || !to || to < from) {
-      notify("Əməkdaş və düzgün məzuniyyət tarixlərini seçin.", "warning");
-      return;
-    }
-    const days = Math.floor((to.getTime() - from.getTime()) / dayInMs) + 1;
-    const request = {
-      id: createPrefixedId("LEAVE"),
-      employeeId: getEmployeeKey(employee),
-      employeeName: employee.name,
-      department: employee.department,
-      type: values.type || "İllik məzuniyyət",
-      from: values.from,
-      to: values.to,
-      days,
-      approver: getEmployeeManagerName(employee, state.employees) || "HR",
-      status: "Təsdiq gözləyir",
-      createdAt: getActionStamp(),
-    };
-    setState((current) =>
-      auditCurrentState(
-        { ...current, leaveRequests: [request, ...(current.leaveRequests || [])] },
-        { module: "HR", action: "Məzuniyyət qeydi yaradıldı", detail: `${employee.name} · ${days} gün` },
-      ),
-    );
-    queueMicrotask(() => syncHrWorkflow("leave_request", request, "pending", [
-      { role_code: "line_manager" },
-      { role_code: "hr_manager" },
-    ]));
-    setModal(null);
-    notify(`${employee.name} üçün məzuniyyət qeydi yaradıldı.`);
-  }
-
   function updateLeaveRequestStatus(requestId, status) {
     if (!requirePermission("hr.manage", "məzuniyyət statusunu dəyişmək")) return;
 
@@ -259,52 +215,6 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
       "leave_request",
       { ...request, status: nextStatus, decidedAt: stamp },
       status === "Təsdiq edildi" ? "approved" : "rejected",
-    ));
-  }
-
-  function markPayrollPaid(employeeId) {
-    if (!requirePermission("hr.manage", "payroll statusunu dəyişmək")) return;
-
-    const employee = state.employees.find((item) => getEmployeeKey(item) === employeeId);
-    if (!employee) return;
-    const documentsComplete =
-      employee.documentReviewRequired || employee.hrStatus === "Məlumat gözləyir"
-        ? Number(employee.documentsComplete || 0)
-        : 100;
-    const documentHealth = getHrDocumentHealth({ ...employee, documentsComplete });
-    if (documentHealth.missingCount > 0 && !employee.payrollPaidAt) {
-      notify("Sənədlər tamamlanmadan əmək haqqı qeydi bağlana bilməz.", "warning");
-      return;
-    }
-
-    const stamp = getActionStamp();
-    setState((current) => {
-      return auditCurrentState(
-        {
-          ...current,
-          employees: current.employees.map((item) =>
-            getEmployeeKey(item) === employeeId
-              ? {
-                  ...item,
-                  payrollStatus: "Ödənildi",
-                  payrollPaidAt: stamp,
-                  payrollPeriod: baseFinanceDate.slice(0, 7),
-                }
-              : item,
-          ),
-        },
-        {
-          module: "HR/Payroll",
-          action: "Payroll ödəniş statusu dəyişdi",
-          detail: `${employee.name} · Ödənildi · ${baseFinanceDate.slice(0, 7)}`,
-        },
-      );
-    });
-    notify("HR qeydində ödənildi kimi işarələndi. Kassadan ödəniş üçün Əmək haqqı bölməsində “Dövrü ödə” düyməsini istifadə edin.");
-    queueMicrotask(() => syncHrWorkflow(
-      "payroll_line",
-      { ...employee, id: `${employeeId}-${baseFinanceDate.slice(0, 7)}`, employeeId, employeeName: employee.name, payrollPaidAt: stamp },
-      "paid",
     ));
   }
 
@@ -460,5 +370,5 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
     notify("Əməkdaş silindi və tabeçilik xətti yeniləndi.");
   }
 
-  return { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, openLeaveRequestCreator, createLeaveRequest, updateLeaveRequestStatus, markPayrollPaid, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee };
+  return { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, updateLeaveRequestStatus, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee };
 }

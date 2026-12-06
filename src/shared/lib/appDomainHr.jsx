@@ -16,9 +16,7 @@ import {
   buildHrStructure,
   isHrLeadershipLevel,
   buildHrPlanningRows,
-  buildHrAttendanceRows,
   buildHrLeaveRows,
-  buildHrPayrollRows,
   buildHrRecruitmentRows,
   hrPlatformTabs,
   hrPlatformTabLabels,
@@ -31,7 +29,7 @@ import {
   getDepartmentParentName,
   hrLevelOptions,
 } from "./hrDomain.ts";
-import { HrEmployeePlatform, HrAttendancePlatform, HrLeavePlatform, HrPayrollPlatform, HrRecruitmentPlatform } from "../../modules/hr/components/HrPlatforms.tsx";
+import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform } from "../../modules/hr/components/HrPlatforms.tsx";
 import { HrStructureBuilder, HrStructureTree, HrOrganizationNode, HrEmployeeTreeNode } from "../../modules/hr/components/HrStructure.tsx";
 
 export {
@@ -50,9 +48,7 @@ export {
   buildHrStructure,
   isHrLeadershipLevel,
   buildHrPlanningRows,
-  buildHrAttendanceRows,
   buildHrLeaveRows,
-  buildHrPayrollRows,
   buildHrRecruitmentRows,
   hrPlatformTabs,
   hrPlatformTabLabels,
@@ -65,9 +61,7 @@ export {
   getDepartmentParentName,
   hrLevelOptions,
   HrEmployeePlatform,
-  HrAttendancePlatform,
   HrLeavePlatform,
-  HrPayrollPlatform,
   HrRecruitmentPlatform,
   HrStructureBuilder,
   HrStructureTree,

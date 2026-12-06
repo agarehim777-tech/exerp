@@ -495,7 +495,7 @@ function App() {
     auditOperation, creditRecords, navigate, notify, requirePermission, setMobileNav, setModal, setQuery, state,
   });
 
-  const { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, openLeaveRequestCreator, createLeaveRequest, updateLeaveRequestStatus, markPayrollPaid, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee } = createHrActions({
+  const { updateEmployeeStructure, openEmployeeEditor, updateEmployee, openDepartmentCreator, createDepartment, updateLeaveRequestStatus, updateEmployeeDocuments, openVacancyCreator, createVacancy, openEmployeeDelete, deleteEmployee } = createHrActions({
     state, setState, setModal, notify, requirePermission, auditCurrentState, auditOperation, getActionStamp, syncHrWorkflow,
   });
 
@@ -629,8 +629,8 @@ function App() {
 
           <FinancePages {...{
             active, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading,
-            exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, markPayrollPaid,
-            openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLeaveRequestCreator, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial,
+            exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows,
+            openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial,
             productionRows, receiveCreditPayment, refreshDbOrders, runAccountingAction, runKpiPeriodAction, salesBonusRows, periodBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId,
             setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus,
           }} />
@@ -704,7 +704,6 @@ function App() {
           onSaveEmployee={updateEmployee}
           onCreateDepartment={createDepartment}
           onDeleteEmployee={deleteEmployee}
-          onCreateLeaveRequest={createLeaveRequest}
           onCreateVacancy={createVacancy}
         />
         </Suspense>

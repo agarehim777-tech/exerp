@@ -12,7 +12,6 @@ const WarehouseFormModal = lazy(() => import("../../modules/warehouse/components
 const HrDepartmentModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrDepartmentModal })));
 const HrEmployeeDeleteModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrEmployeeDeleteModal })));
 const HrEmployeeModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrEmployeeModal })));
-const HrLeaveRequestModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrLeaveRequestModal })));
 const HrVacancyModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrVacancyModal })));
 const StockIntakeModal = lazy(() => import("../../modules/warehouse/components/StockIntakeModal.jsx").then((module) => ({ default: module.StockIntakeModal })));
 const FactoryPurchaseOrderModal = lazy(() => import("../../modules/procurement/components/ProcurementModals.jsx").then((module) => ({ default: module.FactoryPurchaseOrderModal })));
@@ -96,7 +95,6 @@ function CreateModal({
   onSaveEmployee,
   onCreateDepartment,
   onDeleteEmployee,
-  onCreateLeaveRequest,
   onCreateVacancy,
 }) {
   const modalKind = resolveModalKind(type);
@@ -208,10 +206,6 @@ function CreateModal({
 
   if (modalKind === "department") {
     return <HrDepartmentModal employees={orderOptions.employees} departments={orderOptions.departments} onClose={onClose} onSubmit={onCreateDepartment} />;
-  }
-
-  if (modalKind === "leaveRequest") {
-    return <HrLeaveRequestModal employees={orderOptions.employees} onClose={onClose} onSubmit={onCreateLeaveRequest} />;
   }
 
   if (modalKind === "vacancy") {

@@ -1,11 +1,11 @@
-// HR platforma bölmələri: əməkdaş 360 profili, davamiyyət, məzuniyyət, payroll və recruitment.
+// HR platforma bölmələri: əməkdaş 360 profili, köhnə məzuniyyət sorğuları və işə qəbul.
+// İş vaxtı, məzuniyyət və əmək haqqı HrOperationsPanel-dədir (employee_events); profil də həmin qeydlərdən oxuyur.
 // HR məntiqi shared/lib/hrDomain.ts-dədir; appDomainHr.jsx bu komponentləri köhnə idxallar üçün yenidən ixrac edir.
 import { CalendarClock, Check, FileText, LayoutDashboard, Pencil, Plus, Trash2, Users, Wallet, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import {
   AvatarLine,
   EmptyState,
-  ProgressRow,
   SimpleTable as DataTable,
   StatusBadge,
   TwoLine,
@@ -27,6 +27,8 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
   if (!selectedRecord) return <EmptyState title={records.length ? "Əməkdaş seçilməyib" : "Filtrə uyğun əməkdaş tapılmadı"} />;
 
   const documentRows = selectedRecord.documentRows || getHrDocumentRows(selectedRecord);
+  // Closed or paid months carry the recorded net amount; an open month has none yet.
+  const payrollClosed = selectedRecord.payrollStatus === "Ödənildi" || selectedRecord.payrollStatus === "Bağlanıb, ödənilməyib";
   const profileViews: { label: string; icon: LucideIcon; count?: number }[] = [
     { label: "Ümumi", icon: LayoutDashboard },
     { label: "İş və məzuniyyət", icon: CalendarClock },
@@ -86,9 +88,9 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
             <TwoLine title="Sənəd uyğunluğu" subtitle={percent(selectedRecord.documentsComplete)} />
           </div>
           <div className="hr-profile-snapshot">
-            <div><span>İştirak</span><strong>{percent(selectedRecord.attendanceRate)}</strong><small>{selectedRecord.workMode} · {selectedRecord.shift}</small></div>
+            <div><span>Davamiyyət (bu ay)</span><strong>{percent(selectedRecord.attendanceRate)}</strong><small>{selectedRecord.workMode} · {selectedRecord.shift}</small></div>
             <div><span>Məzuniyyət</span><strong>{selectedRecord.leaveBalance} gün qalıq</strong><small>{selectedRecord.usedLeave} gün istifadə · {selectedRecord.pendingLeaveDays} gün təsdiqdə</small></div>
-            <div><span>Əmək haqqı</span><strong>{selectedRecord.payrollStatus}</strong><small>{money(selectedRecord.netSalary)} net əmək haqqı</small></div>
+            <div><span>Əmək haqqı</span><strong>{selectedRecord.payrollStatus}</strong><small>{payrollClosed ? `${money(selectedRecord.netSalary)} net əmək haqqı` : "Bu ay hələ bağlanmayıb"}</small></div>
           </div>
           <div className="hr-skill-strip">
             {(selectedRecord.skills.length ? selectedRecord.skills : ["Profil bacarıqları əlavə edilməyib"]).map((skill: string) => <span key={skill}>{skill}</span>)}
@@ -99,7 +101,7 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
         {profileView === "İş və məzuniyyət" && <div className="hr-profile-view">
           <div className="hr-profile-grid compact">
             <TwoLine title="İş rejimi" subtitle={`${selectedRecord.workMode} · ${selectedRecord.shift}`} />
-            <TwoLine title="Attendance" subtitle={percent(selectedRecord.attendanceRate)} />
+            <TwoLine title="Davamiyyət (bu ay)" subtitle={percent(selectedRecord.attendanceRate)} />
             <TwoLine title="Məzuniyyət balansı" subtitle={`${selectedRecord.leaveBalance} gün`} />
             <TwoLine title="Növbəti review" subtitle={selectedRecord.nextReview} />
           </div>
@@ -108,10 +110,10 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
 
         {profileView === "Əmək haqqı" && <div className="hr-profile-view">
           <div className="hr-profile-grid compact">
-            <TwoLine title="Net payroll" subtitle={money(selectedRecord.netSalary)} />
-            <TwoLine title="İşəgötürən xərci" subtitle={money(selectedRecord.employerCost)} />
+            <TwoLine title="Net əmək haqqı" subtitle={payrollClosed ? money(selectedRecord.netSalary) : "Hələ bağlanmayıb"} />
+            <TwoLine title="Aylıq maaş (brutto)" subtitle={money(selectedRecord.salary)} />
             <TwoLine title="Əmək haqqı dövrü" subtitle={selectedRecord.payrollPeriod} />
-            <TwoLine title="Ödənilmə tarixi" subtitle={selectedRecord.payrollPaidAt || "Hələ bağlanmayıb"} />
+            <TwoLine title="Ödənilmə tarixi" subtitle={selectedRecord.payrollPaidAt || "Ödənilməyib"} />
           </div>
           <div className="hr-profile-focus-card"><Wallet size={20} /><div><span>Ödəniş statusu</span><strong>{selectedRecord.payrollStatus}</strong><small>{selectedRecord.payrollPeriod} dövrü üzrə</small></div></div>
         </div>}
@@ -141,95 +143,28 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
   );
 }
 
-export function HrAttendancePlatform({ rows }: { rows: Row[] }) {
-  const averageAttendance = rows.length
-    ? rows.reduce((sum, row) => sum + Number(row.attendanceRate || 0), 0) / rows.length
-    : 0;
-  const lateTotal = rows.reduce((sum, row) => sum + Number(row.lateDays || 0), 0);
-
-  return (
-    <div className="hr-platform-section">
-      <div className="hr-platform-summary">
-        <div>
-          <span>Orta davamiyyət</span>
-          <strong>{percent(averageAttendance)}</strong>
-          <small>Bu ay üzrə</small>
-        </div>
-        <div>
-          <span>Gecikmə</span>
-          <strong>{lateTotal}</strong>
-          <small>Toplam gecikmə günü</small>
-        </div>
-        <div>
-          <span>Nəzarət</span>
-          <strong>{rows.filter((row) => row.status !== "Normal").length}</strong>
-          <small>HR izləmə tapşırığı</small>
-        </div>
-      </div>
-      <DataTable
-        columns={["Əməkdaş", "Şöbə", "Növbə", "Giriş", "Çıxış", "Gecikmə", "Davamiyyət", "Status"]}
-        rows={rows.map((row) => [
-          <strong>{row.employee}</strong>,
-          row.department,
-          row.shift,
-          row.checkIn,
-          row.checkOut,
-          `${row.lateDays} gün`,
-          <ProgressRow value={row.attendanceRate} label={percent(row.attendanceRate)} compact />,
-          <StatusBadge status={row.status} />,
-        ])}
-      />
-    </div>
-  );
-}
-
-export function HrLeavePlatform({ rows, onCreate, onUpdateStatus }: {
+// Leave requests from the older hr_leave_requests list. New requests are made in the Məzuniyyət tab below
+// (employee_events); this list stays so earlier requests remain visible and pending ones can still be decided.
+export function HrLeavePlatform({ rows, onUpdateStatus }: {
   rows: Row[];
-  onCreate?: () => void;
   onUpdateStatus?: (id: string, status: string) => void;
 }) {
+  if (!rows.length) return null;
   const pending = rows.filter((row) => row.status === "Təsdiq gözləyir");
-  const plannedDays = rows.reduce((sum, row) => sum + Number(row.days || 0), 0);
-  const approvedDays = rows
-    .filter((row) => row.status === "Təsdiq edildi")
-    .reduce((sum, row) => sum + Number(row.days || 0), 0);
 
   return (
-    <div className="hr-platform-section">
+    <div className="hr-platform-section" data-testid="hr-legacy-leave">
       <div className="hr-operation-toolbar">
-        <span>Məzuniyyət tələbləri və balans nəzarəti</span>
-        <button className="secondary-btn" onClick={onCreate}><Plus size={16} /> Məzuniyyət qeydi</button>
-      </div>
-      <div className="hr-platform-summary">
-        <div>
-          <span>Təsdiq gözləyir</span>
-          <strong>{pending.length}</strong>
-          <small>Rəhbər baxışı</small>
-        </div>
-        <div>
-          <span>Təsdiqlənən gün</span>
-          <strong>{approvedDays}</strong>
-          <small>Balansdan silinir</small>
-        </div>
-        <div>
-          <span>Planlanan gün</span>
-          <strong>{plannedDays}</strong>
-          <small>Məzuniyyət yükü</small>
-        </div>
-        <div>
-          <span>Orta balans</span>
-          <strong>{rows.length ? Math.round(rows.reduce((sum, row) => sum + row.balance, 0) / rows.length) : 0}</strong>
-          <small>Qalıq gün</small>
-        </div>
+        <span>Əvvəlki siyahıdakı məzuniyyət sorğuları · {pending.length} təsdiq gözləyir. Yeni sorğunu aşağıdakı “Məzuniyyət” bölməsində yaradın.</span>
       </div>
       <DataTable
-        columns={["Əməkdaş", "Tip", "Tarix", "Gün", "Balans", "Təsdiqləyən", "Status", ""]}
+        columns={["Əməkdaş", "Tip", "Başlanğıc", "Bitiş", "Gün", "Təsdiqləyən", "Status", ""]}
         rows={rows.map((row) => [
           <TwoLine title={row.employee} subtitle={row.department} />,
           row.type,
-          `${row.from} → ${row.to}`,
+          row.from,
+          row.to,
           row.days,
-          `${row.balance} gün`,
           row.approver,
           <StatusBadge status={row.status} />,
           row.status === "Təsdiq gözləyir" && onUpdateStatus ? (
@@ -239,80 +174,6 @@ export function HrLeavePlatform({ rows, onCreate, onUpdateStatus }: {
             </div>
           ) : (
             <small>{row.decidedAt || "—"}</small>
-          ),
-        ])}
-      />
-    </div>
-  );
-}
-
-export function HrPayrollPlatform({ rows, totalNet, onMarkPaid }: {
-  rows: Row[];
-  totalNet?: number;
-  onMarkPaid?: (employeeKey: string) => void;
-}) {
-  const gross = rows.reduce((sum, row) => sum + Number(row.salary || 0) + Number(row.bonus || 0), 0);
-  const deductions = rows.reduce((sum, row) => sum + Number(row.deductions || 0), 0);
-  const net = typeof totalNet === "number" ? totalNet : rows.reduce((sum, row) => sum + Number(row.netSalary || 0), 0);
-  const employerCost = rows.reduce((sum, row) => sum + Number(row.employerCost || 0), 0);
-  const paidRows = rows.filter((row) => row.status === "Ödənildi");
-  const readyRows = rows.filter((row) => row.status === "Hesablama hazırdır");
-  const blockedRows = rows.filter((row) => row.status === "Sənəd gözləyir");
-
-  return (
-    <div className="hr-platform-section">
-      <div className="hr-platform-summary">
-        <div>
-          <span>Gross payroll</span>
-          <strong>{money(gross)}</strong>
-          <small>Maaş + bonus</small>
-        </div>
-        <div>
-          <span>Tutulmalar</span>
-          <strong>{money(deductions)}</strong>
-          <small>Vergi və sosial</small>
-        </div>
-        <div>
-          <span>Net ödəniş</span>
-          <strong>{money(net)}</strong>
-          <small>Əmək haqqı uçotu</small>
-        </div>
-        <div>
-          <span>İşəgötürən xərci</span>
-          <strong>{money(employerCost)}</strong>
-          <small>Gross + işəgötürən ödənişləri</small>
-        </div>
-        <div>
-          <span>Status</span>
-          <strong>{paidRows.length}/{rows.length}</strong>
-          <small>{readyRows.length} hazır · {blockedRows.length} sənəd gözləyir</small>
-        </div>
-      </div>
-      <DataTable
-        columns={["Əməkdaş", "Şöbə", "Dövr", "Maaş", "Bonus", "Tutulma", "Net", "İşəgötürən xərci", "Status", ""]}
-        rows={rows.map((row) => [
-          <strong>{row.employee}</strong>,
-          row.department,
-          <TwoLine title={row.period} subtitle={row.paidAt || "Ödənilməyib"} />,
-          money(row.salary),
-          money(row.bonus),
-          money(row.deductions),
-          <strong>{money(row.netSalary)}</strong>,
-          money(row.employerCost),
-          <StatusBadge status={row.status} />,
-          row.status === "Ödənildi" ? (
-            <small>{row.paidAt}</small>
-          ) : (
-            <div className="hr-payroll-actions">
-              <button
-                className="text-btn"
-                disabled={row.status === "Sənəd gözləyir" || !onMarkPaid}
-                onClick={() => onMarkPaid!(row.employeeKey)}
-                title="Yalnız HR qeydidir, kassaya yazılmır. Əmək haqqı aşağıdakı “Dövrü ödə” ilə kassadan ödənilir."
-              >
-                HR qeydi: ödənildi
-              </button>
-            </div>
           ),
         ])}
       />

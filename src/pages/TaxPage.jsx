@@ -38,7 +38,7 @@ export default function TaxPage({ taxRows, payrollTaxRows, invoiceSummary, accou
       <Panel className="tax-control-panel" data-testid="tax-control-panel">
         <PanelHeader
           title="Vergi öhdəlik nəzarəti"
-          subtitle="ƏDV, mənfəət və payroll öhdəlikləri maliyyə və faktura datalarından avtomatik hesablanır"
+          subtitle="ƏDV, mənfəət və əmək haqqı öhdəlikləri maliyyə və faktura datalarından avtomatik hesablanır"
           icon={CalendarClock}
         />
         <div className="tax-control-grid">
