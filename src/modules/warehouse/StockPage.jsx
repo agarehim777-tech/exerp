@@ -93,7 +93,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       {tab === "balances" && <BalancesPanel stock={stock} />}
       {tab === "transfer" && <TransferPanel stock={stock} />}
       {tab === "movements" && <MovementsPanel stock={stock} products={products} />}
-      {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} loadCostLayers={stock.fetchCostLayers} products={products} balances={stock.balances} />}
+      {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} loadBookValuation={stock.fetchBookValuation} products={products} balances={stock.balances} />}
       {tab === "aging" && <StockAgingPanel tenantId={tenantId} />}
       {tab === "warehouses" && <WarehousesPanel stock={stock} isAdmin={isAdmin} />}
     </div>

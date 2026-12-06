@@ -9,18 +9,22 @@ import { formatNumber } from "../../services/format.js";
  * Hesablama saf funksiyalar üzərində aparılır (src/shared/utils/inventoryValuation.ts).
  * Hərəkətlər siyahısı səhifələndiyi üçün burada tam tarixçə ayrıca yüklənir.
  */
-// Book value per product from the open FIFO cost layers; the server values stock and COGS from these.
-function bookValueByProduct(layers) {
+const METHOD_LABEL = { fifo: "FIFO maya qatları", average: "çəkili orta maya" };
+
+// Book value per product the way the server keeps it for the tenant's method: FIFO issues from the open
+// cost layers; weighted average issues at each balance's avg_cost and leaves the layers untouched.
+function bookValueByProduct(book, balances) {
   const map = new Map();
-  (layers || []).forEach((layer) => {
-    const productId = String(layer.product_id || "");
-    const value = Number(layer.remaining_qty || 0) * Number(layer.unit_cost || 0);
-    map.set(productId, (map.get(productId) || 0) + value);
-  });
+  const add = (productId, value) => map.set(String(productId || ""), (map.get(String(productId || "")) || 0) + value);
+  if (book.method === "fifo") {
+    (book.layers || []).forEach((layer) => add(layer.product_id, Number(layer.remaining_qty || 0) * Number(layer.unit_cost || 0)));
+  } else {
+    (balances || []).forEach((balance) => add(balance.product_id, Number(balance.on_hand ?? balance.qty ?? 0) * Number(balance.avg_cost || 0)));
+  }
   return map;
 }
 
-export default function ValuationPanel({ loadMovements, loadCostLayers = undefined, products = [], balances = [] }) {
+export default function ValuationPanel({ loadMovements, loadBookValuation = undefined, products = [], balances = [] }) {
   const [method, setMethod] = useState("fifo");
   const [movements, setMovements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,20 +47,24 @@ export default function ValuationPanel({ loadMovements, loadCostLayers = undefin
     return () => { cancelled = true; };
   }, [loadMovements]);
 
-  // null: not offered or still loading; "error": the layers did not load.
-  const [layers, setLayers] = useState(null);
+  // null: not offered or still loading; "error": it did not load; else { method: "fifo" | "average", layers }.
+  const [book, setBook] = useState(null);
   useEffect(() => {
     let cancelled = false;
-    setLayers(null);
-    if (!loadCostLayers) return undefined;
-    Promise.resolve().then(() => loadCostLayers()).then((rows) => {
-      if (!cancelled) setLayers(rows || []);
+    setBook(null);
+    if (!loadBookValuation) return undefined;
+    Promise.resolve().then(() => loadBookValuation()).then((result) => {
+      if (cancelled) return;
+      setBook(result);
+      // Open on the method the books use; the other one stays available as a comparison.
+      setMethod(result.method);
     }).catch(() => {
-      if (!cancelled) setLayers("error");
+      if (!cancelled) setBook("error");
     });
     return () => { cancelled = true; };
-  }, [loadCostLayers]);
-  const bookByProduct = useMemo(() => (Array.isArray(layers) ? bookValueByProduct(layers) : null), [layers]);
+  }, [loadBookValuation]);
+  const bookReady = Boolean(book) && book !== "error";
+  const bookByProduct = useMemo(() => (bookReady ? bookValueByProduct(book, balances) : null), [bookReady, book, balances]);
   const bookTotal = bookByProduct ? [...bookByProduct.values()].reduce((sum, value) => sum + value, 0) : null;
 
   const nameById = useMemo(() => {
@@ -79,7 +87,7 @@ export default function ValuationPanel({ loadMovements, loadCostLayers = undefin
   const ledgerQty = rows.reduce((sum, row) => sum + Number(row.qtyOnHand || 0), 0);
   const currentQty = [...balanceQtyByProduct.values()].reduce((sum, qty) => sum + qty, 0);
   const hasQuantityMismatch = Math.abs(ledgerQty - currentQty) > 0.0001;
-  const hasBookMismatch = bookTotal !== null && method === "fifo" && Math.abs(totals.inventoryValue - bookTotal) > 0.01;
+  const hasBookMismatch = bookTotal !== null && method === book.method && Math.abs(totals.inventoryValue - bookTotal) > 0.01;
 
   if (loadError) return <div role="alert" className="ui-tok-card">{loadError}</div>;
   if (loading) return <div role="status" className="ui-tok-card">Tarixçə yüklənir...</div>;
@@ -99,11 +107,11 @@ export default function ValuationPanel({ loadMovements, loadCostLayers = undefin
           <div className="ui-tok-stat-label">{method === "fifo" ? "FIFO qalıq dəyəri" : "Çəkili orta qalıq dəyəri"}</div>
           <div className="ui-tok-stat-value">{azn(totals.inventoryValue)}</div>
         </div>
-        {loadCostLayers && (
+        {loadBookValuation && (
           <div className="ui-tok-stat-tile" data-testid="valuation-book-value">
-            <div className="ui-tok-stat-label">Uçot dəyəri (FIFO maya qatları)</div>
+            <div className="ui-tok-stat-label">{bookReady ? `Uçot dəyəri (${METHOD_LABEL[book.method]})` : "Uçot dəyəri"}</div>
             <div className="ui-tok-stat-value">
-              {layers === "error" ? "Yüklənmədi" : bookTotal === null ? "…" : azn(bookTotal)}
+              {book === "error" ? "Yüklənmədi" : bookTotal === null ? "…" : azn(bookTotal)}
             </div>
           </div>
         )}
@@ -123,15 +131,15 @@ export default function ValuationPanel({ loadMovements, loadCostLayers = undefin
         </div>
       </div>
 
-      {method === "average" && loadCostLayers && (
+      {bookReady && method !== book.method && (
         <div className="ui-tok-msg-box">
-          Çəkili orta maya yalnız müqayisə üçündür: uçot və satılan malın mayası FIFO maya qatları ilə hesablanır.
+          Bu metod yalnız müqayisə üçündür: uçot və satılan malın mayası {METHOD_LABEL[book.method]} ilə hesablanır.
         </div>
       )}
 
       {hasBookMismatch && (
         <div role="alert" className="u-color-danger u-background-fff1f2 u-border-1px_solid_fecdd3 u-border-radius-8px u-padding-9px_12px u-margin-bottom-12px">
-          Tarixçədən hesablanan FIFO dəyəri ({azn(totals.inventoryValue)}) uçotdakı maya qatlarından ({azn(bookTotal)}) fərqlənir. Mühasibat üçün uçot dəyəri əsasdır.
+          Tarixçədən hesablanan dəyər ({azn(totals.inventoryValue)}) uçot dəyərindən ({azn(bookTotal)}) fərqlənir. Mühasibat üçün uçot dəyəri əsasdır.
         </div>
       )}
 

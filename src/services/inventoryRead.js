@@ -38,7 +38,17 @@ export async function readStockMovementHistory(tenantId, select, isCurrent = () 
     || String(a.id).localeCompare(String(b.id))) ?? null;
 }
 
-// Open FIFO cost layers: the stock value the books hold. The server issues stock from them oldest first.
+// The tenant's inventory method as the server applies it: 'fifo' only when the setting says so (no row
+// means the column default, weighted average).
+export async function readInventoryValuationMethod(tenantId) {
+  if (!tenantId) throw new Error('Active tenant is required');
+  const { data, error } = await supabase.from('inventory_accounting_settings').select('valuation_method')
+    .eq('tenant_id', tenantId).maybeSingle();
+  if (error) throw error;
+  return data?.valuation_method === 'fifo' ? 'fifo' : 'average';
+}
+
+// Open FIFO cost layers. Under FIFO they are the stock value the books hold (issued oldest first).
 export async function readOpenCostLayers(tenantId, isCurrent = () => true) {
   if (!tenantId) throw new Error('Active tenant is required');
   return readPages(last => {
