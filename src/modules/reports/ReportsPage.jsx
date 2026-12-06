@@ -56,8 +56,16 @@ function inSelectedPeriod(row, period, snapshotDate) {
 
 function isCancelledExpense(row) {
   const status = normalize(row?.status);
-  return status.includes("imtina") || status.includes("ləğv") || status.includes("cancel");
+  return status.includes("imtina") || status.includes("ləğv") || status.includes("cancel") || status.includes("reject");
 }
+
+// Draft and pending expenses are not costs yet: the ledger books an expense once it is approved or paid, and the
+// server total (report_totals since 20261206090000) counts the same way. They are shown apart as "təsdiq gözləyən".
+function isPendingExpense(row) {
+  const status = normalize(row?.status);
+  return status === "draft" || status === "pending" || status.includes("gözlə") || status.includes("qaralama");
+}
+const isCountedExpense = (row) => !isCancelledExpense(row) && !isPendingExpense(row);
 
 function buildMonthlyTrend(orders, expenses, snapshotDate) {
   const snapshot = new Date(snapshotDate);
@@ -71,7 +79,7 @@ function buildMonthlyTrend(orders, expenses, snapshotDate) {
       label: formatMonthShort(date),
       revenue: orders.filter(sameMonth).reduce((sum, row) => sum + Number(row.amount || 0), 0),
       expense: expenses
-        .filter((row) => sameMonth(row) && !isCancelledExpense(row))
+        .filter((row) => sameMonth(row) && isCountedExpense(row))
         .reduce((sum, row) => sum + Number(row.amount || 0), 0),
     };
   });
@@ -222,7 +230,10 @@ export function ReportsPage({
   const salesCost = serverSalesCost ?? rowSalesCost;
   const estimatedSalesCost = serverSalesCost === null ? 0 : serverTotals.sales_cost_estimated;
   const operatingExpense = serverTotals ? serverTotals.operating_expense : filteredExpenses
-    .filter((row) => !isCancelledExpense(row))
+    .filter(isCountedExpense)
+    .reduce((sum, row) => sum + Number(row.amount || 0), 0);
+  const pendingExpense = serverTotals?.pending_expense ?? filteredExpenses
+    .filter((row) => !isCancelledExpense(row) && isPendingExpense(row))
     .reduce((sum, row) => sum + Number(row.amount || 0), 0);
   const grossProfit = revenue - salesCost;
   const netResult = grossProfit - operatingExpense;
@@ -232,7 +243,6 @@ export function ReportsPage({
     0,
   );
   const productionCost = serverTotals ? serverTotals.production_cost : filteredProduction.reduce((sum, row) => sum + Number(row.totalCost || 0), 0);
-  const activeCustomers = serverTotals ? serverTotals.active_customers : new Set(filteredOrders.map((order) => order.fin || order.customer).filter(Boolean)).size;
   // Debtors behind "Açıq borc": customers with an open credit or invoice balance ("0 müştəri" stood next to 650 ₼
   // because it counted this period's buyers).
   const debtorCount = new Set([
@@ -397,7 +407,7 @@ export function ReportsPage({
         {/* Order-date sales including VAT; the ledger's revenue (delivered sales, without VAT) is on Maliyyə hesabatları. */}
         <MetricCard label="Satış dövriyyəsi" value={money(revenue)} trend={`${orderCount} sifariş · orta ${money(averageOrder)} · ƏDV daxil`} icon={Wallet} tone="success" />
         <MetricCard label="Ümumi mənfəət" value={money(grossProfit)} trend={`Marja ${percent(revenue ? (grossProfit / revenue) * 100 : 0)}${estimatedSalesCost > 0 ? ` · ${money(estimatedSalesCost)} təxmini maya` : ""}`} icon={TrendingUp} tone={grossProfit >= 0 ? "success" : "danger"} />
-        <MetricCard label="Xalis nəticə" value={money(netResult)} trend={`${money(operatingExpense)} xərc (təsdiq gözləyənlər daxil)`} icon={BarChart3} tone={netResult >= 0 ? "primary" : "danger"} />
+        <MetricCard label="Xalis nəticə" value={money(netResult)} trend={`${money(operatingExpense)} xərc${pendingExpense > 0 ? ` · ${money(pendingExpense)} təsdiq gözləyir` : ''}`} icon={BarChart3} tone={netResult >= 0 ? "primary" : "danger"} />
         <MetricCard label="Açıq borc" value={money(reportPackage.creditBalance + reportPackage.invoiceBalance)} trend={`${debtorCount} borclu müştəri`} icon={CreditCard} tone="warning" />
       </section>
 
