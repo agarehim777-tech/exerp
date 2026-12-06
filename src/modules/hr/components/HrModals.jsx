@@ -33,7 +33,8 @@ export function HrEmployeeModal({ employee = null, employees = [], departments: 
     managerId: existingManager ? getEmployeeKey(existingManager) : "",
     level: employee ? getEmployeeLevel(employee) : "Komanda üzvü",
     salary: employee?.salary ?? "",
-    kpi: employee?.kpi ?? "85",
+    // Empty means KPI does not apply to this person (founders, treasurer...); new cards no longer start at 85.
+    kpi: employee?.kpi ?? "",
     hireDate: employee?.hireDate || currentBusinessDate,
     workMode: employee?.workMode || "Ofis",
     shift: employee?.shift || "09:00-18:00",
@@ -86,7 +87,7 @@ export function HrEmployeeModal({ employee = null, employees = [], departments: 
           </label>
           <label><span>Səviyyə</span><Select value={values.level} onChange={(event) => updateValue("level", event.target.value)}>{hrLevelOptions.map((level) => <option key={level}>{level}</option>)}</Select></label>
           <label><span>Maaş</span><Input type="number" min="0" value={values.salary} required onChange={(event) => updateValue("salary", event.target.value)} /></label>
-          <label><span>KPI</span><Input type="number" min="0" value={values.kpi} onChange={(event) => updateValue("kpi", event.target.value)} /></label>
+          <label><span>KPI</span><Input type="number" min="0" value={values.kpi} placeholder="Boş: tətbiq olunmur" onChange={(event) => updateValue("kpi", event.target.value)} /></label>
           <label><span>Sənəd uyğunluğu, %</span><Input type="number" min="0" max="100" value={values.documentsComplete} onChange={(event) => updateValue("documentsComplete", event.target.value)} /></label>
           <label><span>HR statusu</span><Select value={values.hrStatus} onChange={(event) => updateValue("hrStatus", event.target.value)}><option>Stabil</option><option>Məlumat gözləyir</option></Select></label>
           <label><span>İşə qəbul tarixi</span><Input type="date" value={values.hireDate} onChange={(event) => updateValue("hireDate", event.target.value)} /></label>

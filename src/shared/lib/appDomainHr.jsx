@@ -1,6 +1,8 @@
 // Legacy bridge: HR logic lives in hrDomain.ts and HR components in modules/hr/components/*.tsx.
 // Add or change HR code there (see AGENTS.md); do not add code here.
 import {
+  hasKpi,
+  averageKpi,
   buildKpiEmployeeScoreRows,
   getKpiPeriodKey,
   buildHrEmployeeRecords,
@@ -40,6 +42,8 @@ import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform } from "../.
 import { HrStructureBuilder, HrStructureTree, HrOrganizationNode, HrEmployeeTreeNode } from "../../modules/hr/components/HrStructure.tsx";
 
 export {
+  hasKpi,
+  averageKpi,
   buildKpiEmployeeScoreRows,
   getKpiPeriodKey,
   buildHrEmployeeRecords,

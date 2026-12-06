@@ -23,6 +23,7 @@ import { total } from "../shared/utils/aggregate.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageQuery } from '../shared/hooks/usePageQuery.jsx';
 import { getEmployeeKey } from "../shared/lib/appDomain.jsx";
+import { averageKpi as averageEmployeeKpi, hasKpi } from "../shared/lib/hrDomain.ts";
 import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform, HrStructureBuilder, HrStructureTree, buildHrActivity, buildHrEmployeeRecords, buildHrLeaveRows, buildHrPlanningRows, buildHrRecruitmentRows, buildHrStructure, getEmployeeLevel, getEmployeeManagerName, hrPlatformTabLabels, hrPlatformTabs, isHrLeadershipLevel } from "../shared/lib/appDomain.jsx";
 export default function HrPage({
   employees,
@@ -83,7 +84,7 @@ export default function HrPage({
     allEmployees.find((employee) => getEmployeeKey(employee) === selectedEmployeeKey) || allEmployees[0] || null;
   const departmentCount = structure.length;
   const leaders = allEmployees.filter((employee) => isHrLeadershipLevel(getEmployeeLevel(employee)));
-  const averageKpi = employees.length ? total(employees, "kpi") / employees.length : 0;
+  const averageKpi = averageEmployeeKpi(employees);
   const hrPlanningRows = useMemo(() => buildHrPlanningRows(structure, vacancies), [structure, vacancies]);
   const hrEmployeeRecords = useMemo(() => buildHrEmployeeRecords(allEmployees, leaveRequests, hrActivity), [allEmployees, leaveRequests, hrActivity]);
   const teamDepartments = useMemo(
@@ -237,7 +238,7 @@ export default function HrPage({
             getEmployeeManagerName(employee, allEmployees) || "Birbaşa",
             <StatusBadge status={getEmployeeLevel(employee)} />,
             money(employee.salary),
-            <ProgressRow label={`${employee.kpi}%`} value={employee.kpi} compact />,
+            hasKpi(employee) ? <ProgressRow label={`${employee.kpi}%`} value={employee.kpi} compact /> : <span className="ui-help-text">Tətbiq olunmur</span>,
             <div className="hr-row-actions">
               <Button variant="ghost" className="icon-btn hr-row-edit" title="Əməkdaşı redaktə et" aria-label={`${employee.name} əməkdaşını redaktə et`} onClick={() => onEditEmployee(employee)}><Pencil size={16} /></Button>
               <Button variant="ghost" className="icon-btn hr-row-delete" title="Əməkdaşı sil" aria-label={`${employee.name} əməkdaşını sil`} onClick={() => onDeleteEmployee(employee)}><Trash2 size={16} /></Button>
@@ -259,7 +260,7 @@ export default function HrPage({
                 <span>{getEmployeeManagerName(employee, allEmployees) || "Birbaşa"}</span>
                 <span>{money(employee.salary)}</span>
               </div>
-              <ProgressRow label={`${employee.kpi}% KPI`} value={employee.kpi} compact />
+              {hasKpi(employee) && <ProgressRow label={`${employee.kpi}% KPI`} value={employee.kpi} compact />}
               <StatusBadge status={getEmployeeLevel(employee)} />
             </div>
           ))}

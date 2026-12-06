@@ -107,7 +107,7 @@ const createConfig = {
         options: hrLevelOptions,
       },
       { name: "salary", label: "Maaş", type: "number", required: true },
-      { name: "kpi", label: "KPI", type: "number", value: "85" },
+      { name: "kpi", label: "KPI (boş: tətbiq olunmur)", type: "number", value: "" },
       { name: "hireDate", label: "İşə qəbul tarixi", type: "date", value: currentBusinessDate },
       {
         name: "workMode",

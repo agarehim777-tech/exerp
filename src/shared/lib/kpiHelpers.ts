@@ -2,6 +2,7 @@
 // appHelpers.jsx bu modulu köhnə idxallar üçün yenidən ixrac edir; yeni kod birbaşa buradan idxal etsin.
 import { initialState } from "../../data.js";
 import { total } from "../utils/aggregate.js";
+import { averageKpi, hasKpi } from "./hrDomain.ts";
 
 type Row = Record<string, any>;
 
@@ -24,13 +25,14 @@ function ensureKpiTargets(targets: Row[] | null | undefined = []): Row[] {
 
 function getKpiActualValue(metricKey: unknown, { employees = [], employeeRows = [], salesBonuses = [] }: KpiSources = {}): number {
   if (metricKey === "companyKpi") {
-    return employees.length ? Math.round(total(employees, "kpi") / employees.length) : 0;
+    return Math.round(averageKpi(employees));
   }
   if (metricKey === "salesBonus") return Math.round(total(salesBonuses, "bonusAmount") * 100) / 100;
   if (metricKey === "hrBonus") return Math.round(total(employeeRows, "performanceBonus"));
   if (metricKey === "highPerformers") {
-    return employees.length
-      ? Math.round((employees.filter((employee) => Number(employee.kpi || 0) >= 95).length / employees.length) * 100)
+    const rated = employees.filter(hasKpi);
+    return rated.length
+      ? Math.round((rated.filter((employee) => Number(employee.kpi) >= 95).length / rated.length) * 100)
       : 0;
   }
   return 0;

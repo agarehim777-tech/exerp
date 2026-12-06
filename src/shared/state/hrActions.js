@@ -71,7 +71,7 @@ export function createHrActions({ state, setState, setModal, notify, requirePerm
         managerName: manager?.name || "",
         level: values.level || "Komanda üzvü",
         salary: Number(values.salary || 0),
-        kpi: Number(values.kpi || 0),
+        kpi: values.kpi === "" || values.kpi == null ? null : Number(values.kpi),
         hireDate: values.hireDate || "",
         workMode: values.workMode || "Ofis",
         shift: values.shift || "09:00-18:00",
