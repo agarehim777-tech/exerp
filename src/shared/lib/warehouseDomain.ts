@@ -480,3 +480,10 @@ export function getFreeQuantity(item: Row): number {
 export function getShortageQuantity(item: Row): number {
   return Math.max(0, -getFreeQuantity(item));
 }
+
+// Balance rows that still hold stock in a warehouse. Deleting a warehouse also deletes its balance rows
+// (ON DELETE CASCADE), so such a warehouse must not be deleted; the stock has to be moved out first.
+export function warehouseHeldStock(balances: Record<string, any>[] = [], warehouseId: string): Record<string, any>[] {
+  return balances.filter((row) => row.warehouse_id === warehouseId
+    && (Number(row.on_hand ?? row.qty ?? 0) > 0 || Number(row.reserved || 0) > 0 || Number(row.problem_qty || 0) > 0));
+}

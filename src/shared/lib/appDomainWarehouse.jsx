@@ -1,6 +1,7 @@
 // Legacy bridge: warehouse stock logic lives in warehouseDomain.ts and warehouse components in
 // modules/warehouse/components/WarehouseBalances.tsx and WarehousePanels.tsx. Add or change code there (see AGENTS.md).
 import {
+  warehouseHeldStock,
   buildAggregateWarehouseStock,
   buildWarehouseStockAlerts,
   buildWarehouseSummaries,
@@ -25,6 +26,7 @@ import { WarehouseBalancesWorkspace, WarehouseBalanceFilters, WarehouseBalanceTa
 import { BarcodeBadge, DeliveryOrdersPanel, Toggle, WarehouseControlPanel, WarehouseStockToolbar, WarehouseTransferPanel } from "../../modules/warehouse/components/WarehousePanels.tsx";
 
 export {
+  warehouseHeldStock,
   buildAggregateWarehouseStock,
   buildWarehouseStockAlerts,
   buildWarehouseSummaries,
