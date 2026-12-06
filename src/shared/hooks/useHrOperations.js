@@ -17,7 +17,7 @@ export function useHrOperations(tenantId) {
     try {
       const [employeeRes, eventRes] = await Promise.all([
         readAllRows(() => supabase.from("employees")
-          .select("id,full_name,position,department,email,phone,salary,status")
+          .select("id,record_key,full_name,position,department,email,phone,salary,status")
           .eq("tenant_id", tenantId)
           .order("full_name")
           .order('id')),

@@ -173,11 +173,11 @@ export const initialState = {
     },
     {
       id: "RULE-PAYROLL",
-      name: "Payroll təsdiq siqnalı",
+      name: "Əmək haqqı təsdiq siqnalı",
       channel: "Email",
       providerId: "PROV-EMAIL",
-      trigger: "HR payroll xərci təsdiq gözləyir",
-      template: "Payroll xərci təsdiq üçün hazırdır: {amount} AZN.",
+      trigger: "HR əmək haqqı xərci təsdiq gözləyir",
+      template: "Əmək haqqı xərci təsdiq üçün hazırdır: {amount} AZN.",
       owner: "HR/Maliyyə",
       status: "Aktiv",
       cooldownHours: 24,
@@ -308,7 +308,7 @@ export const initialState = {
     },
     {
       id: "WH-PAYROLL-CREATED",
-      name: "Payroll yaradıldı",
+      name: "Əmək haqqı yaradıldı",
       event: "payroll.created",
       method: "POST",
       target: "https://finance.erp.local/webhooks/payroll-created",

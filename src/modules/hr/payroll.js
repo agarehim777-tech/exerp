@@ -1,5 +1,8 @@
 // Payroll panel adapter; HR and finance share the same calculation rule.
-import { calculatePayrollTax2026 } from '../../shared/lib/hrDomain.ts';
+import { calculatePayrollTax2026, workDaysInMonth } from '../../shared/lib/hrDomain.ts';
+
+// The working-day norm lives in hrDomain.ts with the other HR rules; re-exported for existing imports.
+export { workDaysInMonth };
 
 const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
@@ -29,17 +32,6 @@ export function calcPayroll(input = {}) {
     unemploymentEmployer: tax.employerUnemployment,
     medicalEmployer: tax.employerMedical,
   };
-}
-
-// Sadə iş günü sayğacı (həftəsonu istisna) — davamiyyət norması üçün.
-export function workDaysInMonth(year, month) {
-  const days = new Date(year, month, 0).getDate();
-  let count = 0;
-  for (let day = 1; day <= days; day += 1) {
-    const weekday = new Date(year, month - 1, day).getDay();
-    if (weekday !== 0 && weekday !== 6) count += 1;
-  }
-  return count;
 }
 
 export function periodLabel(period) {

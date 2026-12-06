@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarClock, Check, Plus, Trash2, X } from "lucide-react";
+import { Check, Plus, Trash2, X } from "lucide-react";
 import { AvatarLine, Button, Input, Select } from "../../../shared/ui/primitives.tsx";
 import {
   currentBusinessDate,
@@ -145,26 +145,6 @@ export function HrEmployeeDeleteModal({ employee, employees = [], onClose, onCon
           <label className="hr-delete-reassignment"><span>Tabe əməkdaşların yeni rəhbəri</span><Select value={replacementManagerId} onChange={(event) => setReplacementManagerId(event.target.value)}><option value="">Birbaşa rəhbərlik</option>{replacementOptions.map((manager) => <option key={getEmployeeKey(manager)} value={getEmployeeKey(manager)}>{manager.name} · {manager.position}</option>)}</Select><small>{directReports.map((report) => report.name).join(", ")}</small></label>
         )}
         <div className="modal-actions"><Button variant="secondary" type="button"  onClick={onClose}>Ləğv et</Button><Button variant="danger" type="button"  onClick={() => onConfirm(replacementManagerId)}><Trash2 size={16} /> Sil</Button></div>
-      </div>
-    </div>
-  );
-}
-
-export function HrLeaveRequestModal({ employees = [], onClose, onSubmit }) {
-  const [values, setValues] = useState({ employeeId: employees[0] ? getEmployeeKey(employees[0]) : "", type: "İllik məzuniyyət", from: currentBusinessDate, to: currentBusinessDate });
-  const updateValue = (field, value) => setValues((current) => ({ ...current, [field]: value }));
-
-  return (
-    <div className="modal-shell" role="dialog" aria-modal="true">
-      <div className="modal-card hr-operation-modal">
-        <div className="modal-head"><div><h2>Məzuniyyət qeydi</h2><p>Əməkdaş, məzuniyyət növü və tarix aralığını qeyd edin.</p></div><Button variant="ghost" className="icon-btn" onClick={onClose} aria-label="Pəncərəni bağla"><X size={18} /></Button></div>
-        <form className="modal-form" onSubmit={(event) => { event.preventDefault(); onSubmit(values); }}>
-          <label><span>Əməkdaş</span><Select value={values.employeeId} required onChange={(event) => updateValue("employeeId", event.target.value)}><option value="">Əməkdaş seçin</option>{employees.map((employee) => <option key={getEmployeeKey(employee)} value={getEmployeeKey(employee)}>{employee.name} · {employee.department}</option>)}</Select></label>
-          <label><span>Məzuniyyət növü</span><Select value={values.type} onChange={(event) => updateValue("type", event.target.value)}><option>İllik məzuniyyət</option><option>Ödənişsiz məzuniyyət</option><option>Xəstəlik vərəqəsi</option><option>Ezamiyyət</option></Select></label>
-          <label><span>Başlanğıc tarixi</span><Input type="date" value={values.from} required onChange={(event) => updateValue("from", event.target.value)} /></label>
-          <label><span>Bitmə tarixi</span><Input type="date" value={values.to} required onChange={(event) => updateValue("to", event.target.value)} /></label>
-          <div className="modal-actions"><Button variant="secondary" type="button"  onClick={onClose}>Ləğv et</Button><Button variant="primary" type="submit" ><CalendarClock size={16} /> Qeyd yarat</Button></div>
-        </form>
       </div>
     </div>
   );

@@ -95,9 +95,12 @@ export function getKpiPeriodKey(date: unknown = currentBusinessDate): string {
   return String(date || currentBusinessDate).slice(0, 7);
 }
 
-export function buildHrEmployeeRecords(employees: Row[], leaveRequests: Row[] = []): Row[] {
+// `activity` (modules/hr/hrActivity.ts) carries what the daily HR records say for the current month. When it is
+// given, attendance, leave use and the payroll status come from those records instead of fields typed on the card.
+export function buildHrEmployeeRecords(employees: Row[], leaveRequests: Row[] = [], activity: Map<string, Row> | null = null): Row[] {
   const leaveUsage = buildHrLeaveUsageMap(leaveRequests);
   return employees.map((employee) => {
+    const recorded = activity ? activity.get(getEmployeeKey(employee)) || activity.get(String(employee.id || "")) || null : null;
     const salary = Number(employee.salary || 0);
     const kpi = Number(employee.kpi || 0);
     const bonus = kpi >= 105 ? Math.round(salary * 0.14) : kpi >= 95 ? Math.round(salary * 0.07) : 0;
@@ -107,16 +110,18 @@ export function buildHrEmployeeRecords(employees: Row[], leaveRequests: Row[] = 
     const netSalary = payrollTax.net;
     const documentReviewRequired = Boolean(employee.documentReviewRequired || employee.hrStatus === "Məlumat gözləyir");
     const documentsComplete = documentReviewRequired ? Number(employee.documentsComplete || 0) : 100;
-    const attendanceRate = Number(employee.attendanceRate || 0);
+    const attendanceRate = activity ? Number(recorded?.attendanceRate || 0) : Number(employee.attendanceRate || 0);
     const lateDays = Number(employee.lateDays || 0);
     const employeeKey = getEmployeeKey(employee);
     const leave = leaveUsage.get(employeeKey) || leaveUsage.get(employee.name) || { approved: 0, pending: 0 };
     const baseLeaveBalance = Number(employee.leaveBalance || 0);
-    const usedLeave = Number(employee.usedLeave || 0) + Number(leave.approved || 0);
-    const leaveBalance = Math.max(0, baseLeaveBalance - Number(leave.approved || 0));
+    const approvedLeave = Number(leave.approved || 0) + Number(recorded?.approvedLeaveDays || 0);
+    const usedLeave = Number(employee.usedLeave || 0) + approvedLeave;
+    const leaveBalance = Math.max(0, baseLeaveBalance - approvedLeave);
     const documentHealth = getHrDocumentHealth({ ...employee, documentsComplete });
-    const payrollStatus =
-      employee.payrollPaidAt
+    const payrollStatus = activity
+      ? recorded?.payrollStatus || "Hesablanmayıb"
+      : employee.payrollPaidAt
         ? "Ödənildi"
         : documentHealth.missingCount > 0
           ? "Sənəd gözləyir"
@@ -134,7 +139,7 @@ export function buildHrEmployeeRecords(employees: Row[], leaveRequests: Row[] = 
       leaveBalance,
       leaveBaseBalance: baseLeaveBalance,
       usedLeave,
-      pendingLeaveDays: Number(leave.pending || 0),
+      pendingLeaveDays: Number(leave.pending || 0) + Number(recorded?.pendingLeaveDays || 0),
       attendanceRate,
       lateDays,
       documentsComplete,
@@ -149,10 +154,10 @@ export function buildHrEmployeeRecords(employees: Row[], leaveRequests: Row[] = 
       employerSocial: payrollTax.employerSocial,
       employerUnemployment: payrollTax.employerUnemployment,
       employerCost: payrollTax.employerCost,
-      netSalary,
+      netSalary: recorded?.payrollNet != null ? Number(recorded.payrollNet) : netSalary,
       payrollStatus,
-      payrollPeriod: employee.payrollPeriod || baseFinanceDate.slice(0, 7),
-      payrollPaidAt: employee.payrollPaidAt || "",
+      payrollPeriod: activity ? recorded?.period || "" : employee.payrollPeriod || baseFinanceDate.slice(0, 7),
+      payrollPaidAt: activity ? recorded?.payrollPaidAt || "" : employee.payrollPaidAt || "",
       hrStatus: employee.hrStatus || "Stabil",
     };
   });
@@ -378,37 +383,17 @@ export function isHrLeadershipLevel(level: unknown): boolean {
   return text.includes("rəhb") || text.includes("lider") || text.includes("direktor");
 }
 
-export function buildHrPlanningRows(structure: Row[]): Row[] {
-  return structure.map((department, index) => {
-    const vacancyNeed = department.count < 2 ? 1 : department.avgKpi < 90 ? 1 : 0;
-    const trainingNeed = department.avgKpi < 95 ? "Təlim planı" : "Standart izləmə";
-    const payrollForecast = Math.round(Number(department.salary || 0) * 1.08);
-
-    return {
-      department: department.department,
-      headcount: department.count,
-      leaders: department.leadCount,
-      avgKpi: department.avgKpi,
-      vacancyNeed,
-      trainingNeed,
-      payrollForecast,
-      onboarding: vacancyNeed > 0 ? (index % 2 ? "Satış təcrübəçisi" : "Əməliyyat assistenti") : "Yeni qəbul yoxdur",
-      status: vacancyNeed > 0 ? "Vakansiya aç" : department.avgKpi < 95 ? "Təlim lazımdır" : "Stabil",
-    };
-  });
-}
-
-export function buildHrAttendanceRows(records: Row[]): Row[] {
-  return records.filter((record) => record.checkIn || record.checkOut).map((record) => ({
-    id: `${record.name}-attendance`,
-    employee: record.name,
-    department: record.department,
-    shift: record.shift,
-    checkIn: record.checkIn || "—",
-    checkOut: record.checkOut || "—",
-    lateDays: record.lateDays,
-    attendanceRate: record.attendanceRate,
-    status: record.attendanceRate < 90 ? "Nəzarət" : record.lateDays > 2 ? "Gecikmə var" : "Normal",
+// Department figures only. The page used to add its own advice here (open a vacancy when a department had
+// fewer than two people or KPI under 90, an 8% salary forecast, rotating made-up roles); none of it came from data.
+export function buildHrPlanningRows(structure: Row[], vacancies: Row[] = []): Row[] {
+  return structure.map((department) => ({
+    department: department.department,
+    headcount: department.count,
+    leaders: department.leadCount,
+    avgKpi: department.avgKpi,
+    salaryFund: Number(department.salary || 0),
+    openVacancies: vacancies.filter((vacancy) => vacancy.department === department.department
+      && !["Bağlanıb", "Ləğv edilib"].includes(String(vacancy.status || ""))).length,
   }));
 }
 
@@ -433,44 +418,14 @@ export function buildHrLeaveRows(records: Row[], leaveRequests: Row[] = []): Row
   });
 }
 
-export function buildHrPayrollRows(records: Row[]): Row[] {
-  return records.map((record) => ({
-    employeeKey: record.employeeKey,
-    employee: record.name,
-    department: record.department,
-    salary: Number(record.salary || 0),
-    bonus: record.bonus,
-    deductions: record.tax + record.social,
-    netSalary: record.netSalary,
-    employerCost: record.employerCost,
-    period: record.payrollPeriod,
-    paidAt: record.payrollPaidAt,
-    documentStatus: record.documentStatus,
-    status: record.payrollStatus,
-  }));
-}
-
-export function buildHrRecruitmentRows(planningRows: Row[], vacancies: Row[] = []): Row[] {
-  const activeVacancies = vacancies.map((vacancy): Row => ({
+// Only vacancies someone created; departments are no longer given invented "planned" vacancies.
+export function buildHrRecruitmentRows(vacancies: Row[] = []): Row[] {
+  return vacancies.map((vacancy): Row => ({
     ...vacancy,
     candidates: Number(vacancy.candidates || 0),
     stage: vacancy.stage || "Namizəd gözlənilir",
     status: vacancy.status || "Aktiv vakansiya",
   }));
-  const knownDepartments = new Set(activeVacancies.map((vacancy) => vacancy.department));
-  const plannedVacancies = planningRows
-    .filter((row) => Number(row.vacancyNeed || 0) > 0 && !knownDepartments.has(row.department))
-    .map((row) => ({
-      id: `PLAN-${row.department}`,
-      role: `${row.department} üzrə mütəxəssis`,
-      department: row.department,
-      candidates: 0,
-      stage: "Planlanır",
-      owner: "HR",
-      targetDate: "Təyin edilməyib",
-      status: "Planlanır",
-    }));
-  return [...activeVacancies, ...plannedVacancies];
 }
 
 export const hrPlatformTabs = ["Komanda", "İş vaxtı", "Məzuniyyət", "Payroll", "Recruitment"];
@@ -631,3 +586,128 @@ export function getDepartmentParentName(employee: Row = {}): string {
 }
 
 export const hrLevelOptions = ["Rəhbərlik", "Şöbə rəhbəri", "Komanda lideri", "Komanda üzvü", "Təcrübəçi"];
+
+// ---- Daily HR records (employee_events): attendance, closed payroll lines and per-employee activity ----
+// What the daily HR records (employee_events) say about each employee for one month (buildHrActivity).
+// The HR page used to show a second, older set of figures typed on the employee card (attendance rate,
+// a "paid" flag per employee, leave requests in another table). These come from the same records the
+// İş vaxtı / Məzuniyyət / Əmək haqqı tabs write, so the profile and the tabs agree.
+
+// Simple working-day counter (weekends excluded) used as the monthly attendance norm.
+export function workDaysInMonth(year: number, month: number): number {
+  const days = new Date(year, month, 0).getDate();
+  let count = 0;
+  for (let day = 1; day <= days; day += 1) {
+    const weekday = new Date(year, month - 1, day).getDay();
+    if (weekday !== 0 && weekday !== 6) count += 1;
+  }
+  return count;
+}
+type Attendance = {
+  employee_id: string; start_date?: string; status?: string; amount?: number;
+  payload?: { hours?: number };
+};
+
+// The panel uses an eight-hour day. Overtime is not ordinary salary attendance.
+export function attendanceForPeriod(rows: Attendance[], period: string) {
+  const days = new Map<string, Map<string, number>>();
+  for (const row of rows) {
+    if (row.status !== 'approved' || !row.start_date?.startsWith(period + '-')) continue;
+    const hours = Number(row.payload?.hours ?? row.amount ?? 0);
+    if (!Number.isFinite(hours) || hours <= 0) continue;
+    const dates = days.get(row.employee_id) || new Map<string, number>();
+    dates.set(row.start_date, Math.max(dates.get(row.start_date) || 0, Math.min(8, hours)));
+    days.set(row.employee_id, dates);
+  }
+  return new Map([...days].map(([id, dates]) => {
+    const hours = [...dates.values()].reduce((sum, value) => sum + value, 0);
+    return [id, { days: hours / 8, hours }];
+  }));
+}
+
+type Calculation = {
+  gross: number; net: number; incomeTax: number; socialEmployee: number;
+  unemploymentEmployee: number | null; medicalEmployee: number | null;
+  employerCost: number | null; totalDeductions: number;
+};
+export function closedPayrollSnapshot(posted: {
+  amount?: number;
+  payload?: { calculation?: Calculation; gross?: number; net?: number; incomeTax?: number; social?: number };
+}): Calculation {
+  if (posted.payload?.calculation) return posted.payload.calculation;
+  // Legacy records lack some deductions and employer costs. Never invent them using today's salary.
+  const payload = posted.payload || {};
+  const gross = Number(payload.gross ?? 0);
+  const net = Number(payload.net ?? posted.amount ?? 0);
+  return {
+    gross, net, incomeTax: Number(payload.incomeTax ?? 0),
+    socialEmployee: Number(payload.social ?? 0),
+    unemploymentEmployee: null, medicalEmployee: null, employerCost: null,
+    totalDeductions: Math.round((gross - net) * 100) / 100,
+  };
+}
+
+type HrEvent = {
+  id?: string; employee_id: string; event_type?: string; status?: string;
+  start_date?: string | null; end_date?: string | null; amount?: number; payload?: Record<string, any> | null;
+};
+type HrEmployee = { id: string; record_key?: string | null };
+
+export type HrActivity = {
+  period: string;
+  attendanceDays: number;
+  attendanceRate: number;
+  approvedLeaveDays: number;
+  pendingLeaveDays: number;
+  payrollStatus: "Ödənildi" | "Bağlanıb, ödənilməyib" | "Hesablanmayıb";
+  payrollNet: number | null;
+  payrollPaidAt: string;
+};
+
+// Annual leave is what the card's leave balance counts down; unpaid, sick and study leave do not use it.
+export const ANNUAL_LEAVE_KIND = "Əmək məzuniyyəti";
+
+export function leaveEventDays(row: HrEvent): number {
+  if (!row.start_date) return 0;
+  if (!row.end_date) return 1;
+  const days = Math.round((new Date(row.end_date).getTime() - new Date(row.start_date).getTime()) / 86400000) + 1;
+  return Number.isFinite(days) && days > 0 ? days : 0;
+}
+
+export function isAnnualLeave(row: HrEvent): boolean {
+  return (row.payload?.kind || ANNUAL_LEAVE_KIND) === ANNUAL_LEAVE_KIND;
+}
+
+/**
+ * Activity per employee for `period` (YYYY-MM), keyed by employees.id and by record_key, because the
+ * employee cards in the app are addressed by record_key while employee_events point at employees.id.
+ */
+export function buildHrActivity(
+  { employees = [], attendance = [], leave = [], payroll = [], period }:
+  { employees?: HrEmployee[]; attendance?: HrEvent[]; leave?: HrEvent[]; payroll?: HrEvent[]; period: string },
+): Map<string, HrActivity> {
+  const [year, month] = period.split("-").map(Number);
+  const norm = workDaysInMonth(year, month);
+  const attendanceMap = attendanceForPeriod(attendance as unknown as Attendance[], period);
+  const year4 = period.slice(0, 4);
+  const result = new Map<string, HrActivity>();
+  for (const employee of employees) {
+    const worked = attendanceMap.get(employee.id) || { days: 0, hours: 0 };
+    const ownLeave = leave.filter((row) => row.employee_id === employee.id && isAnnualLeave(row)
+      && String(row.start_date || "").startsWith(year4));
+    const posted = payroll.find((row) => row.employee_id === employee.id && row.payload?.period === period);
+    const activity: HrActivity = {
+      period,
+      attendanceDays: worked.days,
+      attendanceRate: norm ? Math.round((worked.days / norm) * 100) : 0,
+      approvedLeaveDays: ownLeave.filter((row) => row.status === "approved").reduce((sum, row) => sum + leaveEventDays(row), 0),
+      pendingLeaveDays: ownLeave.filter((row) => row.status === "draft").reduce((sum, row) => sum + leaveEventDays(row), 0),
+      payrollStatus: posted?.status === "paid" ? "Ödənildi" : posted ? "Bağlanıb, ödənilməyib" : "Hesablanmayıb",
+      payrollNet: posted ? closedPayrollSnapshot(posted as any).net : null,
+      payrollPaidAt: posted?.status === "paid" ? String(posted.payload?.paid_at || "").slice(0, 10) : "",
+    };
+    result.set(employee.id, activity);
+    if (employee.record_key && employee.record_key !== employee.id) result.set(employee.record_key, activity);
+  }
+  return result;
+}

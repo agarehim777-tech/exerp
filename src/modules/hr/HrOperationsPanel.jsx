@@ -19,9 +19,20 @@ const money = (value) => formatAmount(value);
 const todayIso = () => toLocalIsoDate();
 const currentPeriod = () => toLocalIsoDate().slice(0, 7);
 
-export default function HrOperationsPanel({ employees = [], controlledTab = null }) {
+// The HR page reads employee_events once and passes them in (`ops`), so its employee profiles and these tabs
+// show the same records; used on its own, the panel reads them itself.
+export default function HrOperationsPanel({ ops = null, ...props }) {
+  return ops ? <HrOperationsBody ops={ops} {...props} /> : <HrOperationsWithOwnRead {...props} />;
+}
+
+function HrOperationsWithOwnRead(props) {
   const { activeTenantId } = useAuth();
   const ops = useHrOperations(activeTenantId);
+  return <HrOperationsBody ops={ops} {...props} />;
+}
+
+function HrOperationsBody({ ops, controlledTab = null }) {
+  const { activeTenantId } = useAuth();
   const [internalTab, setInternalTab] = useState("attendance");
   const tab = controlledTab || internalTab;
   const [busy, setBusy] = useState(false);

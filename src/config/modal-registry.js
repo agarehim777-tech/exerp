@@ -7,7 +7,6 @@ export const modalRegistry = Object.freeze({
   vendorDelete: "vendorDelete",
   hr: "employee",
   department: "department",
-  leaveRequest: "leaveRequest",
   vacancy: "vacancy",
   employeeDelete: "employeeDelete",
   product: "product",
