@@ -9,7 +9,18 @@ import { formatNumber } from "../../services/format.js";
  * Hesablama saf funksiyalar üzərində aparılır (src/shared/utils/inventoryValuation.ts).
  * Hərəkətlər siyahısı səhifələndiyi üçün burada tam tarixçə ayrıca yüklənir.
  */
-export default function ValuationPanel({ loadMovements, products = [], balances = [] }) {
+// Book value per product from the open FIFO cost layers; the server values stock and COGS from these.
+function bookValueByProduct(layers) {
+  const map = new Map();
+  (layers || []).forEach((layer) => {
+    const productId = String(layer.product_id || "");
+    const value = Number(layer.remaining_qty || 0) * Number(layer.unit_cost || 0);
+    map.set(productId, (map.get(productId) || 0) + value);
+  });
+  return map;
+}
+
+export default function ValuationPanel({ loadMovements, loadCostLayers = undefined, products = [], balances = [] }) {
   const [method, setMethod] = useState("fifo");
   const [movements, setMovements] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +43,22 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
     return () => { cancelled = true; };
   }, [loadMovements]);
 
+  // null: not offered or still loading; "error": the layers did not load.
+  const [layers, setLayers] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    setLayers(null);
+    if (!loadCostLayers) return undefined;
+    Promise.resolve().then(() => loadCostLayers()).then((rows) => {
+      if (!cancelled) setLayers(rows || []);
+    }).catch(() => {
+      if (!cancelled) setLayers("error");
+    });
+    return () => { cancelled = true; };
+  }, [loadCostLayers]);
+  const bookByProduct = useMemo(() => (Array.isArray(layers) ? bookValueByProduct(layers) : null), [layers]);
+  const bookTotal = bookByProduct ? [...bookByProduct.values()].reduce((sum, value) => sum + value, 0) : null;
+
   const nameById = useMemo(() => {
     const map = new Map();
     products.forEach((p) => map.set(p.id, p));
@@ -52,6 +79,7 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
   const ledgerQty = rows.reduce((sum, row) => sum + Number(row.qtyOnHand || 0), 0);
   const currentQty = [...balanceQtyByProduct.values()].reduce((sum, qty) => sum + qty, 0);
   const hasQuantityMismatch = Math.abs(ledgerQty - currentQty) > 0.0001;
+  const hasBookMismatch = bookTotal !== null && method === "fifo" && Math.abs(totals.inventoryValue - bookTotal) > 0.01;
 
   if (loadError) return <div role="alert" className="ui-tok-card">{loadError}</div>;
   if (loading) return <div role="status" className="ui-tok-card">Tarixçə yüklənir...</div>;
@@ -71,6 +99,14 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
           <div className="ui-tok-stat-label">{method === "fifo" ? "FIFO qalıq dəyəri" : "Çəkili orta qalıq dəyəri"}</div>
           <div className="ui-tok-stat-value">{azn(totals.inventoryValue)}</div>
         </div>
+        {loadCostLayers && (
+          <div className="ui-tok-stat-tile" data-testid="valuation-book-value">
+            <div className="ui-tok-stat-label">Uçot dəyəri (FIFO maya qatları)</div>
+            <div className="ui-tok-stat-value">
+              {layers === "error" ? "Yüklənmədi" : bookTotal === null ? "…" : azn(bookTotal)}
+            </div>
+          </div>
+        )}
         <div className="ui-tok-stat-tile">
           <div className="ui-tok-stat-label">COGS (satılan malın mayası)</div>
           <div className="ui-tok-stat-value">{azn(totals.cogs)}</div>
@@ -87,6 +123,18 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
         </div>
       </div>
 
+      {method === "average" && loadCostLayers && (
+        <div className="ui-tok-msg-box">
+          Çəkili orta maya yalnız müqayisə üçündür: uçot və satılan malın mayası FIFO maya qatları ilə hesablanır.
+        </div>
+      )}
+
+      {hasBookMismatch && (
+        <div role="alert" className="u-color-danger u-background-fff1f2 u-border-1px_solid_fecdd3 u-border-radius-8px u-padding-9px_12px u-margin-bottom-12px">
+          Tarixçədən hesablanan FIFO dəyəri ({azn(totals.inventoryValue)}) uçotdakı maya qatlarından ({azn(bookTotal)}) fərqlənir. Mühasibat üçün uçot dəyəri əsasdır.
+        </div>
+      )}
+
       {hasQuantityMismatch && !loading && (
         <div className="u-color-danger u-background-fff1f2 u-border-1px_solid_fecdd3 u-border-radius-8px u-padding-9px_12px u-margin-bottom-12px">
           Hərəkət tarixçəsi ilə cari stok uyğun deyil: tarixçə {formatNumber(ledgerQty)}, cari qalıq {formatNumber(currentQty)}. Dəyər hesabatı yoxlanmalıdır.
@@ -97,7 +145,7 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
         <thead>
           <tr>
             <th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Qalıq</th>
-            <th className="ui-tok-th">Vahid maya</th><th className="ui-tok-th">Qalıq dəyəri</th><th className="ui-tok-th">COGS</th><th className="ui-tok-th">Status</th>
+            <th className="ui-tok-th">Vahid maya</th><th className="ui-tok-th">Qalıq dəyəri</th>{bookByProduct && <th className="ui-tok-th">Uçot dəyəri</th>}<th className="ui-tok-th">COGS</th><th className="ui-tok-th">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -114,6 +162,7 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
                 </td>
                 <td className="ui-tok-td">{azn(row.unitCost)}</td>
                 <td className="ui-tok-td">{azn(row.inventoryValue)}</td>
+                {bookByProduct && <td className="ui-tok-td">{azn(bookByProduct.get(String(row.productId || "")) || 0)}</td>}
                 <td className="ui-tok-td">{azn(row.cogs)}</td>
                 <td className="ui-tok-td">
                   <span className={`${badgeClass(row.shortageQty || quantityMismatch ? "red" : "green")}`}>
@@ -128,7 +177,7 @@ export default function ValuationPanel({ loadMovements, products = [], balances 
             );
           })}
           {!rows.length && (
-            <tr><td className="ui-tok-td" colSpan={7}>{loading ? "Yüklənir…" : "Hərəkət yoxdur — dəyərləmə üçün mədaxil/məxaric qeyd edin."}</td></tr>
+            <tr><td className="ui-tok-td" colSpan={bookByProduct ? 8 : 7}>{loading ? "Yüklənir…" : "Hərəkət yoxdur — dəyərləmə üçün mədaxil/məxaric qeyd edin."}</td></tr>
           )}
         </tbody>
       </Table>

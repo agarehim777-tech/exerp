@@ -38,6 +38,17 @@ export async function readStockMovementHistory(tenantId, select, isCurrent = () 
     || String(a.id).localeCompare(String(b.id))) ?? null;
 }
 
+// Open FIFO cost layers: the stock value the books hold. The server issues stock from them oldest first.
+export async function readOpenCostLayers(tenantId, isCurrent = () => true) {
+  if (!tenantId) throw new Error('Active tenant is required');
+  return readPages(last => {
+    let query = supabase.from('inventory_cost_layers').select('id, product_id, remaining_qty, unit_cost', { count: 'exact' })
+      .eq('tenant_id', tenantId).gt('remaining_qty', 0).order('id');
+    if (last) query = query.gt('id', last.id);
+    return query;
+  }, isCurrent, row => row.id);
+}
+
 export async function readInventoryBase(tenantId, balanceSelect, isCurrent = () => true) {
   if (!tenantId) throw new Error('Active tenant is required');
   const [warehouses, balances] = await Promise.all([
