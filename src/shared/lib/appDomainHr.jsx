@@ -28,6 +28,13 @@ import {
   getHrDraft,
   getDepartmentParentName,
   hrLevelOptions,
+  workDaysInMonth,
+  attendanceForPeriod,
+  closedPayrollSnapshot,
+  ANNUAL_LEAVE_KIND,
+  leaveEventDays,
+  isAnnualLeave,
+  buildHrActivity,
 } from "./hrDomain.ts";
 import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform } from "../../modules/hr/components/HrPlatforms.tsx";
 import { HrStructureBuilder, HrStructureTree, HrOrganizationNode, HrEmployeeTreeNode } from "../../modules/hr/components/HrStructure.tsx";
@@ -60,6 +67,13 @@ export {
   getHrDraft,
   getDepartmentParentName,
   hrLevelOptions,
+  workDaysInMonth,
+  attendanceForPeriod,
+  closedPayrollSnapshot,
+  ANNUAL_LEAVE_KIND,
+  leaveEventDays,
+  isAnnualLeave,
+  buildHrActivity,
   HrEmployeePlatform,
   HrLeavePlatform,
   HrRecruitmentPlatform,

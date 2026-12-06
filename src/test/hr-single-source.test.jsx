@@ -1,7 +1,6 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { buildHrActivity } from '../modules/hr/hrActivity.ts';
-import { buildHrEmployeeRecords } from '../shared/lib/hrDomain.ts';
+import { buildHrActivity, buildHrEmployeeRecords } from '../shared/lib/hrDomain.ts';
 import { toLocalIsoDate } from '../services/date.js';
 
 const period = toLocalIsoDate().slice(0, 7);
@@ -56,7 +55,9 @@ it('shows one block per tab: no card-based attendance or payroll tables, no inve
   );
   expect(container.textContent).toContain('Bu ay əmək haqqı: 1/2 ödənildi');
   const tabs = /** @type {HTMLElement} */ (container.querySelector('.hr-platform-toolbar'));
+  ops.refresh.mockClear();
   fireEvent.click(within(tabs).getByText('İş vaxtı'));
+  expect(ops.refresh).toHaveBeenCalledTimes(1); // the shared read is refreshed when an operations tab opens
   expect(queryByText('Gecikmə')).toBeNull();
   expect(getByText('Aylıq davamiyyət cədvəli')).toBeTruthy();
   fireEvent.click(within(tabs).getByText('Əmək haqqı'));
@@ -69,4 +70,20 @@ it('shows one block per tab: no card-based attendance or payroll tables, no inve
   expect(queryByText('Vakansiya aç')).toBeNull();
   expect(queryByText(/8% artım/)).toBeNull();
   expect(container.textContent).toContain('Aylıq maaş fondu');
+});
+
+it('re-reads the daily records shortly after an employee card changes', () => {
+  vi.useFakeTimers();
+  try {
+    const props = { onEditEmployee: vi.fn(), onDeleteEmployee: vi.fn(), onUpdateEmployeeStructure: vi.fn(),
+      onCreateDepartment: vi.fn(), onCreateVacancy: vi.fn(), onUpdateEmployeeDocuments: vi.fn(), onUpdateLeaveStatus: vi.fn() };
+    const view = render(<HrPage employees={cards} {...props} />);
+    ops.refresh.mockClear();
+    view.rerender(<HrPage employees={[{ ...cards[0], salary: 1200 }, cards[1]]} {...props} />);
+    expect(ops.refresh).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1600);
+    expect(ops.refresh).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
 });

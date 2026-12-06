@@ -1,5 +1,4 @@
 import HrOperationsPanel from "../modules/hr/HrOperationsPanel.jsx";
-import { buildHrActivity } from "../modules/hr/hrActivity.ts";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useHrOperations } from "../shared/hooks/useHrOperations.js";
 import { toLocalIsoDate } from "../services/date.js";
@@ -21,10 +20,10 @@ import { Building2, Pencil, Plus, Search, Trash2, TrendingUp, UserCog, Users, Wa
 import { money, percent } from "../services/format.js";
 import { foldSearchText } from "../shared/lib/searchText.ts";
 import { total } from "../shared/utils/aggregate.js";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePageQuery } from '../shared/hooks/usePageQuery.jsx';
 import { getEmployeeKey } from "../shared/lib/appDomain.jsx";
-import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform, HrStructureBuilder, HrStructureTree, buildHrEmployeeRecords, buildHrLeaveRows, buildHrPlanningRows, buildHrRecruitmentRows, buildHrStructure, getEmployeeLevel, getEmployeeManagerName, hrPlatformTabLabels, hrPlatformTabs, isHrLeadershipLevel } from "../shared/lib/appDomain.jsx";
+import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform, HrStructureBuilder, HrStructureTree, buildHrActivity, buildHrEmployeeRecords, buildHrLeaveRows, buildHrPlanningRows, buildHrRecruitmentRows, buildHrStructure, getEmployeeLevel, getEmployeeManagerName, hrPlatformTabLabels, hrPlatformTabs, isHrLeadershipLevel } from "../shared/lib/appDomain.jsx";
 export default function HrPage({
   employees,
   allEmployees = employees,
@@ -55,6 +54,26 @@ export default function HrPage({
   const [pageQuery, setPageQuery] = usePageQuery({ tab: 'Komanda', q: '', department: 'Hamısı', status: 'Hamısı' });
   const hrView = hrPlatformTabs.includes(pageQuery.tab) ? pageQuery.tab : 'Komanda';
   const setHrView = tab => setPageQuery({ tab });
+  // The daily-records read is shared by the whole page, so re-read it when an operations tab is opened (each tab
+  // used to mount its own fresh reader) and shortly after employee cards change (new people, salary edits), so
+  // payroll is never closed from a salary read before the edit.
+  const refreshOps = ops.refresh;
+  const opsTabOpen = hrView === "İş vaxtı" || hrView === "Məzuniyyət" || hrView === "Payroll";
+  const lastHrView = useRef(hrView);
+  useEffect(() => {
+    if (lastHrView.current === hrView) return;
+    lastHrView.current = hrView;
+    if (opsTabOpen) refreshOps();
+  }, [hrView, opsTabOpen, refreshOps]);
+  const employeeSignature = allEmployees.map((employee) => `${getEmployeeKey(employee)}:${employee.name}:${employee.salary}:${employee.department}`).join("|");
+  const lastEmployeeSignature = useRef(employeeSignature);
+  useEffect(() => {
+    if (lastEmployeeSignature.current === employeeSignature) return undefined;
+    lastEmployeeSignature.current = employeeSignature;
+    // Card changes reach the employees table on the next collection flush; give it a moment.
+    const timer = setTimeout(() => refreshOps(), 1500);
+    return () => clearTimeout(timer);
+  }, [employeeSignature, refreshOps]);
   const [selectedEmployeeKey, setSelectedEmployeeKey] = useState(allEmployees[0] ? getEmployeeKey(allEmployees[0]) : "");
   const { q: teamQuery, department: teamDepartment, status: teamStatus } = pageQuery;
   const setTeamQuery = q => setPageQuery({ q }, { replace: true });
