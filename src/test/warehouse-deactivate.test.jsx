@@ -43,14 +43,14 @@ describe('inactive warehouses', () => {
     await waitFor(() => expect(inventory.updateWarehouse).toHaveBeenCalledWith('W1', expect.objectContaining({ is_active: true })));
   });
 
-  it('keeps manual movements and transfer targets to active warehouses, but lets stock leave an inactive one', () => {
+  it('keeps manual movements and both transfer sides to active warehouses', () => {
     const { container } = render(<StockPage inventory={stock()} products={[]} />);
     fireEvent.click(screen.getByText('Hərəkətlər'));
     const options = (select) => [...select.querySelectorAll('option')].map((o) => o.textContent);
     expect(options(container.querySelector('form select'))).toEqual(['Anbar seç…', 'Filial']);
     fireEvent.click(screen.getByText('Daxili transfer'));
     const [source, target] = container.querySelectorAll('select');
-    expect(options(source)).toEqual(['Seçin…', 'A · Əsas', 'B · Filial', 'C · Köhnə']);
+    expect(options(source)).toEqual(['Seçin…', 'B · Filial']);
     expect(options(target)).toEqual(['Seçin…', 'B · Filial']);
   });
 });

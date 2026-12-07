@@ -276,7 +276,16 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     await fetchBase();
   };
 
+  // The stock commands refuse an inactive warehouse on either side (private.assert_stock_scope), so stock
+  // left in one could not even be transferred out: an inactive warehouse must be empty.
   const updateWarehouse = async (id, payload) => {
+    const current = warehouses.find((warehouse) => warehouse.id === id);
+    if (payload.is_active === false && current?.is_active !== false) {
+      const held = warehouseHeldStock(balances, id);
+      if (held.length) {
+        throw new Error(`Anbarda ${held.length} məhsulun qalığı var. Deaktiv etməzdən əvvəl qalığı başqa anbara köçürün.`);
+      }
+    }
     const { error: err } = await supabase
       .from('warehouses')
       .update({

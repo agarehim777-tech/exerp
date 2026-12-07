@@ -367,7 +367,7 @@ function TransferPanel({ stock }) {
       <p className="stock-page-section-subtitle">Məhsulu bir anbardan digərinə köçürün. Çıxış və giriş birlikdə qeydə alınır.</p>
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       <form onSubmit={submit} className="stock-page-form-grid">
-        <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
+        <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{selectableWarehouses(stock.warehouses, form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
         <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{selectableWarehouses(stock.warehouses, form.toWarehouseId).filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
         <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: sellableQty(row) }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd köçürülə bilər`} /></label>
         <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance ? sellableQty(selectedBalance) : undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
@@ -421,10 +421,10 @@ function WarehousesPanel({ stock, isAdmin }) {
     setIsFormOpen((open) => !open);
   };
 
-  // An inactive warehouse keeps its history and can still send its stock away, but takes no new documents.
+  // An inactive warehouse keeps its history but takes no new documents; it must be empty (see updateWarehouse).
   const toggleActive = async (warehouse) => {
     const active = isWarehouseActive(warehouse);
-    if (active && !(await appConfirm(`“${warehouse.name}” anbarı deaktiv edilsin? Tarixçəsi qalır, yeni sənədlərdə seçilməyəcək.`))) return;
+    if (active && !(await appConfirm(`“${warehouse.name}” anbarı deaktiv edilsin? Tarixçəsi qalır, yeni sənədlərdə və stok əmrlərində seçilməyəcək.`))) return;
     setMsg("");
     try {
       await stock.updateWarehouse(warehouse.id, { code: warehouse.code, name: warehouse.name, address: warehouse.address, is_active: !active });
