@@ -26,11 +26,13 @@ async function readPages(query, isCurrent, identity) {
   return null;
 }
 
-export async function readStockMovementHistory(tenantId, select, isCurrent = () => true) {
+// productId narrows the read to one product (Product 360); without it the whole tenant history is read.
+export async function readStockMovementHistory(tenantId, select, isCurrent = () => true, productId = null) {
   if (!tenantId) throw new Error('Active tenant is required');
   const rows = await readPages(last => {
     let query = supabase.from('stock_movements').select(select, { count: 'exact' })
       .eq('tenant_id', tenantId).order('id');
+    if (productId) query = query.eq('product_id', productId);
     if (last) query = query.gt('id', last.id);
     return query;
   }, isCurrent, row => row.id);

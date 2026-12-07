@@ -44,6 +44,13 @@ it('reads the complete movement history past server caps with tenant scope and d
   expect(mocks.requests).toHaveLength(3);
   expect(mocks.requests.every(r => r.filters.some(([k,v]) => k === 'tenant_id' && v === 'tenant'))).toBe(true);
 });
+it('reads one product only when Product 360 asks for it', async () => {
+  mocks.rows.stock_movements = [{ id: 'm-1', product_id: 'P1' }];
+  await readStockMovementHistory('tenant', '*', () => true, 'P1');
+  expect(mocks.requests[0].filters).toEqual(expect.arrayContaining([['tenant_id', 'tenant'], ['product_id', 'P1']]));
+  await readStockMovementHistory('tenant', '*');
+  expect(mocks.requests[1].filters.some(([key]) => key === 'product_id')).toBe(false);
+});
 it('rejects a movement history when a later page fails instead of returning partial valuation data', async () => {
   mocks.rows.stock_movements = Array.from({ length: 225 }, (_, i) => ({ id: `m-${i}` }));
   mocks.afterRead = () => { mocks.error = new Error('Second page failed'); };
