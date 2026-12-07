@@ -481,6 +481,20 @@ export function stockMovementTone(movement: Row): "green" | "red" | "amber" {
   return stockMovementSignedQty(movement) < 0 ? "red" : "amber";
 }
 
+// An inactive warehouse keeps its history and balances but takes no new documents. Pickers that start a
+// document list only active ones, plus the one the record already points at, so editing never swaps it.
+export function isWarehouseActive(warehouse: Row): boolean {
+  return warehouse?.is_active !== false && warehouse?.status !== "Passiv";
+}
+
+export function selectableWarehouses(warehouses: Row[] = [], keepId: unknown = ""): Row[] {
+  return (warehouses || []).filter((warehouse) => isWarehouseActive(warehouse) || (keepId !== "" && keepId != null && String(warehouse?.id) === String(keepId)));
+}
+
+export function defaultWarehouseId(warehouses: Row[] = []): string {
+  return (warehouses || []).find(isWarehouseActive)?.id || "";
+}
+
 export function getWarehouseBalanceStatus(available: number, reorderPoint: number): string {
   if (available <= 0) return "Stok tükənib";
   if (reorderPoint > 0 && available <= Math.max(1, Math.floor(reorderPoint / 2))) return "Kritik stok";

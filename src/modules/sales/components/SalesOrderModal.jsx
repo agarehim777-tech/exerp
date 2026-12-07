@@ -21,6 +21,7 @@ import {
 } from "../services/salesOrderForm.ts";
 import { SearchableOrderSelect } from "./SearchableOrderSelect.tsx";
 import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
+import { defaultWarehouseId, selectableWarehouses } from "../../../shared/lib/warehouseDomain.ts";
 
 export function SalesOrderModal({ type, onClose, onCreate, orderOptions, defaults = {} }) {
   const submittingRef = useRef(false);
@@ -32,7 +33,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
   const sellers = orderOptions.sellers;
   const warehouses = orderOptions.warehouses || [];
   const warehouseStock = orderOptions.warehouseStock || {};
-  const [warehouseId, setWarehouseId] = useState(warehouses[0]?.id || "");
+  const [warehouseId, setWarehouseId] = useState(defaultWarehouseId(warehouses));
   const warehouseRows = Array.isArray(warehouseStock[warehouseId]) ? warehouseStock[warehouseId] : stock;
   const availableStock = buildSalesProductOptions(warehouseRows, catalogProducts);
   // A won CRM deal opens the sale with its customer already chosen.
@@ -311,7 +312,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                 value={warehouseId}
                 onChange={(event) => changeWarehouse(event.target.value)}
               >
-                {warehouses.map((warehouse) => (
+                {selectableWarehouses(warehouses, warehouseId).map((warehouse) => (
                   <option key={warehouse.id} value={warehouse.id}>
                     {warehouse.name} — {warehouse.city}
                   </option>

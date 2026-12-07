@@ -14,6 +14,7 @@ import {
 import { EmptyState, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { money, normalize, percent } from "../../services/format.js";
 import { total } from "../../shared/utils/aggregate.js";
+import { defaultWarehouseId, selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
 
 const emptyMaterial = { product: "", qty: 1, unitCost: 0 };
 
@@ -21,7 +22,7 @@ function ProductionPlanModal({ plan, warehouses, stockOptions, onClose, onSubmit
   const [values, setValues] = useState(() => ({
     product: plan?.product || "",
     plannedQty: Number(plan?.plannedQty || 1),
-    warehouseId: plan?.warehouseId || warehouses[0]?.id || "",
+    warehouseId: plan?.warehouseId || defaultWarehouseId(warehouses),
     salePrice: Number(plan?.salePrice || 0),
     laborCost: Number(plan?.laborCost || 0),
     overheadCost: Number(plan?.overheadCost || 0),
@@ -102,7 +103,7 @@ function ProductionPlanModal({ plan, warehouses, stockOptions, onClose, onSubmit
           <label>
             <span>Xammal anbarı</span>
             <select value={values.warehouseId} onChange={(event) => update("warehouseId", event.target.value)} required>
-              {warehouses.map((warehouse) => (
+              {selectableWarehouses(warehouses, values.warehouseId).map((warehouse) => (
                 <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>
               ))}
             </select>
