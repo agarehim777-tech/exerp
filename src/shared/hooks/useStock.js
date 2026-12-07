@@ -70,12 +70,12 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
   useEffect(() => { fetchMovements(movementsPage); }, [fetchMovements, movementsPage]);
 
   /** Dəyərləmə (FIFO/orta) üçün bütün hərəkətləri səhifələnmiş şəkildə yükləyir. */
-  const fetchAllMovements = useCallback(async () => {
+  const fetchAllMovements = useCallback(async (productId = null) => {
     if (!tenantId) return [];
     const lane = Symbol('movement-history');
     const isCurrent = begin(lane);
     try {
-      const rows = await readStockMovementHistory(tenantId, MOVEMENT_SELECT, isCurrent);
+      const rows = await readStockMovementHistory(tenantId, MOVEMENT_SELECT, isCurrent, productId);
       if (!rows || !isCurrent()) throw new Error('Inventory request is no longer current');
       return rows.map(normalizeMovement);
     } catch (err) {

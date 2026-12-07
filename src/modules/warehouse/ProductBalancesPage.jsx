@@ -11,9 +11,13 @@ import { buildAverageCostHistory, movementKind } from "./inventory360.js";
 import { Button, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 import { getPriceMargin } from "../../shared/lib/priceMargin.ts";
+import { sellableQty } from "../../shared/lib/stockMath.js";
+import { stockMovementSignedQty } from "../../shared/lib/warehouseDomain.ts";
 
 const money = (value) => formatAmount(value);
 const number = (value) => formatNumber(Number(value || 0));
+// Issues read as minus, so a delivery never looks like stock coming in.
+const signedNumber = (value) => (value > 0 ? `+${number(value)}` : number(value));
 const dateTime = (value) => value ? formatDateTime(value) : "—";
 const movementType = (item) => item?.movement_type || item?.move_type || "";
 
@@ -44,7 +48,7 @@ export function buildProductWarehouseBalances(product, warehouses = [], warehous
         total,
         reserved,
         problem,
-        available: total - reserved - problem,
+        available: sellableQty({ on_hand: total, reserved, problem }),
       };
     });
   if (liveRows.length) return liveRows.filter((row) => row.total || row.reserved);
@@ -53,11 +57,11 @@ export function buildProductWarehouseBalances(product, warehouses = [], warehous
     const total = Number(row?.on_hand ?? row?.qty ?? row?.total ?? row?.quantity ?? 0) || 0;
     const reserved = Number(row?.reserved ?? row?.reserved_quantity ?? 0) || 0;
     const problem = Number(row?.problem_qty ?? row?.problemQty ?? row?.problem ?? 0) || 0;
-    return { warehouse, total, reserved, problem, available: total - reserved - problem };
+    return { warehouse, total, reserved, problem, available: sellableQty({ on_hand: total, reserved, problem }) };
   }).filter((row) => row.total || row.reserved);
 }
 
-function Product360Modal({ product, warehouses, warehouseStock, inventoryBalances, purchaseOrders, orders, movements, loadingMovements, reservations, receiptLinks, loadingLinks, onClose, onEdit, onOpenOrder, onOpenProcurement }) {
+export function Product360Modal({ product, warehouses, warehouseStock, inventoryBalances, purchaseOrders, orders, movements, loadingMovements, reservations, receiptLinks, loadingLinks, linksError, onClose, onEdit, onOpenOrder, onOpenProcurement }) {
   const [tab, setTab] = useState("stock");
   const balances = useMemo(
     () => buildProductWarehouseBalances(product, warehouses, warehouseStock, inventoryBalances),
@@ -81,7 +85,7 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
   const soldQty = sales.reduce((sum, item) => sum + item.qty, 0);
   const soldValue = sales.reduce((sum, item) => sum + item.total, 0);
   const receivedQty = incoming.reduce((sum, item) => sum + Math.abs(Number(item.qty ?? item.quantity ?? 0)), 0);
-  const available = total - reserved - problem;
+  const available = sellableQty({ on_hand: total, reserved, problem });
   // Average cost of the stock on hand (catalog cost price when there is none) against the sale price.
   const productBalanceRows = inventoryBalances.filter((row) => String(row.product_id || row.product?.id || "") === String(product.id));
   const stockQty = productBalanceRows.reduce((sum, row) => sum + Number(row.on_hand ?? row.qty ?? 0), 0);
@@ -143,23 +147,23 @@ function Product360Modal({ product, warehouses, warehouseStock, inventoryBalance
           {tab === "stock" && <HistoryTable title="Anbarlar üzrə qalıq" empty="Bu məhsul üzrə anbar qalığı yoxdur." headers={["Anbar", "Fiziki qalıq", "Rezerv", "Problemli", "Satışa uyğun"]} rows={balances.map(({ warehouse, total: qty, reserved: hold, problem: problemQty, available }) => [warehouse.name, number(qty), number(hold), number(problemQty), number(available)])} />}
           {tab === "cost" && <HistoryTable title="Orta maya və satış marjası tarixçəsi" empty="Maya hesablayan stok hərəkəti yoxdur." headers={["Tarix", "Əməliyyat", "Miqdar sonrası", "Əvvəlki maya", "Yeni orta maya", "Marja", "Marja %"]} rows={costHistory.map((row) => [dateTime(row.item.moved_at || row.item.created_at), row.type, number(row.quantity), money(row.previousCost), money(row.averageCost), money(row.margin), percent(row.marginPct)])} />}
           {tab === "returns" && <ProductReturnsPanel product={product} warehouses={warehouses} />}
-          {tab === "reservations" && <HistoryTable loading={loadingLinks} title="Aktiv rezervlər" empty="Bu məhsul üzrə aktiv rezerv yoxdur." headers={["Tarix", "Sifariş", "Müştəri", "Anbar", "Miqdar", "Rezerv edən", "Status"]} rows={activeReservations.map((item) => [dateTime(item.created_at), <DocumentButton onClick={() => onOpenOrder?.(item.order_id)} title="Sifarişi aç">{item.order?.order_no || item.order_id}</DocumentButton>, item.order?.customer?.name || "—", item.warehouse?.name || "—", number(item.quantity), item.creatorName || "Sistem istifadəçisi", "Aktiv"])} />}
+          {tab === "reservations" && <HistoryTable loading={loadingLinks} error={linksError ? "Rezervlər yüklənmədi. Məhsulu yenidən açın." : ""} title="Aktiv rezervlər" empty="Bu məhsul üzrə aktiv rezerv yoxdur." headers={["Tarix", "Sifariş", "Müştəri", "Anbar", "Miqdar", "Rezerv edən", "Status"]} rows={activeReservations.map((item) => [dateTime(item.created_at), <DocumentButton onClick={() => onOpenOrder?.(item.order_id)} title="Sifarişi aç">{item.order?.order_no || item.order_id}</DocumentButton>, item.order?.customer?.name || "—", item.warehouse?.name || "—", number(item.quantity), item.creatorName || "Sistem istifadəçisi", "Aktiv"])} />}
           {tab === "sales" && <HistoryTable title="Satış tarixçəsi" empty="Bu məhsul üzrə satış tapılmadı." headers={["Tarix", "Sifariş", "Müştəri", "Miqdar", "Məbləğ", "Status"]} rows={sales.map(({ order, qty, total: amount }) => [dateTime(order.date || order.created_at), <DocumentButton onClick={() => onOpenOrder?.(order.id || order.order_id || order.orderNo || order.order_no)} title="Sifarişi aç">{order.orderNo || order.order_no || order.id || "—"}</DocumentButton>, order.customer?.name || order.customer || order.customerName || "—", number(qty), money(amount), order.status || "—"])} />}
           {tab === "receipts" && <HistoryTable loading={loadingMovements || loadingLinks} title="Daxilolmalar" empty="Bu məhsul üzrə daxilolma tapılmadı." headers={["Tarix", "Anbar", "Miqdar", "Vahid maya", "Qəbul sənədi", "Göndəriş", "Qeyd"]} rows={incoming.map((item) => { const link = receiptLinks[item.id] || receiptLinks[item.reference_id]; return [dateTime(item.moved_at || item.created_at), item.warehouse?.name || "—", `+${number(Math.abs(item.qty ?? item.quantity ?? 0))}`, money(item.unit_cost), <DocumentButton onClick={link ? () => onOpenProcurement?.(link) : null} title="Qəbul sənədini aç">{shortProcurementDocumentNo(link?.receipt_no || item.doc_no || item.reference)}</DocumentButton>, shortProcurementDocumentNo(link?.shipment_no), item.note || "—"]; })} />}
-          {tab === "history" && <HistoryTable loading={loadingMovements || loadingLinks} title="Məhsulun vahid stok hərəkəti tarixçəsi" empty="Bu məhsul üzrə stok hərəkəti tapılmadı." headers={["Tarix", "Əməliyyat", "Anbar", "Miqdar", "Maya", "Bağlı sənəd", "Qeyd"]} rows={productMovements.map((item) => { const reservation = reservations.find((row) => String(row.id) === String(item.reference_id)); const receipt = receiptLinks[item.id] || receiptLinks[item.reference_id]; const document = reservation ? <DocumentButton onClick={() => onOpenOrder?.(reservation.order_id)}>{reservation.order?.order_no || reservation.order_id}</DocumentButton> : receipt ? <DocumentButton onClick={() => onOpenProcurement?.(receipt)}>{shortProcurementDocumentNo(receipt.receipt_no || receipt.shipment_no)}</DocumentButton> : item.doc_no || item.reference || item.reference_type || "—"; return [dateTime(item.moved_at||item.created_at), movementKind(item), item.warehouse?.name || "—", number(item.qty??item.quantity), money(item.unit_cost), document, item.note || "—"]; })} />}
+          {tab === "history" && <HistoryTable loading={loadingMovements || loadingLinks} title="Məhsulun vahid stok hərəkəti tarixçəsi" empty="Bu məhsul üzrə stok hərəkəti tapılmadı." headers={["Tarix", "Əməliyyat", "Anbar", "Miqdar", "Maya", "Bağlı sənəd", "Qeyd"]} rows={productMovements.map((item) => { const reservation = reservations.find((row) => String(row.id) === String(item.reference_id)); const receipt = receiptLinks[item.id] || receiptLinks[item.reference_id]; const document = reservation ? <DocumentButton onClick={() => onOpenOrder?.(reservation.order_id)}>{reservation.order?.order_no || reservation.order_id}</DocumentButton> : receipt ? <DocumentButton onClick={() => onOpenProcurement?.(receipt)}>{shortProcurementDocumentNo(receipt.receipt_no || receipt.shipment_no)}</DocumentButton> : item.doc_no || item.reference || item.reference_type || "—"; return [dateTime(item.moved_at||item.created_at), movementKind(item), item.warehouse?.name || "—", signedNumber(stockMovementSignedQty(item)), money(item.unit_cost), document, item.note || "—"]; })} />}
         </div>
       </div>
     </div>
   );
 }
 
-/** @param {{ title: string, headers: string[], rows: any[][], empty: string, loading?: boolean }} props */
-function HistoryTable({ title, headers, rows, empty, loading }) {
+/** @param {{ title: string, headers: string[], rows: any[][], empty: string, loading?: boolean, error?: string }} props */
+function HistoryTable({ title, headers, rows, empty, loading, error = "" }) {
   return <section>
     <h3 className="u-margin-0_0_12px u-color-173a30 u-font-size-16px">{title}</h3>
     <div className="warehouse-balance-table-wrap">
       <Table className="warehouse-balance-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
-        <tbody>{loading ? <tr><td colSpan={headers.length}>Tarixçə yüklənir…</td></tr> : rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>) : <tr><td colSpan={headers.length} className="warehouse-balance-empty">{empty}</td></tr>}</tbody>
+        <tbody>{loading ? <tr><td colSpan={headers.length}>Tarixçə yüklənir…</td></tr> : error ? <tr><td colSpan={headers.length} role="alert">{error}</td></tr> : rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>) : <tr><td colSpan={headers.length} className="warehouse-balance-empty">{empty}</td></tr>}</tbody>
       </Table>
     </div>
   </section>;
@@ -176,6 +180,7 @@ export default function ProductBalancesPage({ warehouses = [], warehouseStock = 
   const [reservations, setReservations] = useState([]);
   const [receiptLinks, setReceiptLinks] = useState({});
   const [loadingLinks, setLoadingLinks] = useState(false);
+  const [linksError, setLinksError] = useState(false);
   const selectedProduct = products.find((product) => String(product.id) === String(selectedId));
 
   useEffect(() => {
@@ -221,7 +226,7 @@ export default function ProductBalancesPage({ warehouses = [], warehouseStock = 
     setLoadingMovements(true);
     setMovementsError(false);
     setMovements([]);
-    Promise.resolve().then(() => fetchAllMovements()).then(rows => {
+    Promise.resolve().then(() => fetchAllMovements(selectedId)).then(rows => {
       if (active) setMovements(rows || []);
     }).catch(() => {
       if (active) { setMovementsError(true); setSelectedId(null); }
@@ -233,6 +238,7 @@ export default function ProductBalancesPage({ warehouses = [], warehouseStock = 
     if (!selectedId || !activeTenantId) return;
     let active = true;
     setLoadingLinks(true);
+    setLinksError(false);
     (async () => {
       const [reservationResult, receiptLineResult] = await Promise.all([
         supabase.from("stock_reservations").select("id,order_id,warehouse_id,quantity,status,created_by,created_at,order:orders(id,order_no,status,customer:customers(id,name)),warehouse:warehouses(id,name)").eq("tenant_id", activeTenantId).eq("product_id", selectedId).order("created_at", { ascending: false }),
@@ -262,13 +268,13 @@ export default function ProductBalancesPage({ warehouses = [], warehouseStock = 
         setReservations((reservationResult.data || []).map((row) => ({ ...row, creatorName: employeeByUser.get(row.created_by) || null })));
         setReceiptLinks(links);
       }
-    })().catch(() => { if (active) { setReservations([]); setReceiptLinks({}); } }).finally(() => active && setLoadingLinks(false));
+    })().catch(() => { if (active) { setReservations([]); setReceiptLinks({}); setLinksError(true); } }).finally(() => active && setLoadingLinks(false));
     return () => { active = false; };
   }, [selectedId, activeTenantId]);
 
   return <div className="stack warehouse-module product-balances-page">
     {movementsError && <div role="alert">Stok tarixçəsi yüklənmədi. Yenidən cəhd etmək üçün məhsulu açın.</div>}
     <WarehouseBalancesWorkspace warehouses={warehouses} warehouseStock={warehouseStock} products={products} purchaseOrders={livePurchaseOrders??purchaseOrders} query={query} onQueryChange={setQuery} onReceiveStock={onReceiveStock} onOpenImport={onOpenImport} onCreateProduct={onCreateProduct} onEditProduct={onEditProduct} onOpenProduct={setSelectedId} onOpenOperations={() => onOpenWarehouse?.("all")} onTrackAction={onTrackAction} />
-    {selectedProduct && <Product360Modal product={selectedProduct} warehouses={warehouses} warehouseStock={warehouseStock} inventoryBalances={inventoryBalances} purchaseOrders={livePurchaseOrders ?? purchaseOrders} orders={orders} movements={movements} loadingMovements={loadingMovements} reservations={reservations} receiptLinks={receiptLinks} loadingLinks={loadingLinks} onClose={() => setSelectedId(null)} onEdit={onEditProduct} onOpenOrder={onOpenSalesOrder} onOpenProcurement={onOpenProcurementDocument} />}
+    {selectedProduct && <Product360Modal product={selectedProduct} warehouses={warehouses} warehouseStock={warehouseStock} inventoryBalances={inventoryBalances} purchaseOrders={livePurchaseOrders ?? purchaseOrders} orders={orders} movements={movements} loadingMovements={loadingMovements} reservations={reservations} receiptLinks={receiptLinks} loadingLinks={loadingLinks} linksError={linksError} onClose={() => setSelectedId(null)} onEdit={onEditProduct} onOpenOrder={onOpenSalesOrder} onOpenProcurement={onOpenProcurementDocument} />}
   </div>;
 }
