@@ -6,7 +6,7 @@ import { stockBalanceKey } from '../lib/stockBalanceIdentity.js';
 import { useTenantRequestScope } from './useTenantRequestScope';
 import { postManualStockMovement, receiveStock, transferStock as transferStockCommand } from '../../services/coreOperations.js';
 import { describeStockCommandError } from '../lib/stockErrors.js';
-import { readInventoryBase, readStockMovementHistory } from '../../services/inventoryRead.js';
+import { readInventoryBase, readInventoryValuationMethod, readOpenCostLayers, readStockMovementHistory } from '../../services/inventoryRead.js';
 import { formatNumber } from '../../services/format.js';
 import { warehouseHeldStock } from '../lib/warehouseDomain.ts';
 
@@ -81,6 +81,21 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     } catch (err) {
       if (isCurrent()) setError(err);
       throw err;
+    } finally {
+      scope.requests.delete(lane);
+    }
+  }, [tenantId, begin, scope]);
+
+  // The valuation report shows its own message when this fails, so it does not set the page error.
+  const fetchBookValuation = useCallback(async () => {
+    if (!tenantId) return { method: 'average', layers: null };
+    const lane = Symbol('book-valuation');
+    const isCurrent = begin(lane);
+    try {
+      const method = await readInventoryValuationMethod(tenantId);
+      const layers = method === 'fifo' ? await readOpenCostLayers(tenantId, isCurrent) : null;
+      if ((method === 'fifo' && !layers) || !isCurrent()) throw new Error('Inventory request is no longer current');
+      return { method, layers };
     } finally {
       scope.requests.delete(lane);
     }
@@ -381,6 +396,7 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     degraded,
     setMovementsPage,
     fetchAllMovements,
+    fetchBookValuation,
     loading,
     error,
     refresh,
