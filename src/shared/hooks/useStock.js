@@ -300,7 +300,7 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     }
     const { error: err } = await supabase.from('warehouses').delete().eq('id', id).eq('tenant_id', tenantId);
     if (err) {
-      if (err.code === '23503') throw new Error('Bu anbarın hərəkət və ya sənəd tarixçəsi var, ona görə silinə bilməz.');
+      if (err.code === '23503') throw new Error('Bu anbarın hərəkət və ya sənəd tarixçəsi var, ona görə silinə bilməz. Onu deaktiv edə bilərsiniz.');
       throw err;
     }
     await fetchBase();

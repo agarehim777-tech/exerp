@@ -23,6 +23,9 @@ import {
   getWarehouseBalanceStatus,
   getFreeQuantity,
   getShortageQuantity,
+  isWarehouseActive,
+  selectableWarehouses,
+  defaultWarehouseId,
 } from "./warehouseDomain.ts";
 import { WarehouseBalancesWorkspace, WarehouseBalanceFilters, WarehouseBalanceTable, WarehouseDistribution } from "../../modules/warehouse/components/WarehouseBalances.tsx";
 import { BarcodeBadge, DeliveryOrdersPanel, Toggle, WarehouseControlPanel, WarehouseStockToolbar, WarehouseTransferPanel } from "../../modules/warehouse/components/WarehousePanels.tsx";
@@ -50,6 +53,9 @@ export {
   getWarehouseBalanceStatus,
   getFreeQuantity,
   getShortageQuantity,
+  isWarehouseActive,
+  selectableWarehouses,
+  defaultWarehouseId,
   BarcodeBadge,
   DeliveryOrdersPanel,
   Toggle,

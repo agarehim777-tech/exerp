@@ -6,6 +6,7 @@ import { useInventoryUnits } from "../../shared/hooks/useInventoryUnits.js";
 import { money } from "../../services/format.js";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
+import { defaultWarehouseId, selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
 
 const emptyUnit = {
   warehouse_id: "", product_id: "", serial_no: "", imei: "", batch_no: "", expiry_date: "",
@@ -22,7 +23,7 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
   const visibleUnits = selectedWarehouseId === "all" ? units : units.filter((unit) => unit.warehouse_id === selectedWarehouseId);
 
   function openCreate() {
-    setEditor({ ...emptyUnit, warehouse_id: selectedWarehouseId === "all" ? warehouses[0]?.id || "" : selectedWarehouseId, product_id: products[0]?.id || "" });
+    setEditor({ ...emptyUnit, warehouse_id: selectedWarehouseId === "all" ? defaultWarehouseId(warehouses) : selectedWarehouseId, product_id: products[0]?.id || "" });
   }
 
   async function submit(event) {
@@ -72,7 +73,7 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
           <form className="modal-card inventory-unit-modal" onSubmit={submit}>
             <div className="modal-head"><div><h2>{editor.id ? "Stok vahidini redaktə et" : "Yeni stok vahidi"}</h2><p>Seriya və ya partiya izləmə məlumatlarını daxil edin.</p></div><Button variant="ghost" type="button" className="icon-btn" onClick={() => setEditor(null)}><X size={18} /></Button></div>
             <div className="production-form-grid">
-              <label><span>Anbar</span><Select value={editor.warehouse_id} onChange={(event) => setEditor({ ...editor, warehouse_id: event.target.value })} required>{warehouses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></label>
+              <label><span>Anbar</span><Select value={editor.warehouse_id} onChange={(event) => setEditor({ ...editor, warehouse_id: event.target.value })} required>{selectableWarehouses(warehouses, editor.warehouse_id).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></label>
               <label><span>Məhsul</span><ProductSearchSelect products={products} value={editor.product_id} onChange={(productId) => setEditor({ ...editor, product_id: productId })} /></label>
               <label><span>IMEI</span><Input value={editor.imei || ""} onChange={(event) => setEditor({ ...editor, imei: event.target.value })} /></label>
               <label><span>Serial</span><Input value={editor.serial_no || ""} onChange={(event) => setEditor({ ...editor, serial_no: event.target.value })} /></label>

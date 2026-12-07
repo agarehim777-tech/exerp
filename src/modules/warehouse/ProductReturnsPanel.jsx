@@ -4,6 +4,7 @@ import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { Button, Input, Select, Table } from "../../shared/ui/primitives.tsx";
 import { formatNumber } from "../../services/format.js";
+import { selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
 
 const number = (value) => formatNumber(Number(value || 0));
 const dispositionLabel = { restock: "Yenidən satış stoku", quarantine: "Problemli stok", vendor_return: "Təchizatçıya qaytarma", write_off: "Silinmə" };
@@ -70,7 +71,7 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
     <h3><RotateCcw size={16} /> Problemli məhsul və silinmə</h3>
     <p className="u-margin-4px_0_14px u-color-66756f u-font-size-13px">Anbarda olan məhsulu problemli stoka keçirin və ya fiziki qalıqdan silin.</p>
     <form onSubmit={submit} className="product-return-form">
-      <label>Anbar<Select required value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}><option value="">Seçin</option>{warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}</Select></label>
+      <label>Anbar<Select required value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}><option value="">Seçin</option>{selectableWarehouses(warehouses, form.warehouse_id).map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}</Select></label>
       <label>Miqdar<Input required type="number" min="0.001" step="0.001" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></label>
       <label>Əməliyyat<Select value={form.disposition} onChange={(e) => setForm({ ...form, disposition: e.target.value })}><option value="quarantine">Problemli stok kimi qeyd et</option><option value="write_off">Məhsulu sil</option></Select></label>
       <label className="wide">Səbəb *<Input required value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="Zədə, nasazlıq və ya silinmə səbəbi" /></label>

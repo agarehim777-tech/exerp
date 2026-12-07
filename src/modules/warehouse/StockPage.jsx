@@ -13,7 +13,7 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
 import { sellableQty } from "../../shared/lib/stockMath.js";
-import { stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
+import { isWarehouseActive, selectableWarehouses, stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
 
 const MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş", transfer: "Transfer" };
 const MANUAL_MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş" };
@@ -280,7 +280,7 @@ function MovementsPanel({ stock, products }) {
       <form onSubmit={submit} className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_130px_1fr u-gap-8px u-margin-bottom-16px">
         <Select required value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} className="ui-tok-input">
           <option value="">Anbar seç…</option>
-          {stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          {selectableWarehouses(stock.warehouses, form.warehouse_id).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </Select>
         <ProductSearchSelect products={products} value={form.product_id} onChange={(productId) => setForm({ ...form, product_id: productId })} />
         <Select value={form.move_type} onChange={(e) => setForm({ ...form, move_type: e.target.value })} className="ui-tok-input">
@@ -368,7 +368,7 @@ function TransferPanel({ stock }) {
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       <form onSubmit={submit} className="stock-page-form-grid">
         <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
-        <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
+        <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{selectableWarehouses(stock.warehouses, form.toWarehouseId).filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
         <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: sellableQty(row) }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd köçürülə bilər`} /></label>
         <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance ? sellableQty(selectedBalance) : undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
         <label className="stock-page-field-label sx-b452654">Qeyd<Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Transfer səbəbi" className="ui-tok-input" /></label>
@@ -421,6 +421,19 @@ function WarehousesPanel({ stock, isAdmin }) {
     setIsFormOpen((open) => !open);
   };
 
+  // An inactive warehouse keeps its history and can still send its stock away, but takes no new documents.
+  const toggleActive = async (warehouse) => {
+    const active = isWarehouseActive(warehouse);
+    if (active && !(await appConfirm(`“${warehouse.name}” anbarı deaktiv edilsin? Tarixçəsi qalır, yeni sənədlərdə seçilməyəcək.`))) return;
+    setMsg("");
+    try {
+      await stock.updateWarehouse(warehouse.id, { code: warehouse.code, name: warehouse.name, address: warehouse.address, is_active: !active });
+      setMsg(active ? "Anbar deaktiv edildi." : "Anbar yenidən aktivdir.");
+    } catch (error) {
+      setMsg(`Xəta: ${error.message}`);
+    }
+  };
+
   const remove = async (warehouse) => {
     if (!(await appConfirm(`“${warehouse.name}” anbarı silinsin?`, { danger: true }))) return;
     setMsg("");
@@ -443,7 +456,7 @@ function WarehousesPanel({ stock, isAdmin }) {
           </button></PageAction>
         )}
       </div>
-      <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək və silmək üçün vahid idarəetmə ekranı.</p>
+      <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək, deaktiv etmək və silmək üçün vahid idarəetmə ekranı.</p>
       <Input type="search" aria-label="Anbar axtarışı" placeholder="Anbar axtar..." value={query} onChange={event => setQuery(event.target.value)} className="ui-tok-input sx-6179637" />
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       {isAdmin && isFormOpen && (
@@ -457,17 +470,18 @@ function WarehousesPanel({ stock, isAdmin }) {
       )}
       <div className="u-overflow-x-auto">
       <Table className="ui-tok-table">
-        <thead><tr><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Ad</th><th className="ui-tok-th">Ünvan</th>{isAdmin && <th className="ui-tok-th" />}</tr></thead>
+        <thead><tr><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Ad</th><th className="ui-tok-th">Ünvan</th><th className="ui-tok-th">Status</th>{isAdmin && <th className="ui-tok-th" />}</tr></thead>
         <tbody>
           {warehousePage.rows.map((w) => (
             <tr key={w.id}>
               <td className="ui-tok-td"><b>{w.code}</b></td>
               <td className="ui-tok-td">{w.name}</td>
               <td className="ui-tok-td">{w.address || "—"}</td>
-              {isAdmin && <td className="ui-tok-td sx-4ddbe90"><button className="stock-page-secondary-action-btn" onClick={() => edit(w)}>Redaktə et</button><button className="ui-tok-del-btn" onClick={() => remove(w)}>Sil</button></td>}
+              <td className="ui-tok-td"><span className={badgeClass(isWarehouseActive(w) ? "green" : "gray")}>{isWarehouseActive(w) ? "Aktiv" : "Passiv"}</span></td>
+              {isAdmin && <td className="ui-tok-td sx-4ddbe90"><button className="stock-page-secondary-action-btn" onClick={() => edit(w)}>Redaktə et</button><button className="stock-page-secondary-action-btn" onClick={() => toggleActive(w)}>{isWarehouseActive(w) ? "Deaktiv et" : "Aktiv et"}</button><button className="ui-tok-del-btn" onClick={() => remove(w)}>Sil</button></td>}
             </tr>
           ))}
-          {!filteredWarehouses.length && <tr><td className="ui-tok-td" colSpan={4}>Anbar yoxdur.</td></tr>}
+          {!filteredWarehouses.length && <tr><td className="ui-tok-td" colSpan={5}>Anbar yoxdur.</td></tr>}
         </tbody>
       </Table>
       </div>
