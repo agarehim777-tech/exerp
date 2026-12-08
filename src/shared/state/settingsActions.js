@@ -3,6 +3,20 @@ import { appendAudit, defaultDbProvider, localDbSchemaVersion } from "../../serv
 import { baseFinanceDate, getActiveRole, getDefaultModuleAccessForRole } from "../lib/appDomain.jsx";
 import { buildAllCreditRecords, buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport, hydrateState } from "../lib/appHelpers.jsx";
 import { formatNumber } from "../../services/format.js";
+import { formatDateTime } from "../../services/date.js";
+import { appConfirm } from "../ui/dialogService.js";
+
+const COMPANY_FIELD_LABELS = { company: "Şirkət adı", voen: "VÖEN", phone: "Telefon", email: "Email", address: "Ünvan" };
+const COMPANY_AUDIT_ACTION = "Şirkət məlumatı dəyişdi";
+
+// A backup is the object exportBackup writes ({ app, exportedAt, state }) or, for old files, the bare state.
+// Either way it carries the settings object; anything else (another JSON file) must not replace the data.
+export function readBackupFile(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const state = parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
+  if (!state || Array.isArray(state) || !state.settings || typeof state.settings !== "object" || Array.isArray(state.settings)) return null;
+  return { state, exportedAt: typeof parsed.exportedAt === "string" ? parsed.exportedAt : null };
+}
 
 // Settings, notification, readiness check, backup and role switch commands,
 // moved out of App.jsx unchanged. App-local values are passed in.
@@ -51,17 +65,14 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
   function updateCompany(field, value) {
     if (!requirePermission("settings.manage", "şirkət məlumatlarını dəyişmək")) return;
 
-    setState((current) => ({
-      ...current,
-      settings: {
-        ...current.settings,
-        [field]: value,
-      },
-    }));
-    auditOperation({
-      module: "Ayarlar",
-      action: "Şirkət məlumatı dəyişdi",
-      detail: field,
+    // Each keystroke used to add its own row to the immutable audit log (typing a company name wrote one row per
+    // letter). Consecutive edits of the same field are one change: audit it once.
+    const detail = COMPANY_FIELD_LABELS[field] || field;
+    setState((current) => {
+      const next = { ...current, settings: { ...current.settings, [field]: value } };
+      const last = current.auditLog?.[0];
+      if (last?.module === "Ayarlar" && last?.action === COMPANY_AUDIT_ACTION && last?.detail === detail) return next;
+      return auditCurrentState(next, { module: "Ayarlar", action: COMPANY_AUDIT_ACTION, detail });
     });
   }
 
@@ -199,11 +210,23 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
+      let backup = null;
+      try { backup = readBackupFile(JSON.parse(String(reader.result || ""))); } catch { backup = null; }
+      if (!backup) {
+        notify("Bu fayl ERP ehtiyat nüsxəsi deyil. «Ehtiyat nüsxənin ixracı» ilə alınmış JSON faylı seçin.", "warning");
+        return;
+      }
+      // Restoring replaces the whole state; the collection sync then deletes server records the file does not
+      // have (projects, support tickets, notifications created after the backup). Ask first.
+      const takenAt = backup.exportedAt ? formatDateTime(backup.exportedAt) : "tarixi məlum deyil";
+      const confirmed = await appConfirm(
+        `«${file.name}» (${takenAt}) bərpa edilsin? Cari məlumatlar nüsxədəkilərlə əvəz olunacaq: nüsxədən sonra yaradılan layihələr, müraciətlər, bildirişlər və digər qeydlər silinəcək.`,
+        { danger: true },
+      );
+      if (!confirmed) return;
       try {
-        const parsed = JSON.parse(String(reader.result || "{}"));
-        const incomingState = parsed.state || parsed;
-        const hydrated = hydrateState(incomingState);
+        const hydrated = hydrateState(backup.state);
         const restoredCredits = buildAllCreditRecords(hydrated.orders || [], []);
         const report = buildStateIntegrityReport(hydrated, restoredCredits);
         const importedAt = new Date().toISOString();
