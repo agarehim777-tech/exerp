@@ -59,11 +59,43 @@ export function nextNumber(prefix) {
   return `${prefix}-${stamp}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
 }
 
+// Server commands answer with codes (invoice_not_payable, insufficient_funds, ...); the page showed them raw.
+const PROCUREMENT_ERROR_TEXT = {
+  invoice_vat_posting_required: "ƏDV üzrə mühasibat qeydi tamamlanmadan bu fakturanı ödəmək olmaz.",
+  permission_denied: "Bu satınalma əməliyyatı üçün icazəniz yoxdur.",
+  po_header_invalid: "Təchizatçı və alış sifarişi nömrəsi tələb olunur.",
+  po_lines_required: "Alış sifarişi üçün ən azı bir məhsul sətri tələb olunur.",
+  po_not_found: "Alış sifarişi tapılmadı.",
+  grn_header_invalid: "Alış sifarişi və mədaxil qaiməsi nömrəsi tələb olunur.",
+  grn_lines_required: "Ən azı bir mədaxil sətri tələb olunur.",
+  grn_not_found: "Mədaxil qaiməsi tapılmadı.",
+  invoice_header_invalid: "Alış sifarişi və faktura nömrəsi tələb olunur.",
+  invoice_lines_required: "Faktura üçün ən azı bir sətir tələb olunur.",
+  invoice_not_found: "Faktura tapılmadı.",
+  invoice_not_payable: "Yalnız uyğun və ya təsdiqli faktura ödənilə bilər.",
+  invoice_match_required: "Faktura alış sifarişi və mədaxillə uyğun gəlmir. Əvvəlcə uyğunlaşdırın.",
+  invoice_quantity_exceeds_receipts: "Fakturalanan miqdar mədaxil olunan miqdardan çoxdur.",
+  posted_inventory_receipt_required: "Fakturalanan mal hələ anbara qəbul edilib uçota yazılmayıb.",
+  invoice_fx_posting_required: "Xarici valyutada faktura bu formadan ödənilə bilmir.",
+  invalid_purchase_scope: "Faktura qaralama və ya ləğv edilmiş alış sifarişinə bağlıdır.",
+  invalid_invoice_total: "Faktura məbləği düzgün deyil.",
+  account_not_found: "Kassa və ya bank hesabı tapılmadı, ya da aktiv deyil.",
+  currency_mismatch: "Hesabın valyutası faktura valyutası ilə eyni deyil.",
+  insufficient_funds: "Seçilən hesabda kifayət qədər vəsait yoxdur.",
+  paid_invoice_is_immutable: "Ödənilmiş faktura dəyişdirilə bilməz.",
+  invoice_payment_requires_server_command: "Faktura yalnız ödəniş əməliyyatı ilə ödənilmiş sayıla bilər.",
+  idempotency_key_payload_mismatch: "Bu ödəniş artıq başqa məlumatla göndərilib. Səhifəni yeniləyin.",
+  invalid_payment_request: "Ödəniş tarixi tələb olunur.",
+  accounting_period_locked: "Bu tarix bağlanmış mühasibat dövrünə düşür.",
+};
+
 export function getError(error, fallback = "Əməliyyat tamamlanmadı") {
-  if (error?.message?.includes("invoice_vat_posting_required")) {
-    return "ƏDV üzrə mühasibat qeydi tamamlanmadan bu fakturanı ödəmək olmaz.";
-  }
-  return error?.message || fallback;
+  const message = error?.message || "";
+  const code = Object.keys(PROCUREMENT_ERROR_TEXT).find((key) => message.includes(key));
+  if (code) return PROCUREMENT_ERROR_TEXT[code];
+  if (error?.code === "23503") return "Bu qeyd başqa sənədlərdə istifadə olunur, ona görə silinə bilməz.";
+  if (error?.code === "23505") return "Bu nömrə ilə sənəd artıq var.";
+  return message || fallback;
 }
 
 export function lineAmount(line) {

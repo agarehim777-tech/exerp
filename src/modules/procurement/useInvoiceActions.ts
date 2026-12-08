@@ -156,6 +156,7 @@ export function useInvoiceActions({
 
   async function updateInvoiceStatus(invoiceId: string, status: keyof typeof INVOICE_STATUS) {
     if (status === "paid") throw new Error("Invoice payment requires the server command");
+    if (status === "cancelled" && !(await appConfirm("Faktura ləğv edilsin? Ləğv edilmiş faktura ödənilmir və yenidən açılmır.", { danger: true }))) return;
     setSaving(true);
     const { error: invoiceError } = await supabase.from("vendor_invoices").update({ status }).eq("id", invoiceId);
     if (invoiceError) setError(getError(invoiceError));

@@ -114,6 +114,6 @@ describe("useVendorActions", () => {
     mocks.confirm.mockResolvedValueOnce(true);
     await act(() => view.result.current.deleteVendor({ id: "V2", name: "Gamma" }));
     expect(mocks.calls).toEqual([{ table: "vendors", op: "delete", payload: undefined, eq: ["id", "V2"] }]);
-    expect(setNotice).toHaveBeenLastCalledWith("Vendor silindi.");
+    expect(setNotice).toHaveBeenLastCalledWith("Təchizatçı silindi.");
   });
 });
