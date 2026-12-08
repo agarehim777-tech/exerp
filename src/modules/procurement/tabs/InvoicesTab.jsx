@@ -88,8 +88,9 @@ export function InvoicesTab({
               <StatusPill key="status" status={invoice.status} type="invoice" />,
               <div key="actions" className="procurement-page-styles-row-actions">
                 <IconButton icon={Eye} label={isExpanded ? "Bağla" : "Bax"} onClick={() => setExpandedInvoice(isExpanded ? null : invoice.id)} />
-                <IconButton icon={RefreshCw} label="Match" onClick={() => onMatch(invoice)} />
-                <IconButton icon={Pencil} label="Düzəliş" onClick={() => onEdit(invoice)} disabled={invoice.status === "paid"} />
+                {/* Matching rewrites the status, so it is offered only while the invoice is still open. */}
+                {!["paid", "cancelled"].includes(invoice.status) && <IconButton icon={RefreshCw} label="Uyğunlaşdır" onClick={() => onMatch(invoice)} />}
+                <IconButton icon={Pencil} label="Düzəliş" onClick={() => onEdit(invoice)} disabled={["paid", "cancelled"].includes(invoice.status)} />
                 {invoice.status === "matched" && <IconButton icon={CheckCircle2} label="Təsdiq" onClick={() => onApprove(invoice)} tone="success" />}
                 {["matched", "approved"].includes(invoice.status) && <IconButton icon={WalletCards} label="Ödəniş et" onClick={() => onPaid(invoice)} tone="success" />}
                 {!["paid", "cancelled"].includes(invoice.status) && <IconButton icon={XCircle} label="Ləğv" onClick={() => onCancelInvoice(invoice)} tone="danger" />}

@@ -95,7 +95,7 @@ export function useVendorActions({ tenantId, purchaseOrders, load, setError, set
     const { error: vendorError } = await supabase.from("vendors").delete().eq("id", vendor.id);
     if (vendorError) setError(getError(vendorError));
     else {
-      setNotice("Vendor silindi.");
+      setNotice("Təchizatçı silindi.");
       await load();
     }
     setSaving(false);

@@ -142,6 +142,16 @@ describe("useInvoiceActions", () => {
     expect(setNotice).toHaveBeenLastCalledWith("Faktura statusu dəyişdi: Təsdiqli.");
     await expect(view.result.current.updateInvoiceStatus("I1", "paid")).rejects.toThrow("Invoice payment requires the server command");
 
+    // Cancelling is final, so it is confirmed first.
+    mocks.calls = [];
+    mocks.confirm.mockResolvedValueOnce(false);
+    await act(() => view.result.current.updateInvoiceStatus("I1", "cancelled"));
+    expect(mocks.calls).toEqual([]);
+    mocks.confirm.mockResolvedValueOnce(true);
+    await act(() => view.result.current.updateInvoiceStatus("I1", "cancelled"));
+    expect(mocks.calls[0]).toMatchObject({ op: "update", payload: { status: "cancelled" }, id: "I1" });
+    mocks.confirm.mockClear();
+
     mocks.calls = [];
     await act(() => view.result.current.deleteInvoice({ id: "I1", status: "paid", invoice_number: "INV-7" }));
     expect(setError).toHaveBeenLastCalledWith("Ödənilmiş fakturanı silmək olmaz. Lazımdırsa əvvəl ödəniş düzəlişi aparılmalıdır.");
