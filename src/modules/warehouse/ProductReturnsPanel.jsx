@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { Button, Input, Select, Table } from "../../shared/ui/primitives.tsx";
 import { formatNumber } from "../../services/format.js";
 import { selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
+import { appConfirm } from "../../shared/ui/dialogService.js";
+import { describeStockCommandError } from "../../shared/lib/stockErrors.js";
 
 const number = (value) => formatNumber(Number(value || 0));
 const dispositionLabel = { restock: "Yenidən satış stoku", quarantine: "Problemli stok", vendor_return: "Təchizatçıya qaytarma", write_off: "Silinmə" };
@@ -19,22 +21,32 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
   const [form, setForm] = useState({ warehouse_id: "", quantity: 1, disposition: "quarantine", reason: "" });
 
   const productId = product?.id;
+  // Only the answer for the product and tenant still on screen may fill the table.
+  const requestRef = useRef(0);
   const load = useCallback(async () => {
+    const request = ++requestRef.current;
     if (!activeTenantId || !productId) return;
     const { data, error } = await supabase.from("inventory_return_lines")
       .select("*, return:inventory_returns!inner(id,return_no,return_type,status,reason,created_at,warehouse:warehouses(name),order:orders(order_no))")
       .eq("product_id", productId).eq("return.tenant_id", activeTenantId).order("created_at", { ascending: false });
-    if (error) { setMessage(error.code === "42P01" ? "Qaytarma migration-ı hələ bazaya tətbiq edilməyib." : error.message); return; }
+    if (request !== requestRef.current) return;
+    if (error) { setMessage(error.code === "42P01" ? "Qaytarma cədvəli hələ bazada yoxdur." : describeStockCommandError(error)); return; }
     setRows(data || []);
   }, [activeTenantId, productId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { setRows([]); load(); }, [load]);
 
   const submit = async (event) => {
-    event.preventDefault(); setBusy(true); setMessage("");
+    event.preventDefault(); setMessage("");
+    if (!form.warehouse_id) { setMessage("Anbar seçin."); return; }
+    if (!form.reason.trim()) { setMessage("Əməliyyatın səbəbini yazın."); return; }
+    // A write-off lowers the physical stock and cannot be undone from here, so it is confirmed first.
+    if (form.disposition === "write_off" && !(await appConfirm(
+      `${product.name || "Məhsul"}: ${number(form.quantity)} ədəd fiziki qalıqdan silinsin? Bu əməliyyat geri qaytarılmır.`,
+      { danger: true },
+    ))) return;
+    setBusy(true);
     try {
-      if (!form.warehouse_id) throw new Error("Anbar seçin.");
-      if (!form.reason.trim()) throw new Error("Əməliyyatın səbəbini yazın.");
       const { error: actionError } = await supabase.rpc("record_problem_stock_action", {
         _product: product.id,
         _warehouse: form.warehouse_id,
@@ -48,7 +60,7 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
         : "Məhsul silindi və fiziki qalıq azaldıldı.");
       setForm((current) => ({ ...current, quantity: 1, reason: "" }));
       await load();
-    } catch (error) { setMessage(error.message); }
+    } catch (error) { setMessage(describeStockCommandError(error)); }
     finally { setBusy(false); }
   };
 
@@ -63,7 +75,7 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
         ? "Məhsul təmirə götürüldü. Problemli say fiziki qalıqda saxlanılır."
         : "Təmir tamamlandı. Məhsul fiziki qalıq dəyişmədən satışa uyğun stoka keçirildi.");
       await load();
-    } catch (error) { setMessage(error.message); }
+    } catch (error) { setMessage(describeStockCommandError(error)); }
     finally { setBusyRow(""); }
   };
 
@@ -75,7 +87,8 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
       <label>Miqdar<Input required type="number" min="0.001" step="0.001" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></label>
       <label>Əməliyyat<Select value={form.disposition} onChange={(e) => setForm({ ...form, disposition: e.target.value })}><option value="quarantine">Problemli stok kimi qeyd et</option><option value="write_off">Məhsulu sil</option></Select></label>
       <label className="wide">Səbəb *<Input required value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="Zədə, nasazlıq və ya silinmə səbəbi" /></label>
-      <Button variant="primary"  disabled={busy}>{busy ? "İşlənir..." : form.disposition === "quarantine" ? "Problemli stoka keçir" : "Məhsulu sil"}</Button>
+      {/* The Button primitive defaults to type="button"; without "submit" this form never sent. */}
+      <Button variant="primary" type="submit" disabled={busy}>{busy ? "İşlənir..." : form.disposition === "quarantine" ? "Problemli stoka keçir" : "Məhsulu sil"}</Button>
     </form>
     {message && <p className="product-return-message">{message}</p>}
     <div className="warehouse-balance-table-wrap"><Table className="warehouse-balance-table"><thead><tr><th>Nömrə</th><th>Miqdar</th><th>Əməliyyat</th><th>Səbəb</th><th>Anbar</th><th>Təmir statusu</th><th>İdarəetmə</th></tr></thead><tbody>

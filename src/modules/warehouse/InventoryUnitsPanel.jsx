@@ -3,10 +3,16 @@ import { Boxes, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button, EmptyState, Input, Panel, PanelHeader, Select, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useInventoryUnits } from "../../shared/hooks/useInventoryUnits.js";
-import { money } from "../../services/format.js";
+import { formatNumber, money } from "../../services/format.js";
+import { formatDate } from "../../services/date.js";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { defaultWarehouseId, selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
+
+// Stored status codes stay as they are; only the label shown is Azerbaijani.
+const UNIT_STATUS_LABEL = {
+  available: "Satışa uyğun", reserved: "Rezervdə", quarantine: "Problemli", issued: "Verilib", sold: "Satılıb", written_off: "Silinib",
+};
 
 const emptyUnit = {
   warehouse_id: "", product_id: "", serial_no: "", imei: "", batch_no: "", expiry_date: "",
@@ -18,6 +24,7 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
   const { units, loading, error, save, remove } = useInventoryUnits(activeTenantId);
   const [editor, setEditor] = useState(null);
   const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
   const warehouseById = useMemo(() => new Map(warehouses.map((item) => [item.id, item])), [warehouses]);
   const productById = useMemo(() => new Map(products.map((item) => [item.id, item])), [products]);
   const visibleUnits = selectedWarehouseId === "all" ? units : units.filter((unit) => unit.warehouse_id === selectedWarehouseId);
@@ -26,17 +33,28 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
     setEditor({ ...emptyUnit, warehouse_id: selectedWarehouseId === "all" ? defaultWarehouseId(warehouses) : selectedWarehouseId, product_id: products[0]?.id || "" });
   }
 
+  // A failed save keeps the form open with the reason; before, the rejection was lost and nothing was shown.
   async function submit(event) {
     event.preventDefault();
-    await save(editor);
-    setEditor(null);
-    setNotice("Stok vahidi və lokasiya məlumatı saxlanıldı.");
+    setNotice(""); setActionError("");
+    try {
+      await save(editor);
+      setEditor(null);
+      setNotice("Stok vahidi və lokasiya məlumatı saxlanıldı.");
+    } catch (nextError) {
+      setActionError(`Saxlanılmadı: ${nextError?.message || "naməlum xəta"}`);
+    }
   }
 
   async function removeUnit(unit) {
     if (!(await appConfirm(`${unit.imei || unit.serial_no || unit.batch_no || "Stok vahidi"} silinsin?`, { danger: true }))) return;
-    await remove(unit.id);
-    setNotice("Stok vahidi silindi.");
+    setNotice(""); setActionError("");
+    try {
+      await remove(unit.id);
+      setNotice("Stok vahidi silindi.");
+    } catch (nextError) {
+      setActionError(`Silinmədi: ${nextError?.message || "naməlum xəta"}`);
+    }
   }
 
   return (
@@ -47,7 +65,7 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
         icon={Boxes}
         action={<Button variant="primary"  onClick={openCreate} disabled={!warehouses.length || !products.length}><Plus size={16} /> Stok vahidi</Button>}
       />
-      {(notice || error) && <div className={error ? "inline-alert danger" : "inline-alert success"}>{error?.message || notice}</div>}
+      {(notice || error || actionError) && <div role={error || actionError ? "alert" : "status"} className={error || actionError ? "inline-alert danger" : "inline-alert success"}>{actionError || error?.message || notice}</div>}
       {loading ? <EmptyState title="Stok vahidləri yüklənir" /> : (
         <DataTable
           columns={["Məhsul", "Anbar", "IMEI / Serial", "Partiya", "Lokasiya", "Miqdar", "Maya", "Status", "Əməl"]}
@@ -55,11 +73,11 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
             <TwoLine title={productById.get(unit.product_id)?.name || "Məhsul"} subtitle={productById.get(unit.product_id)?.sku || unit.product_id} />,
             warehouseById.get(unit.warehouse_id)?.name || unit.warehouse_id,
             <TwoLine title={unit.imei || unit.serial_no || "—"} subtitle={unit.imei && unit.serial_no ? unit.serial_no : ""} />,
-            <TwoLine title={unit.batch_no || "—"} subtitle={unit.expiry_date ? `Son istifadə: ${unit.expiry_date}` : ""} />,
+            <TwoLine title={unit.batch_no || "—"} subtitle={unit.expiry_date ? `Son istifadə: ${formatDate(unit.expiry_date)}` : ""} />,
             [unit.location_code, unit.rack_code, unit.bin_code].filter(Boolean).join(" / ") || "—",
-            unit.quantity,
+            formatNumber(Number(unit.quantity || 0)),
             money(unit.unit_cost),
-            <StatusBadge status={unit.status} />,
+            <StatusBadge status={UNIT_STATUS_LABEL[unit.status] || unit.status} />,
             <div className="table-actions">
               <Button variant="ghost" className="icon-btn" title="Redaktə et" onClick={() => setEditor({ ...unit })}><Pencil size={16} /></Button>
               <Button variant="ghost" className="icon-btn danger" title="Sil" onClick={() => removeUnit(unit)}><Trash2 size={16} /></Button>
@@ -81,10 +99,10 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
               <label><span>Son istifadə</span><Input type="date" value={editor.expiry_date || ""} onChange={(event) => setEditor({ ...editor, expiry_date: event.target.value })} /></label>
               <label><span>Zona</span><Input value={editor.location_code || ""} onChange={(event) => setEditor({ ...editor, location_code: event.target.value })} /></label>
               <label><span>Rəf</span><Input value={editor.rack_code || ""} onChange={(event) => setEditor({ ...editor, rack_code: event.target.value })} /></label>
-              <label><span>Bin</span><Input value={editor.bin_code || ""} onChange={(event) => setEditor({ ...editor, bin_code: event.target.value })} /></label>
+              <label><span>Göz</span><Input value={editor.bin_code || ""} onChange={(event) => setEditor({ ...editor, bin_code: event.target.value })} /></label>
               <label><span>Miqdar</span><Input type="number" min="0" step="0.001" value={editor.quantity} onChange={(event) => setEditor({ ...editor, quantity: event.target.value })} required /></label>
               <label><span>Vahid maya</span><Input type="number" min="0" step="0.01" value={editor.unit_cost} onChange={(event) => setEditor({ ...editor, unit_cost: event.target.value })} /></label>
-              <label><span>Status</span><Select value={editor.status} onChange={(event) => setEditor({ ...editor, status: event.target.value })}>{["available","reserved","quarantine","issued","sold","written_off"].map((status) => <option key={status}>{status}</option>)}</Select></label>
+              <label><span>Status</span><Select value={editor.status} onChange={(event) => setEditor({ ...editor, status: event.target.value })}>{Object.entries(UNIT_STATUS_LABEL).map(([status, label]) => <option key={status} value={status}>{label}</option>)}</Select></label>
             </div>
             <div className="modal-actions"><Button variant="secondary" type="button"  onClick={() => setEditor(null)}>Ləğv et</Button><Button variant="primary"  type="submit"><Save size={16} /> Saxla</Button></div>
           </form>
