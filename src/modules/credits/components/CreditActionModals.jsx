@@ -210,17 +210,38 @@ export function QuickCollectModal({ item, onReceivePayment, onClose }) {
   );
   const [principalAmount, setPrincipalAmount] = useState(/** @type {number | string} */ (toCents(suggested)));
   const [penaltyAmount, setPenaltyAmount] = useState(/** @type {number | string} */ (0));
-  // One idempotent receipt key per modal opening prevents duplicate postings.
-  const [receiptNo] = useState(() => createIdempotencyKey("KRD"));
+  // One idempotent receipt key per modal opening prevents duplicate postings. The modal stays open until the
+  // server answers: it used to close at once, so after a failed or unclear answer the cashier reopened it and the
+  // retry went out under a new key (a second payment). A retry with the same amounts reuses the key.
+  const request = useRef({ signature: "", receiptNo: "" });
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [paymentError, setPaymentError] = useState("");
   // Payments keep their qəpik: 100.49 used to be posted as 100.
   const principal = Math.max(0, toCents(principalAmount));
   const penalty = Math.max(0, toCents(penaltyAmount));
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
-    if (principal <= 0 && penalty <= 0) return;
-    onReceivePayment?.(credit.id, { principalAmount: principal, penaltyAmount: penalty, receiptNo });
-    onClose();
+    if (submitting.current || (principal <= 0 && penalty <= 0)) return;
+    const signature = JSON.stringify([credit.id, principal, penalty]);
+    if (request.current.signature !== signature) request.current = { signature, receiptNo: createIdempotencyKey("KRD") };
+    submitting.current = true;
+    setPending(true);
+    setPaymentError("");
+    try {
+      const saved = await onReceivePayment?.(credit.id, { principalAmount: principal, penaltyAmount: penalty, receiptNo: request.current.receiptNo });
+      if (saved === false) {
+        setPaymentError("Ödəniş qeydə alınmadı. Eyni məbləğlə yenidən cəhd edə bilərsiniz — ikiqat yazılmayacaq.");
+        return;
+      }
+      onClose();
+    } catch (error) {
+      setPaymentError(error?.message || "Ödəniş qeydə alınmadı.");
+    } finally {
+      submitting.current = false;
+      setPending(false);
+    }
   }
 
   return (
@@ -231,9 +252,10 @@ export function QuickCollectModal({ item, onReceivePayment, onClose }) {
             <h2>Ödəniş götür</h2>
             <p>{credit.customer} · {credit.contractId || credit.id} · qalıq {money(debt.balance)}</p>
           </div>
-          <Button variant="ghost" className="icon-btn" type="button" onClick={onClose} aria-label="Bağla">×</Button>
+          <Button variant="ghost" className="icon-btn" type="button" onClick={onClose} disabled={pending} aria-label="Bağla">×</Button>
         </div>
-        <form className="credit-payment-form" onSubmit={submit}>
+        <form className="credit-payment-form" onSubmit={submit} aria-busy={pending}>
+          {paymentError ? <p role="alert" className="form-error">{paymentError}</p> : null}
           <div className="credit-payment-inputs">
             <label>
               <span>Əsas məbləğ</span>
@@ -263,9 +285,9 @@ export function QuickCollectModal({ item, onReceivePayment, onClose }) {
             <span>Kassaya daxil olur <strong>{money(principal + penalty)}</strong></span>
           </div>
           <div className="modal-actions">
-            <Button variant="secondary" type="button"  onClick={onClose}>Ləğv et</Button>
-            <Button variant="primary" type="submit"  disabled={principal <= 0 && penalty <= 0}>
-              Ödənişi qeyd et
+            <Button variant="secondary" type="button" onClick={onClose} disabled={pending}>Ləğv et</Button>
+            <Button variant="primary" type="submit" disabled={pending || (principal <= 0 && penalty <= 0)}>
+              {pending ? "Qeyd edilir..." : "Ödənişi qeyd et"}
             </Button>
           </div>
         </form>

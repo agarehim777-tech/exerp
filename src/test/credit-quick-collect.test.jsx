@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { StartCreditModal as PageStartCreditModal } from '../pages/CreditsPage.jsx';
 import { QuickCollectModal, StartCreditModal } from '../modules/credits/components/CreditActionModals.jsx';
@@ -14,8 +14,8 @@ it('keeps StartCreditModal importable from CreditsPage', () => {
 });
 
 // Credit plans end with a cents-exact remainder; rounding to whole manats left qəpik unpaid forever.
-it('collects the installment to the qəpik with one receipt per opening and closes', () => {
-  const receive = vi.fn();
+it('collects the installment to the qəpik with one receipt per opening and closes', async () => {
+  const receive = vi.fn(async () => true);
   const close = vi.fn();
   const { container } = render(<QuickCollectModal item={item} onReceivePayment={receive} onClose={close} />);
   const [principal, penalty] = container.querySelectorAll('input[type="number"]');
@@ -23,7 +23,20 @@ it('collects the installment to the qəpik with one receipt per opening and clos
   fireEvent.change(penalty, { target: { value: '4.6' } });
   fireEvent.submit(container.querySelector('form'));
   expect(receive).toHaveBeenCalledWith('CR-1', { principalAmount: 100.4, penaltyAmount: 4.6, receiptNo: expect.stringMatching(/^KRD/) });
-  expect(close).toHaveBeenCalledOnce();
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+});
+
+// The modal closed at once; after a failed or unclear answer the retry went out under a new key (a second payment).
+it('stays open after a failed payment and retries the same amounts with the same receipt key', async () => {
+  const receive = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const close = vi.fn();
+  const { container } = render(<QuickCollectModal item={item} onReceivePayment={receive} onClose={close} />);
+  fireEvent.submit(container.querySelector('form'));
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/ikiqat yazılmayacaq/));
+  expect(close).not.toHaveBeenCalled();
+  fireEvent.submit(container.querySelector('form'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(receive.mock.calls[1][1].receiptNo).toBe(receive.mock.calls[0][1].receiptNo);
 });
 
 it('does nothing when both amounts are zero', () => {

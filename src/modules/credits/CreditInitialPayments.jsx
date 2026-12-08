@@ -51,6 +51,8 @@ export function useCreditInitialPayments(creditId) {
       const reversals = cashIds.length
         ? await supabase.from("cash_transactions").select("reversal_of").in("reversal_of", cashIds)
         : { data: [], error: null };
+      // Without the reversal rows a returned down payment would show as still paid.
+      if (reversals.error) throw reversals.error;
       const reversedIds = new Set((reversals.data || []).map((row) => row.reversal_of));
       const auditRows = (auditResult.data || [])
         .map((row) => {
@@ -81,6 +83,8 @@ export function useCreditInitialPayments(creditId) {
             kind: CREDIT_INITIAL_PAYMENT_LABEL,
             note: row.description || "Kassaya daxil olub",
           }));
+      // With no audit history the cash rows are the only source: a failed cash read must not look like "no payments".
+      if (!auditRows.length && cashResult.error) throw cashResult.error;
       setRows(auditRows.length ? auditRows : cashRows);
       setError(null);
     } catch (nextError) {

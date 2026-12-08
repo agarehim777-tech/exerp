@@ -48,7 +48,11 @@ describe("credit detail components", () => {
 
     fireEvent.click(within(dialog).getByTestId("credit-order-link"));
     expect(handlers.onOpenSalesOrder).toHaveBeenCalledWith("O-9");
-    fireEvent.change(within(dialog).getByLabelText("3. ay ödəniş tarixi"), { target: { value: "2027-01-15" } });
+    const dateInput = within(dialog).getByLabelText("3. ay ödəniş tarixi");
+    fireEvent.change(dateInput, { target: { value: "2027-01-15" } });
+    // The date goes to the server once, when the field is left (not on every keystroke).
+    expect(handlers.onUpdatePaymentDate).not.toHaveBeenCalled();
+    fireEvent.blur(dateInput);
     expect(handlers.onUpdatePaymentDate).toHaveBeenCalledWith("CR-1", 3, "2027-01-15");
     // SMS is not connected yet: the reminder button is shown as coming soon and cannot be pressed.
     expect(within(dialog).getByRole("button", { name: "SMS xatırlatma (tezliklə)" })).toBeDisabled();
