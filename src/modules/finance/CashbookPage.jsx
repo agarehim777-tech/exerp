@@ -12,9 +12,25 @@ import LoadMoreBar from "../../components/LoadMoreBar.jsx";
 import { ArrowLeftRight, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { CASH_CATEGORY_LABELS } from "../../shared/lib/cashCategories.ts";
+import { describeFinanceError } from "../../shared/lib/financeErrors.js";
 
 const ACCOUNT_TYPE = { cash: "Kassa", bank: "Bank", card: "Kart", other: "Digər" };
 const EXPENSE_CATEGORIES = ["icarə", "kommunal", "əmək haqqı", "marketinq", "nəqliyyat", "digər"];
+
+// One cash command at a time per panel: a double click on "+ Hesab", "Qəbul et" or "Təsdiqlə" sent the command
+// twice (two accounts, or a second accept that failed with expense_not_acceptable). The ref blocks clicks that
+// arrive before React re-renders the disabled button.
+function useBusyAction() {
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const runBusy = async (action) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try { await action(); } finally { busyRef.current = false; setBusy(false); }
+  };
+  return { busy, runBusy };
+}
 
 export default function CashbookPage() {
   const [query, setQuery] = usePageQuery({ tab: 'accounts', status: '' });
@@ -49,7 +65,7 @@ export default function CashbookPage() {
 
       {book.loading && <div className="ui-notice" role="status">Kassa məlumatları yüklənir...</div>}
       {book.error && <div className="ui-notice ui-notice-danger ui-toolbar" role="alert">
-        <span>Xəta: {book.error.message}</span>
+        <span>Xəta: {describeFinanceError(book.error)}</span>
         <Button variant="secondary" disabled={book.loading} onClick={() => book.refresh()}><RefreshCw size={16} /> Yenidən yüklə</Button>
       </div>}
       <div hidden={book.loading || Boolean(book.error)} aria-busy={book.loading}>
@@ -71,21 +87,25 @@ function AccountsPanel({ book }) {
   const [transfer, setTransfer] = useState({ fromAccountId: "", toAccountId: "", amount: "", occurredAt: toLocalIsoDate(), description: "" });
   const [openForm, setOpenForm] = useState("");
   const [msg, setMsg] = useState("");
+  const { busy, runBusy } = useBusyAction();
 
   const submit = async (event) => {
     event.preventDefault();
-    setMsg("");
-    try {
-      await book.createAccount(form);
-      setForm({ name: "", type: "bank", currency: "AZN", account_no: "", opening_balance: "" });
-      setOpenForm("");
-    } catch (error) { setMsg(`Xəta: ${error.message}`); }
+    await runBusy(async () => {
+      setMsg("");
+      try {
+        await book.createAccount(form);
+        setForm({ name: "", type: "bank", currency: "AZN", account_no: "", opening_balance: "" });
+        setOpenForm("");
+        setMsg("Hesab yaradıldı.");
+      } catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); }
+    });
   };
 
   return (
     <div className="ui-card">
       <h3 className="ui-section-title">Kassa və bank hesabları ({book.accounts.length})</h3>
-      {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
+      {msg && <div className={`ui-notice ui-notice-${msg.startsWith("Xəta") ? "danger" : "success"}`} role={msg.startsWith("Xəta") ? "alert" : "status"}>{msg}</div>}
       <div className="ui-table-actions ui-spacer-bottom">
         <PageAction><Button type="button"  onClick={() => setOpenForm(current => current === "account" ? "" : "account")}>+ Yeni kassa</Button></PageAction>
         {book.accounts.length > 1 && <Button type="button" variant="secondary" onClick={() => setOpenForm(current => current === "transfer" ? "" : "transfer")}><ArrowLeftRight size={14} aria-hidden="true" className="u-vertical-align-middle" /> Pul transferi</Button>}
@@ -98,19 +118,22 @@ function AccountsPanel({ book }) {
         <Input placeholder="Valyuta" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}  />
         <Input placeholder="Hesab №" value={form.account_no} onChange={(e) => setForm({ ...form, account_no: e.target.value })}  />
         <Input type="number" step="0.01" placeholder="Açılış qalığı" value={form.opening_balance} onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}  />
-        <Button type="submit" >+ Hesab</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "+ Hesab"}</Button>
       </form>}
       {openForm === "transfer" && book.accounts.length > 1 && <form onSubmit={async event => {
-        event.preventDefault(); setMsg("");
-        try { await book.transfer(transfer); setTransfer(current => ({ ...current, amount: "", description: "" })); setOpenForm(""); setMsg("Transfer tamamlandı."); }
-        catch (error) { setMsg(`Xəta: ${error.message}`); }
+        event.preventDefault();
+        await runBusy(async () => {
+          setMsg("");
+          try { await book.transfer(transfer); setTransfer(current => ({ ...current, amount: "", description: "" })); setOpenForm(""); setMsg("Transfer tamamlandı."); }
+          catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); }
+        });
       }} className="ui-form-grid ui-form-surface">
         <Select required value={transfer.fromAccountId} onChange={event => setTransfer({ ...transfer, fromAccountId: event.target.value })} ><option value="">Haradan</option>{book.accounts.map(account => <option key={account.id} value={account.id}>{account.name} — {cashAmount(book.balanceOf(account.id), account.currency)}</option>)}</Select>
         <Select required value={transfer.toAccountId} onChange={event => setTransfer({ ...transfer, toAccountId: event.target.value })} ><option value="">Haraya</option>{book.accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</Select>
         <Input required type="number" min="0.01" step="0.01" placeholder="Məbləğ" value={transfer.amount} onChange={event => setTransfer({ ...transfer, amount: event.target.value })}  />
         <Input type="date" value={transfer.occurredAt} onChange={event => setTransfer({ ...transfer, occurredAt: event.target.value })}  />
         <Input placeholder="Qeyd" value={transfer.description} onChange={event => setTransfer({ ...transfer, description: event.target.value })}  />
-        <Button type="submit" >Transfer et</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Göndərilir…" : "Transfer et"}</Button>
       </form>}
       <DataTable label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
         // The main cash account cannot be deleted; with no other account the actions column stays out.
@@ -122,10 +145,12 @@ function AccountsPanel({ book }) {
             case 'type': return ACCOUNT_TYPE[a.type];
             case 'currency': return a.currency;
             case 'balance': return <b className="money-value">{cashAmount(book.balanceOf(a.id), a.currency)}</b>;
-            case 'action': return a.name?.trim().toLocaleLowerCase("az") !== "əsas kassa" && <Button type="button" variant="danger" onClick={async () => {
+            case 'action': return a.name?.trim().toLocaleLowerCase("az") !== "əsas kassa" && <Button type="button" variant="danger" disabled={busy} onClick={async () => {
                 if (!(await appConfirm(`${a.name} kassası silinsin?`, { danger: true }))) return;
-                setMsg("");
-                try { await book.removeAccount(a); } catch (error) { setMsg(`Xəta: ${error.message}`); }
+                await runBusy(async () => {
+                  setMsg("");
+                  try { await book.removeAccount(a); setMsg("Kassa silindi."); } catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); }
+                });
               }}>Sil</Button>;
             default: return null;
           }
@@ -173,7 +198,7 @@ function TransactionsPanel({ book, tenantId }) {
       await book.addTransaction({ ...form, transaction_no: draftNo.current.no });
       draftNo.current = { form: null, no: "" };
       setForm({ ...form, amount: "", customer_id: "", counterparty: "", description: "" });
-    } catch (error) { setMsg(`Xəta: ${error.message}`); }
+    } catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); }
     finally {
       savingRef.current = false;
       setSavingTransaction(false);
@@ -210,7 +235,7 @@ function TransactionsPanel({ book, tenantId }) {
       await book.removeTransaction(transaction, reason);
       setMsg("Əməliyyat silinmədi, maliyyə auditi qorunaraq əks yazılışla ləğv edildi.");
     } catch (error) {
-      setMsg(`Xəta: ${error.message}`);
+      setMsg(`Xəta: ${describeFinanceError(error)}`);
     }
   };
 
@@ -238,7 +263,7 @@ function TransactionsPanel({ book, tenantId }) {
   return (
     <div className="ui-card">
       <h3 className="ui-section-title">Kassa əməliyyatları</h3>
-      {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
+      {msg && <div className={`ui-notice ui-notice-${msg.startsWith("Xəta") ? "danger" : "success"}`} role={msg.startsWith("Xəta") ? "alert" : "status"}>{msg}</div>}
       <form onSubmit={submit} className="ui-form-grid ui-form-surface">
         <Select required value={form.account_id} onChange={(e) => setForm({ ...form, account_id: e.target.value })} >
           <option value="">Hesab seç…</option>
@@ -327,31 +352,41 @@ function ExpensesPanel({ book, canApprove }) {
       && (!filters.dateTo || String(expense.expense_date || "").slice(0, 10) <= filters.dateTo);
   });
 
-  const submit = async (event) => {
-    event.preventDefault();
+  const { busy, runBusy } = useBusyAction();
+  // Runs one expense command under the panel lock; on failure the form stays open and shows the mapped error.
+  const act = (command, success) => runBusy(async () => {
     setMsg("");
     try {
+      const result = await command();
+      const text = typeof success === "function" ? success(result) : success;
+      if (text) setMsg(text);
+    } catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); }
+  });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    await act(async () => {
       await book.addExpense(form);
       setForm({ ...form, description: "", amount: "", vat_amount: "" });
       setOpenCreate(false);
-    } catch (error) { setMsg(`Xəta: ${error.message}`); }
+    }, "Xərc qeydə alındı.");
   };
 
   return (
     <div className="ui-card">
       <h3 className="ui-section-title">Xərclər ({book.expenses.length})</h3>
-      {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
+      {msg && <div className={`ui-notice ui-notice-${msg.startsWith("Xəta") ? "danger" : "success"}`} role={msg.startsWith("Xəta") ? "alert" : "status"}>{msg}</div>}
       <div className="ui-table-actions ui-spacer-bottom">
         <PageAction><Button type="button"  onClick={() => setOpenCreate(value => !value)}>+ Yeni xərc</Button></PageAction>
         <Button type="button" variant="secondary" onClick={() => setOpenCategories(value => !value)}>Kateqoriyalar</Button>
       </div>
       {openCategories && <div className="ui-form-surface">
-        <form onSubmit={async event => { event.preventDefault(); setMsg(""); try { if (editingCategory) await book.updateExpenseCategory(editingCategory, categoryName); else await book.createExpenseCategory(categoryName); setCategoryName(""); setEditingCategory(null); } catch (error) { setMsg(`Xəta: ${error.message}`); } }} className="ui-table-actions ui-spacer-bottom">
+        <form onSubmit={async event => { event.preventDefault(); await act(async () => { if (editingCategory) await book.updateExpenseCategory(editingCategory, categoryName); else await book.createExpenseCategory(categoryName); setCategoryName(""); setEditingCategory(null); }); }} className="ui-table-actions ui-spacer-bottom">
           <Input required value={categoryName} onChange={event => setCategoryName(event.target.value)} placeholder="Kateqoriya adı"  />
-          <Button type="submit" >{editingCategory ? "Yadda saxla" : "+ Kateqoriya"}</Button>
+          <Button type="submit" disabled={busy}>{editingCategory ? "Yadda saxla" : "+ Kateqoriya"}</Button>
           {editingCategory && <Button type="button" variant="danger" onClick={() => { setEditingCategory(null); setCategoryName(""); }}>Ləğv et</Button>}
         </form>
-        <div className="ui-table-actions ui-spacer-bottom">{book.expenseCategories.map(category => <div key={category.id} className="ui-category-item"><span>{category.name}</span><Button type="button" variant="ghost" onClick={() => { setEditingCategory(category); setCategoryName(category.name); }}>Düzəlt</Button><Button type="button" variant="danger" onClick={async () => { if (!(await appConfirm(`${category.name} kateqoriyası silinsin?`, { danger: true }))) return; try { await book.removeExpenseCategory(category); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Sil</Button></div>)}</div>
+        <div className="ui-table-actions ui-spacer-bottom">{book.expenseCategories.map(category => <div key={category.id} className="ui-category-item"><span>{category.name}</span><Button type="button" variant="ghost" onClick={() => { setEditingCategory(category); setCategoryName(category.name); }}>Düzəlt</Button><Button type="button" variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm(`${category.name} kateqoriyası silinsin?`, { danger: true }))) return; await act(() => book.removeExpenseCategory(category)); }}>Sil</Button></div>)}</div>
       </div>}
       {openCreate && <form onSubmit={submit} className="ui-form-grid ui-form-surface">
         <Select required value={form.account_id} onChange={(e) => setForm({ ...form, account_id: e.target.value })} >
@@ -365,12 +400,11 @@ function ExpensesPanel({ book, canApprove }) {
         <Input required type="number" step="0.01" placeholder="Məbləğ" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}  />
         <Input type="number" step="0.01" placeholder="ƏDV" value={form.vat_amount} onChange={(e) => setForm({ ...form, vat_amount: e.target.value })}  />
         <Input type="date" value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })}  />
-        <Button type="submit" >+ Xərc</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "+ Xərc"}</Button>
       </form>}
       {editing && <form onSubmit={async event => {
-        event.preventDefault(); setMsg("");
-        try { await book.updateExpense(editing.original, editing.values); setEditing(null); setMsg("Xərc və kassa əməliyyatı yeniləndi."); }
-        catch (error) { setMsg(`Xəta: ${error.message}`); }
+        event.preventDefault();
+        await act(async () => { await book.updateExpense(editing.original, editing.values); setEditing(null); }, "Xərc və kassa əməliyyatı yeniləndi.");
       }} className="ui-form-grid ui-form-surface">
         <Select required value={editing.values.account_id || ""} onChange={event => setEditing(current => ({ ...current, values: { ...current.values, account_id: event.target.value } }))} ><option value="">Kassa seçin</option>{book.accounts.map(account => <option key={account.id} value={account.id}>{account.name} — {cashAmount(book.balanceOf(account.id), account.currency)}</option>)}</Select>
         <Select value={editing.values.category} onChange={event => setEditing(current => ({ ...current, values: { ...current.values, category: event.target.value } }))} >{categoryNames.map(category => <option key={category}>{category}</option>)}</Select>
@@ -378,7 +412,7 @@ function ExpensesPanel({ book, canApprove }) {
         <Input required type="number" min="0.01" step="0.01" value={editing.values.amount} onChange={event => setEditing(current => ({ ...current, values: { ...current.values, amount: event.target.value } }))}  placeholder="Məbləğ" />
         <Input type="number" step="0.01" value={editing.values.vat_amount || ""} onChange={event => setEditing(current => ({ ...current, values: { ...current.values, vat_amount: event.target.value } }))}  placeholder="ƏDV" />
         <Input type="date" value={editing.values.expense_date} onChange={event => setEditing(current => ({ ...current, values: { ...current.values, expense_date: event.target.value } }))}  />
-        <Button type="submit" >Dəyişiklikləri saxla</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "Dəyişiklikləri saxla"}</Button>
         <Button type="button" variant="secondary" onClick={() => setEditing(null)}>Bağla</Button>
       </form>}
       <div className="ui-form-grid ui-form-surface">
@@ -417,12 +451,12 @@ function ExpensesPanel({ book, canApprove }) {
               case 'actions': return <div className="ui-table-actions ui-spacer-bottom">
                 {isPending && <>
                   <Button variant="secondary" onClick={() => setEditing({ original: e, values: { account_id: e.account_id || "", category: e.category, description: e.description || "", amount: e.amount, vat_amount: e.vat_amount || "", expense_date: e.expense_date } })}>Redaktə et</Button>
-                  {!canApprove && <Button variant="danger" onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; setMsg(""); try { await book.removeExpense(e); if (editing?.original?.id === e.id) setEditing(null); setMsg("Xərc ləğv edildi və məbləğ kassaya qaytarıldı."); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Ləğv et</Button>}
+                  {!canApprove && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; await act(async () => { await book.removeExpense(e); if (editing?.original?.id === e.id) setEditing(null); }, "Xərc ləğv edildi və məbləğ kassaya qaytarıldı."); }}>Ləğv et</Button>}
                 </>}
-                {canApprove && isPending && <Button  onClick={async () => { setMsg(""); try { await book.approveExpense(e); setMsg("Xərc təsdiqləndi."); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Təsdiqlə</Button>}
-                {canApprove && !isAccepted && !isCancelled && <Button  onClick={async () => { setMsg(""); try { await book.acceptExpense(e); setMsg("Xərc qəbul edildi."); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Qəbul et</Button>}
-                {canApprove && !isCancelled && <Button variant="danger" onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; setMsg(""); try { const res = await book.cancelExpense(e); setMsg(res?.reversed ? "Xərc ləğv edildi, məbləğ kassaya qaytarıldı." : "Xərc ləğv edildi."); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Ləğv et</Button>}
-                {canApprove && e.status === "refund_pending" && <Button  onClick={async () => { setMsg(""); try { await book.approveExpenseRefund(e); setMsg("Ləğv edilmiş məbləğ kassaya qaytarıldı."); } catch (error) { setMsg(`Xəta: ${error.message}`); } }}>Məbləği kassaya qaytar</Button>}
+                {canApprove && isPending && <Button disabled={busy} onClick={() => act(() => book.approveExpense(e), "Xərc təsdiqləndi.")}>Təsdiqlə</Button>}
+                {canApprove && !isAccepted && !isCancelled && <Button disabled={busy} onClick={() => act(() => book.acceptExpense(e), "Xərc qəbul edildi.")}>Qəbul et</Button>}
+                {canApprove && !isCancelled && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; await act(() => book.cancelExpense(e), res => res?.reversed ? "Xərc ləğv edildi, məbləğ kassaya qaytarıldı." : "Xərc ləğv edildi."); }}>Ləğv et</Button>}
+                {canApprove && e.status === "refund_pending" && <Button disabled={busy} onClick={() => act(() => book.approveExpenseRefund(e), "Ləğv edilmiş məbləğ kassaya qaytarıldı.")}>Məbləği kassaya qaytar</Button>}
                 </div>;
               default: return null;
             }
