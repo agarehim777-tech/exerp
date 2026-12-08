@@ -162,6 +162,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run e2e -- tests/delivery-reversal-lifecycle.spec.ts --workers=1 --output=test-results/delivery-reversal
 
+      - name: Two-company membership and support permissions (local)
+        if: ${{ !cancelled() }}
+        run: npm run e2e -- tests/tenant-membership-lifecycle.spec.ts --workers=1 --output=test-results/tenant-membership
+
       - name: Build the app for the business-flow audit (local)
         if: ${{ !cancelled() }}
         run: npm run build

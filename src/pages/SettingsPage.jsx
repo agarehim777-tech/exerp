@@ -1,7 +1,7 @@
 import { localDbKey, localDbSchemaVersion } from "../services/persistence.js";
 import { defaultRoles } from "../services/permissions.js";
 import { useState } from "react";
-import { Bell, Check, CircleAlert, Database, Download, Plus, ShieldCheck, Upload, UserCog, X } from "lucide-react";
+import { Bell, Check, CircleAlert, Database, Download, Plus, ShieldCheck, UserCog, X } from "lucide-react";
 import { EmptyState, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TextField as Field, TwoLine } from "../shared/ui/primitives.tsx";
 import {
   Toggle,
@@ -42,7 +42,6 @@ function SettingsPage({
   onRunGoLiveCheck,
   onRunProductionHardeningCheck,
   onExportBackup,
-  onImportBackup,
   notify,
   requiresPassword = false,
   canManageSettings = true,
@@ -50,6 +49,7 @@ function SettingsPage({
   canRunSystemBackup = true,
   onOpenAccessCenter,
 }) {
+  const [savingSettings, setSavingSettings] = useState(false);
   const [userDraft, setUserDraft] = useState({
     name: "",
     email: "",
@@ -73,7 +73,7 @@ function SettingsPage({
   const integrityIssues = shownIntegrity.issues || [];
   const shownGoLive = goLiveSnapshot || goLiveReport;
   const goLiveItems = shownGoLive.items || [];
-  const shownHardening = productionHardeningSnapshot || productionHardeningReport;
+  const shownHardening = /** @type {Record<string, any>} */ (productionHardeningReport);
   const hardeningItems = shownHardening.items || [];
   const formatAuditDate = (value) => {
     const date = new Date(value);
@@ -143,12 +143,16 @@ function SettingsPage({
         </div>
         <button
           className="primary-btn"
-          onClick={onSaveSettings}
-          disabled={!canManageSettings}
+          onClick={async () => {
+            setSavingSettings(true);
+            try { await onSaveSettings(); }
+            finally { setSavingSettings(false); }
+          }}
+          disabled={!canManageSettings || savingSettings}
           title={!canManageSettings ? "Ayarları dəyişmək üçün icazə yoxdur" : ""}
         >
           <Check size={16} />
-          Yadda saxla
+          {savingSettings ? "Saxlanılır…" : "Yadda saxla"}
         </button>
       </Panel>
 
@@ -405,22 +409,8 @@ function SettingsPage({
             title={!canRunSystemBackup ? "Ehtiyat nüsxənin ixracı üçün icazə yoxdur" : ""}
           >
             <Download size={16} />
-            Ehtiyat nüsxənin ixracı
+            Tətbiq məlumatlarının JSON ixracı
           </button>
-          <label className={`secondary-btn file-import-btn ${!canRunSystemBackup ? "disabled" : ""}`} title={!canRunSystemBackup ? "Ehtiyat nüsxənin idxalı üçün icazə yoxdur" : ""}>
-            <Upload size={16} />
-            Ehtiyat nüsxənin idxalı
-            <input
-              type="file"
-              accept="application/json"
-              disabled={!canRunSystemBackup}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) onImportBackup(file);
-                event.target.value = "";
-              }}
-            />
-          </label>
         </div>
         <DataTable
           columns={["Sahə", "Siqnal", "Detal", "Təklif", "Səviyyə"]}
@@ -506,7 +496,7 @@ function SettingsPage({
           </button>
           <StatusBadge status={shownHardening.status || "Yoxlanmayıb"} />
           <span className="module-action-note">
-            Son yoxlama: {formatAuditDate(shownHardening.checkedAt)}
+            Son yoxlama: {formatAuditDate(productionHardeningSnapshot?.checkedAt)}
           </span>
         </div>
         <DataTable

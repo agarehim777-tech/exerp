@@ -422,7 +422,6 @@ function buildProductionHardeningReport(snapshot: Row = {}, { goLiveReport = {},
   const dbMeta = snapshot.dbMeta || {};
   const isServerRuntime = dbMeta.runtime === "server";
   const immutableAudit = normalize(dbMeta.auditMode || import.meta.env?.VITE_AUDIT_MODE || "").includes("immutable") || auditServerSynced;
-  const backupReady = Boolean(dbMeta.lastBackupAt || dbMeta.lastRestoreAt || snapshot.productionHardeningSnapshot?.backupCheckedAt);
   const deploymentReady = Boolean(snapshot.goLiveSnapshot || goLiveReport.checkedAt || deploymentToolkitReady);
   const apiReady = apiWebhookRows.length > 0 && apiWebhookRows.some((row) => row.lastTestAt || row.health === "Test OK");
   const activeNotificationProviders = notificationProviderRows.filter((provider) => provider.status === "Aktiv" && provider.enabled !== false);
@@ -438,10 +437,10 @@ function buildProductionHardeningReport(snapshot: Row = {}, { goLiveReport = {},
     },
     {
       area: "Backup/Restore",
-      status: backupReady ? "Hazır" : "Nəzarət",
-      score: backupReady ? 100 : 65,
-      detail: dbMeta.lastBackupAt || dbMeta.lastRestoreAt || "Backup izi hələ yaradılmayıb",
-      next: backupReady ? "Gündəlik avtomatik server snapshot planlaşdırılsın" : "İlk ehtiyat nüsxənin ixracı/idxalı və ya server snapshot yaradılmalıdır",
+      status: "Nəzarət",
+      score: 65,
+      detail: "Server ehtiyat nüsxəsi və sınaq bərpası bu ekrandan təsdiqlənmir",
+      next: "Server backup və sınaq bərpasının nəticəsini yoxlayın",
     },
     {
       area: "Deployment monitorinqi",

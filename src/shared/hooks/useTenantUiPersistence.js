@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../integrations/supabase/client';
 import { operationalCollections, pickUiPreferences, stripOperationalCollections, withoutOperationalData, writeTenantUiCache } from '../state/tenantPersistence.js';
 import { useTenantRequestScope } from './useTenantRequestScope.js';
@@ -33,7 +33,7 @@ export function useTenantUiPersistence({ tenantId, userId, state, setState, hydr
   const snapshotUnavailable = useRef(false);
   const saveTimer = useRef(null);
   const writer = useRef(null);
-  const savedKeys = useRef({});
+  const savedKeys = useRef(/** @type {Record<string, string>} */ ({}));
   const errorHandler = useRef(onError);
   errorHandler.current = onError;
   const warningHandler = useRef(onWarning);
@@ -79,7 +79,7 @@ export function useTenantUiPersistence({ tenantId, userId, state, setState, hydr
   }, [tenantId, ready, uiJson, localKey, onWarning]);
 
   useEffect(() => {
-    const session = { alive: true, busy: false, pending: null };
+    const session = { alive: true, running: null, pending: null, inFlight: null };
     writer.current = session;
     return () => {
       session.alive = false;
@@ -87,44 +87,70 @@ export function useTenantUiPersistence({ tenantId, userId, state, setState, hydr
     };
   }, [scope, userId, ready]);
 
-  useEffect(() => {
-    if (!tenantId || !userId || !ready || snapshotUnavailable.current) return undefined;
-    const session = writer.current;
-    const patch = changedSnapshotKeys(JSON.parse(snapshotJson), savedKeys.current);
-    if (!Object.keys(patch).length) return undefined;
-    session.pending = { ...(session.pending || {}), ...patch };
-    window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(async () => {
-      if (!session.alive || session.busy) return;
-      session.busy = true;
-      try {
-        // Only one patch may be in flight; later edits are merged into the queued one.
-        while (session.alive && session.pending) {
-          const payload = session.pending;
-          session.pending = null;
+  const flush = useCallback(async (session) => {
+    if (session.running) return session.running;
+    session.running = (async () => {
+      const deniedKeys = new Set();
+      while (session.alive && session.pending) {
+        const payload = session.pending;
+        session.pending = null;
+        session.inFlight = payload;
+        try {
           const { data, error } = await supabase.rpc('save_tenant_state_patch', {
             _tenant_id: tenantId, _patch: payload, _schema_version: schemaVersion,
           });
-          if (error) {
-            session.pending = { ...payload, ...(session.pending || {}) };
-            throw error;
-          }
+          if (error) throw error;
           if (!session.alive) break;
-          // Denied keys (no edit right on that module) are not retried until they change again.
-          Object.entries(payload).forEach(([key, value]) => { savedKeys.current[key] = keyJson(value); });
-          const result = /** @type {{ denied?: string[] } | null} */ (data);
+          const result = /** @type {{ denied?: string[], saved?: string[] } | null} */ (data);
           const denied = Array.isArray(result?.denied) ? result.denied : [];
+          Object.entries(payload).forEach(([key, value]) => {
+            if (denied.includes(key)) {
+              deniedKeys.add(key);
+            } else if (key !== 'settings' || result?.saved?.includes(key)) {
+              deniedKeys.delete(key);
+              savedKeys.current[key] = keyJson(value);
+            }
+          });
           if (denied.length) warningHandler.current?.(new Error(`tenant_state_denied: ${denied.join(', ')}`));
+        } catch (error) {
+          session.pending = { ...payload, ...(session.pending || {}) };
+          if (session.alive) errorHandler.current?.(error);
+          throw error;
+        } finally {
+          session.inFlight = null;
         }
-      } catch (error) {
-        if (session.alive) errorHandler.current?.(error);
-      } finally {
-        session.busy = false;
       }
-    }, 800);
-    return () => window.clearTimeout(saveTimer.current);
-  }, [tenantId, userId, ready, snapshotJson, schemaVersion]);
+      return deniedKeys;
+    })();
+    try { return await session.running; }
+    finally { session.running = null; }
+  }, [tenantId, schemaVersion]);
 
-  return { ready, cleared, snapshotUnavailable };
+  useEffect(() => {
+    if (!tenantId || !userId || !ready || snapshotUnavailable.current) return undefined;
+    const session = writer.current;
+    const patch = changedSnapshotKeys(JSON.parse(snapshotJson), { ...savedKeys.current, ...snapshotKeyJson(session.inFlight) });
+    session.pending = Object.keys(patch).length ? patch : null;
+    if (!session.pending) return undefined;
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => { void flush(session).catch(() => {}); }, 800);
+    return () => window.clearTimeout(saveTimer.current);
+  }, [tenantId, userId, ready, snapshotJson, flush]);
+
+  async function saveTenantSettings() {
+    const session = writer.current;
+    if (!ready || !tenantId || !userId || !session?.alive || snapshotUnavailable.current) {
+      throw new Error('Tənzimləmələr serverdən hazırda əlçatan deyil.');
+    }
+    const settings = JSON.parse(snapshotJson).settings;
+    window.clearTimeout(saveTimer.current);
+    session.pending = { ...(session.pending || {}), settings };
+    const denied = await flush(session);
+    if (!session.alive || denied.has('settings') || savedKeys.current.settings !== keyJson(settings)) {
+      throw new Error('Tənzimləmələrin saxlanması təsdiqlənmədi.');
+    }
+  }
+
+  return { ready, cleared, snapshotUnavailable, saveTenantSettings };
 }
 

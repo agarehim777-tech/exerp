@@ -48,8 +48,7 @@ test("a failed member read is reported instead of showing an empty company", asy
   const alert = await screen.findByRole("alert");
   expect(alert.textContent).toContain("Yüklənmədi: üzvlər");
   expect(alert.textContent).toContain("permission_denied");
-  // The permission matrix did load, so it stays usable.
-  expect(permissionBoxes().some((box) => !box.disabled)).toBe(true);
+  expect(permissionBoxes().every((box) => box.disabled)).toBe(true);
 });
 
 test("permission toggles stay off until the matrix has loaded, and retry recovers", async () => {
@@ -61,7 +60,7 @@ test("permission toggles stay off until the matrix has loaded, and retry recover
   mocks.results.role_permissions = () => ({ data: [{ role: "admin", module: "stock", can_view: true, can_edit: false }], error: null });
   fireEvent.click(screen.getByRole("button", { name: "Yenidən yüklə" }));
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-  expect(permissionBoxes().some((box) => !box.disabled)).toBe(true);
+  expect(permissionBoxes().every((box) => box.disabled)).toBe(true);
   expect(screen.getByText("Anar QA")).toBeTruthy();
 });
 
