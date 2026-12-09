@@ -83,6 +83,7 @@ const PROCUREMENT_ERROR_TEXT = {
   currency_mismatch: "Hesabın valyutası faktura valyutası ilə eyni deyil.",
   insufficient_funds: "Seçilən hesabda kifayət qədər vəsait yoxdur.",
   paid_invoice_is_immutable: "Ödənilmiş faktura dəyişdirilə bilməz.",
+  cancelled_invoice_is_terminal: "Ləğv edilmiş faktura dəyişdirilə və yenidən açıla bilməz.",
   invoice_payment_requires_server_command: "Faktura yalnız ödəniş əməliyyatı ilə ödənilmiş sayıla bilər.",
   idempotency_key_payload_mismatch: "Bu ödəniş artıq başqa məlumatla göndərilib. Səhifəni yeniləyin.",
   invalid_payment_request: "Ödəniş tarixi tələb olunur.",
