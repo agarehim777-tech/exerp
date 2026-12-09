@@ -606,8 +606,8 @@ export const hrLevelOptions = ["Rəhbərlik", "Şöbə rəhbəri", "Komanda lide
 // İş vaxtı / Məzuniyyət / Əmək haqqı tabs write, so the profile and the tabs agree.
 
 // Monthly attendance and salary norm: working days of the five-day week. Non-working holidays and the days off
-// they transfer to are excluded (workCalendar.ts); counting them made a full month of work look like ~77% in
-// March (Novruz) and cut the salary by the same share.
+// they transfer to are excluded (workCalendar.ts); counting them made a full March 2026 (Novruz, Ramazan) look
+// like 14 of 22 days (~64%) and cut the salary by the same share.
 export function workDaysInMonth(year: number, month: number): number {
   return workingDaysInMonth(year, month);
 }
