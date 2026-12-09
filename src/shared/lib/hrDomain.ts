@@ -4,6 +4,7 @@
 import { normalize } from "../../services/format.js";
 import { total } from "../utils/aggregate.js";
 import { currentBusinessDate } from "./businessDate.ts";
+import { workingDaysInMonth } from "./workCalendar.ts";
 
 type Row = Record<string, any>;
 
@@ -604,15 +605,11 @@ export const hrLevelOptions = ["Rəhbərlik", "Şöbə rəhbəri", "Komanda lide
 // a "paid" flag per employee, leave requests in another table). These come from the same records the
 // İş vaxtı / Məzuniyyət / Əmək haqqı tabs write, so the profile and the tabs agree.
 
-// Simple working-day counter (weekends excluded) used as the monthly attendance norm.
+// Monthly attendance and salary norm: working days of the five-day week. Non-working holidays and the days off
+// they transfer to are excluded (workCalendar.ts); counting them made a full March 2026 (Novruz, Ramazan) look
+// like 14 of 22 days (~64%) and cut the salary by the same share.
 export function workDaysInMonth(year: number, month: number): number {
-  const days = new Date(year, month, 0).getDate();
-  let count = 0;
-  for (let day = 1; day <= days; day += 1) {
-    const weekday = new Date(year, month - 1, day).getDay();
-    if (weekday !== 0 && weekday !== 6) count += 1;
-  }
-  return count;
+  return workingDaysInMonth(year, month);
 }
 type Attendance = {
   employee_id: string; start_date?: string; status?: string; amount?: number;

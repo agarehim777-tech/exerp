@@ -7,6 +7,7 @@ import { useHrOperations } from "../../shared/hooks/useHrOperations.js";
 import { calcPayroll, periodLabel, workDaysInMonth } from "./payroll.js";
 import { attendanceForPeriod, closedPayrollSnapshot } from "./payrollSnapshot";
 import { toLocalIsoDate } from "../../services/date.js";
+import { workCalendarNotice } from "../../shared/lib/workCalendar.ts";
 import { supabase } from "../../integrations/supabase/client";
 
 const TABS = [
@@ -63,6 +64,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
 
   const [year, month] = period.split("-").map(Number);
   const norm = workDaysInMonth(year, month);
+  const calendarNotice = workCalendarNotice(year);
 
   const attendanceSummary = useMemo(() => {
     const map = attendanceForPeriod(ops.byType.attendance, period);
@@ -133,6 +135,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
       {message && <div className={message.tone === "ok" ? "ui-notice ui-notice-success" : "ui-notice ui-notice-danger"}>{message.text}</div>}
       {ops.error && <div className={"ui-notice ui-notice-danger"}>{ops.error.message}</div>}
       {ops.loading && <div className={"ui-notice ui-notice-info"}>Əməkdaş reyestri yenilənir...</div>}
+      {calendarNotice && <div className="ui-notice ui-notice-warning" role="note">{calendarNotice}</div>}
 
       {tab === "attendance" && (
         <>
@@ -165,7 +168,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
             <Total label="Qeyd olunmuş iş günü" value={`${attendanceTotals.days} gün`} tone="#0f766e" />
             <Total label="Cəmi iş saatı" value={`${formatNumber(attendanceTotals.hours, { maximumFractionDigits: 1 })} saat`} tone="#2563a9" />
           </div>
-          <SectionTitle title="Aylıq davamiyyət cədvəli" subtitle={`${norm} iş günü norması üzrə əməkdaş nəticələri`} />
+          <SectionTitle title="Aylıq davamiyyət cədvəli" subtitle={`${norm} iş günü norması üzrə əməkdaş nəticələri (bayram və köçürülmüş istirahət günləri çıxılıb)`} />
           <Table
             columns={["Əməkdaş", "Şöbə", "İş günü", `Norma (${norm})`, "Saat", "Faiz"]}
             rows={attendanceSummary.map(({ employee, days, hours, rate }) => [
