@@ -97,6 +97,24 @@ function HrOperationsBody({ ops, controlledTab = null }) {
     await ops.refresh();
     return data;
   });
+  // Payroll taxes and insurance owed for the month (posted when a line is closed, migration 20261210090000).
+  const [taxRows, setTaxRows] = useState([]);
+  const [taxVersion, setTaxVersion] = useState(0);
+  useEffect(() => {
+    if (!activeTenantId) { setTaxRows([]); return undefined; }
+    let active = true;
+    Promise.resolve().then(() => supabase.rpc("payroll_tax_balance", { _tenant_id: activeTenantId, _period: period }))
+      .then((result) => { if (active) setTaxRows(Array.isArray(result?.data) ? result.data : []); })
+      .catch(() => { if (active) setTaxRows([]); });
+    return () => { active = false; };
+  }, [activeTenantId, period, ops.byType.payroll, taxVersion]);
+  const taxOutstanding = taxRows.reduce((sum, row) => sum + Number(row.outstanding || 0), 0);
+  const payPayrollTaxes = () => guard(async () => {
+    const { data, error } = await supabase.rpc("pay_payroll_taxes", { _tenant_id: activeTenantId, _period: period, _account_id: payAccountId });
+    if (error) throw new Error(error.message === "insufficient_funds" ? "Seçilmiş kassada kifayət qədər vəsait yoxdur." : error.message);
+    setTaxVersion((value) => value + 1);
+    return data;
+  });
   const payrollTotals = payrollRows.reduce((acc, row) => ({
     gross: acc.gross + row.gross,
     net: acc.net + row.net,
@@ -263,6 +281,18 @@ function HrOperationsBody({ ops, controlledTab = null }) {
               Dövrü ödə
             </Button>
           </div>
+          {taxRows.some((row) => Number(row.accrued || 0) > 0) && (
+            <div className={"ui-toolbar"} data-testid="payroll-taxes">
+              <span className={"ui-help-text"}>
+                {taxOutstanding > 0
+                  ? `Ödəniləcək vergi və sığortalar: ${taxRows.filter((row) => Number(row.outstanding || 0) > 0).map((row) => `${row.name} ${money(Number(row.outstanding))}`).join(" · ")} · cəmi ${money(taxOutstanding)}. Ödəniş öhdəlik hesablarını bağlayır.`
+                  : "Bu dövrün vergi və sığortaları ödənilib."}
+              </span>
+              <Button className={"ui-button ui-button-secondary"} disabled={busy || !payAccountId || taxOutstanding <= 0} onClick={payPayrollTaxes}>
+                Vergiləri ödə
+              </Button>
+            </div>
+          )}
           <Table
             columns={["Əməkdaş", "Brutto", "Gəlir vergisi", "DSMF", "İşsizlik", "Tibbi", "Netto", ""]}
             rows={payrollRows.map((row) => [
