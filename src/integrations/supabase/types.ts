@@ -3803,6 +3803,12 @@ isOneToOne: false
 "pay_payroll_taxes":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
                            },
+"pay_vat":
+{ Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"vat_balance":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
 "payroll_tax_balance":
 { Args: { "_period": string,"_tenant_id": string }; Returns: Json
                            },
