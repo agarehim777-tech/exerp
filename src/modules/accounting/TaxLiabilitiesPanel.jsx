@@ -86,8 +86,9 @@ export function TaxLiabilitiesPanel({ tenantId }) {
       setMessage({ tone: "danger", text: key ? PAY_ERRORS[key] : payError.message });
       return;
     }
-    const paid = Number(data?.amount || 0);
-    const offset = Number(data?.offset || 0);
+    const result = /** @type {{ amount?: number, offset?: number } | null} */ (data);
+    const paid = Number(result?.amount || 0);
+    const offset = Number(result?.offset || 0);
     setMessage({ tone: "success", text: [paid > 0 && `ƏDV ödənildi: ${money(paid)}`, offset > 0 && `əvəzləşdirildi: ${money(offset)}`].filter(Boolean).join(" · ") || "Ödəniləcək ƏDV yoxdur." });
     load();
   };
