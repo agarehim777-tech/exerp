@@ -12,6 +12,7 @@ export const CASH_CATEGORY_LABELS: Record<string, string> = {
   transaction_reversal: "Ləğv",
   internal_transfer: "Kassalar arası köçürmə",
   payroll_tax: "Əmək haqqı vergisi ödənişi",
+  vat_payment: "ƏDV ödənişi",
   sales_refund: "Satış qaytarılması",
   other_income: "Digər mədaxil",
   other_expense: "Digər məxaric",

@@ -1,6 +1,8 @@
 // Tax liabilities read from the general ledger, one month at a time.
 // VAT: output VAT is posted to 2100 and input (recoverable) VAT to 1400. Payroll: closing a payroll month posts
 // income tax, DSMF, unemployment and medical insurance to 2410–2440 (migration 20261210090000).
+// VAT owed is worked out on the server (vat_balance, migration 20261211090000): VAT posted up to the month's end less
+// what was already offset or paid; pay_vat settles it.
 // Withheld income tax, social contributions and VAT are all due by the 20th of the following month.
 
 const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
@@ -28,8 +30,11 @@ export function previousTaxPeriod(today) {
 
 const daysBetween = (fromIso, toIso) => Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86400000);
 
-function statusFor({ outstanding, due, today, accrued }) {
-  if (outstanding <= EPSILON) return accrued > EPSILON ? "Ödənilib" : "Öhdəlik yoxdur";
+function statusFor({ outstanding, offset = 0, due, today, accrued }) {
+  if (outstanding <= EPSILON) {
+    if (offset > EPSILON) return "Əvəzləşdirilməyib";
+    return accrued > EPSILON ? "Ödənilib" : "Öhdəlik yoxdur";
+  }
   const daysLeft = daysBetween(today, due);
   if (daysLeft < 0) return "Gecikib";
   if (daysLeft === 0) return "Bu gün";
@@ -42,30 +47,32 @@ const credit = (row) => round2(Number(row?.credit || 0) - Number(row?.debit || 0
 const debit = (row) => round2(Number(row?.debit || 0) - Number(row?.credit || 0));
 
 /**
- * @param {{ period: string, today: string, periodBalance: any[], cumulativeBalance: any[], payrollTaxes: any[] }} input
- *   periodBalance / cumulativeBalance: trial_balance rows for the month and for all dates up to today;
- *   payrollTaxes: payroll_tax_balance rows for the month (code, name, accrued, paid, outstanding).
+ * @param {{ period: string, today: string, periodBalance: any[], vatBalance?: any, payrollTaxes: any[] }} input
+ *   periodBalance: trial_balance rows for the month; vatBalance: vat_balance for the month (offset, payable,
+ *   carry_forward; left out when it could not be read); payrollTaxes: payroll_tax_balance rows for the month.
  */
-export function buildTaxLiabilityRows({ period, today, periodBalance, cumulativeBalance, payrollTaxes }) {
+export function buildTaxLiabilityRows({ period, today, periodBalance, vatBalance, payrollTaxes }) {
   const { due } = taxPeriodDates(period);
   const month = byCode(periodBalance);
-  const total = byCode(cumulativeBalance);
+  const rows = [];
 
-  const outputVat = credit(month.get("2100"));
-  const inputVat = debit(month.get("1400"));
-  const vatAccrued = round2(outputVat - inputVat);
-  // VAT has no per-month payment link yet, so its balance is everything still open in 2100 less 1400 up to today.
-  const vatOutstanding = round2(credit(total.get("2100")) - debit(total.get("1400")));
-  const rows = [{
-    key: "vat",
-    title: "ƏDV",
-    accounts: "2100 − 1400",
-    detail: `Satış ƏDV-si ${outputVat.toFixed(2)} · əvəzləşdirilən ${inputVat.toFixed(2)}`,
-    accrued: vatAccrued,
-    outstanding: Math.max(0, vatOutstanding),
-    carryForward: vatOutstanding < -EPSILON ? round2(-vatOutstanding) : 0,
-    due,
-  }];
+  if (vatBalance) {
+    const outputVat = credit(month.get("2100"));
+    const inputVat = debit(month.get("1400"));
+    const offset = round2(vatBalance.offset);
+    rows.push({
+      key: "vat",
+      title: "ƏDV",
+      accounts: "2100 − 1400",
+      detail: `Ay üzrə satış ƏDV-si ${outputVat.toFixed(2)} · əvəzləşdirilən ${inputVat.toFixed(2)}`
+        + (offset > EPSILON ? ` · ödəniş zamanı əvəzləşdiriləcək ${offset.toFixed(2)}` : ""),
+      accrued: round2(outputVat - inputVat),
+      outstanding: Math.max(0, round2(vatBalance.payable)),
+      offset,
+      carryForward: Math.max(0, round2(vatBalance.carry_forward)),
+      due,
+    });
+  }
 
   for (const tax of payrollTaxes || []) {
     rows.push({
@@ -75,6 +82,7 @@ export function buildTaxLiabilityRows({ period, today, periodBalance, cumulative
       detail: "Əmək haqqı ayı bağlananda hesablanır",
       accrued: round2(tax.accrued),
       outstanding: Math.max(0, round2(tax.outstanding)),
+      offset: 0,
       carryForward: 0,
       due,
     });
