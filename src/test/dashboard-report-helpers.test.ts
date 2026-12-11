@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CalendarClock, FileText, Package, Wallet } from "lucide-react";
+import { FileText, Package, Wallet } from "lucide-react";
 import * as legacy from "../shared/lib/appHelpers.jsx";
 import * as dashboard from "../shared/lib/dashboardHelpers.ts";
 import * as reports from "../shared/lib/reportHelpers.ts";
@@ -17,11 +17,6 @@ const invoices = [
   { id: "EQ-1", customer: "Ali", balance: 150, status: "Ödəniş gözləyir", orderId: "SO-1" },
   { id: "EQ-2", customer: "Vali", balance: 0, status: "Ödənilib" },
 ];
-const taxRows = [
-  { id: "TAX-1", title: "ƏDV", period: "2026-11", amount: 900, status: "Gecikib" },
-  { id: "TAX-2", title: "Payroll", period: "2026-11", amount: 100, status: "Planlı" },
-];
-
 describe("dashboard and report helpers", () => {
   it("stays importable from appHelpers so existing callers keep working", () => {
     for (const [name, fn] of [...Object.entries(dashboard), ...Object.entries(reports)]) {
@@ -30,15 +25,14 @@ describe("dashboard and report helpers", () => {
   });
 
   it("queues today's actions by priority, then by amount", () => {
-    const rows = buildTodayActionRows({ credits: [], orders: [], expenses, stock, invoices, taxRows });
+    const rows = buildTodayActionRows({ credits: [], orders: [], expenses, stock, invoices });
     expect(rows.map((row) => [row.id, row.priority])).toEqual([
       ["ACT-E1", "Yüksək"],
-      ["ACT-TAX-1", "Yüksək"],
       ["ACT-STOCK-Kabel", "Yüksək"],
       ["ACT-E2", "Orta"],
       ["ACT-EQ-1", "Orta"],
     ]);
-    expect(rows.find((row) => row.module === "tax")?.icon).toBe(CalendarClock);
+    expect(rows.some((row) => row.module === "tax")).toBe(false);
     expect(rows.find((row) => row.module === "finance")?.icon).toBe(Wallet);
     expect(rows.find((row) => row.module === "warehouse")).toMatchObject({ amount: 20, icon: Package });
     expect(rows.find((row) => row.module === "invoices")?.icon).toBe(FileText);
