@@ -26,6 +26,7 @@ import { useIntegrationViews } from "./shared/selectors/integrationViews.js";
 import { useMessagingViews } from "./shared/selectors/messagingViews.js";
 import { useSystemReports } from "./shared/selectors/systemReports.js";
 import { useCashAccountCount } from "./shared/hooks/useCashAccountCount.js";
+import { useDeliveryCosts } from "./shared/hooks/useDeliveryCosts.js";
 import { useAuditServerSync } from "./shared/hooks/useAuditServerSync.ts";
 import { useRemoteApiSession } from "./shared/hooks/useRemoteApiSession.ts";
 import { getCreateAudit } from "./shared/lib/createAudit.ts";
@@ -338,7 +339,8 @@ function App() {
   );
 
   const { receivableRows, invoiceRows, accountingData, taxCalendarRows, currencyExposureRows, todayActionRows } = useFinanceViews({ state, creditRecords });
-  const { projectRoiRows, productionRows } = useOperationsViews({ state });
+  const deliveryCosts = useDeliveryCosts(activeTenantId);
+  const { projectRoiRows, productionRows } = useOperationsViews({ state, deliveryCosts });
   const { notificationProviderRows, notificationAutomationRows, apiWebhookRows, apiSecretRows } = useIntegrationViews({ state, creditRecords, invoiceRows });
   const { messageConversations, messageParticipantOptions, messageContextOptions } = useMessagingViews({ state, creditRecords });
   const auditServerSyncedAt = useAuditServerSync({ activeRoleInfo, activeTenantId, authUser, state });
