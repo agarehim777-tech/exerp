@@ -1,4 +1,8 @@
 -- Keep the old snapshot copy for recovery, not in the tenant-wide readable payload.
+-- The CLI sends statements separately. Keep the locks and both archive moves
+-- inside one statement so concurrent legacy writes cannot escape the archive.
+DO $archive$
+BEGIN
 LOCK TABLE public.tenant_state_snapshots, public.workflow_records,
   public.workflow_lines, public.workflow_approvals IN SHARE ROW EXCLUSIVE MODE;
 
@@ -49,6 +53,8 @@ DELETE FROM public.workflow_records
 WHERE module = 'communications' AND record_type IN ('direct_thread', 'group_thread');
 ALTER TABLE public.workflow_records ADD CONSTRAINT workflow_records_no_message_threads
 CHECK (module <> 'communications' OR record_type NOT IN ('direct_thread', 'group_thread'));
+END;
+$archive$;
 
 ALTER POLICY support_tickets_read ON public.support_tickets
 USING (coalesce(private.has_module_access(tenant_id, 'support', 'view'), false));
