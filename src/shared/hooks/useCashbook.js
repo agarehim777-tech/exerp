@@ -56,20 +56,18 @@ export function useCashbook(tenantId) {
     setLoading(true);
     const [acc, tx, exp, categoryResult, customerResult, employeeResult, ledgerResult] = await Promise.all([
       supabase.from('cash_accounts').select('*').eq('tenant_id', tenantId).eq('is_active', true).order('created_at'),
-      supabase
+      readAllRows(() => supabase
         .from('cash_transactions')
         .select('*, account:cash_accounts(id,name,currency), customer:customers(id,name,fin,phone), vendor:vendors(id,name)')
         .eq('tenant_id', tenantId)
         .order('occurred_at', { ascending: false })
-        .order('id', { ascending: false })
-        .limit(limits.transactions),
-      supabase
+        .order('id', { ascending: false }), undefined, limits.transactions + 1),
+      readAllRows(() => supabase
         .from('expenses')
         .select('*, account:cash_accounts!expenses_account_id_fkey(id,name)')
         .eq('tenant_id', tenantId)
         .order('expense_date', { ascending: false })
-        .order('id', { ascending: false })
-        .limit(limits.expenses),
+        .order('id', { ascending: false }), undefined, limits.expenses + 1),
       supabase.from('expense_categories').select('*').eq('tenant_id', tenantId).eq('is_active', true).order('name'),
       readAllRows(() => supabase.from('customers').select('id,name,fin,phone').eq('tenant_id', tenantId).order('name').order('id')),
       readAllRows(() => supabase.from('employees').select('id,user_id,full_name,position').eq('tenant_id', tenantId).order('id')),
@@ -81,9 +79,9 @@ export function useCashbook(tenantId) {
     const firstError = (ledgerResult.error && financeRpcError(ledgerResult.error)) || acc.error || tx.error || exp.error || customerResult.error || employeeResult.error;
     setError(firstError || null);
     setAccounts(acc.data || []);
-    setTransactions(tx.data || []);
-    setHasMore({ transactions: (tx.data || []).length >= limits.transactions, expenses: (exp.data || []).length >= limits.expenses });
-    setExpenses((exp.data || []).map(row => ({ ...row, status: expenseStatusToCode(row.status) })));
+    setTransactions((tx.data || []).slice(0, limits.transactions));
+    setHasMore({ transactions: (tx.data || []).length > limits.transactions, expenses: (exp.data || []).length > limits.expenses });
+    setExpenses((exp.data || []).slice(0, limits.expenses).map(row => ({ ...row, status: expenseStatusToCode(row.status) })));
     setCustomers(customerResult.data || []);
     setEmployees(employeeResult.data || []);
     if (categoryResult.error) setError(current => current || categoryResult.error);

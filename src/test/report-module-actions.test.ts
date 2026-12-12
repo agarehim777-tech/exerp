@@ -80,7 +80,7 @@ describe("report module actions", () => {
   it("exports project ROI and stamps each project", async () => {
     const { deps, getState, audits } = setup({ state: { projects: [{ id: "P1", exportCount: 2 }, { id: "P2" }] } });
     deps.projectRoiRows = [
-      { id: "P1", name: "Ofis", revenue: 1000, collected: 800, totalCost: 600, profit: 400, roi: 66.7, status: "Sağlam", orderIds: ["O1"] },
+      { id: "P1", name: "Ofis", revenue: 1000, collected: 800, totalCost: 600, postedProductCost: 450, estimatedProductCost: 150, estimatedCostOrders: 1, profit: 400, roi: 66.7, status: "Sağlam", orderIds: ["O1"] },
     ];
     await createReportModuleActions(deps).runProjectsExportAction();
     expect(mocks.save).toHaveBeenCalledWith(expect.objectContaining({ module: "reports", record: expect.objectContaining({ title: "Layihə gəlirliliyi" }) }));
@@ -88,7 +88,10 @@ describe("report module actions", () => {
     expect(p1).toMatchObject({ exportCount: 3, lastRoi: 66.7, status: "Sağlam" });
     expect(p2).toMatchObject({ exportCount: 1 });
     expect(getState().reportExports[0]).toMatchObject({ title: "Layihə gəlirliliyi", rows: 1 });
-    expect(getState().projectRoiSnapshot.projects[0]).toMatchObject({ id: "P1", orders: ["O1"] });
+    expect(getState().projectRoiSnapshot).toMatchObject({
+      currency: "AZN",
+      projects: [{ id: "P1", orders: ["O1"], postedProductCost: 450, estimatedProductCost: 150, estimatedCostOrders: 1 }],
+    });
     expect(audits[0]).toMatchObject({ module: "Layihə gəlirliliyi", action: "Gəlirlilik ixracı" });
   });
 
@@ -97,5 +100,13 @@ describe("report module actions", () => {
     await createReportModuleActions(deps).runProjectsExportAction();
     expect(mocks.save).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenLastCalledWith("İxrac üçün layihə tapılmadı.", "warning");
+  });
+
+  it("does not save profit as final when a delivery has no cost posting", async () => {
+    const { deps } = setup();
+    deps.projectRoiRows = [{ id: "P1", missingCostLines: 1 }];
+    await createReportModuleActions(deps).runProjectsExportAction();
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenLastCalledWith("Maya qeydləri natamamdır. Gəlirlilik hesabatı saxlanmadı.", "warning");
   });
 });

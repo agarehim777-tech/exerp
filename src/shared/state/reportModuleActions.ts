@@ -99,12 +99,17 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
       notify("İxrac üçün layihə tapılmadı.", "warning");
       return;
     }
+    if (projectRoiRows.some(project => project.missingCostLines > 0)) {
+      notify("Maya qeydləri natamamdır. Gəlirlilik hesabatı saxlanmadı.", "warning");
+      return;
+    }
 
     const stamp = getActionStamp();
     const summary = buildProjectRoiSummary(projectRoiRows);
     const snapshot = {
       period: currentBusinessDate.slice(0, 7),
       generatedAt: stamp,
+      currency: "AZN",
       summary,
       projects: projectRoiRows.map((project) => ({
         id: project.id,
@@ -113,6 +118,9 @@ export function createReportModuleActions({ activeRoleInfo, activeTenantId, audi
         revenue: project.revenue,
         collected: project.collected,
         productCost: project.productCost,
+        postedProductCost: project.postedProductCost || 0,
+        estimatedProductCost: project.estimatedProductCost || 0,
+        estimatedCostOrders: project.estimatedCostOrders || 0,
         approvedExpenseCost: project.approvedExpenseCost,
         pendingExpenseCost: project.pendingExpenseCost,
         totalCost: project.totalCost,

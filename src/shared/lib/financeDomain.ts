@@ -65,7 +65,8 @@ export function buildSupportTicketContext(ticket: Row, { orders = [], credits = 
   const customer =
     customers.find((item) => item.fin === ticket.fin || item.fin === order?.fin || item.fin === credit?.fin) ||
     customers.find((item) => normalize(item.name) === normalize(ticket.customer || order?.customer || credit?.customer));
-  const thread = conversations.find((conversation) => conversation.id === getSupportThreadId(ticket) || conversation.ticketId === ticket.id);
+  const ticketThreads = conversations.filter((conversation) => conversation.type === "task" && conversation.ticketId === ticket.id);
+  const thread = ticketThreads.find((conversation) => conversation.id === getSupportThreadId(ticket)) || ticketThreads[0];
   const comments = Array.isArray(ticket.comments) ? ticket.comments : [];
   const linkedLabel =
     ticket.linkedLabel ||

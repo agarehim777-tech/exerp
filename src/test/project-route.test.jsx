@@ -18,7 +18,7 @@ it('exposes the existing ROI screen through a consistent navigation and route co
 
 it('explains an empty portfolio instead of showing zero cards and empty tables', () => {
   render(<ProjectsPage projects={[]} />);
-  expect(screen.getByText(/Satış sifarişi və ya xərc yaranan kimi/)).toBeVisible();
+  expect(screen.getByText('Layihə tapılmadı.')).toBeVisible();
   expect(screen.queryByText('Orta gəlirlilik')).toBeNull();
   expect(screen.queryByText('Axtarışa uyğun məlumat tapılmadı')).toBeNull();
 });
@@ -39,4 +39,14 @@ it('shows one card row in Azerbaijani and folds collection and risk into it', ()
     expect(screen.queryByText(new RegExp(english, 'i'))).toBeNull();
   }
   expect(screen.getAllByText('Yaz kampaniyası')).toHaveLength(2);
+});
+
+it('does not display a profit or ROI derived from missing delivery cost', () => {
+  const project = {
+    id: 'P2', name: 'Maya natamamdır', budget: 900, revenue: 4321, collected: 4000, orders: 1,
+    missingCostLines: 1, totalCost: 0, committedCost: 0, profit: 4321, projectedProfit: 4321, roi: 480.111,
+  };
+  render(<ProjectsPage projects={[project]} />);
+  expect(screen.getByText('1 sətirdə maya qeydi yoxdur')).toBeVisible();
+  expect(screen.queryByText(/480\.1|Proqnoz:/)).toBeNull();
 });

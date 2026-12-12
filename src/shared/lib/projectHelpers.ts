@@ -23,6 +23,9 @@ export interface ProjectRoiRow extends Row {
 }
 
 const cents = (value: number) => Math.round(value * 100) / 100;
+export const PROJECT_ROI_CURRENCY = 'AZN';
+export const isProjectRoiCurrency = (row: Row) =>
+  String(row.currency || PROJECT_ROI_CURRENCY).trim().toUpperCase() === PROJECT_ROI_CURRENCY;
 
 // Average cost of the stock on hand per product (by normalised name) across warehouses.
 function buildStockCostLookup(warehouseStock: Record<string, Row[]> | null | undefined = {}): Map<string, number> {
@@ -45,7 +48,7 @@ function getProjectUnitCost(productName: unknown, productsByName: Map<string, Ro
   return Number(stockCosts.get(key) || productsByName.get(key)?.costPrice || 0);
 }
 
-function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], orders: Row[] = [], expenses: Row[] | null | undefined = [], products: Row[] = [], stockCosts: Map<string, number> = new Map(), deliveryCosts: Map<string, number> = new Map()): Row[] {
+function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], orders: Row[] = [], expenses: Row[] | null | undefined = [], products: Row[] = [], stockCosts: Map<string, number> = new Map(), deliveryCosts?: Map<string, number>): Row[] {
   if ((projects || []).length > 0) return projects as Row[];
   if ((orders || []).length === 0 && (expenses || []).length === 0) return [];
 
@@ -57,15 +60,15 @@ function buildProjectPortfolioSource(projects: Row[] | null | undefined = [], or
   const expenseCategories = [...new Set((expenses || []).map((expense) => expense.category).filter(Boolean))].slice(0, 8);
   const revenue = total(orders, "amount");
   const productsByName = buildProductLookup(products);
-  const catalogCostBase = orders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName, stockCosts, deliveryCosts), 0);
-  const budget = Math.max(revenue || 0, catalogCostBase + total(expenses as Row[], "amount"));
+  const productCostBase = orders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName, stockCosts, deliveryCosts), 0);
+  const budget = Math.max(revenue || 0, productCostBase + total(expenses as Row[], "amount"));
 
   return [
     {
       id: `AUTO-ROI-${currentBusinessDate.slice(0, 7)}`,
       name: "Avtomatik satış layihəsi",
       owner: "Satış/Maliyyə",
-      start: orders[orders.length - 1]?.date || currentBusinessDate,
+      start: [...orders, ...(expenses || [])].map(row => String(row.date || '')).filter(Boolean).sort()[0] || currentBusinessDate,
       end: currentBusinessDate,
       budget,
       linkedProducts,
@@ -86,21 +89,22 @@ function isDateWithinProject(dateValue: unknown, project: Row): boolean {
   return true;
 }
 
-// A delivered order costs what its delivery booked (deliveryCosts: order id -> cost of goods sold). Only an order
-// that is not delivered yet is estimated from the current stock or catalog cost, which used to price every sale
-// and moved old projects' profit whenever stock prices changed.
-function getProjectOrderCost(order: Row, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map(), deliveryCosts: Map<string, number> = new Map()): number {
-  const booked = order.id === undefined || order.id === null ? undefined : deliveryCosts.get(String(order.id));
-  if (booked !== undefined) return cents(booked);
-  const lines = Array.isArray(order.productLines) ? order.productLines : [];
-  return cents(lines.reduce((sum: number, line: Row) =>
-    sum + Number(line.qty || 0) * getProjectUnitCost(line.product, productsByName, stockCosts), 0));
+function getProjectOrderCost(order: Row, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map(), deliveryCosts?: Map<string, number>): number {
+  const cost = getProjectOrderCostDetails(order, productsByName, stockCosts, deliveryCosts);
+  return cents(cost.posted + cost.estimated);
 }
 
-function countMissingCostLines(order: Row, productsByName: Map<string, Row> = new Map(), stockCosts: Map<string, number> = new Map(), deliveryCosts: Map<string, number> = new Map()): number {
-  if (order.id !== undefined && order.id !== null && deliveryCosts.has(String(order.id))) return 0;
-  const lines = Array.isArray(order.productLines) ? order.productLines : [];
-  return lines.filter((line: Row) => line.product && !getProjectUnitCost(line.product, productsByName, stockCosts)).length;
+function getProjectOrderCostDetails(order: Row, productsByName: Map<string, Row>, stockCosts: Map<string, number>, deliveryCosts?: Map<string, number>) {
+  const lines: Row[] = Array.isArray(order.productLines) ? order.productLines.filter((line: Row) => Number(line.qty) > 0) : [];
+  const posted = Number(order.postedCost ?? deliveryCosts?.get(order.id) ?? NaN);
+  if (Number.isFinite(posted) && posted >= 0) return { posted, estimated: 0, missing: 0, isEstimate: false };
+  const status = String(order.status || '').toLocaleLowerCase('az');
+  if (status === 'delivered' || status.startsWith('təhvil veril') || order.deliveredAt) {
+    return { posted: 0, estimated: 0, missing: Math.max(1, lines.length), isEstimate: false };
+  }
+  const estimates = lines.map(line => Number(line.qty) * getProjectUnitCost(line.product, productsByName, stockCosts));
+  return { posted: 0, estimated: cents(estimates.reduce((sum, value) => sum + value, 0)),
+    missing: lines.length ? estimates.filter(value => !value).length : Number(Number(order.amount) > 0), isEstimate: true };
 }
 
 // Expenses that happened (approved or paid) are cost; pending ones only enter the projection; cancelled and
@@ -108,34 +112,69 @@ function countMissingCostLines(order: Row, productsByName: Map<string, Row> = ne
 const EXPENSE_ACTUAL = new Set(["approved", "paid", "refund_pending"]);
 const EXPENSE_DROPPED = new Set(["cancelled", "rejected"]);
 
-function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpenses, products = [], warehouseStock = {}, deliveryCosts = new Map() }: { projects?: Row[] | null; orders: Row[]; expenses: Row[]; products?: Row[]; warehouseStock?: Record<string, Row[]> | null; deliveryCosts?: Map<string, number> }): ProjectRoiRow[] {
+function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpenses, products = [], warehouseStock = {}, strictLinks = false, deliveryCosts }: { projects?: Row[] | null; orders: Row[]; expenses: Row[]; products?: Row[]; warehouseStock?: Record<string, Row[]> | null; strictLinks?: boolean; deliveryCosts?: Map<string, number> }): ProjectRoiRow[] {
   // A cancelled sale is neither revenue nor cost.
-  const orders = (allOrders || []).filter((order) => !isCancelledOrder(order));
-  const expenses = (allExpenses || []).filter((expense) => !EXPENSE_DROPPED.has(expenseStatusToCode(expense.status)));
+  const orders = (allOrders || []).filter((order) => isProjectRoiCurrency(order) && !order.reversed && !isCancelledOrder(order));
+  const expenses = (allExpenses || []).filter((expense) => isProjectRoiCurrency(expense) && !EXPENSE_DROPPED.has(expenseStatusToCode(expense.status)));
   const stockCosts = buildStockCostLookup(warehouseStock);
-  const portfolio = buildProjectPortfolioSource(projects, orders, expenses, products, stockCosts, deliveryCosts);
+  const portfolio = strictLinks ? projects || [] : buildProjectPortfolioSource(projects, orders, expenses, products, stockCosts, deliveryCosts);
   const productsByName = buildProductLookup(products);
+  const allocations = portfolio.map(project => ({
+    project,
+    productKeys: new Set((project.linkedProducts || []).map(normalize).filter(Boolean)),
+    expenseKeys: new Set((project.expenseCategories || []).map(normalize).filter(Boolean)),
+    orders: [] as Row[],
+    expenses: [] as Row[],
+    unallocated: 0,
+  }));
+  const byId = new Map(allocations.map(allocation => [allocation.project.id, allocation]));
 
-  return portfolio.map((project) => {
-    const linkedProducts = new Set(project.linkedProducts || []);
-    const linkedCategories = new Set(project.expenseCategories || []);
-    const projectOrders = orders.filter((order) => {
-      const productMatch =
-        linkedProducts.size === 0 ||
-        (order.productLines || []).some((line: Row) => linkedProducts.has(line.product));
-      return productMatch && isDateWithinProject(order.date, project);
-    });
-    const matchedExpenses = expenses.filter((expense) => {
-      const categoryMatch = linkedCategories.size === 0 || linkedCategories.has(expense.category);
-      const explicitMatch = expense.projectId === project.id || normalize(expense.description).includes(normalize(project.name));
-      return (categoryMatch || explicitMatch) && isDateWithinProject(expense.date, project);
-    });
+  for (const order of orders) {
+    const explicitId = order.projectId ?? order.project_id;
+    if (explicitId) {
+      const allocation = byId.get(explicitId);
+      if (allocation && (strictLinks || isDateWithinProject(order.date, allocation.project))) allocation.orders.push(order);
+      continue;
+    }
+    if (strictLinks) continue;
+    const names = (order.productLines || []).map((line: Row) => normalize(line.product));
+    const eligible = allocations.filter(({ project }) => isDateWithinProject(order.date, project));
+    const specific = eligible.filter(({ project, productKeys }) => !project.autoGenerated && names.some((name: string) => productKeys.has(name)));
+    const candidates = specific.length ? specific : eligible.filter(({ project, productKeys }) => project.autoGenerated || !productKeys.size);
+    const [candidate] = candidates;
+    if (candidates.length === 1 && (!specific.length || names.every((name: string) => candidate.productKeys.has(name)))) {
+      candidate.orders.push(order);
+    } else {
+      candidates.forEach(allocation => { allocation.unallocated++; });
+    }
+  }
+
+  for (const expense of expenses) {
+    const explicitId = expense.projectId ?? expense.project_id;
+    if (explicitId) {
+      const allocation = byId.get(explicitId);
+      if (allocation && (strictLinks || isDateWithinProject(expense.date, allocation.project))) allocation.expenses.push(expense);
+      continue;
+    }
+    if (strictLinks) continue;
+    const eligible = allocations.filter(({ project }) => isDateWithinProject(expense.date, project));
+    const specific = eligible.filter(({ project, expenseKeys }) => !project.autoGenerated && expenseKeys.has(normalize(expense.category)));
+    const candidates = specific.length ? specific : eligible.filter(({ project, expenseKeys }) => project.autoGenerated || !expenseKeys.size);
+    if (candidates.length === 1) candidates[0].expenses.push(expense);
+    else candidates.forEach(allocation => { allocation.unallocated++; });
+  }
+
+  return allocations.map(({ project, orders: projectOrders, expenses: matchedExpenses, unallocated }) => {
     const approvedExpenses = matchedExpenses.filter((expense) => EXPENSE_ACTUAL.has(expenseStatusToCode(expense.status)));
     const pendingExpenses = matchedExpenses.filter((expense) => !EXPENSE_ACTUAL.has(expenseStatusToCode(expense.status)));
     const revenue = projectOrders.reduce((sum, order) => sum + Number(order.amount || 0), 0);
     const collected = projectOrders.reduce((sum, order) => sum + Number(order.paid || 0), 0);
-    const productCost = cents(projectOrders.reduce((sum, order) => sum + getProjectOrderCost(order, productsByName, stockCosts, deliveryCosts), 0));
-    const missingCostLines = projectOrders.reduce((sum, order) => sum + countMissingCostLines(order, productsByName, stockCosts, deliveryCosts), 0);
+    const costDetails = projectOrders.map(order => getProjectOrderCostDetails(order, productsByName, stockCosts, deliveryCosts));
+    const postedProductCost = cents(total(costDetails, "posted"));
+    const estimatedProductCost = cents(total(costDetails, "estimated"));
+    const productCost = cents(postedProductCost + estimatedProductCost);
+    const missingCostLines = total(costDetails, "missing");
+    const estimatedCostOrders = costDetails.filter(cost => cost.isEstimate).length;
     const approvedExpenseCost = total(approvedExpenses, "amount");
     const pendingExpenseCost = total(pendingExpenses, "amount");
     const totalCost = cents(productCost + approvedExpenseCost);
@@ -147,7 +186,7 @@ function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpense
     const budgetUsage = Number(project.budget || 0) > 0 ? (committedCost / Number(project.budget || 1)) * 100 : 0;
     const collectionRate = revenue > 0 ? (collected / revenue) * 100 : 0;
     const status =
-      profit < 0 || projectedProfit < 0
+      missingCostLines ? "Maya natamamdır" : profit < 0 || projectedProfit < 0
         ? "Risk"
         : collectionRate < 50 && revenue > 0
           ? "Yığım riski"
@@ -166,6 +205,9 @@ function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpense
       revenue,
       collected,
       productCost,
+      postedProductCost,
+      estimatedProductCost,
+      estimatedCostOrders,
       missingCostLines,
       approvedExpenseCost,
       pendingExpenseCost,
@@ -178,8 +220,9 @@ function buildProjectRoiRows({ projects, orders: allOrders, expenses: allExpense
       collectionRate,
       investmentBase,
       expenseCount: matchedExpenses.length,
+      unallocated,
       reportStatus: project.lastExportAt ? "İxrac olunub" : "İxrac gözləyir",
-      nextAction: status === "Risk" || status === "Büdcə aşımı" ? "Xərci yoxla" : status === "Yığım riski" ? "Yığımı sürətləndir" : "Hesabat hazır",
+      nextAction: missingCostLines || status === "Risk" || status === "Büdcə aşımı" ? "Xərci yoxla" : status === "Yığım riski" ? "Yığımı sürətləndir" : "Hesabat hazır",
       status,
     };
   });

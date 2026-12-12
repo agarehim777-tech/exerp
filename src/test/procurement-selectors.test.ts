@@ -73,12 +73,27 @@ describe("procurement selectors", () => {
     expect(filterInvoices(invoices, "paid", "").map((invoice) => invoice.id)).toEqual(["I1"]);
   });
 
-  it("counts open POs, waiting receipts, exceptions and non-cancelled spend", () => {
+  it("counts open POs, waiting receipts, exceptions and approved spend", () => {
     const metrics = buildPoMetrics(purchaseOrders, groupBy(poLines, "po_id"), buildAcceptedByLine(receiptLines), buildInvoicedByLine(invoiceLines));
     const stats = buildProcurementStats(purchaseOrders, invoices, metrics);
     expect(stats.openPo.map((po) => po.id)).toEqual(["PO1", "PO3"]);
     expect(stats.waitingReceipt.map((po) => po.id)).toEqual(["PO1"]);
     expect(stats.exceptions.map((invoice) => invoice.id)).toEqual(["I2"]);
-    expect(stats.approvedSpend).toBe(99);
+    expect(stats.approvedSpend).toEqual([{ currency: "AZN", amount: 99 }]);
+  });
+
+  it("keeps approved order values separate by currency and excludes drafts and cancelled orders", () => {
+    const orders = [
+      { id: "A", status: "approved", currency: "AZN" },
+      { id: "B", status: "received", currency: "USD" },
+      { id: "C", status: "draft", currency: "AZN" },
+      { id: "D", status: "cancelled", currency: "USD" },
+    ];
+    const metrics = buildPoMetrics(orders, groupBy(orders.map(po => ({
+      po_id: po.id, qty_ordered: 1, unit_price: po.id === "B" ? 50 : 100,
+    })), "po_id"), new Map(), new Map());
+    expect(buildProcurementStats(orders, [], metrics).approvedSpend).toEqual([
+      { currency: "AZN", amount: 100 }, { currency: "USD", amount: 50 },
+    ]);
   });
 });

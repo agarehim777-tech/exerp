@@ -3,6 +3,7 @@
 // ProcurementPage.jsx bunları useMemo içində eyni asılılıqlarla çağırır; məntiqi burada dəyişin.
 import { lineAmount, matchesQuery, toNumber } from "./procurementShared.jsx";
 import { vendorInvoiceTotal } from "./procurementMath.js";
+import { sumByCurrency } from "../../shared/lib/currencyTotals.ts";
 
 type Row = Record<string, any>;
 
@@ -19,7 +20,7 @@ export interface ProcurementStats {
   openPo: Row[];
   waitingReceipt: Row[];
   exceptions: Row[];
-  approvedSpend: number;
+  approvedSpend: ReturnType<typeof sumByCurrency>;
 }
 
 export function buildAcceptedByLine(receiptLines: Row[]): Map<unknown, number> {
@@ -114,8 +115,8 @@ export function buildProcurementStats(purchaseOrders: Row[], invoices: Row[], po
   const openPo = purchaseOrders.filter((po) => ["draft", "approved", "partial"].includes(po.status));
   const waitingReceipt = purchaseOrders.filter((po) => ["approved", "partial"].includes(po.status));
   const exceptions = invoices.filter((invoice) => invoice.status === "exception");
-  const approvedSpend = purchaseOrders
-    .filter((po) => po.status !== "cancelled")
-    .reduce((sum, po) => sum + (poMetrics.get(po.id)?.total || 0), 0);
+  const approvedSpend = sumByCurrency(purchaseOrders
+    .filter((po) => ["approved", "partial", "received", "closed"].includes(po.status))
+    .map((po) => ({ amount: poMetrics.get(po.id)?.total || 0, currency: po.currency })));
   return { openPo, waitingReceipt, exceptions, approvedSpend };
 }

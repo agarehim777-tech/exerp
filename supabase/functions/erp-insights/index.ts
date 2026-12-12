@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.110.7";
 import { buildInsights, buildSignals, LIVE_CREDIT_STATUSES } from "./signals.ts";
+import { readSignalRows } from "./readSignalRows.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -53,25 +54,25 @@ Deno.serve(async (req) => {
 
     // ---- Deterministik siqnallar (RLS ilə cari şirkətə məhdudlaşır) ----
     const [balances, overdueInstallments, openOrders, openPos, invoices, dashboard] = await Promise.all([
-      supabase.from("stock_balances")
-        .select("on_hand,reserved,problem_qty,minimum_level,product:products!inner(name,sku,price,minimum_stock,is_active)")
+      readSignalRows((start, end) => supabase.from("stock_balances")
+        .select("product_id,on_hand,reserved,problem_qty,minimum_level,product:products!inner(name,sku,price,minimum_stock,is_active)", { count: "exact" })
         .eq("tenant_id", tenantId).eq("product.is_active", true)
-        .limit(500),
+        .order("warehouse_id").order("product_id").range(start, end)),
       // Only live credits: installments of cancelled or closed credits are history, not debt.
-      supabase.from("credit_installments")
-        .select("due_date,principal_due,principal_paid,penalty_due,penalty_paid,status,credit:credit_contracts!inner(contract_no,status,customer:customers(name))")
+      readSignalRows((start, end) => supabase.from("credit_installments")
+        .select("due_date,principal_due,principal_paid,penalty_due,penalty_paid,status,credit:credit_contracts!inner(contract_no,status,customer:customers(name))", { count: "exact" })
         .eq("tenant_id", tenantId).in("credit.status", LIVE_CREDIT_STATUSES)
-        .lt("due_date", iso(today)).not("status", "in", "(paid,waived,cancelled)").order("due_date").limit(500),
-      supabase.from("orders").select("order_no,order_date,status,total,payment_status,customer:customers(name)")
+        .lt("due_date", iso(today)).not("status", "in", "(paid,waived,cancelled)").order("due_date").order("id").range(start, end)),
+      supabase.from("orders").select("order_no,order_date,status,total,payment_status,customer:customers(name)", { count: "exact" })
         .eq("tenant_id", tenantId)
         // Open = not delivered and not cancelled, as on the dashboard and Satış paneli.
         .not("status", "in", "(delivered,cancelled)").order("order_date", { ascending: false }).limit(60),
-      supabase.from("purchase_orders").select("po_number,order_date,status,vendor:vendors(name)")
+      supabase.from("purchase_orders").select("po_number,order_date,status,vendor:vendors(name)", { count: "exact" })
         .eq("tenant_id", tenantId)
         .in("status", ["draft", "approved", "partial"]).order("order_date", { ascending: false }).limit(60),
-      supabase.from("sales_invoices").select("invoice_no,due_date,total,paid_amount,status,customer:customers(name)")
+      readSignalRows((start, end) => supabase.from("sales_invoices").select("invoice_no,due_date,total,paid_amount,currency,status,customer:customers(name)", { count: "exact" })
         .eq("tenant_id", tenantId)
-        .in("status", ["issued", "partial", "overdue"]).order("due_date").limit(60),
+        .in("status", ["issued", "partial", "overdue"]).lt("due_date", iso(today)).order("due_date").order("id").range(start, end)),
       supabase.rpc("sales_dashboard", { _tenant: tenantId, _from: iso(from), _to: iso(today) }),
     ]);
     if ([balances, overdueInstallments, openOrders, openPos, invoices, dashboard].some((result) => result.error)) {
@@ -102,8 +103,9 @@ Deno.serve(async (req) => {
         lowStockCount: signals.lowStockCount,
         overdueCreditTotal: signals.overdueCreditTotal,
         overdueInvoiceTotal: signals.overdueInvoiceTotal,
-        openOrderCount: signals.openOrders.length,
-        openPurchaseOrderCount: signals.openPurchaseOrders.length,
+        overdueInvoiceTotals: signals.overdueInvoiceTotals,
+        openOrderCount: signals.openOrderCount,
+        openPurchaseOrderCount: signals.openPurchaseOrderCount,
       },
       insights,
     });

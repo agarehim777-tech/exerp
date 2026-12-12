@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { canReadTenant, tenantSelect } from '../../supabase/functions/erp-chat/tenant-data.js';
+import { canReadTenant, salesPeriod, tenantSelect } from '../../supabase/functions/erp-chat/tenant-data.js';
 
 const tenant = '00000000-0000-0000-0000-000000000001';
+
+it('uses the Baku calendar across a UTC month boundary', () => {
+  expect(salesPeriod(2, new Date('2026-11-30T21:30:00Z'))).toEqual({ from: '2026-11-30', to: '2026-12-01' });
+});
 function client(result = {}) {
   const q = { select: vi.fn(() => q), eq: vi.fn(() => q), maybeSingle: vi.fn(async () => result) };
   return { from: vi.fn(() => q), q };

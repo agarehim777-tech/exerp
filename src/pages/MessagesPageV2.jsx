@@ -15,6 +15,8 @@ function MessagesPageV2({
   canManage = true,
   currentUser,
   participants = [],
+  participantsLoading = false,
+  participantsError = false,
   contextOptions = [],
   onCreateConversation,
   onArchiveConversation,
@@ -28,6 +30,7 @@ function MessagesPageV2({
 }) {
   const [filter, setFilter] = useState("active");
   const [composerOpen, setComposerOpen] = useState(false);
+  const [participantSearch, setParticipantSearch] = useState("");
   const [newThread, setNewThread] = useState({
     type: "direct",
     title: "",
@@ -71,16 +74,18 @@ function MessagesPageV2({
   const selectedParticipantNames = participants
     .filter((participant) => newThread.participantIds.includes(participant.id))
     .map((participant) => participant.name);
-  const canSubmitNewThread =
-    canManage &&
-    (newThread.type === "group" ? newThread.title.trim() && newThread.participantIds.length > 0 : newThread.participantIds.length > 0 || newThread.contextKey);
+  const participantMatches = participants.filter((participant) =>
+    participant.name.toLocaleLowerCase("az").includes(participantSearch.trim().toLocaleLowerCase("az")));
+  const canSubmitNewThread = canManage && !participantsLoading && !participantsError &&
+    selectedParticipantNames.length === newThread.participantIds.length &&
+    (newThread.type === "group" ? newThread.title.trim() && selectedParticipantNames.length > 0 : selectedParticipantNames.length === 1);
 
   function toggleParticipant(id) {
     setNewThread((current) => ({
       ...current,
       participantIds: current.participantIds.includes(id)
         ? current.participantIds.filter((item) => item !== id)
-        : [...current.participantIds, id],
+        : current.type === "direct" ? [id] : current.participantIds.length < 49 ? [...current.participantIds, id] : current.participantIds,
     }));
   }
 
@@ -144,7 +149,7 @@ function MessagesPageV2({
                   ["direct", "Şəxsi"],
                   ["group", "Qrup"],
                 ].map(([id, label]) => (
-                  <button key={id} className={newThread.type === id ? "active" : ""} onClick={() => setNewThread((current) => ({ ...current, type: id }))}>
+                  <button key={id} className={newThread.type === id ? "active" : ""} onClick={() => setNewThread((current) => ({ ...current, type: id, participantIds: id === "direct" ? current.participantIds.slice(0, 1) : current.participantIds }))}>
                     {label}
                   </button>
                 ))}
@@ -184,16 +189,23 @@ function MessagesPageV2({
 
               <div className="message-participant-picker">
                 <span>İştirakçılar</span>
+                <label className="message-field">
+                  <input aria-label="İştirakçı axtar" placeholder="İştirakçı axtar" value={participantSearch} onChange={(event) => setParticipantSearch(event.target.value)} />
+                </label>
+                {participantsError && <small role="alert">İştirakçı siyahısı yüklənmədi.</small>}
+                {participantsLoading && <small role="status">İştirakçılar yüklənir…</small>}
+                {!participantsError && !participantsLoading && participantMatches.length === 0 && <small>İştirakçı tapılmadı.</small>}
                 <div>
-                  {participants.slice(0, 12).map((participant) => (
+                  {participantMatches.slice(0, 12).map((participant) => (
                     <button
                       key={participant.id}
                       type="button"
                       className={newThread.participantIds.includes(participant.id) ? "selected" : ""}
+                      aria-pressed={newThread.participantIds.includes(participant.id)}
                       onClick={() => toggleParticipant(participant.id)}
                     >
                       {participant.name}
-                      <small>{participant.team}</small>
+                      {participant.team && <small>{participant.team}</small>}
                     </button>
                   ))}
                 </div>

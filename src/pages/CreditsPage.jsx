@@ -1,7 +1,7 @@
 import ModuleLink from "../shared/ui/ModuleLink.jsx";
 import { csvCell } from "../shared/lib/csvCell.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarClock, CircleAlert, CreditCard, Download, Eye, Play, RefreshCw, Search, Wallet } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, CreditCard, Download, Eye, Play, RefreshCw, Search, Wallet } from "lucide-react";
 import { Button, Input, MetricCard, Panel, Select, SimpleTable as DataTable, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
 import { cashAmount as money } from "../services/format.js";
 import { usePageQuery } from "../shared/hooks/usePageQuery.jsx";
@@ -32,16 +32,16 @@ function CreditsPage({
 }) {
   // All years by default: a row is dated by its next instalment, so a credit started in December (first payment in
   // January) or one overdue since last year would otherwise drop out of the default list.
-  const defaults = { credit: '', filter: 'Hamısı', source: 'Bütün mənbələr', month: 'Bütün aylar', year: 'Bütün illər', q: '', size: '10' };
+  const defaults = { credit: '', filter: 'Hamısı', source: 'Bütün mənbələr', month: 'Bütün aylar', year: 'Bütün illər', q: '', size: '10', page: '1' };
   const [pageQuery, setPageQuery] = usePageQuery(defaults);
   const { credit: detailCreditId, filter: creditFilter, source: sourceFilter, month: monthFilter, year: yearFilter, q: searchTerm } = pageQuery;
   const pageSize = [10, 25, 50, 100].includes(Number(pageQuery.size)) ? Number(pageQuery.size) : 10;
-  const setCreditFilter = filter => setPageQuery({ filter });
-  const setSourceFilter = source => setPageQuery({ source }, { replace: true });
-  const setMonthFilter = month => setPageQuery({ month }, { replace: true });
-  const setYearFilter = year => setPageQuery({ year }, { replace: true });
-  const setSearchTerm = q => setPageQuery({ q }, { replace: true });
-  const setPageSize = size => setPageQuery({ size: String(size) }, { replace: true });
+  const setCreditFilter = filter => setPageQuery({ filter, page: '1' });
+  const setSourceFilter = source => setPageQuery({ source, page: '1' }, { replace: true });
+  const setMonthFilter = month => setPageQuery({ month, page: '1' }, { replace: true });
+  const setYearFilter = year => setPageQuery({ year, page: '1' }, { replace: true });
+  const setSearchTerm = q => setPageQuery({ q, page: '1' }, { replace: true });
+  const setPageSize = size => setPageQuery({ size: String(size), page: '1' }, { replace: true });
   const setDetailCreditId = useCallback(credit => setPageQuery({ credit }), [setPageQuery]);
   const [quickCreditId, setQuickCreditId] = useState("");
   const [startCreditId, setStartCreditId] = useState("");
@@ -136,7 +136,11 @@ function CreditsPage({
       const dateB = getCreditRowDate(b)?.getTime() || 0;
       return dateA - dateB;
     });
-  const tableCredits = visibleCredits.slice(0, pageSize);
+  const pageCount = Math.max(1, Math.ceil(visibleCredits.length / pageSize));
+  const requestedPage = Number(pageQuery.page);
+  const page = Number.isSafeInteger(requestedPage) ? Math.min(pageCount, Math.max(1, requestedPage)) : 1;
+  const offset = (page - 1) * pageSize;
+  const tableCredits = visibleCredits.slice(offset, offset + pageSize);
   const detailItem = detailCreditId ? enrichedCredits.find((item) => item.credit.id === detailCreditId) : null;
   const quickItem = quickCreditId ? enrichedCredits.find((item) => item.credit.id === quickCreditId) : null;
   const startItem = startCreditId ? enrichedCredits.find((item) => item.credit.id === startCreditId) : null;
@@ -328,7 +332,7 @@ function CreditsPage({
               const compactCode = String(credit.id || "").replace(/\D/g, "").slice(-4) || credit.id;
               const customerMeta = [credit.fin, getCreditSourceLabel(credit)].filter(Boolean).join(" · ");
               return [
-                index + 1,
+                offset + index + 1,
                 <div className="credit-customer-cell">
                   <span className="credit-avatar">{getCreditInitials(credit.customer)}</span>
                   <div className="credit-customer-copy">
@@ -401,6 +405,19 @@ function CreditsPage({
               ];
             })}
           />
+          {pageCount > 1 && !loading && !error && (
+            <div className="ui-table-actions" aria-label="Kredit siyahısı səhifələri">
+              <Button type="button" variant="secondary" size="compact" aria-label="Əvvəlki səhifə"
+                disabled={page <= 1} onClick={() => setPageQuery({ page: String(page - 1) })}>
+                <ChevronLeft size={16} aria-hidden="true" />
+              </Button>
+              <span aria-live="polite">{page} / {pageCount}</span>
+              <Button type="button" variant="secondary" size="compact" aria-label="Növbəti səhifə"
+                disabled={page >= pageCount} onClick={() => setPageQuery({ page: String(page + 1) })}>
+                <ChevronRight size={16} aria-hidden="true" />
+              </Button>
+            </div>
+          )}
         </Panel>
 
         {quickItem ? (
