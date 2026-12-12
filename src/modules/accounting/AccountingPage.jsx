@@ -85,7 +85,8 @@ function ChartOfAccountsPanel({ isAdmin }) {
 
 /** @param {{ isAdmin: boolean, onExportJournal?: () => void }} props */
 function JournalPanel({ isAdmin, onExportJournal }) {
-  const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore } = useJournalEntries();
+  const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore, controlAccountIds } = useJournalEntries();
+  const lockedAccounts = useMemo(() => new Set(controlAccountIds || []), [controlAccountIds]);
   const { accounts } = useChartOfAccounts();
   const [showForm, setShowForm] = useState(false);
   const [entryDate, setEntryDate] = useState(toLocalIsoDate());
@@ -123,6 +124,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
       {msg && <Notice tone={msg.startsWith("Xəta") || msg.includes("bərabər") ? "danger" : "info"}>{msg}</Notice>}
       {showForm && (
         <form onSubmit={submit} className="ui-form-surface ui-spacer-top">
+          <Notice tone="info">Kassa, debitor (1200), anbar (2050), təchizatçı (2200) və avans (2300) hesablarına əl ilə yazılış edilmir: bu qalıqlar yalnız kassa, satış, anbar və satınalma sənədləri ilə dəyişir.</Notice>
           <FormGrid>
             <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} required />
             <Input placeholder="Reference" value={reference} onChange={(e) => setReference(e.target.value)} />
@@ -136,7 +138,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
                   <td>
                     <Select value={l.account_id} onChange={(e) => upd(i, "account_id", e.target.value)} required>
                       <option value="">— Hesab seç —</option>
-                      {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
+                      {accounts.map((a) => <option key={a.id} value={a.id} disabled={lockedAccounts.has(a.id)}>{a.code} — {a.name}{lockedAccounts.has(a.id) ? " (yalnız sənədlə)" : ""}</option>)}
                     </Select>
                   </td>
                   <td><Input type="number" step="0.01" min="0" value={l.debit} onChange={(e) => upd(i, "debit", e.target.value)} /></td>
