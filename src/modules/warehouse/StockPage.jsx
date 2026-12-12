@@ -4,6 +4,7 @@ import { useAuth } from "../../auth/AuthProvider.jsx";
 import { usePermissions } from "../../shared/hooks/usePermissions.js";
 import ValuationPanel from "./ValuationPanel.jsx";
 import StockAgingPanel from "./StockAgingPanel.jsx";
+import StockCountsPanel from "./StockCountsPanel.jsx";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn, badgeClass, tabClass } from "../../shared/ui/tokens.js";
@@ -80,7 +81,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       </div>
 
       <div className="ui-tok-tab-bar">
-        {[["warehouses", "Anbarlar"], ["balances", "Anbarlar üzrə qalıqlar"], ["transfer", "Daxili transfer"], ["movements", "Hərəkətlər"], ["valuation", "Dəyərləmə"], ["aging", "Stok yaşlandırması"]].map(([k, l]) => (
+        {[["warehouses", "Anbarlar"], ["balances", "Anbarlar üzrə qalıqlar"], ["transfer", "Daxili transfer"], ["movements", "Hərəkətlər"], ["valuation", "Dəyərləmə"], ["aging", "Stok yaşlandırması"], ["counts", "Sayım"]].map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`${tabClass(tab === k)}`}>{l}</button>
         ))}
       </div>
@@ -95,6 +96,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       {tab === "movements" && <MovementsPanel stock={stock} products={products} />}
       {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} loadBookValuation={stock.fetchBookValuation} products={products} balances={stock.balances} />}
       {tab === "aging" && <StockAgingPanel tenantId={tenantId} />}
+      {tab === "counts" && <StockCountsPanel tenantId={tenantId} warehouses={stock.warehouses} products={products} onPosted={stock.refresh} />}
       {tab === "warehouses" && <WarehousesPanel stock={stock} isAdmin={isAdmin} />}
     </div>
   );

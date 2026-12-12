@@ -2845,6 +2845,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"stock_count_lines": {
+                  Row: {
+                    "book_qty": number | null,"count_id": string,"counted_qty": number | null,"difference": number | null,"id": string,"movement_id": string | null,"product_id": string,"system_qty": number,"tenant_id": string,"unit_cost": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book_qty"?: number | null,"count_id": string,"counted_qty"?: number | null,"difference"?: number | null,"id"?: string,"movement_id"?: string | null,"product_id": string,"system_qty"?: number,"tenant_id": string,"unit_cost"?: number | null
+                  }
+                  Update: {
+                    "book_qty"?: number | null,"count_id"?: string,"counted_qty"?: number | null,"difference"?: number | null,"id"?: string,"movement_id"?: string | null,"product_id"?: string,"system_qty"?: number,"tenant_id"?: string,"unit_cost"?: number | null
+                  }
+                  Relationships: [
+    {
+      foreignKeyName: "stock_count_lines_count_id_fkey"
+      columns: ["count_id"]
+isOneToOne: false
+      referencedRelation: "stock_counts"
+      referencedColumns: ["id"]
+    },    {
+      foreignKeyName: "stock_count_lines_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_counts": {
+                  Row: {
+                    "count_no": string,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"posted_at": string | null,"posted_by": string | null,"status": string,"tenant_id": string,"warehouse_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count_no": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"posted_at"?: string | null,"posted_by"?: string | null,"status"?: string,"tenant_id": string,"warehouse_id": string
+                  }
+                  Update: {
+                    "count_no"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"posted_at"?: string | null,"posted_by"?: string | null,"status"?: string,"tenant_id"?: string,"warehouse_id"?: string
+                  }
+                  Relationships: [
+    {
+      foreignKeyName: "stock_counts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },    {
+      foreignKeyName: "stock_counts_warehouse_id_fkey"
+      columns: ["warehouse_id"]
+isOneToOne: false
+      referencedRelation: "warehouses"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stock_movements": {
                   Row: {
                     "created_at": string,"created_by": string,"id": string,"movement_type": string,"note": string | null,"product_id": string,"quantity": number,"reference_id": string | null,"reference_type": string | null,"reversal_of": string | null,"tenant_id": string,"unit_cost": number,"warehouse_id": string
@@ -3823,6 +3875,30 @@ isOneToOne: false
                            },
 "pay_payroll_taxes":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"pay_shipment_cost":
+{ Args: { "_account_id": string,"_cost_id": string | null,"_shipment_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"shipment_cost_payables":
+{ Args: { "_shipment_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"start_stock_count":
+{ Args: { "_note"?: string | null,"_tenant_id": string,"_warehouse_id": string }; Returns: string
+                           },
+"save_stock_count_line":
+{ Args: { "_count_id": string,"_counted_qty": number | null,"_product_id": string,"_tenant_id": string }; Returns: undefined
+                           },
+"post_stock_count":
+{ Args: { "_count_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"cancel_stock_count":
+{ Args: { "_count_id": string,"_tenant_id": string }; Returns: undefined
+                           },
+"delete_manual_journal_draft":
+{ Args: { "_entry": string }; Returns: undefined
+                           },
+"manual_journal_control_accounts":
+{ Args: { "_tenant": string }; Returns: string[]
                            },
 "pay_vat":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json

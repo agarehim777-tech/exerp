@@ -47,19 +47,16 @@ it('applies on the replayed repo schema', () => {
 
 describe('manual journal entries', () => {
   const draft = async (debit, credit, date = '2026-11-20') => {
-    const { id } = await one(`INSERT INTO public.journal_entries (tenant_id, entry_date, reference) VALUES ($1, $2, 'MJ') RETURNING id`, [T, date]);
-    await db.query(`INSERT INTO public.journal_lines (entry_id, account_id, debit, credit, line_no) VALUES
-      ($1, $2, $3, 0, 1), ($1, $4, 0, $5, 2)`, [id, CASH, debit, REVENUE, credit]);
-    return id;
+    const lines = JSON.stringify([{ account_id: CASH, debit, credit: 0 }, { account_id: REVENUE, debit: 0, credit }]);
+    return (await one(`SELECT public.create_manual_journal_entry($1, $2, 'MJ', NULL, $3::jsonb) id`, [T, date, lines])).id;
   };
 
   it('posts only a balanced entry, and only for accounting editors', async () => {
     await as(ADMIN);
-    const unbalanced = await draft(50, 30);
-    await expect(db.query('SELECT public.post_manual_journal_entry($1)', [unbalanced])).rejects.toThrow(/not balanced/);
+    await expect(draft(50, 30)).rejects.toThrow(/balanslı deyil/);
     const balanced = await draft(50, 50);
     await as(MEMBER);
-    await expect(draft(10, 10)).rejects.toThrow(/row-level security/);
+    await expect(draft(10, 10)).rejects.toThrow('permission_denied');
     await expect(db.query('SELECT public.post_manual_journal_entry($1)', [balanced])).rejects.toThrow('permission_denied');
     await as(ADMIN);
     await db.query('SELECT public.post_manual_journal_entry($1)', [balanced]);
