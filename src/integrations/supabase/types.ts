@@ -3873,6 +3873,12 @@ isOneToOne: false
 "cancel_stock_count":
 { Args: { "_count_id": string,"_tenant_id": string }; Returns: undefined
                            },
+"delete_manual_journal_draft":
+{ Args: { "_entry": string }; Returns: undefined
+                           },
+"manual_journal_control_accounts":
+{ Args: { "_tenant": string }; Returns: string[]
+                           },
 "pay_vat":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
                            },
