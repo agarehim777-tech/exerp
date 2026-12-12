@@ -1,6 +1,6 @@
 // Dashboard: bugünkü əməliyyat növbəsi (kredit, vergi, təhvil, xərc, stok, faktura; prioritet və məbləğə görə ilk 12)
 // və rəhbərlik xülasə kartları. appHelpers.jsx bu modulu köhnə idxallar üçün yenidən ixrac edir.
-import { CalendarClock, CreditCard, FileText, Package, Truck, Wallet } from "lucide-react";
+import { CreditCard, FileText, Package, Truck, Wallet } from "lucide-react";
 import type { ComponentType } from "react";
 import { normalize } from "../../services/format.js";
 import { enrichDeliveryOrder, getDeliveryAgeDays, getDeliveryRisk, getOrderBalance, summarizeOrderProducts } from "../../modules/warehouse/deliveryDomain.jsx";
@@ -28,14 +28,13 @@ export interface ExecutiveInsight {
   tone: string;
 }
 
-function buildTodayActionRows({ credits, orders, expenses, stock, products = [], invoices, taxRows }: {
+function buildTodayActionRows({ credits, orders, expenses, stock, products = [], invoices }: {
   credits: Row[];
   orders: Row[];
   expenses: Row[];
   stock: Row[];
   products?: Row[];
   invoices: Row[];
-  taxRows: Row[];
 }): TodayActionRow[] {
   const creditActions = credits
     .map((credit) => {
@@ -109,21 +108,8 @@ function buildTodayActionRows({ credits, orders, expenses, stock, products = [],
       icon: FileText,
     }));
 
-  const taxActions = taxRows
-    .filter((row) => row.status === "Bu gün" || row.status === "Gecikib" || row.status === "Yaxınlaşır")
-    .map((row) => ({
-      id: `ACT-${row.id}`,
-      module: "tax",
-      title: "Vergi öhdəliyi",
-      detail: `${row.title} · ${row.period}`,
-      amount: Number(row.amount || 0),
-      priority: row.status === "Gecikib" || row.status === "Bu gün" ? "Yüksək" : "Orta",
-      status: row.status,
-      icon: CalendarClock,
-    }));
-
   const priorityOrder: Record<string, number> = { "Yüksək": 0, Orta: 1, "Aşağı": 2 };
-  return [...creditActions, ...taxActions, ...deliveryActions, ...expenseActions, ...stockActions, ...invoiceActions]
+  return [...creditActions, ...deliveryActions, ...expenseActions, ...stockActions, ...invoiceActions]
     .sort((a, b) => (priorityOrder[a.priority] ?? 9) - (priorityOrder[b.priority] ?? 9) || Number(b.amount || 0) - Number(a.amount || 0))
     .slice(0, 12);
 }

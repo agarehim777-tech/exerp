@@ -8,7 +8,7 @@ import { getPageActionPermission, hasPageAction } from "../lib/permissionHelpers
 const createConfig = createConfigJs as Record<string, unknown>;
 const pageMeta = pageMetaJs as Record<string, { action?: string }>;
 
-export function createPageHeaderAction({ active, exportReport, requirePermission, runAccountingAction, runApiAction, runHelpAction, runInvoiceAction, runKpiPeriodAction, runNotificationDispatchAction, runOnboardingAction, runProductionAction, runProjectsExportAction, runReceivableSyncAction, runSupportAction, runTaxAction, saveSettings, setModal }: {
+export function createPageHeaderAction({ active, exportReport, requirePermission, runAccountingAction, runApiAction, runHelpAction, runInvoiceAction, runKpiPeriodAction, runNotificationDispatchAction, runOnboardingAction, runProductionAction, runProjectsExportAction, runReceivableSyncAction, runSupportAction, saveSettings, setModal }: {
   active: string;
   exportReport: (format: string) => void;
   requirePermission: (permission: string, action: string) => boolean;
@@ -23,7 +23,6 @@ export function createPageHeaderAction({ active, exportReport, requirePermission
   runProjectsExportAction: () => void;
   runReceivableSyncAction: () => void;
   runSupportAction: () => void;
-  runTaxAction: () => void;
   saveSettings: () => void;
   setModal: (modal: { type: string; mode?: string; presetPaymentMethod?: string }) => void;
 }) {
@@ -67,10 +66,6 @@ export function createPageHeaderAction({ active, exportReport, requirePermission
     }
     if (active === "accounting") {
       runAccountingAction();
-      return;
-    }
-    if (active === "tax") {
-      runTaxAction();
       return;
     }
     if (active === "receivables") {

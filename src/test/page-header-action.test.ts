@@ -17,7 +17,6 @@ function setup(active: string, allowed = true) {
     runProjectsExportAction: vi.fn(),
     runReceivableSyncAction: vi.fn(),
     runSupportAction: vi.fn(),
-    runTaxAction: vi.fn(),
     saveSettings: vi.fn(),
     setModal: vi.fn(),
   };
