@@ -4,6 +4,8 @@ import { replayMigrations } from './support/migrationReplay.js';
 
 // 20261213090000: the daily ledger check compares 2200 with shipment receipts, vendor invoice VAT postings,
 // vendor invoice payments and shipment cost payments; a vendor invoice payment's cash line is now final.
+// 20261213100000: a receipt without a posted journal entry (made before purchasing posted to the ledger) is not
+// counted.
 const FILE = '20261213090000_payables_reconciliation.sql';
 const TENANT = '00000000-0000-4000-8000-0000000002b1';
 const ADMIN = '00000000-0000-4000-8000-0000000002b2';
@@ -100,6 +102,16 @@ it('keeps the cash line of a vendor invoice payment final', async () => {
   expect(await error('DELETE FROM public.cash_transactions WHERE id = $1', [vendorCash]))
     .toMatch(/vendor_invoice_cash_is_immutable/);
   expect(await error(`UPDATE public.cash_transactions SET description = 'Qeyd' WHERE id = $1`, [vendorCash])).toBeNull();
+  expect(await check()).toMatchObject({ register: 360, ledger: 360, ok: true });
+});
+
+it('leaves out a receipt made before purchasing posted to the ledger', async () => {
+  const legacy = crypto.randomUUID();
+  await seed(`
+    INSERT INTO public.procurement_receipts (id, tenant_id, receipt_no, shipment_id, warehouse_id, receipt_date, created_by)
+      VALUES ('${legacy}', '${TENANT}', 'QB-OLD', gen_random_uuid(), gen_random_uuid(), current_date - 90, '${ADMIN}');
+    INSERT INTO public.procurement_receipt_lines (receipt_id, shipment_line_id, product_id, po_line_id, received_qty, unit_landed_cost, landed_total)
+      VALUES ('${legacy}', gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 5, 200, 1000)`);
   expect(await check()).toMatchObject({ register: 360, ledger: 360, ok: true });
 });
 
