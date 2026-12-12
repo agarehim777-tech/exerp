@@ -17,9 +17,11 @@ for (const width of [1440, 375]) {
     `, loader: 'jsx', resolveDir }, bundle: true, write: false, format: 'iife',
       define: { 'process.env.NODE_ENV': '"production"', 'import.meta.env': '{}' },
       plugins: [{ name: 'cashbook-fixture', setup(builder) {
-        builder.onResolve({ filter: /(AuthProvider\.jsx|useCashbook\.js)$/ }, args => ({ path: args.path, namespace: 'fixture' }));
+        builder.onResolve({ filter: /(AuthProvider\.jsx|useCashbook\.js|usePermissions\.js|ProjectAssignment)$/ }, args => ({ path: args.path, namespace: 'fixture' }));
         builder.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ loader: 'js', contents:
           args.path.endsWith('AuthProvider.jsx') ? 'export const useAuth=()=>({activeMembership:{tenant_id:"test",role:"owner"}});' :
+          args.path.endsWith('usePermissions.js') ? 'export const usePermissions=()=>({canEdit:()=>false});' :
+          args.path.endsWith('ProjectAssignment') ? 'export const ProjectAssignment=()=>null;' :
           `export const newTransactionNo=()=>"fixture"; export const useCashbook=()=>({
             ledgerReady:true, loading:false, error:null, accounts:[], transactions:[], expenses:[], expenseCategories:[],
             customers:[], employees:[], balanceOf:()=>0, refresh:()=>{},

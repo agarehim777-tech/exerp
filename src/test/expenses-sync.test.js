@@ -18,8 +18,8 @@ describe("expenses sync mapping", () => {
   });
 
   it("maps a database row back to the app shape", () => {
-    expect(expenseRowToApp({ id: "uuid", expense_no: "MX-2", description: "Yanacaq", category: "Nəqliyyat", amount: "40", status: "Təsdiq gözləyir", expense_date: "2026-09-02" }))
-      .toEqual({ id: "MX-2", description: "Yanacaq", category: "Nəqliyyat", amount: 40, currency: "AZN", vat_amount: 0, status: "Təsdiq gözləyir", date: "2026-09-02", note: "", source: "" });
+    expect(expenseRowToApp({ id: "uuid", expense_no: "MX-2", description: "Yanacaq", category: "Nəqliyyat", amount: "40", status: "Təsdiq gözləyir", expense_date: "2026-09-02", project_id: "P-1" }))
+      .toEqual({ id: "MX-2", description: "Yanacaq", category: "Nəqliyyat", amount: 40, currency: "AZN", vat_amount: 0, status: "Təsdiq gözləyir", date: "2026-09-02", note: "", source: "", projectId: "P-1" });
   });
 
   it("falls back to defaults for incomplete rows", () => {
@@ -27,5 +27,6 @@ describe("expenses sync mapping", () => {
     expect(mapped.id).toBe("uuid-2");
     expect(mapped.amount).toBe(0);
     expect(mapped.category).toBe("Digər");
+    expect(mapped.projectId).toBeNull();
   });
 });
