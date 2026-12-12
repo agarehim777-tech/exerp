@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ results: {}, reads: [] }));
 vi.mock("../auth/AuthProvider.jsx", () => ({
-  useAuth: () => ({ activeMembership: { tenant_id: "tenant-a", user_id: "me", tenants: { name: "QA" } } }),
+  // The matrix is editable only for a platform admin (role_permissions is shared by every company).
+  useAuth: () => ({ activeMembership: { tenant_id: "tenant-a", user_id: "me", tenants: { name: "QA" } }, isPlatformAdmin: true }),
 }));
 vi.mock("../shared/hooks/usePermissions.js", () => ({ usePermissions: () => ({ isAdmin: true, role: "admin" }) }));
 vi.mock("../integrations/supabase/client", () => ({

@@ -3879,6 +3879,9 @@ isOneToOne: false
 "manual_journal_control_accounts":
 { Args: { "_tenant": string }; Returns: string[]
                            },
+"set_role_permission":
+{ Args: { "_can_edit": boolean,"_can_view": boolean,"_module": string,"_role": Database["public"]["Enums"]["app_role"] }; Returns: undefined
+                           },
 "pay_vat":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
                            },
