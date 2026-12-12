@@ -28,7 +28,9 @@ export function appToRow(item: AppRecord, index: number, tenantId: string, colle
   return { tenant_id: tenantId, collection, record_key: recordKey(item, index), position: index, data: item };
 }
 
-const signature = (row: CollectionRow) => JSON.stringify([row.position, row.data]);
+// Thread positions depend on which rows this user can see. Adding one thread
+// must not rewrite unrelated threads, including support rows the user can only read.
+const signature = (row: CollectionRow) => JSON.stringify([row.collection === "conversations" ? null : row.position, row.data]);
 const identity = (row: CollectionRow) => JSON.stringify([row.collection, row.record_key]);
 
 type AppState = Record<string, unknown>;

@@ -58,7 +58,10 @@ describe("finance domain", () => {
       orders: [{ id: "O1", fin: "FIN1", customer: "Aysel" }],
       credits: [{ id: "C1", orderId: "O1", contractId: "KR-1" }],
       customers: [{ fin: "FIN1", name: "Aysel" }],
-      conversations: [{ id: "MSG-T1", messages: [{}, {}], preview: "salam" }],
+      conversations: [
+        { id: "MSG-DIRECT", type: "direct", ticketId: "T1", messages: [{ text: "private" }] },
+        { id: "MSG-T1", type: "task", ticketId: "T1", messages: [{}, {}], preview: "salam" },
+      ],
     });
     expect(context).toMatchObject({ linkedLabel: "KR-1", commentCount: 4, latestComment: "son" });
     expect(context.credit?.id).toBe("C1");

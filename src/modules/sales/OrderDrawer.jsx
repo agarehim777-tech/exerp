@@ -8,6 +8,7 @@ import { parseOrderNotes, serializeOrderNotes } from '../../shared/utils/orderNo
 import { appAlert } from '../../shared/ui/dialogService.js';
 import { createIdempotencyKey } from '../../services/coreOperations.js';
 import { cashAmount, formatNumber } from '../../services/format.js';
+import { ProjectAssignment } from '../projects/ProjectAssignment';
 // Ledger columns show plain 2-decimal amounts (debit/credit); Azerbaijani separators, no currency sign.
 const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -17,7 +18,9 @@ const priceEditOnly = true;
 /** @type {Record<string, { label: string, next?: string, nextLabel?: string }>} */
 const SALES_STATUS = Object.fromEntries(Object.entries(ORDER_STATUS_LABELS).map(([code, label]) => [code, { label }]));
 
-export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false, onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
+export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false,
+  projectAssignment = /** @type {{ tenantId: string, onSaved: (projectId: string | null) => void } | null} */ (null),
+  onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
   const parsedOrderNotes = parseOrderNotes(order.notes || order.note);
   const [paidInput, setPaidInput] = useState('');
   // Card and transfer payments land on a bank account, cash on a cash desk; the sale's method picks the default.
@@ -107,6 +110,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
         </header>
 
         <div className="u-padding-20px u-display-flex u-flex-direction-column u-gap-18px">
+          {canManageOrder && projectAssignment && order.status !== 'cancelled' &&
+            <ProjectAssignment {...projectAssignment} kind="sale" recordId={order.id} projectId={order.project_id ?? null} />}
           {!canManageOrder && <div className="u-padding-10px_12px u-border-radius-9px u-color-text_secondary u-background-surface_subtle u-border-1px_solid_border u-font-size-12px">Baxış rejimi — bu sifarişi yalnız onu yaradan satıcı və administrator redaktə və ya silə bilər.</div>}
           <Section title="Müştəri">
             {editing ? <div className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_150px_1fr u-gap-10px">

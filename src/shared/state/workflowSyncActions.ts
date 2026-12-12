@@ -1,4 +1,4 @@
-// HR and communication workflow sync moved from moduleActions.js: mirror an HR record or a message thread into
+// HR workflow sync moved from moduleActions.js: mirror an HR record into
 // enterprise workflow records. Failures only warn; the local state change has already happened.
 import { saveWorkflowRecord as saveWorkflowRecordJs } from "../../services/enterpriseWorkflows.js";
 
@@ -31,31 +31,5 @@ export function createWorkflowSyncActions({ activeTenantId, notify }: {
     }).catch((error) => notify(`HR workflow sinxronlaşmadı: ${error.message}`, "warning"));
   }
 
-  function syncCommunicationWorkflow(thread: Row | null | undefined, status = "active") {
-    if (!activeTenantId || !thread?.id) return;
-    void saveWorkflowRecord({
-      tenantId: activeTenantId,
-      module: "communications",
-      record: {
-        record_type: thread.type === "group" ? "group_thread" : "direct_thread",
-        record_no: thread.id,
-        status,
-        title: thread.title || thread.person || "Daxili yazışma",
-        payload: {
-          participant_ids: thread.participantIds || [],
-          participants: thread.participants || [],
-          team: thread.team || "",
-          ticket_id: thread.ticketId || null,
-          order_id: thread.orderId || null,
-          credit_id: thread.creditId || null,
-          customer_fin: thread.customerFin || null,
-          message_count: (thread.messages || []).length,
-          last_message: thread.preview || "",
-          messages: thread.messages || [],
-        },
-      },
-    }).catch((error) => notify(`Mesaj workflow sinxronlaşmadı: ${error.message}`, "warning"));
-  }
-
-  return { syncHrWorkflow, syncCommunicationWorkflow };
+  return { syncHrWorkflow };
 }

@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { foldSearchText } from "../../shared/lib/searchText.ts";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider.jsx";
-import { useAuditLogs } from "../../shared/hooks/useAuditLogs.js";
+import { AUDIT_PAGE_SIZE, useAuditLogs } from "../../shared/hooks/useAuditLogs.js";
 import { badgeClass } from "../../shared/ui/tokens.js";
-import { Table } from "../../shared/ui/primitives.tsx";
+import { Button, Input, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 
 const TABLE_LABEL = {
@@ -30,24 +30,16 @@ export default function AuditLogPage() {
   const [tableFilter, setTableFilter] = useState("");
   const [actionFilter, setActionFilter] = useState("");
   const [search, setSearch] = useState("");
-  const { logs, loading, error, refresh } = useAuditLogs(tenantId, {
-    table: tableFilter || undefined,
-    action: actionFilter || undefined,
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [from, setFrom] = useState("");
+  const [through, setThrough] = useState("");
+  const [pagination, setPagination] = useState({ tenantId, number: 1 });
+  const page = pagination.tenantId === tenantId ? pagination.number : 1;
+  const setPage = number => setPagination({ tenantId, number });
+  const { logs, stats, loading, error, refresh } = useAuditLogs(isAdmin ? tenantId : null, {
+    table: tableFilter, action: actionFilter, search: appliedSearch, from, through, page,
   });
-
-  const filtered = useMemo(() => {
-    const q = foldSearchText(search.trim());
-    if (!q) return logs;
-    return logs.filter((log) =>
-      foldSearchText(JSON.stringify({ n: log.new_data, o: log.old_data, t: log.table_name })).includes(q));
-  }, [logs, search]);
-
-  const stats = useMemo(() => ({
-    total: logs.length,
-    inserts: logs.filter((l) => l.action === "INSERT").length,
-    updates: logs.filter((l) => l.action === "UPDATE").length,
-    deletes: logs.filter((l) => l.action === "DELETE").length,
-  }), [logs]);
+  const pageCount = Math.max(1, Math.ceil(stats.total / AUDIT_PAGE_SIZE));
 
   if (!tenantId) return <div className="ui-tok-card">Aktiv şirkət seçilməyib.</div>;
   if (!isAdmin) return <div className="ui-tok-card">Audit izinə yalnız şirkət adminləri baxa bilər.</div>;
@@ -61,29 +53,32 @@ export default function AuditLogPage() {
         <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Silinib</div><div className="ui-tok-stat-value">{stats.deletes}</div></div>
       </div>
 
-      {error && <div className="ui-tok-msg-box">Xəta: {error.message}</div>}
+      {error && <div role="alert" className="ui-tok-msg-box">Xəta: {error.message}</div>}
 
       <div className="ui-tok-card">
         <div className="u-display-flex u-gap-8px u-flex-wrap-wrap u-align-items-center u-margin-bottom-12px">
-          <select className="ui-tok-input" value={tableFilter} onChange={(e) => setTableFilter(e.target.value)}>
+          <select className="ui-tok-input" aria-label="Cədvəl" value={tableFilter} onChange={(e) => { setTableFilter(e.target.value); setPage(1); }}>
             <option value="">Bütün cədvəllər</option>
             {Object.entries(TABLE_LABEL).map(([key, label]) => (
               <option key={key} value={key}>{label}</option>
             ))}
           </select>
-          <select className="ui-tok-input" value={actionFilter} onChange={(e) => setActionFilter(e.target.value)}>
+          <select className="ui-tok-input" aria-label="Əməliyyat" value={actionFilter} onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}>
             <option value="">Bütün əməliyyatlar</option>
             <option value="INSERT">Yaradıldı</option>
             <option value="UPDATE">Dəyişdirildi</option>
             <option value="DELETE">Silindi</option>
           </select>
-          <input
-            className="ui-tok-input sx-513ea21"
-            placeholder="Axtar…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
- />
-          <button className="ui-tok-secondary-btn" onClick={refresh}>Yenilə</button>
+          <Input type="date" aria-label="Başlanğıc tarix" value={from} max={through || undefined}
+            onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+          <Input type="date" aria-label="Son tarix" value={through} min={from || undefined}
+            onChange={(e) => { setThrough(e.target.value); setPage(1); }} />
+          <form className="ui-table-actions" onSubmit={(e) => { e.preventDefault(); setAppliedSearch(search.trim()); setPage(1); }}>
+            <Input aria-label="Audit qeydlərində axtarış" placeholder="Axtar…" value={search} maxLength={120}
+              onChange={(e) => setSearch(e.target.value)} />
+            <Button type="submit" variant="secondary" aria-label="Axtar"><Search size={16} /></Button>
+          </form>
+          <Button type="button" variant="secondary" onClick={refresh}>Yenilə</Button>
         </div>
 
         <Table className="ui-tok-table">
@@ -94,14 +89,24 @@ export default function AuditLogPage() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((log) => (
+            {logs.map((log) => (
               <AuditRow key={log.id} log={log} />
             ))}
-            {!filtered.length && !loading && (
+            {loading && <tr><td className="ui-tok-td" colSpan={5}>Audit qeydləri yüklənir…</td></tr>}
+            {!logs.length && !loading && !error && (
               <tr><td className="ui-tok-td" colSpan={5}>Audit qeydi yoxdur.</td></tr>
             )}
           </tbody>
         </Table>
+        {!loading && !error && (pageCount > 1 || page > 1) && (
+          <div className="ui-table-actions" aria-label="Audit səhifələri">
+            <Button type="button" variant="secondary" aria-label="Əvvəlki səhifə" disabled={page <= 1}
+              onClick={() => setPage(Math.min(pageCount, page - 1))}><ChevronLeft size={16} /></Button>
+            <span aria-live="polite">{Math.min(page, pageCount)} / {pageCount}</span>
+            <Button type="button" variant="secondary" aria-label="Növbəti səhifə" disabled={page >= pageCount}
+              onClick={() => setPage(page + 1)}><ChevronRight size={16} /></Button>
+          </div>
+        )}
       </div>
     </div>
   );

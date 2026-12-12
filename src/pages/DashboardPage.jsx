@@ -11,8 +11,10 @@ import {
   Wallet,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Button, MetricCard, Panel, PanelHeader } from "../shared/ui/primitives.tsx";
-import { money, percent } from "../services/format.js";
+import { useState } from "react";
+import { Button, MetricCard, Panel, PanelHeader, Select } from "../shared/ui/primitives.tsx";
+import { cashAmount, formatNumber, money, percent } from "../services/format.js";
+import { formatCurrencyTotals, sumByCurrency } from "../shared/lib/currencyTotals.ts";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useCashbook } from "../shared/hooks/useCashbook.js";
 import { getCreditDisplayPlan, getCreditPaymentState, getOrderSellerBonuses, normalizeOrderProductLines } from "../shared/lib/appDomain.jsx";
@@ -31,6 +33,8 @@ function orderAmount(order) {
   return Math.max(0, Number(order.total ?? order.amount ?? 0));
 }
 
+const orderCurrency = (order) => String(order.currency || "AZN").trim().toUpperCase() || "AZN";
+
 function isCancelled(order) {
   return String(order.status || "").toLocaleLowerCase("az-AZ").includes("ləğv") || String(order.status || "").toLowerCase() === "cancelled";
 }
@@ -39,7 +43,7 @@ function monthStart(date, offset = 0) {
   return new Date(date.getFullYear(), date.getMonth() + offset, 1);
 }
 
-export function buildRealtimeDashboard(orders = [], customers = [], now = new Date()) {
+export function buildRealtimeDashboard(orders = [], customers = [], now = new Date(), currency = "AZN") {
   const currentStart = monthStart(now);
   const nextStart = monthStart(now, 1);
   const previousStart = monthStart(now, -1);
@@ -47,7 +51,7 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
   const validOrders = orders.filter((order) => !isCancelled(order));
   const revenueFor = (from, to) => validOrders.reduce((sum, order) => {
     const date = orderDate(order);
-    return date && date >= from && date < to ? sum + orderAmount(order) : sum;
+    return date && date >= from && date < to && orderCurrency(order) === currency ? sum + orderAmount(order) : sum;
   }, 0);
   const revenue = revenueFor(currentStart, nextStart);
   const previousRevenue = revenueFor(previousStart, currentStart);
@@ -93,8 +97,10 @@ export function buildTodayActions({ credits = [], expenses = [], cashAccounts = 
     else if (state.isDueToday) { dueToday.count += 1; dueToday.amount += Number(state.nextInstallment?.amount || 0); }
   }
   const waiting = expenses.filter((expense) => ["pending", "draft"].includes(expense.status));
-  const pendingExpenses = { count: waiting.length, amount: waiting.reduce((sum, expense) => sum + Number(expense.amount || 0), 0) };
   const currencyOf = new Map(cashAccounts.map((account) => [account.id, String(account.currency || "AZN").toUpperCase()]));
+  const pendingExpenses = { count: waiting.length, totals: sumByCurrency(waiting.map((expense) => ({
+    amount: expense.amount, currency: expense.currency || currencyOf.get(expense.cash_account_id),
+  }))) };
   const azn = ledgerAccounts ? ledgerAccounts.filter((account) => (currencyOf.get(account.id) || "AZN") === "AZN") : null;
   return {
     dueToday,
@@ -129,12 +135,17 @@ export default function DashboardPage({
   const navigate = useNavigate();
   const { activeMembership } = useAuth();
   const cashbook = useCashbook(activeMembership?.tenant_id);
-  const dashboard = buildRealtimeDashboard(orders, customers);
+  const [preferredCurrency, setPreferredCurrency] = useState("AZN");
+  const validOrders = orders.filter((order) => !isCancelled(order));
+  const currencies = [...new Set(validOrders.map(orderCurrency))].sort();
+  const currency = currencies.includes(preferredCurrency) ? preferredCurrency
+    : currencies.includes("AZN") ? "AZN" : currencies[0] || "AZN";
+  const dashboard = buildRealtimeDashboard(orders, customers, new Date(), currency);
   const chart = dashboard.chart;
   const chartMax = Math.max(1, ...chart.map((item) => item.value));
   const today = buildTodayActions({ credits, expenses: cashbook.expenses, cashAccounts: cashbook.accounts,
     ledgerAccounts: cashbook.ledgerReady ? cashbook.summary?.accounts || [] : null });
-  const activeOrders = orders.filter((order) => !isCancelled(order));
+  const activeOrders = validOrders.filter((order) => orderCurrency(order) === currency);
   const sellerPerformance = [...activeOrders.reduce((map, order) => {
     const sellers = getOrderSellerBonuses(order).filter((row) => row.seller);
     const primarySeller = sellers[0];
@@ -176,10 +187,18 @@ export default function DashboardPage({
         <Button variant="ghost" onClick={() => navigate('/sistem/barisdirma')}><CircleAlert size={18} /><span>Nəzarət</span></Button>
       </section>
       {/* Pending expenses are counted once, in "Bu gün" below; the top row keeps sales and customers. */}
+      {currencies.length > 1 && <div className="ui-table-actions">
+        <label className="ui-field">
+          <span>Satış valyutası</span>
+          <Select value={currency} onChange={(event) => setPreferredCurrency(event.target.value)}>
+            {currencies.map((code) => <option key={code}>{code}</option>)}
+          </Select>
+        </label>
+      </div>}
       <section className="metric-grid three">
         <MetricCard
           label="Aylıq gəlir"
-          value={money(dashboard.revenue)}
+          value={cashAmount(dashboard.revenue, currency)}
           {...revenueTrend(dashboard)}
           icon={Wallet}
           tone="success"
@@ -216,7 +235,7 @@ export default function DashboardPage({
           <button type="button" className={`today-action ${today.pendingExpenses.count ? "warning" : ""}`} data-testid="today-expenses" onClick={onOpenPendingExpenses}>
             <span>Təsdiq gözləyən xərc</span>
             <strong>{today.pendingExpenses.count}</strong>
-            <small>{money(today.pendingExpenses.amount)}</small>
+            <small>{formatCurrencyTotals(today.pendingExpenses.totals)}</small>
           </button>
           <button type="button" className="today-action" data-testid="today-cash" onClick={() => navigate(pathForModule("cashbook"))}>
             <span>Kassa qalığı</span>
@@ -230,7 +249,7 @@ export default function DashboardPage({
         <Panel className="ui-grid-full">
           <PanelHeader
             title="Aylıq Satış Dinamikası"
-            subtitle="Son 5 ay üzrə canlı dövriyyə (min ₼)"
+            subtitle={`Son 5 ay üzrə dövriyyə · ${currency}`}
             icon={TrendingUp}
           />
           {!ordersLoaded ? (
@@ -246,7 +265,7 @@ export default function DashboardPage({
               const height = item.value > 0 ? Math.max(9, (item.value / chartMax) * 100) : 2;
               return (
                 <div className="bar-item" key={item.month}>
-                  <span>{item.value >= 1 ? `${item.value.toFixed(item.value >= 100 ? 0 : 1)}k` : money(item.amount)}</span>
+                  <span>{item.value >= 1 ? `${formatNumber(item.value, { maximumFractionDigits: item.value >= 100 ? 0 : 1 })} min` : cashAmount(item.amount, currency)}</span>
                   <svg className="bar-visual" viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true">
                     <rect x="0" y={100 - height} width="58" height={height} rx="6" />
                   </svg>
@@ -267,7 +286,7 @@ export default function DashboardPage({
               <div className="performance-row" key={seller.name}>
                 <span className="seller-performance-rank">{index + 1}</span>
                 <div className="performance-name"><strong>{seller.name}</strong><small>{seller.orderCount} sifariş</small><progress className="ui-performance-progress" value={seller.sales} max={maxSellerSales} aria-label={seller.name} /></div>
-                <strong>{money(seller.sales)}</strong>
+                <strong>{cashAmount(seller.sales, currency)}</strong>
               </div>
             ))}</div> : <div className="seller-performance-empty"><Users size={24} /><strong>Satıcı satış məlumatı yoxdur</strong><span>Sifarişə satıcı təyin edildikdə burada görünəcək.</span></div>}
           </Panel>
@@ -278,7 +297,7 @@ export default function DashboardPage({
               <div className="performance-row" key={product.name}>
                 <span className="seller-performance-rank product-rank">{index + 1}</span>
                 <div className="performance-name"><strong>{product.name}</strong><small>{product.orderCount} sifariş · {product.quantity} ədəd</small><progress className="ui-performance-progress" value={product.quantity} max={maxProductQuantity} aria-label={product.name} /></div>
-                <strong>{money(product.sales)}</strong>
+                <strong>{cashAmount(product.sales, currency)}</strong>
               </div>
             ))}</div> : <div className="seller-performance-empty"><ShoppingCart size={24} /><strong>Məhsul satış məlumatı yoxdur</strong><span>Satış sifarişi yaradıldıqda məhsullar burada sıralanacaq.</span></div>}
           </Panel>

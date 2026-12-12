@@ -17,3 +17,9 @@ export function tenantSelect(client, tenantId, table, columns, options = {}) {
   if (!isTenantId(tenantId) || !TABLES.has(table)) throw new Error('Invalid tenant query');
   return client.from(table).select(columns, options).eq('tenant_id', tenantId);
 }
+export function salesPeriod(days, now = new Date()) {
+  const businessClock = now.getTime() + 4 * 60 * 60 * 1000;
+  const to = new Date(businessClock).toISOString().slice(0, 10);
+  const from = new Date(businessClock - (days - 1) * 86400000).toISOString().slice(0, 10);
+  return { from, to };
+}

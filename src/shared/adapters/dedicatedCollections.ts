@@ -8,7 +8,7 @@ export const collectionDefinitions: Record<string, Definition> = {
   vacancies: { table: 'hr_vacancies', fields: {"role": "role", "department": "department", "candidates": "candidates", "stage": "stage", "owner": "owner", "targetDate": "target_date", "status": "status"} },
   contracts: { table: 'business_contracts', fields: {"customer": "customer", "fin": "fin", "product": "product", "amount": "amount", "status": "status", "orderId": "order_id"} },
   supportTickets: { table: 'support_tickets', fields: {"title": "title", "requester": "requester", "module": "module", "priority": "priority", "status": "status", "owner": "owner", "slaHours": "sla_hours", "createdAt": "opened_at", "threadId": "thread_id", "linkedType": "linked_type", "linkedLabel": "linked_label"} },
-  conversations: { table: 'message_threads', fields: {"type": "type", "title": "title", "person": "person", "status": "status", "team": "team", "ticketId": "ticket_id", "unread": "unread", "time": "last_at"} },
+  conversations: { table: 'message_threads', fields: {"type": "type", "title": "title", "person": "person", "status": "status", "team": "team", "ticketId": "ticket_id", "unread": "unread", "time": "last_at", "participantUserIds": "participant_user_ids"} },
   // Record lists moved out of the tenant snapshot (20261127090000); the whole record stays in `metadata`.
   notifications: { table: 'notification_records', fields: {} },
   notificationSendLog: { table: 'notification_send_log', fields: {} },

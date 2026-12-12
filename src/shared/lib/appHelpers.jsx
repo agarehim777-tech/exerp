@@ -33,7 +33,7 @@ import {
   getCreditIdForOrder, buildSalesCreditRecord, buildSalesCreditRecords, buildAllCreditRecords, buildCreditRiskRows,
   buildCreditAgingBuckets,
 } from "./creditRecordHelpers.ts";
-import { buildProjectPortfolioSource, isDateWithinProject, getProjectOrderCost, buildProjectRoiRows, buildStockCostLookup } from "./projectHelpers.ts";
+import { buildProjectPortfolioSource, isDateWithinProject, getProjectOrderCost, buildProjectRoiRows, buildStockCostLookup, isProjectRoiCurrency, PROJECT_ROI_CURRENCY } from "./projectHelpers.ts";
 import { buildProductionPlanRows } from "./productionHelpers.ts";
 import { buildOnboardingRows, buildHelpModuleGuides, buildHelpArticles } from "./onboardingHelpers.ts";
 import { buildSellerBonusRows, summarizeSellerBonusRows, calculateOrderLineTotal, productLineSignature, buildSalesCreditForOrder } from "./salesOrderHelpers.ts";
@@ -102,6 +102,8 @@ export {
   getProjectOrderCost,
   buildProjectRoiRows,
   buildStockCostLookup,
+  isProjectRoiCurrency,
+  PROJECT_ROI_CURRENCY,
   ensureNotificationProviders,
   ensureNotificationRules,
   getNotificationChannelEnabled,

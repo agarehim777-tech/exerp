@@ -239,7 +239,9 @@ function getMessageContextPayload(linkedType: unknown, linkedId: unknown, { cust
 function upsertSupportConversation(conversations: Row[] = [], ticket: Row, comment: Row): Row[] {
   const threadId = getSupportThreadId(ticket);
   const message = buildSupportMessageFromComment(comment);
-  const existing = conversations.find((conversation) => conversation.id === threadId || conversation.ticketId === ticket.id);
+  const existing = conversations.find((conversation) => conversation.type === "task" &&
+    conversation.ticketId === ticket.id && conversation.id === threadId) ||
+    conversations.find((conversation) => conversation.type === "task" && conversation.ticketId === ticket.id);
 
   if (!existing) {
     return [buildSupportConversation(ticket, comment), ...(conversations || [])];

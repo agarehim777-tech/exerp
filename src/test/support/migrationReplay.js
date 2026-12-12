@@ -28,10 +28,10 @@ const supabaseStubs = `
 // collected in `skipped` instead of aborting; on a fresh database the list must stay empty
 // (dedicated-collection-tables-sql.test.js asserts it), so CI can build a local Supabase from
 // supabase/migrations alone.
-export async function replayMigrations() {
+export async function replayMigrations({ before = '' } = {}) {
   const db = new PGlite();
   await db.exec(supabaseStubs);
-  const files = (await readdir(migrationsDir)).filter((file) => file.endsWith('.sql')).sort();
+  const files = (await readdir(migrationsDir)).filter((file) => file.endsWith('.sql') && (!before || file < before)).sort();
   const skipped = [];
   for (const file of files) {
     try {

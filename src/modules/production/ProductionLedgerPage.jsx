@@ -43,18 +43,19 @@ export default function ProductionLedgerPage() {
     if (tenantId !== currentTenant.current) return;
     const version = ++generation.current;
     if (!tenantId) { setProducts([]); setWarehouses([]); setBatches([]); return; }
+    const limit = batchLimit.current;
     const responses = await Promise.all([
       // Paged: a tenant can have more than the 1000 products or warehouses PostgREST returns per request.
       readAllRows(() => supabase.from('products').select('id,name,sku').eq('tenant_id', tenantId).eq('is_active', true).order('name').order('id')),
       readAllRows(() => supabase.from('warehouses').select('id,name').eq('tenant_id', tenantId).eq('is_active', true).order('name').order('id')),
-      supabase.from('production_batches').select('*, production_batch_materials(product_id,quantity)').eq('tenant_id', tenantId).order('completed_at', { ascending: false }).order('id', { ascending: false }).limit(batchLimit.current + 1),
+      readAllRows(() => supabase.from('production_batches').select('*, production_batch_materials(product_id,quantity)').eq('tenant_id', tenantId).order('completed_at', { ascending: false }).order('id', { ascending: false }), undefined, limit + 1),
     ]);
     if (version !== generation.current || tenantId !== currentTenant.current) return;
     const failure = responses.find(response => response.error)?.error;
     if (failure) { setError(failure.message); return; }
     setProducts(responses[0].data); setWarehouses(responses[1].data);
-    setHasMoreBatches(responses[2].data.length > batchLimit.current);
-    setBatches(responses[2].data.slice(0, batchLimit.current));
+    setHasMoreBatches(responses[2].data.length > limit);
+    setBatches(responses[2].data.slice(0, limit));
   }, [tenantId]);
   const loadMoreBatches = () => { batchLimit.current += BATCH_PAGE_SIZE; load(); };
   useEffect(() => {

@@ -9,6 +9,19 @@ afterEach(cleanup);
 const item = paid => ({ credit: { id: 'credit-1', total: 10000, months: 12,
   requiredInitial: 2000, initialPayment: 2000, initialPaid: paid }, plan: { months: 12 } });
 
+it('opens later pages and returns to the first page', () => {
+  const credits = Array.from({ length: 12 }, (_, index) => ({
+    ...item(0).credit, id: `credit-${index}`, customer: `Alıcı ${index}`, contractId: `IN-${index}`, date: '2026-10-19',
+  }));
+  const view = render(<CreditsPage {.../** @type {any} */ ({ credits })} />);
+  expect(view.getAllByTestId('credit-contract-cell')).toHaveLength(10);
+  fireEvent.click(view.getByRole('button', { name: 'Növbəti səhifə' }));
+  expect(view.getAllByTestId('credit-contract-cell')).toHaveLength(2);
+  expect(view.getByRole('button', { name: 'Növbəti səhifə' })).toBeDisabled();
+  fireEvent.click(view.getByRole('button', { name: 'Əvvəlki səhifə' }));
+  expect(view.getAllByTestId('credit-contract-cell')).toHaveLength(10);
+});
+
 it('uses actual collected deposits in the portfolio summary as well as the credit row', () => {
   const view = render(<CreditsPage credits={[{ ...item(200).credit, customer: 'Test buyer', contractId: 'IN-1', date: '2026-10-19' }]} />);
   const card = view.getByText('Portfel qalığı').closest('.metric-card');

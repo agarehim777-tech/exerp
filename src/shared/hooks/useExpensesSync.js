@@ -11,7 +11,7 @@ import { expenseStatusToCode, expenseStatusToLabel } from "../lib/expenseStatus.
 export { expenseStatusToCode, expenseStatusToLabel };
 
 const SELECT_COLUMNS =
-  "id,expense_no,description,category,amount,status,expense_date,note,source,currency,vat_amount";
+  "id,expense_no,description,category,amount,status,expense_date,note,source,currency,vat_amount,project_id";
 
 export function expenseRowToApp(row) {
   return {
@@ -20,6 +20,7 @@ export function expenseRowToApp(row) {
     category: row.category || "Digər",
     amount: Number(row.amount || 0),
     currency: row.currency || "AZN",
+    projectId: row.project_id ?? null,
     vat_amount: Number(row.vat_amount || 0),
     status: expenseStatusToLabel(row.status),
     date: row.expense_date || null,
