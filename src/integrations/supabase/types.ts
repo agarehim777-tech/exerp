@@ -805,14 +805,14 @@ isOneToOne: false
                   ]
                 },"customers": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"customer_level_override": string | null,"email": string | null,"fin": string | null,"id": string,"last_activity_at": string | null,"name": string,"notes": string | null,"owner_id": string | null,"phone": string | null,"segment": string,"tax_id": string | null,"telegram_chat_id": string | null,"tenant_id": string,"updated_at": string
+                    "address": string | null,"archived_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"credit_limit": number,"customer_level_override": string | null,"email": string | null,"fin": string | null,"id": string,"last_activity_at": string | null,"name": string,"notes": string | null,"owner_id": string | null,"phone": string | null,"segment": string,"tax_id": string | null,"telegram_chat_id": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id": string,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_limit"?: number,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_limit"?: number,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3878,6 +3878,9 @@ isOneToOne: false
                            },
 "manual_journal_control_accounts":
 { Args: { "_tenant": string }; Returns: string[]
+                           },
+"customer_credit_exposure":
+{ Args: { "_customer_id": string,"_tenant_id": string }; Returns: Json
                            },
 "pay_vat":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json

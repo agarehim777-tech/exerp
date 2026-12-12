@@ -22,6 +22,8 @@ import {
 import { SearchableOrderSelect } from "./SearchableOrderSelect.tsx";
 import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
 import { defaultWarehouseId, selectableWarehouses } from "../../../shared/lib/warehouseDomain.ts";
+import { useCustomerCreditExposure } from "../../../shared/hooks/useCustomerCreditExposure.js";
+import { creditLimitWarning } from "../services/creditLimit.ts";
 
 export function SalesOrderModal({ type, onClose, onCreate, orderOptions, defaults = {} }) {
   const submittingRef = useRef(false);
@@ -75,6 +77,9 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
   const depositNow = Math.min(Math.max(0, Number(depositPaid || 0)), Number(creditPlan.initialPayment || 0));
   const initialRemaining = Math.max(0, Number(creditPlan.initialPayment || 0) - depositNow);
   const paidAmount = paymentMethod === "Kredit" ? depositNow : orderTotal;
+  // Advisory only: the customer's open amount plus the unpaid part of this sale against the credit limit.
+  const customerExposure = useCustomerCreditExposure(selectedCustomer?.tenant_id, selectedCustomer?.id);
+  const limitWarning = creditLimitWarning(customerExposure, Math.max(0, orderTotal - paidAmount));
   const bonusRate = sellerRows.reduce((sum, item) => sum + Number(item.bonus || 0), 0);
   const bonusTotal = (paidAmount * bonusRate) / 100;
   const selectedSerials = productRows.flatMap((row) => row.serials || []);
@@ -420,6 +425,12 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
               <span>ƏDV: <b>{money(orderVat)}</b></span>
               <strong>Ümumi: {money(orderTotal)}</strong>
             </div>
+            {limitWarning && (
+              <div className="order-stock-warning" role="status">
+                <CircleAlert size={16} />
+                <span>{limitWarning}</span>
+              </div>
+            )}
             {backorderRows.length > 0 && (
               <div className="order-backorder-box">
                 <div className="order-stock-warning">

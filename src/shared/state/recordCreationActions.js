@@ -280,6 +280,7 @@ async function createRecord(type, values) {
         phone: values.phone || null,
         tax_id: values.fin || null,
         notes: values.category ? `Kateqoriya: ${values.category}` : null,
+        credit_limit: Math.max(0, Number(values.limit) || 0),
       }).catch((err) => {
         console.error("[customers] DB insert failed:", err);
         notify(`Müştəri DB-yə saxlanılmadı: ${err.message || err}`, "warning");
