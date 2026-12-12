@@ -43,7 +43,7 @@ it('applies on the replayed repo schema', () => {
 
 it('matches when Kassa, Anbar and the journal agree', async () => {
   const result = await checks(TENANT);
-  expect(Object.keys(result)).toEqual(['cash', 'inventory', 'balance', 'entries', 'advances', 'receivables']);
+  expect(Object.keys(result)).toEqual(['cash', 'inventory', 'balance', 'entries', 'advances', 'receivables', 'payables']);
   expect(result.cash).toMatchObject({ register: 140, ledger: 140, difference: 0, ok: true });
   expect(result.inventory).toMatchObject({ register: 0, ledger: 0, ok: true });
   expect(result.balance.ok).toBe(true);
