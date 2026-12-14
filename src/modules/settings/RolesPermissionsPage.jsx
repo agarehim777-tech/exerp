@@ -40,7 +40,9 @@ export default function RolesPermissionsPage({
   requiresPassword = false,
   canManageUsers = false,
 }) {
-  const { activeMembership } = useAuth();
+  const { activeMembership, isPlatformAdmin } = useAuth();
+  // role_permissions is shared by every company: only a platform admin may change it (set_role_permission).
+  const canEditMatrix = Boolean(isPlatformAdmin);
   const { isAdmin, role: currentRole } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
   const [rows, setRows] = useState([]);
@@ -196,15 +198,13 @@ export default function RolesPermissionsPage({
   }
 
   const toggle = async (role, module, field) => {
-    if (role === "owner" || !permissionsReady) return;
+    if (role === "owner" || !permissionsReady || !canEditMatrix) return;
     setSaving(true); setMsg("");
     const cur = matrix[role]?.[module] || { view: false, edit: false };
     const next = { ...cur, [field]: !cur[field] };
     if (field === "view" && !next.view) next.edit = false;
     if (field === "edit" && next.edit) next.view = true;
-    const { error } = await supabase
-      .from("role_permissions")
-      .upsert({ role, module, can_view: next.view, can_edit: next.edit }, { onConflict: "role,module" });
+    const { error } = await supabase.rpc("set_role_permission", { _role: role, _module: module, _can_view: next.view, _can_edit: next.edit });
     if (error) setMsg("Xəta: " + describeAccessError(error));
     await reload();
     setSaving(false);
@@ -338,6 +338,7 @@ export default function RolesPermissionsPage({
           </div>
         )}
         {msg && <div className="u-background-fdecea u-color-8b1e1e u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px">{msg}</div>}
+        {!canEditMatrix && <div className="u-font-size-12px u-color-6b7a72 u-margin-bottom-10px">Rol icazələri bütün şirkətlər üçün eynidir və yalnız platforma administratoru tərəfindən dəyişdirilir. İstifadəçinin rolunu aşağıdakı siyahıdan dəyişə bilərsiniz.</div>}
         {loading ? <div>Yüklənir…</div> : (
           <div className="u-overflow-x-auto">
             <Table className={"ui-table"}>
@@ -371,11 +372,11 @@ export default function RolesPermissionsPage({
                       return (
                         <>
                           <td key={r.key + mod.id + "v"} className={""}>
-                            <Input type="checkbox" checked={!!cell.view || locked} disabled={locked || saving || !permissionsReady}
+                            <Input type="checkbox" checked={!!cell.view || locked} disabled={locked || saving || !permissionsReady || !canEditMatrix}
                               onChange={() => toggle(r.key, mod.id, "view")} />
                           </td>
                           <td key={r.key + mod.id + "e"} className={""}>
-                            <Input type="checkbox" checked={!!cell.edit || locked} disabled={locked || saving || !permissionsReady}
+                            <Input type="checkbox" checked={!!cell.edit || locked} disabled={locked || saving || !permissionsReady || !canEditMatrix}
                               onChange={() => toggle(r.key, mod.id, "edit")} />
                           </td>
                         </>
