@@ -22,6 +22,21 @@ const currentPeriod = () => toLocalIsoDate().slice(0, 7);
 
 // The HR page reads employee_events once and passes them in (`ops`), so its employee profiles and these tabs
 // show the same records; used on its own, the panel reads them itself.
+// Server codes from closing a payroll month (20261210090000, 20261217090000).
+const PAYROLL_ERRORS = {
+  payroll_tax_mismatch: "Vergi və sığorta məbləğləri 2026 qaydalarına uyğun deyil. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_gross_exceeds_salary: "Hesablanmış məbləğ əməkdaşın maaşından (və bonusdan) böyükdür. Maaşı yoxlayın və səhifəni yeniləyin.",
+  payroll_net_mismatch: "Xalis məbləğ hesablama ilə uyğun gəlmir. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_calculation_required: "Hesablama tapılmadı. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_period_already_closed: "Bu əməkdaşın bu ayı artıq bağlanıb.",
+  payroll_closed_only_on_insert: "Əmək haqqı sətri yalnız \"Bağla\" düyməsi ilə bağlanır.",
+};
+const payrollErrorText = (error) => {
+  const message = error?.message || String(error);
+  const code = Object.keys(PAYROLL_ERRORS).find((key) => message.includes(key));
+  return code ? PAYROLL_ERRORS[code] : message;
+};
+
 export default function HrOperationsPanel({ ops = null, ...props }) {
   return ops ? <HrOperationsBody ops={ops} {...props} /> : <HrOperationsWithOwnRead {...props} />;
 }
@@ -58,7 +73,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
     setBusy(true);
     setMessage(null);
     try { await fn(); setMessage({ tone: "ok", text: "Yadda saxlanıldı" }); }
-    catch (error) { setMessage({ tone: "err", text: error.message || String(error) }); }
+    catch (error) { setMessage({ tone: "err", text: payrollErrorText(error) }); }
     finally { setBusy(false); }
   };
 
