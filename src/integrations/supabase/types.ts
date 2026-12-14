@@ -3909,6 +3909,12 @@ isOneToOne: false
 "register_fixed_asset":
 { Args: { "_account_id"?: string | null,"_acquired_on": string,"_category": string,"_cost": number,"_name": string,"_notes"?: string | null,"_opening_accumulated"?: number,"_salvage_value": number,"_tenant_id": string,"_useful_life_months": number }; Returns: Json
                            },
+"run_fx_revaluation":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"fx_revaluation_preview":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: { account_name: string; book_value: number; cash_account_id: string; currency: string; difference: number | null; done: boolean; foreign_balance: number; later_done: boolean; rate: number | null; rate_missing: boolean; revalued_value: number | null }[]
+                           },
 "run_fixed_asset_depreciation":
 { Args: { "_period": string,"_tenant_id": string }; Returns: Json
                            },
