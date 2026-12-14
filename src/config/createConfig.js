@@ -35,8 +35,8 @@ const createConfig = {
         type: "select",
         options: ["Gümüş", "Qızıl", "Platin"],
       },
-      { name: "limit", label: "Kredit limiti", type: "number" },
-      { name: "debt", label: "Cari borc", type: "number", value: "0" },
+      // The customer's debt comes from sales and credits; it is not typed in.
+      { name: "limit", label: "Kredit limiti, ₼ (0 — limit yoxdur)", type: "number" },
     ],
   },
   sales: {
