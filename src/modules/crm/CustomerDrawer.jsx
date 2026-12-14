@@ -10,6 +10,7 @@ import { appConfirm } from '../../shared/ui/dialogService.js';
 import { Badge, Button, Card, DataTable, Input, Select, Tabs } from '../../shared/ui/primitives.tsx';
 import { formatDate, formatDateTime } from '../../services/date.js';
 import { formatAmount, cashAmount, formatNumber } from '../../services/format.js';
+import { useCustomerCreditExposure } from '../../shared/hooks/useCustomerCreditExposure.js';
 
 export default function CustomerDrawer({ customerId, onClose, onUpdate, onOpenSalesOrder, onOpenCredit }) {
   const { activeTenantId } = useAuth();
@@ -191,6 +192,8 @@ function OrdersTab({ orders, count, total, onOpen }) {
 function OverviewTab({ c, tags, onUpdate }) {
   const [edit, setEdit] = useState(false);
   const [form, setForm] = useState(c);
+  const exposure = useCustomerCreditExposure(c.tenant_id, c.id, c.credit_limit);
+  const limit = Number(c.credit_limit || 0);
   const fieldLabels = {
     name: 'Ad və soyad / şirkət adı',
     phone: 'Telefon',
@@ -213,6 +216,9 @@ function OverviewTab({ c, tags, onUpdate }) {
       <Row label="Ünvan" value={c.address} />
       <Row label="Doğum tarixi" value={c.birth_date ? formatDate(`${c.birth_date}T00:00:00`) : null} />
       <Row label="Müştəri tipi" value={c.segment === 'business' ? 'Hüquqi şəxs' : 'Fiziki şəxs'} />
+      <Row label="Kredit limiti" value={limit > 0 ? cashAmount(limit, 'AZN') : 'Təyin edilməyib'} />
+      {exposure && <Row label="Açıq borc (satış və kredit)" value={cashAmount(exposure.exposure, 'AZN')} />}
+      {exposure && limit > 0 && <Row label="Qalan limit" value={<span className={exposure.available < 0 ? 'u-color-danger' : undefined}>{cashAmount(exposure.available, 'AZN')}</span>} />}
       <Row label="Müştəri səviyyəsi" value={c.customer_level_override ? `${c.customer_level_override} (manual)` : (c.customer_level || 'standard')} />
       <div>
         <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-text-transform-uppercase u-margin-bottom-4px">Teqlər</div>
@@ -242,6 +248,7 @@ function OverviewTab({ c, tags, onUpdate }) {
         <label>Şəxsiyyət vəsiqəsinin seriya və nömrəsi<Input value={form.identity_card_no || ''} onChange={e => setForm({ ...form, identity_card_no: e.target.value.toUpperCase() })} className="u-margin-top-4px" /></label>
         <label>Doğum tarixi (məcburi deyil)<BirthDateInput value={form.birth_date || ''} onChange={value => setForm({ ...form, birth_date: value })} /></label>
       </>}
+      <label>Kredit limiti, ₼ (0 — limit yoxdur)<Input type="number" min="0" step="0.01" value={form.credit_limit ?? 0} onChange={e => setForm({ ...form, credit_limit: e.target.value })} className="u-margin-top-4px" /></label>
       <label>Müştəri səviyyəsi
         <Select value={form.customer_level_override || ''} onChange={e => setForm({ ...form, customer_level_override: e.target.value || null })} className="u-margin-top-4px">
           <option value="">Avtomatik hesablansın</option><option value="standard">Adi</option><option value="silver">Gümüş</option><option value="gold">Qızıl</option><option value="platinum">Platin</option>
@@ -249,7 +256,7 @@ function OverviewTab({ c, tags, onUpdate }) {
       </label>
       <div className="u-display-flex u-gap-8px u-justify-content-flex_end">
         <Button variant="secondary" onClick={() => setEdit(false)}>Ləğv</Button>
-        <Button onClick={async () => { await onUpdate({ name: form.name, phone: form.phone, email: form.email, tax_id: form.segment === 'business' ? form.tax_id : (form.fin_code || ''), fin_code: form.segment === 'individual' ? form.fin_code : '', identity_card_no: form.segment === 'individual' ? form.identity_card_no : '', address: form.address, birth_date: form.segment === 'individual' ? (form.birth_date || null) : null, segment: form.segment, customer_level_override: form.customer_level_override || null }); setEdit(false); }}
+        <Button onClick={async () => { await onUpdate({ name: form.name, phone: form.phone, email: form.email, tax_id: form.segment === 'business' ? form.tax_id : (form.fin_code || ''), fin_code: form.segment === 'individual' ? form.fin_code : '', identity_card_no: form.segment === 'individual' ? form.identity_card_no : '', address: form.address, birth_date: form.segment === 'individual' ? (form.birth_date || null) : null, segment: form.segment, customer_level_override: form.customer_level_override || null, credit_limit: Math.max(0, Number(form.credit_limit) || 0) }); setEdit(false); }}
           >Yadda saxla</Button>
       </div>
     </div>
