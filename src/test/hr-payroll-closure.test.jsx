@@ -29,3 +29,12 @@ it('persists the complete calculation and attendance inputs when closing a perio
     medicalEmployee: expect.any(Number), unemploymentEmployee: expect.any(Number),
   });
 });
+it('explains a calculation the server refuses in Azerbaijani', async () => {
+  const view = render(<HrOperationsPanel controlledTab="payroll" />);
+  const period = /** @type {HTMLInputElement} */ (view.container.querySelector('input[type=month]')).value;
+  ops.byType.attendance = [{ employee_id: 'e', start_date: period + '-01', status: 'approved', payload: { hours: 8 } }];
+  ops.createEvent.mockRejectedValueOnce(new Error('payroll_tax_mismatch'));
+  view.rerender(<HrOperationsPanel controlledTab="payroll" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Bağla' }));
+  expect(await screen.findByText(/2026 qaydalarına uyğun deyil/)).toBeTruthy();
+});

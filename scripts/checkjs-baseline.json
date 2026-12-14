@@ -74,7 +74,6 @@
   "src/test/landed-cost-tenant-ui.test.jsx": 1,
   "src/test/landed-cost-warehouse-paging.test.jsx": 1,
   "src/test/local-e2e-seed.test.js": 2,
-  "src/test/messages-conversation-identity.test.jsx": 1,
   "src/test/procurement-invoice-ui.test.jsx": 18,
   "src/test/product-search-interaction.test.jsx": 1,
   "src/test/readonly-provisioning.test.js": 3,

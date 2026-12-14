@@ -97,7 +97,8 @@ it('keeps a closed line as posted and closes an employee month once', async () =
   await expect(close(EMP_A, '2026-11')).rejects.toThrow(/payroll_period_already_closed/);
   const { id: open } = await close(EMP_B, '2026-11');
   await expect(as(ADMIN, () => db.query(`UPDATE public.employee_events SET status = 'paid' WHERE id = $1`, [open]))).rejects.toThrow(/payroll_line_closed/);
-  await expect(close(EMP_B, '2026-10', { ...CALC, net: 1200 })).rejects.toThrow(/invalid_payroll_calculation/);
+  // Since 20261217090000 the calculation check refuses it before the posting does (invalid_payroll_calculation).
+  await expect(close(EMP_B, '2026-10', { ...CALC, net: 1200 })).rejects.toThrow(/payroll_net_mismatch/);
 });
 
 it('lets only finance editors pay and keeps the helpers private', async () => {
