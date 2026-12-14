@@ -12,6 +12,7 @@ export function FinancePages({ active, runAccountingAction, activeKpiPeriod, app
           {active === "cashbook" && <CashbookPage />}
           {active === "ar-invoices" && <SalesInvoicesPage onOpenSalesOrder={openLinkedSalesOrder} />}
           {active === "accounting" && <AccountingPageV2 onExportJournal={can("accounting.manage") ? runAccountingAction : undefined} />}
+          {active === "fixed-assets" && <AccountingPageV2 initialTab="fixed-assets" onExportJournal={can("accounting.manage") ? runAccountingAction : undefined} />}
           {active === "credits" && (
             <CreditsPage
               credits={filtered.credits}

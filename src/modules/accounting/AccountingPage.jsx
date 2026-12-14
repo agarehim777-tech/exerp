@@ -22,12 +22,12 @@ const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigi
 
 const TYPE_LABEL = { asset: "Aktiv", liability: "Öhdəlik", equity: "Kapital", revenue: "Gəlir", expense: "Xərc" };
 
-/** @param {{ onExportJournal?: () => void }} props */
-export default function AccountingPage({ onExportJournal } = {}) {
+/** @param {{ onExportJournal?: () => void, initialTab?: string }} props */
+export default function AccountingPage({ onExportJournal, initialTab = "coa" } = {}) {
   const { activeMembership } = useAuth();
   const { isAdmin } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
-  const [tab, setTab] = useState("coa");
+  const [tab, setTab] = useState(initialTab);
 
   return (
     <PageStack>

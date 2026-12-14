@@ -39,11 +39,11 @@ function TablePages({ value, label }) {
   </nav>;
 }
 
-export default function StockPage({ inventory: stock, products = [] }) {
+export default function StockPage({ inventory: stock, products = [], initialTab = "warehouses" }) {
   const { activeMembership } = useAuth();
   const { isAdmin } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
-  const [tab, setTab] = useState("warehouses");
+  const [tab, setTab] = useState(initialTab);
 
   const totals = useMemo(() => {
     const qty = stock.balances.reduce((sum, b) => sum + Number(b.qty || 0), 0);

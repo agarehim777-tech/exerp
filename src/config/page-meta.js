@@ -56,6 +56,10 @@ export const pageMeta = {
     title: "Anbar idarəetməsi",
     subtitle: "Anbarlar, qalıqlar, daxili transferlər və stok hərəkətləri vahid ekranda.",
   },
+  "stock-counts": {
+    title: "Anbar sayımı",
+    subtitle: "İnventarizasiya: faktiki saylar, fərqlər və onların anbar qalığına və uçota yazılması.",
+  },
   products: {
     title: "Məhsullar",
     subtitle: "Məhsul kataloqu, məhsul kodu, qiymət, vahid və ƏDV məlumatlarının idarə edilməsi.",
@@ -95,6 +99,10 @@ export const pageMeta = {
   accounting: {
     title: "Mühasibat",
     subtitle: "Hesablar planı, jurnal yazılışları, balans, mənfəət-zərər və pul axını görünüşü.",
+  },
+  "fixed-assets": {
+    title: "Əsas vəsaitlər",
+    subtitle: "Əsas vəsaitlərin qeydiyyatı, aylıq amortizasiya, satış və silinmə.",
   },
   periods: {
     title: "Mühasibat Dövrləri",

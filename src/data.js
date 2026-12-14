@@ -26,6 +26,7 @@ export const navItems = [
   { id: "procurement", label: "Satınalma", group: "supply" },
   { id: "production", label: "İstehsalat", group: "supply" },
   { id: "stock", label: "Anbar idarəetməsi", group: "supply" },
+  { id: "stock-counts", label: "Anbar sayımı", group: "supply", shortcutOf: "stock" },
   { id: "products", label: "Məhsullar", group: "supply" },
   { id: "deliveries", label: "Təhvil-təslim", group: "supply" },
 
@@ -33,6 +34,7 @@ export const navItems = [
   { id: "cashbook", label: "Kassa & Xərclər", group: "finance" },
   { id: "ar-invoices", label: "Satış fakturaları", group: "finance" },
   { id: "accounting", label: "Mühasibat", group: "finance" },
+  { id: "fixed-assets", label: "Əsas vəsaitlər", group: "finance", shortcutOf: "accounting" },
   { id: "receivables", label: "Borclar", group: "finance" },
   { id: "credits", label: "Kreditlər", group: "finance" },
 

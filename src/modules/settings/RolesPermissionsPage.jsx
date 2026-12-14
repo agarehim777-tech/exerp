@@ -15,7 +15,8 @@ const ROLES = [
   { key: "viewer", label: "Baxış" },
 ];
 
-const MODULES = navItems.filter((n) => n.id !== "platform");
+// Menu shortcuts open a tab of another screen and share its permission row.
+const MODULES = navItems.filter((n) => n.id !== "platform" && !n.shortcutOf);
 
 // Row-level security and the invite commands answer "new row violates row-level security policy" (42501) or
 // "forbidden"; show the reason, not the database text.
