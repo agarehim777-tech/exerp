@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
 import { CheckCircle2, ClipboardCheck, CreditCard, Eye, PackageCheck, Pencil, Plus, Save, ShoppingCart, Trash2, X, XCircle } from "lucide-react";
 import { DataTable, Field, IconButton, LineDetailTable, Panel, ProductAutocomplete, Progress, StatusPill, TwoLine, emptyPoLine, emptyPoPayment, money, qty, today } from "../procurementShared.jsx";
 
 export function PurchaseOrdersTab({
+  currencyOptions = [],
   vendors,
   products,
   purchaseOrders,
@@ -68,15 +70,14 @@ export function PurchaseOrdersTab({
           <Field label="Alış sifarişi nömrəsi" value={form.po_number} onChange={(value) => setForm({ ...form, po_number: value })} required />
           <Field label="Sifariş tarixi" type="date" value={form.order_date} onChange={(value) => setForm({ ...form, order_date: value })} />
           <Field label="Gözlənilən tarix" type="date" value={form.expected_date} onChange={(value) => setForm({ ...form, expected_date: value })} />
-          <label className="procurement-page-styles-field">
+          {/* A currency is offered only when the company has a cash account in it (20261218090000). */}
+          {currencyChoices(currencyOptions, form.currency).length > 1 && <label className="procurement-page-styles-field">
             <span>Valyuta</span>
             <select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
-              <option value="AZN">AZN</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
+              {currencyChoices(currencyOptions, form.currency).map((code) => <option key={code} value={code}>{code}</option>)}
             </select>
-          </label>
-          <Field label="Məzənnə" type="number" value={form.exchange_rate} onChange={(value) => setForm({ ...form, exchange_rate: value })} />
+          </label>}
+          {currencyChoices(currencyOptions, form.currency).length > 1 && <Field label="Məzənnə" type="number" value={form.exchange_rate} onChange={(value) => setForm({ ...form, exchange_rate: value })} />}
           <Field label="Ödəniş şərti" value={form.payment_terms} onChange={(value) => setForm({ ...form, payment_terms: value })} />
           <Field label="Qeyd" value={form.notes} onChange={(value) => setForm({ ...form, notes: value })} wide />
 

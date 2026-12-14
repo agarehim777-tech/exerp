@@ -24,6 +24,9 @@ import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
 import { defaultWarehouseId, selectableWarehouses } from "../../../shared/lib/warehouseDomain.ts";
 import { useCustomerCreditExposure } from "../../../shared/hooks/useCustomerCreditExposure.js";
 import { creditLimitWarning } from "../services/creditLimit.ts";
+import { useCashCurrencies } from "../../../shared/hooks/useCashCurrencies.js";
+import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
+import { describeFinanceError } from "../../../shared/lib/financeErrors.js";
 
 export function SalesOrderModal({ type, onClose, onCreate, orderOptions, defaults = {} }) {
   const submittingRef = useRef(false);
@@ -45,6 +48,14 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
     return preset ? getCustomerIdentity(preset).value : "";
   });
   const [paymentMethod, setPaymentMethod] = useState(defaults.paymentMethod || "Nağd");
+  // A sale can be in another currency only when the company has a cash account in it; credit stays in AZN.
+  const tenantId = customers.find((customer) => customer?.tenant_id)?.tenant_id;
+  const currencyOptions = currencyChoices(useCashCurrencies(tenantId));
+  const [currency, setCurrency] = useState("AZN");
+  const changeCurrency = (next) => {
+    setCurrency(next);
+    if (next !== "AZN" && paymentMethod === "Kredit") setPaymentMethod("Nağd");
+  };
   const [creditMonths, setCreditMonths] = useState(12);
   const [initialPayment, setInitialPayment] = useState(0);
   const [depositPaid, setDepositPaid] = useState(0);
@@ -257,6 +268,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
       customerId: selectedCustomer?.id || "",
       fin: getCustomerIdentity(selectedCustomer).fin || selectedCustomer?.tax_id || "",
       paymentMethod,
+      currency,
       warehouseId,
       creditMonths,
       initialPayment,
@@ -272,7 +284,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
       internalNotes,
     });
     } catch (error) {
-      setSubmitError(error?.message || "Sifariş yadda saxlanılmadı.");
+      setSubmitError(describeFinanceError(error, "Sifariş yadda saxlanılmadı."));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -307,8 +319,13 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                 <option>Nağd</option>
                 <option>Kart</option>
                 <option>Köçürmə</option>
-                <option>Kredit</option>
+                {currency === "AZN" && <option>Kredit</option>}
               </Select>
+              {currencyOptions.length > 1 && (
+                <Select aria-label="Valyuta" value={currency} onChange={(event) => changeCurrency(event.target.value)}>
+                  {currencyOptions.map((code) => <option key={code}>{code}</option>)}
+                </Select>
+              )}
             </div>
             <label className="order-sub-field">
               <span>ANBAR</span>

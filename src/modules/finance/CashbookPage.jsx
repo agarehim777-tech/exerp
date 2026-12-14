@@ -119,10 +119,11 @@ function AccountsPanel({ book }) {
         <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} >
           {Object.entries(ACCOUNT_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Select>
-        <Input placeholder="Valyuta" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}  />
+        <Input placeholder="Valyuta" aria-label="Valyuta" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}  />
         <Input placeholder="Hesab №" value={form.account_no} onChange={(e) => setForm({ ...form, account_no: e.target.value })}  />
         <Input type="number" step="0.01" placeholder="Açılış qalığı" value={form.opening_balance} onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "+ Hesab"}</Button>
+        {String(form.currency || "AZN").trim().toUpperCase() !== "AZN" && <p className="muted">Bu kassanın əməliyyatları uçota AZN ilə yazılır: məzənnə Valyutalar səhifəsindən götürülür, USD üçün məzənnə yoxdursa 1 USD = 1,70 AZN. Bu kassa yaradılandan sonra satış və alışda bu valyutanı seçmək olar.</p>}
       </form>}
       {openForm === "transfer" && book.accounts.length > 1 && <form onSubmit={async event => {
         event.preventDefault();

@@ -9,6 +9,7 @@ import { appAlert } from '../../shared/ui/dialogService.js';
 import { createIdempotencyKey } from '../../services/coreOperations.js';
 import { cashAmount, formatNumber } from '../../services/format.js';
 import { ProjectAssignment } from '../projects/ProjectAssignment';
+import { currencyChoices } from '../../shared/lib/cashCurrencies.js';
 // Ledger columns show plain 2-decimal amounts (debit/credit); Azerbaijani separators, no currency sign.
 const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -117,7 +118,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
             {editing ? <div className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_150px_1fr u-gap-10px">
               <Select value={draft.customer_id} onChange={e => setDraft(current => ({ ...current, customer_id: e.target.value }))} ><option value="">Müştəri seçin</option>{customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</Select>
               <Input type="date" value={draft.order_date} onChange={e => setDraft(current => ({ ...current, order_date: e.target.value }))}  />
-              <Select value={draft.currency} disabled={priceEditOnly} onChange={e => setDraft(current => ({ ...current, currency: e.target.value }))} ><option>AZN</option><option>USD</option><option>EUR</option></Select>
+              {/* A currency is offered only when the company has a cash account in it (20261218090000). */}
+              {currencyChoices(cashAccounts, draft.currency).length > 1 && <Select aria-label="Valyuta" value={draft.currency} disabled={priceEditOnly} onChange={e => setDraft(current => ({ ...current, currency: e.target.value }))} >{currencyChoices(cashAccounts, draft.currency).map(code => <option key={code}>{code}</option>)}</Select>}
             </div> : <><div className="u-font-weight-600">{order.customer?.name || '—'}</div><div className="u-font-size-12px u-color-text_secondary">Tarix: {formatDate(order.order_date || order.created_at)}</div></>}
           </Section>
 
