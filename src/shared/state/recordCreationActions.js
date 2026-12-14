@@ -129,7 +129,7 @@ async function createRecord(type, values) {
           // Satış ayrıca təsdiq mərhələsi gözləmir. Yaradılan kimi anbarın
           // təhvil növbəsinə düşən təsdiqli sifariş kimi saxlanılır.
           status: "confirmed",
-          currency: "AZN",
+          currency: String(values.currency || "AZN").toUpperCase(),
           notes: serializeOrderNotes(values.note, values.internalNotes),
           bonus_allocations: buildSellerBonusRows(values.sellers).map((row) => ({
             seller_name: row.seller,

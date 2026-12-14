@@ -79,7 +79,8 @@ it('debounces related table events into one registry reload', async () => {
     });
     expect(mocks.selects).toHaveLength(before);
     await act(async () => vi.advanceTimersByTimeAsync(1200));
-    expect(mocks.selects.slice(before)).toEqual(mocks.selects.slice(0, before));
+    // The cash account currencies (useCashCurrencies) are read once, not on registry reloads.
+    expect(mocks.selects.slice(before)).toEqual(mocks.selects.slice(0, before).filter(item => item.table !== 'cash_accounts'));
     expect(container.querySelector('.procurement-page')).toHaveAttribute('aria-busy', 'false');
   } finally { vi.useRealTimers(); }
 });

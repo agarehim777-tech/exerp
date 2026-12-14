@@ -27,6 +27,7 @@ import { usePoPaymentActions } from "./usePoPaymentActions.ts";
 import { useReceiptActions } from "./useReceiptActions.ts";
 import { useInvoiceActions } from "./useInvoiceActions.ts";
 import { useInvoicePayment } from "./useInvoicePayment.ts";
+import { useCashCurrencies } from "../../shared/hooks/useCashCurrencies.js";
 import { DashboardTab, InvoicesTab, Metric, PurchaseOrdersTab, ReceiptsTab, RfqTab, VendorsTab } from "./ProcurementTabs.jsx";
 
 export default function ProcurementPage() {
@@ -36,6 +37,7 @@ export default function ProcurementPage() {
 }
 
 function ProcurementWorkspace({ tenantId, user }) {
+  const cashCurrencies = useCashCurrencies(tenantId);
   const { begin } = useTenantRequestScope(tenantId);
 
   const [tab, setTab] = useState("dashboard");
@@ -253,6 +255,7 @@ function ProcurementWorkspace({ tenantId, user }) {
           )}
           {tab === "po" && (
             <PurchaseOrdersTab
+              currencyOptions={cashCurrencies}
               vendors={vendors}
               products={products}
               purchaseOrders={filteredPurchaseOrders}
@@ -317,6 +320,7 @@ function ProcurementWorkspace({ tenantId, user }) {
           )}
           {tab === "invoices" && (
             <InvoicesTab
+              currencyOptions={cashCurrencies}
               form={invoiceForm}
               setForm={(next) => {
                 setInvoiceForm(next);
