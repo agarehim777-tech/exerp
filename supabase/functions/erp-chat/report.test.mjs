@@ -37,6 +37,7 @@ test('recognizes both assistant surfaces and rejects unrelated or historical req
     ['Son sifarişlər', 'orders'], ['Son 10 sifarişi ver', 'orders'],
     ['Top 5 müştəri', 'topCustomers'], ['Ən çox alıb-verən 5 müştəri kimdir?', 'topCustomers'],
     ['Az qalan məhsulları göstər', 'lowStock'], ['Cəmi neçə müştərimiz var?', 'customers'],
+    ['SON SİFARİŞLƏR', 'orders'],
     ['Keçən ay dövriyyə nə qədərdir?', null], ['Bütün müştəriləri sil', null],
   ]) assert.equal(reportIntent(message(input)), expected, input);
   assert.equal(reportIntent([...message('Son sifarişlər'), { role: 'assistant', parts: [] }]), null);
@@ -98,4 +99,15 @@ test('unknown questions do not fetch business rows and backend errors are not re
   assert.match(help.text, /OpenAI tələb olunmur/u);
   assert.equal(reads.length, 3);
   await assert.rejects(runReport(client, 'tenant-a', 'viewer-a', message('Müştəri sayı')), /backend failed/u);
+});
+
+test('never displays names of ranking rows outside the requested tenant', async () => {
+  const { client, reads } = fixture({ rows: {
+    sales_dashboard: { data: { top_customers: [{ id: 'foreign', name: 'Other tenant', amount: 500 }, { id: 'local', name: 'RPC name', amount: 100 }] } },
+    customers: { data: [{ id: 'local', name: 'Local tenant' }] },
+  } });
+  const result = await runReport(client, 'tenant-a', 'viewer-a', message('Top 5 müştəri'));
+  assert.match(result.text, /Local tenant · 100,00 ₼/u);
+  assert.doesNotMatch(result.text, /Other tenant|RPC name|500/u);
+  assert.equal(reads.at(-1).filters.tenant_id, 'tenant-a');
 });
