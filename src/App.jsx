@@ -335,10 +335,12 @@ function App() {
       // "Şirkətlər" (platform) is only for super-admins
       if (item.id === "platform") return isPlatformAdmin;
       if (item.id === "roles") return dbRole === "owner" || dbRole === "admin";
+      // A menu shortcut opens a tab of another screen, so it follows that screen's access.
+      const screen = item.shortcutOf || item.id;
       // The database role decides what a signed-in member sees; legacy settings only without one.
-      if (dbRole) return dbCan(item.id, "view");
+      if (dbRole) return dbCan(screen, "view");
       if (isPlatformAdmin) return true;
-      return canAccessNavItem(state.settings, item.id);
+      return canAccessNavItem(state.settings, screen);
     }),
     [state.settings, dbRole, dbCan, isPlatformAdmin],
   );

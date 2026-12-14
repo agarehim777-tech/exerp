@@ -5,6 +5,7 @@ export const permissionModuleAliases = {
   'crm-deals': 'crm', 'crm-activities': 'crm', 'crm-tasks': 'crm',
   'sales-dashboard': 'sales', bonuses: 'sales', audit: 'settings',
   'data-reconciliation': 'settings', 'access-check': 'settings', roles: 'settings',
+  'stock-counts': 'warehouse', 'fixed-assets': 'accounting',
 };
 
 export function permissionForScreen(matrix, screen) {

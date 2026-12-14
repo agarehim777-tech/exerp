@@ -40,6 +40,7 @@ export function SalesPages({ active, auditOperation, choosePage, completeWarehou
           {active === "sales-dashboard" && <SalesDashboardPage />}
           {active === "sales" && <SalesOrdersPage repository={dbSales} customers={dbCustomers} products={dbProducts} />}
           {active === "stock" && <StockPage inventory={dbInventory} products={dbProducts} />}
+          {active === "stock-counts" && <StockPage initialTab="counts" inventory={dbInventory} products={dbProducts} />}
           {active === "products" && (
             <ProductsPage
               warehouses={state.warehouses}
