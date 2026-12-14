@@ -13,7 +13,8 @@ export function reportIntent(messages) {
   if (last?.role !== 'user' || !Array.isArray(last.parts)) return null;
   const input = last.parts.filter(part => part?.type === 'text').map(part => part.text).join(' ');
   if (input.length > 250) return null;
-  const text = input.toLocaleLowerCase('az').trim().replace(/[?!.]+$/u, '').replace(/\s+/gu, ' ').trim();
+  const text = input.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase()
+    .trim().replace(/[?!.]+$/u, '').replace(/\s+/gu, ' ').trim();
   if (/^(bu ay(?:ın)? dövriyyəsi|bu ay dövriyyə(?: nə qədərdir)?|dövriyyə)$/u.test(text)) return 'turnover';
   if (/^(son(?: 10)? sifariş(?:lər|i|ləri)(?: (?:ver|göstər))?)$/u.test(text)) return 'orders';
   if (/^(?:cəmi )?neçə müştərimiz var$|^müştəri sayı$/u.test(text)) return 'customers';
@@ -92,7 +93,12 @@ export async function runReport(client, tenantId, userId, messages, now = new Da
         : `Bu ay ləğv edilməmiş satış yoxdur (${from} – ${to}).`;
     } else {
       if (!Array.isArray(data?.top_customers)) throw new Error('Missing customer ranking');
-      text = data.top_customers.length ? list(`Son 30 günün top 5 müştərisi (yalnız AZN, ${from} – ${to}):`, data.top_customers.map(row => `${plain(row.name)} · ${money(row.amount, 'AZN')}`))
+      const leaders = data.top_customers.slice(0, 5);
+      // The shared sales RPC joins on customer ID, so recheck the customer tenant before reporting names.
+      const names = leaders.length ? checked(await scoped('customers', 'id,name').in('id', leaders.map(row => row.id))).data : [];
+      const visible = new Map((names ?? []).map(row => [row.id, row.name]));
+      const lines = leaders.filter(row => visible.has(row.id)).map(row => `${plain(visible.get(row.id))} · ${money(row.amount, 'AZN')}`);
+      text = lines.length ? list(`Son 30 günün top 5 müştərisi (yalnız AZN, ${from} – ${to}):`, lines)
         : 'Son 30 gündə AZN ilə satış üzrə müştəri tapılmadı.';
     }
   }
