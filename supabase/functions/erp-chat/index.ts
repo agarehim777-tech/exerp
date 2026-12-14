@@ -142,7 +142,9 @@ Nə cavab verə biləcəyin: müştəri/məhsul/sifariş axtarışı, statistika
 
     const result = streamText({
       model: openai.responses(modelId),
-      providerOptions: { openai: { store: false, reasoningEffort: "low" } },
+      providerOptions: {
+        openai: { store: false, reasoningEffort: "low", include: ["reasoning.encrypted_content"] },
+      },
       system,
       messages: await convertToModelMessages(Array.isArray(messages) ? messages : []),
       tools,
