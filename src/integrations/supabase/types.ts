@@ -3906,6 +3906,21 @@ isOneToOne: false
 "customer_credit_exposure":
 { Args: { "_customer_id": string,"_tenant_id": string }; Returns: Json
                            },
+"register_fixed_asset":
+{ Args: { "_account_id"?: string | null,"_acquired_on": string,"_category": string,"_cost": number,"_name": string,"_notes"?: string | null,"_opening_accumulated"?: number,"_salvage_value": number,"_tenant_id": string,"_useful_life_months": number }; Returns: Json
+                           },
+"run_fixed_asset_depreciation":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"dispose_fixed_asset":
+{ Args: { "_account_id"?: string | null,"_asset_id": string,"_disposed_on": string,"_notes"?: string | null,"_sale_amount"?: number,"_tenant_id": string }; Returns: Json
+                           },
+"cancel_fixed_asset":
+{ Args: { "_asset_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"fixed_asset_register":
+{ Args: { "_tenant_id": string }; Returns: { accumulated: number; acquired_on: string; asset_no: string; book_value: number; category: string; cost: number; depreciation_count: number; disposal_amount: number | null; disposed_on: string | null; funding: string; id: string; last_period: string | null; monthly_amount: number; name: string; salvage_value: number; status: string; useful_life_months: number }[]
+                           },
 "pay_vat":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
                            },

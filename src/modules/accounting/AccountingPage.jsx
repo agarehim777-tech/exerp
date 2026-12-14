@@ -9,6 +9,7 @@ import { toLocalIsoDate } from "../../services/date.js";
 import { AccountingPeriodPanel } from "../finance/components/AccountingPeriodPanel.jsx";
 import { LedgerReconciliationPanel } from "./LedgerReconciliationPanel.jsx";
 import { TaxLiabilitiesPanel } from "./TaxLiabilitiesPanel.jsx";
+import { FixedAssetsPanel } from "./FixedAssetsPanel.jsx";
 import ConfirmActionDialog from "../../shared/components/ConfirmActionDialog.jsx";
 import { appAlert } from "../../shared/ui/dialogService.js";
 import { Badge, Button, Card, DataTable, FormGrid, Input, Notice, PageStack, Select, TableActions, Tabs, Toolbar } from "../../shared/ui/primitives.jsx";
@@ -30,13 +31,14 @@ export default function AccountingPage({ onExportJournal } = {}) {
 
   return (
     <PageStack>
-      <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["ledger-check", "Uçot tutuşdurması"], ["taxes", "Vergi öhdəlikləri"], ["periods", "Dövr bağlanışı"]]} />
+      <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["ledger-check", "Uçot tutuşdurması"], ["taxes", "Vergi öhdəlikləri"], ["fixed-assets", "Əsas vəsaitlər"], ["periods", "Dövr bağlanışı"]]} />
       {tab === "coa" && <ChartOfAccountsPanel isAdmin={isAdmin} />}
       {tab === "journal" && <JournalPanel isAdmin={isAdmin} onExportJournal={onExportJournal} />}
       {tab === "tb" && <TrialBalancePanel tenantId={tenantId} />}
       {tab === "reconciliation" && <ReconciliationPanel />}
       {tab === "ledger-check" && <LedgerReconciliationPanel tenantId={tenantId} />}
       {tab === "taxes" && <TaxLiabilitiesPanel tenantId={tenantId} />}
+      {tab === "fixed-assets" && <FixedAssetsPanel tenantId={tenantId} />}
       {tab === "periods" && <AccountingPeriodPanel tenantId={tenantId} canManage={isAdmin} />}
     </PageStack>
   );

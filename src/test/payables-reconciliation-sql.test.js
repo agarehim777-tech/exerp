@@ -55,7 +55,7 @@ it('applies on the replayed repo schema', () => {
 
 it('starts at zero as the last check', async () => {
   const all = (await one('SELECT private.ledger_reconciliation($1) AS r', [TENANT])).r.map((item) => item.key);
-  expect(all.at(-1)).toBe('payables');
+  expect(all.slice(-2)).toEqual(['payables', 'fixed_assets']);
   expect(await check()).toMatchObject({ register: 0, ledger: 0, ok: true });
 });
 
