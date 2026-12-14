@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXPENSE_STATUS_LABELS } from "../../shared/lib/expenseStatus.ts";
 import { useAuth } from "../../auth/AuthProvider.jsx";
+import { usePermissions } from "../../shared/hooks/usePermissions.js";
+import { ProjectAssignment } from "../projects/ProjectAssignment";
 import { newTransactionNo, useCashbook } from "../../shared/hooks/useCashbook.js";
 import { appConfirm, appPrompt } from "../../shared/ui/dialogService.js";
 import { cashAmount } from "../../services/format.js";
@@ -9,7 +11,7 @@ import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { toLocalIsoDate, formatDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
-import { ArrowLeftRight, RefreshCw } from "lucide-react";
+import { ArrowLeftRight, Link2, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { CASH_CATEGORY_LABELS } from "../../shared/lib/cashCategories.ts";
 import { describeFinanceError } from "../../shared/lib/financeErrors.js";
@@ -35,6 +37,7 @@ function useBusyAction() {
 export default function CashbookPage() {
   const [query, setQuery] = usePageQuery({ tab: 'accounts', status: '' });
   const { activeMembership, isPlatformAdmin } = useAuth();
+  const { canEdit } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
   const canApproveExpenses = Boolean(isPlatformAdmin || ["owner", "admin", "audit", "auditor"].includes(activeMembership?.role));
   const book = useCashbook(tenantId);
@@ -75,6 +78,7 @@ export default function CashbookPage() {
         <ExpensesPanel
           book={book}
           canApprove={canApproveExpenses}
+          projectTenant={canEdit("finance") && canEdit("projects") ? tenantId : null}
         />
       )}
       </div>
@@ -331,7 +335,8 @@ function TransactionsPanel({ book, tenantId }) {
   );
 }
 
-function ExpensesPanel({ book, canApprove }) {
+function ExpensesPanel({ book, canApprove, projectTenant }) {
+  const [assignment, setAssignment] = useState(null);
   const [form, setForm] = useState({ account_id: "", category: "digər", description: "", amount: "", vat_amount: "", expense_date: toLocalIsoDate() });
   const [msg, setMsg] = useState("");
   const [editing, setEditing] = useState(null);
@@ -376,6 +381,17 @@ function ExpensesPanel({ book, canApprove }) {
     <div className="ui-card">
       <h3 className="ui-section-title">Xərclər ({book.expenses.length})</h3>
       {msg && <div className={`ui-notice ui-notice-${msg.startsWith("Xəta") ? "danger" : "success"}`} role={msg.startsWith("Xəta") ? "alert" : "status"}>{msg}</div>}
+      {projectTenant && assignment?.tenant === projectTenant && (
+        <div className="ui-spacer-bottom">
+          <p>{assignment.label}</p>
+          <ProjectAssignment key={`${projectTenant}:${assignment.id}`} tenantId={projectTenant} kind="expense"
+            recordId={assignment.id} projectId={assignment.projectId} onSaved={projectId => {
+              setAssignment(current => current?.id === assignment.id ? { ...current, projectId } : current);
+              void book.refresh();
+            }} />
+          <Button type="button" variant="ghost" onClick={() => setAssignment(null)}>Bağla</Button>
+        </div>
+      )}
       <div className="ui-table-actions ui-spacer-bottom">
         <PageAction><Button type="button"  onClick={() => setOpenCreate(value => !value)}>+ Yeni xərc</Button></PageAction>
         <Button type="button" variant="secondary" onClick={() => setOpenCategories(value => !value)}>Kateqoriyalar</Button>
@@ -436,8 +452,8 @@ function ExpensesPanel({ book, canApprove }) {
             const isCancelled = ["cancelled", "rejected"].includes(e.status);
             const isAccepted = e.status === "paid";
             const isApproved = isAccepted || e.status === "approved";
-            const cashImpact = isCancelled ? 0 : -Number(e.amount || 0);
-            const currency = e.account?.currency || book.accounts.find(account => account.id === e.account_id)?.currency || 'AZN';
+            const cashImpact = !isCancelled && e.cash_transaction_id ? -Number(e.amount || 0) : 0;
+            const currency = e.currency || e.account?.currency || book.accounts.find(account => account.id === e.account_id)?.currency || 'AZN';
             switch (column.key) {
               case 'date': return formatDate(e.expense_date);
               case 'category': return e.category;
@@ -447,15 +463,18 @@ function ExpensesPanel({ book, canApprove }) {
               case 'approved': return isApproved ? "Bəli" : "—";
               case 'accepted': return isAccepted ? "Bəli" : "—";
               case 'cancelled': return isCancelled ? "Bəli" : "—";
-              case 'impact': return <span className={cashImpact ? 'amount-due money-value' : 'muted'}>{cashImpact ? cashAmount(cashImpact, currency) : "Kassaya qaytarılıb"}</span>;
+              case 'impact': return <span className={cashImpact ? 'amount-due money-value' : 'muted'}>{cashImpact ? cashAmount(cashImpact, currency) : "—"}</span>;
               case 'actions': return <div className="ui-table-actions ui-spacer-bottom">
+                {projectTenant && !isCancelled && <Button type="button" variant="secondary" onClick={() => setAssignment({
+                  tenant: projectTenant, id: e.id, projectId: e.project_id ?? null, label: e.expense_no || e.description || "Xərc",
+                })}><Link2 size={16} /> {e.project_id ? "Layihəni dəyiş" : "Layihəyə bağla"}</Button>}
                 {isPending && <>
                   <Button variant="secondary" onClick={() => setEditing({ original: e, values: { account_id: e.account_id || "", category: e.category, description: e.description || "", amount: e.amount, vat_amount: e.vat_amount || "", expense_date: e.expense_date } })}>Redaktə et</Button>
-                  {!canApprove && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; await act(async () => { await book.removeExpense(e); if (editing?.original?.id === e.id) setEditing(null); }, "Xərc ləğv edildi və məbləğ kassaya qaytarıldı."); }}>Ləğv et</Button>}
+                  {!canApprove && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin?", { danger: true }))) return; await act(async () => { const res = await book.removeExpense(e); if (editing?.original?.id === e.id) setEditing(null); return res; }, res => res?.reversed ? "Xərc ləğv edildi, məbləğ kassaya qaytarıldı." : "Xərc ləğv edildi."); }}>Ləğv et</Button>}
                 </>}
                 {canApprove && isPending && <Button disabled={busy} onClick={() => act(() => book.approveExpense(e), "Xərc təsdiqləndi.")}>Təsdiqlə</Button>}
                 {canApprove && !isAccepted && !isCancelled && <Button disabled={busy} onClick={() => act(() => book.acceptExpense(e), "Xərc qəbul edildi.")}>Qəbul et</Button>}
-                {canApprove && !isCancelled && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin və məbləğ kassaya qaytarılsın?", { danger: true }))) return; await act(() => book.cancelExpense(e), res => res?.reversed ? "Xərc ləğv edildi, məbləğ kassaya qaytarıldı." : "Xərc ləğv edildi."); }}>Ləğv et</Button>}
+                {canApprove && !isCancelled && <Button variant="danger" disabled={busy} onClick={async () => { if (!(await appConfirm("Xərc ləğv edilsin?", { danger: true }))) return; await act(() => book.cancelExpense(e), res => res?.reversed ? "Xərc ləğv edildi, məbləğ kassaya qaytarıldı." : "Xərc ləğv edildi."); }}>Ləğv et</Button>}
                 {canApprove && e.status === "refund_pending" && <Button disabled={busy} onClick={() => act(() => book.approveExpenseRefund(e), "Ləğv edilmiş məbləğ kassaya qaytarıldı.")}>Məbləği kassaya qaytar</Button>}
                 </div>;
               default: return null;

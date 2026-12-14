@@ -55,4 +55,12 @@ describe("messaging helpers", () => {
     expect(second[0].messages.map((message: { text: string }) => message.text)).toEqual(["Problem", "Həll olundu"]);
     expect(second[0]).toMatchObject({ preview: "Həll olundu", time: "12:00" });
   });
+
+  it("keeps a direct conversation linked to a ticket separate from the ticket thread", () => {
+    const direct = { id: "MSG-PRIVATE", ticketId: "SUP-1", type: "direct", messages: [{ text: "Daxili" }] };
+    const threads = upsertSupportConversation([direct], { id: "SUP-1" }, { id: "c1", text: "Dəstək" });
+    expect(threads).toHaveLength(2);
+    expect(threads[0]).toMatchObject({ id: "MSG-SUP-1", type: "task" });
+    expect(threads[1]).toBe(direct);
+  });
 });

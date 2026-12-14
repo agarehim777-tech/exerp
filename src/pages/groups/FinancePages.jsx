@@ -6,7 +6,7 @@ import { kpiPeriodView } from "../../services/financialSettlement.js";
 import { currentBusinessDate } from "../../shared/lib/appDomain.jsx";
 import { buildExecutiveInsights, buildReportPackage } from "../../shared/lib/appHelpers.jsx";
 
-export function FinancePages({ active, runAccountingAction, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading, exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial, productionRows, receiveCreditPayment, refreshDbOrders, runKpiPeriodAction, salesBonusRows, periodBonusRows = salesBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId, setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus }) {
+export function FinancePages({ active, runAccountingAction, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading, exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows, openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial, productionRows, projectReport = undefined, receiveCreditPayment, refreshDbOrders, runKpiPeriodAction, salesBonusRows, periodBonusRows = salesBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId, setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus }) {
   return (
     <>
           {active === "cashbook" && <CashbookPage />}
@@ -79,7 +79,7 @@ export function FinancePages({ active, runAccountingAction, activeKpiPeriod, app
               onExport={(contract) => setModal({ type: "contractPrint", contract })}
             />
           )}
-          {active === "projects" && <ProjectsPage projects={filtered.projects} snapshot={state.projectRoiSnapshot} />}
+          {active === "projects" && <ProjectsPage projects={filtered.projects} snapshot={state.projectRoiSnapshot} report={projectReport} />}
           {active === "reports" && (
             <ReportsPage
               orders={state.orders}

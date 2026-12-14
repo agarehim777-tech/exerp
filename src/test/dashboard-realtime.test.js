@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { buildRealtimeDashboard } from "../pages/DashboardPage.jsx";
 
+it("calculates monthly revenue, trends and chart in the selected currency only", () => {
+  const orders = [
+    { date: "2026-10-03", amount: 100, currency: "AZN" },
+    { date: "2026-11-03", amount: 120, currency: "AZN" },
+    { date: "2026-10-03", amount: 80, currency: "USD" },
+    { date: "2026-11-03", amount: 50, currency: "USD" },
+    { date: "2026-11-04", amount: 999, currency: "USD", status: "cancelled" },
+  ];
+  const now = new Date(2026, 10, 15);
+  expect(buildRealtimeDashboard(orders, [], now)).toMatchObject({ revenue: 120, previousRevenue: 100, revenueChange: 20 });
+  const usd = buildRealtimeDashboard(orders, [], now, "USD");
+  expect(usd).toMatchObject({ revenue: 50, previousRevenue: 80, revenueChange: -37.5, openOrders: 4 });
+  expect(usd.chart.slice(-2).map(row => row.amount)).toEqual([80, 50]);
+});
+
 describe("realtime dashboard calculations", () => {
   it("calculates current month metrics and five-month chart from live rows", () => {
     const dashboard = buildRealtimeDashboard(

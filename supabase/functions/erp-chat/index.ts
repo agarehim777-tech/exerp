@@ -2,7 +2,7 @@ import { convertToModelMessages, streamText, tool, stepCountIs, type UIMessage }
 import { z } from "npm:zod";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createOpenAICompatible } from "npm:@ai-sdk/openai-compatible";
-import { canReadTenant, isTenantId, tenantSelect } from "./tenant-data.js";
+import { canReadTenant, isTenantId, salesPeriod, tenantSelect } from "./tenant-data.js";
 
 function createOpenAiProvider(apiKey: string) {
   return createOpenAICompatible({
@@ -72,6 +72,7 @@ Deno.serve(async (req) => {
         }),
         execute: async ({ search, limit }) => {
           let q = tenantSelect(supabase, tenantId, "customers", "id,name,email,phone,segment,tax_id,last_activity_at")
+            .is("archived_at", null)
             .order("created_at", { ascending: false })
             .limit(limit);
           if (search) q = q.or(`name.ilike.%${sanitizeSearch(search)}%,email.ilike.%${sanitizeSearch(search)}%`);
@@ -119,14 +120,11 @@ Deno.serve(async (req) => {
         }),
         execute: async ({ days }) => {
           if (!tenantId) return { error: "Aktiv şirkət yoxdur" };
-          const to = new Date();
-          const from = new Date();
-          from.setDate(from.getDate() - days);
-          const iso = (d: Date) => d.toISOString().slice(0, 10);
+          const { from, to } = salesPeriod(days);
           const { data, error } = await supabase.rpc("sales_dashboard", {
             _tenant: tenantId,
-            _from: iso(from),
-            _to: iso(to),
+            _from: from,
+            _to: to,
           });
           if (error) return { error: error.message };
           return { summary: data };
@@ -138,7 +136,8 @@ Deno.serve(async (req) => {
           table: z.enum(["customers", "products", "orders", "quotes", "employees", "projects"]),
         }),
         execute: async ({ table }) => {
-          const { count, error } = await tenantSelect(supabase, tenantId, table, "*", { count: "exact", head: true });
+          const query = tenantSelect(supabase, tenantId, table, "*", { count: "exact", head: true });
+          const { count, error } = await (table === "customers" ? query.is("archived_at", null) : query);
           if (error) return { error: error.message };
           return { table, count: count ?? 0 };
         },

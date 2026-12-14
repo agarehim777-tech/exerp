@@ -5,12 +5,13 @@
 // Supabase call so it drops into Promise.all destructuring.
 export const READ_PAGE_SIZE = 500;
 
-export async function readAllRows(query, pageSize = READ_PAGE_SIZE) {
+export async function readAllRows(query, pageSize = READ_PAGE_SIZE, maxRows = Infinity) {
   if (!Number.isInteger(pageSize) || pageSize <= 0) throw new Error('Invalid page size');
+  if (maxRows !== Infinity && (!Number.isInteger(maxRows) || maxRows <= 0)) throw new Error('Invalid row limit');
   const rows = [];
   const seenPages = new Set();
   for (let offset = 0; ;) {
-    const { data, error, count } = await query().range(offset, offset + pageSize - 1);
+    const { data, error, count } = await query().range(offset, Math.min(offset + pageSize, maxRows) - 1);
     if (error) return { data: null, error };
     const page = data || [];
     if (page.length) {
@@ -19,7 +20,7 @@ export async function readAllRows(query, pageSize = READ_PAGE_SIZE) {
       seenPages.add(signature);
     }
     rows.push(...page);
-    if (Number.isInteger(count) && rows.length >= count) return { data: rows, error: null };
+    if (rows.length >= maxRows || (Number.isInteger(count) && rows.length >= count)) return { data: rows, error: null };
     if (!page.length) return Number.isInteger(count) && rows.length < count
       ? { data: null, error: new Error('Incomplete paginated read') } : { data: rows, error: null };
     offset += page.length;

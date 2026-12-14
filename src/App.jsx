@@ -22,11 +22,16 @@ import { useDbReadBridge } from "./shared/hooks/useDbReadBridge.js";
 import { useKpiViews } from "./shared/selectors/kpiViews.js";
 import { useFinanceViews } from "./shared/selectors/financeViews.js";
 import { useOperationsViews } from "./shared/selectors/operationsViews.js";
+import { useProjectSales } from "./modules/projects/useProjectSales.ts";
+import { useProjectCatalog } from "./modules/projects/useProjectCatalog.ts";
+import { createProject } from "./modules/projects/projectRepository.ts";
+import { expenseStatusToCode } from "./shared/lib/expenseStatus.ts";
+import { isProjectRoiCurrency } from "./shared/lib/projectHelpers.ts";
 import { useIntegrationViews } from "./shared/selectors/integrationViews.js";
 import { useMessagingViews } from "./shared/selectors/messagingViews.js";
+import { useMessageDirectory } from "./shared/hooks/useMessageDirectory.ts";
 import { useSystemReports } from "./shared/selectors/systemReports.js";
 import { useCashAccountCount } from "./shared/hooks/useCashAccountCount.js";
-import { useDeliveryCosts } from "./shared/hooks/useDeliveryCosts.js";
 import { useAuditServerSync } from "./shared/hooks/useAuditServerSync.ts";
 import { useRemoteApiSession } from "./shared/hooks/useRemoteApiSession.ts";
 import { getCreateAudit } from "./shared/lib/createAudit.ts";
@@ -42,7 +47,7 @@ import { createModuleActions } from "./shared/state/moduleActions.js";
 import { createCreditActions } from "./shared/state/creditActions.js";
 import { createMessagingActions } from "./shared/state/messagingActions.js";
 import { appConfirm } from "./shared/ui/dialogService.js";
-const syncedCollections = ["employees", "departments", "leaveRequests", "vacancies", "contracts", "supportTickets", "conversations", "notifications", "notificationSendLog", "projects", "productionPlans", "knowledgeBase", "taxCalendar", "currencyRates", "apiWebhookLogs", "reportExports", "receivableClosures"];
+const syncedCollections = ["employees", "departments", "leaveRequests", "vacancies", "contracts", "supportTickets", "conversations", "notifications", "notificationSendLog", "productionPlans", "knowledgeBase", "taxCalendar", "currencyRates", "apiWebhookLogs", "reportExports", "receivableClosures"];
 import { useGitHubSync } from "./shared/hooks/useGitHubSync.js";
 import { dbOrderToLegacy, openingCreditToLegacyOrder } from "./shared/adapters/erpShape.js";
 import { usePermissions } from "./shared/hooks/usePermissions.js";
@@ -339,10 +344,19 @@ function App() {
   );
 
   const { receivableRows, invoiceRows, accountingData, taxCalendarRows, currencyExposureRows, todayActionRows } = useFinanceViews({ state, creditRecords });
-  const deliveryCosts = useDeliveryCosts(activeTenantId);
-  const { projectRoiRows, productionRows } = useOperationsViews({ state, deliveryCosts });
+  const projectSales = useProjectSales(active === "projects" ? activeTenantId : null);
+  const projectCatalog = useProjectCatalog(active === "projects" ? activeTenantId : null);
+  const { projectRoiRows, productionRows } = useOperationsViews({ state, projects: projectCatalog.projects, projectOrders: projectSales.orders });
+  const projectReportError = projectCatalog.error || projectSales.error || expenseSync.phase === "error";
+  const projectReportLoading = projectCatalog.loading || projectSales.loading || expenseSync.phase === "idle" || expenseSync.phase === "loading";
+  const excludedProjectCurrencies = projectSales.orders.some(order => !isProjectRoiCurrency(order)) ||
+    state.expenses.some(expense => !isProjectRoiCurrency(expense));
+  const unlinkedProjectOrders = projectSales.orders.filter(order => isProjectRoiCurrency(order) && !order.projectId).length;
+  const unlinkedProjectExpenses = state.expenses.filter(expense => isProjectRoiCurrency(expense) && !expense.projectId &&
+    !["cancelled", "rejected"].includes(expenseStatusToCode(expense.status))).length;
   const { notificationProviderRows, notificationAutomationRows, apiWebhookRows, apiSecretRows } = useIntegrationViews({ state, creditRecords, invoiceRows });
-  const { messageConversations, messageParticipantOptions, messageContextOptions } = useMessagingViews({ state, creditRecords });
+  const { messageConversations, messageContextOptions } = useMessagingViews({ state, creditRecords });
+  const messageDirectory = useMessageDirectory(activeTenantId, authUser?.id, active === "messages" && dbCan("messages", "edit"));
   const auditServerSyncedAt = useAuditServerSync({ activeRoleInfo, activeTenantId, authUser, state });
   const cashAccountCount = useCashAccountCount(activeTenantId);
   const { onboardingRows, integrityReport, goLiveReport, productionHardeningReport, helpModuleGuides, helpArticles } = useSystemReports({ state, creditRecords, cashAccountCount, apiWebhookRows, apiSecretRows, notificationProviderRows, auditServerSynced: Boolean(auditServerSyncedAt) });
@@ -450,10 +464,10 @@ function App() {
     state, setState, notify, requirePermission, auditCurrentState, activeRoleInfo, currentUser,
   });
 
-  const { getActionStamp, runInvoiceAction, runAccountingAction, runReceivableSyncAction, exportReport, runProjectsExportAction, runProductionAction, syncHrWorkflow, syncCommunicationWorkflow, runSupportAction, runHelpAction, runOnboardingAction, rotateApiSecret, runApiAction, runNotificationDispatchAction, runKpiPeriodAction } = createModuleActions({
+  const { getActionStamp, runInvoiceAction, runAccountingAction, runReceivableSyncAction, exportReport, runProjectsExportAction, runProductionAction, syncHrWorkflow, runSupportAction, runHelpAction, runOnboardingAction, rotateApiSecret, runApiAction, runNotificationDispatchAction, runKpiPeriodAction } = createModuleActions({
     accountingData, activeKpiPeriod, activeRoleInfo, activeTenantId, apiWebhookRows, auditCurrentState, auditOperation, beginTenantRequest, choosePage, creditRecords, currentUser, helpModuleGuides, invoiceRows, kpiAccountId, kpiLedger, notify, onboardingRows, projectRoiRows, receivableRows, requirePermission,
     // selectMessageThread comes from createMessagingActions further down, which itself needs
-    // getActionStamp and syncCommunicationWorkflow from here. It is only called from a click
+    // getActionStamp from here. It is only called from a click
     // handler, so a wrapper that looks it up at call time breaks the cycle.
     selectMessageThread: (...args) => selectMessageThread(...args),
     selectedKpiPeriod, setSelectedSupportTicketId, setState, state, todayActionRows,
@@ -514,11 +528,19 @@ function App() {
   });
 
   const { addSupportTicketComment, updateSupportTicketStatus, openSupportConversation, openSupportTicket, openLinkedCustomer, selectMessageThread, createMessageConversation, archiveMessageConversation, deleteMessageConversation, sendMessage } = createMessagingActions({
-    activeRoleInfo, auditCurrentState, auditOperation, conversationId, creditRecords, currentUser, draftMessage, getActionStamp, messageContextOptions, messageParticipantOptions, notify, requirePermission, setActive, setConversationId, setDraftMessage, setMobileNav, setQuery, setSelectedSupportTicketId, setState, state, syncCommunicationWorkflow,
+    activeRoleInfo, auditCurrentState, auditOperation, conversationId, creditRecords, currentUser, draftMessage, getActionStamp, messageContextOptions, messageParticipantOptions: messageDirectory.options, messageAuthorId: authUser?.id, notify, requirePermission, setActive, setConversationId, setDraftMessage, setMobileNav, setQuery, setSelectedSupportTicketId, setState, state,
   });
 
   const { openAction } = createPageHeaderAction({
-    active, exportReport, requirePermission, runAccountingAction, runApiAction, runHelpAction, runInvoiceAction, runKpiPeriodAction, runNotificationDispatchAction, runOnboardingAction, runProductionAction, runProjectsExportAction, runReceivableSyncAction, runSupportAction, saveSettings, setModal,
+    active, exportReport, requirePermission, runAccountingAction, runApiAction, runHelpAction, runInvoiceAction, runKpiPeriodAction, runNotificationDispatchAction, runOnboardingAction, runProductionAction,
+    runProjectsExportAction: () => {
+      if (projectReportError || projectReportLoading || !activeTenantId) {
+        notify("Layihə məlumatları tam yüklənməyib.", "warning");
+        return;
+      }
+      void runProjectsExportAction();
+    },
+    runReceivableSyncAction, runSupportAction, saveSettings, setModal,
   });
 
   if (remoteUser?.mustChangePassword && remoteAuthStatus === "signedIn") {
@@ -610,7 +632,7 @@ function App() {
             active, activeRoleInfo, addSupportTicketComment, apiSecretRows, applyDefaultUserPermissions, archiveMessageConversation, can, changeCurrentRole,
             choosePage, conversationId, createMessageConversation, createUser, creditRecords, currentUser, deleteMessageConversation, draftMessage,
             exportBackup, filtered, goLiveReport, helpArticles, helpModuleGuides, importBackup, integrityReport, markAllNotificationsRead,
-            messageContextOptions, messageParticipantOptions, notificationAutomationRows, notificationFilter, notificationProviderRows, notify, onboardingRows, openLinkedCredit,
+            messageContextOptions, messageDirectory, notificationAutomationRows, notificationFilter, notificationProviderRows, notify, onboardingRows, openLinkedCredit,
             openLinkedCustomer, openLinkedSalesOrder, openSupportConversation, openSupportTicket, productionHardeningReport, query, rotateApiSecret, runApiAction,
             runGoLiveCheck, runIntegrityCheck, runNotificationDispatchAction, runProductionHardeningCheck, saveSettings, selectMessageThread, selectedSupportTicketId, sendMessage,
             setDraftMessage, setNotificationFilter, setSelectedSupportTicketId, state, toggleSetting, toggleUserModuleAccess, updateCompany, updateSupportTicketStatus,
@@ -633,7 +655,16 @@ function App() {
             active, activeKpiPeriod, approvePurchaseOrder, can, createPurchaseOrder, creditRecords, dbOrdersError, dbOrdersLoading,
             exportReport, filtered, invoiceRows, kpiAccountId, kpiEmployeeRows, kpiLedger, kpiTargetRows,
             openDepartmentCreator, openEmployeeDelete, openEmployeeEditor, openLinkedSalesOrder, openVacancyCreator, openVendorDelete, payCreditInitial,
-            productionRows, receiveCreditPayment, refreshDbOrders, runAccountingAction, runKpiPeriodAction, salesBonusRows, periodBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId,
+            productionRows, projectReport: {
+              error: projectReportError || !activeTenantId, loading: projectReportLoading, excludedCurrencies: excludedProjectCurrencies,
+              unlinkedOrders: unlinkedProjectOrders, unlinkedExpenses: unlinkedProjectExpenses,
+              refresh: () => { void projectCatalog.refresh(); void projectSales.refresh(); void expenseSync.retry(); },
+              onCreate: activeTenantId && authUser?.id && dbCan("projects", "edit") ? async (values) => {
+                await createProject(activeTenantId, authUser.id, values);
+                await projectCatalog.refresh();
+              } : undefined,
+            },
+            receiveCreditPayment, refreshDbOrders, runAccountingAction, runKpiPeriodAction, salesBonusRows, periodBonusRows, selectedKpiPeriod, sendCreditSms, setKpiAccountId,
             setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus,
           }} />
           </Suspense>

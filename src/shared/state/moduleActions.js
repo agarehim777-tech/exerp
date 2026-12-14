@@ -19,7 +19,7 @@ export function createModuleActions({ accountingData, activeKpiPeriod, activeRol
   });
 
   const { runProductionAction } = createProductionModuleActions({ auditCurrentState, notify, setState });
-  const { syncHrWorkflow, syncCommunicationWorkflow } = createWorkflowSyncActions({ activeTenantId, notify });
+  const { syncHrWorkflow } = createWorkflowSyncActions({ activeTenantId, notify });
   const { resolveSupportLink, runSupportAction, runHelpAction, runOnboardingAction } = createSupportModuleActions({
     activeRoleInfo, auditCurrentState, auditOperation, choosePage, creditRecords, helpModuleGuides, invoiceRows, notify,
     onboardingRows, selectMessageThread, setSelectedSupportTicketId, setState, state, todayActionRows,
@@ -31,5 +31,5 @@ export function createModuleActions({ accountingData, activeKpiPeriod, activeRol
     activeKpiPeriod, kpiAccountId, kpiLedger, notify, requirePermission, selectedKpiPeriod,
   });
 
-  return { getActionStamp, runInvoiceAction, runAccountingAction, runReceivableSyncAction, exportReport, runProjectsExportAction, runProductionAction, syncHrWorkflow, syncCommunicationWorkflow, resolveSupportLink, runSupportAction, runHelpAction, runOnboardingAction, rotateApiSecret, runApiAction, runNotificationDispatchAction, runKpiPeriodAction };
+  return { getActionStamp, runInvoiceAction, runAccountingAction, runReceivableSyncAction, exportReport, runProjectsExportAction, runProductionAction, syncHrWorkflow, resolveSupportLink, runSupportAction, runHelpAction, runOnboardingAction, rotateApiSecret, runApiAction, runNotificationDispatchAction, runKpiPeriodAction };
 }

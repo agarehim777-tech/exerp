@@ -2,34 +2,34 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../integrations/supabase/client';
 import { useTenantRequestScope } from './useTenantRequestScope';
 
-export function useAuditLogs(tenantId, filters = {}) {
-  const { table, action, limit = 200 } = filters;
-  const { begin } = useTenantRequestScope(tenantId);
-  const [logs, setLogs] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+export const AUDIT_PAGE_SIZE = 100;
+const emptyStats = { total: 0, inserts: 0, updates: 0, deletes: 0 };
 
-  useEffect(() => { setLogs([]); }, [tenantId]);
-  const fetchAll = useCallback(async () => {
+export function useAuditLogs(tenantId, { table = '', action = '', search = '', from = '', through = '', page = 1 } = {}) {
+  const { scope, begin } = useTenantRequestScope(tenantId);
+  const key = JSON.stringify([scope, table, action, search, from, through, page]);
+  const [result, setResult] = useState(null);
+
+  const refresh = useCallback(async () => {
     if (!tenantId) return;
     const isCurrent = begin();
-    setLoading(true);
-    let query = supabase
-      .from('audit_logs')
-      .select('*')
-      .eq('tenant_id', tenantId)
-      .order('created_at', { ascending: false })
-      .limit(limit);
-    if (table) query = query.eq('table_name', table);
-    if (action) query = query.eq('action', action);
-    const { data, error: err } = await query;
-    if (!isCurrent()) return;
-    setError(err || null);
-    setLogs(data || []);
-    setLoading(false);
-  }, [tenantId, table, action, limit, begin]);
+    setResult(null);
+    try {
+      const { data, error } = await supabase.rpc('search_company_audit_logs', {
+        _tenant_id: tenantId, _table: table, _action: action, _query: search,
+        _from: from || undefined, _through: through || undefined,
+        _offset: (page - 1) * AUDIT_PAGE_SIZE,
+      });
+      if (error) throw error;
+      const payload = /** @type {{ rows: any[], stats: typeof emptyStats }} */ (data);
+      if (isCurrent()) setResult({ key, logs: payload.rows, stats: payload.stats, error: null });
+    } catch (error) {
+      if (isCurrent()) setResult({ key, logs: [], stats: emptyStats, error });
+    }
+  }, [tenantId, begin, key, table, action, search, from, through, page]);
 
-  useEffect(() => { fetchAll(); }, [fetchAll]);
-
-  return { logs, loading, error, refresh: fetchAll };
+  useEffect(() => { void refresh(); }, [refresh]);
+  const current = result?.key === key ? result : null;
+  return { logs: current?.logs || [], stats: current?.stats || emptyStats,
+    error: current?.error || null, loading: Boolean(tenantId && !current), refresh };
 }

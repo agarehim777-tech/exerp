@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appToRow, recordKey, rowToApp } from "../shared/hooks/useCollectionSync.js";
+import { appToRow, collectionChanges, collectionRows, recordKey, rowToApp } from "../shared/hooks/useCollectionSync.js";
 
 describe("collection sync mapping", () => {
   it("keeps the record id when mapping a database row back to the app", () => {
@@ -20,4 +20,11 @@ describe("collection sync mapping", () => {
   it("generates a stable key for items without an identifier", () => {
     expect(recordKey({ name: "Vakansiya" }, 4)).toBe("idx-4");
   });
+});
+it("does not rewrite a support thread when a private thread moves its visible position", () => {
+  const support = { id: "TASK", type: "task", ticketId: "SUP-1" };
+  const direct = { id: "DIRECT", type: "direct" };
+  const rows = (conversations) => collectionRows({ conversations }, ["conversations"], "t1");
+  const { upserts } = collectionChanges(rows([support]), rows([direct, support]));
+  expect(upserts.map(row => row.record_key)).toEqual(["DIRECT"]);
 });

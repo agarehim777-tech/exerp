@@ -10,14 +10,14 @@ const SETTLED_INSTALLMENT_STATUSES = new Set(["paid", "waived", "cancelled"]);
 
 // "12.052,00 ₼" like services/format.js. Deno, like Chromium, has no Azerbaijani locale data:
 // toLocaleString("az-AZ") printed "12,052.00".
-export function money(value: number) {
+export function money(value: number, currency = "AZN") {
   const fixed = Math.abs(num(value)).toFixed(2);
   const [whole, cents] = fixed.split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${num(value) < 0 ? "-" : ""}${grouped},${cents} ₼`;
+  return `${num(value) < 0 ? "-" : ""}${grouped},${cents} ${currency === "AZN" ? "₼" : currency}`;
 }
 
-type Rows = { data?: any[] | null } | null | undefined;
+type Rows = { data?: any[] | null; count?: number | null } | null | undefined;
 const rowsOf = (result: Rows) => result?.data ?? [];
 
 export function buildSignals({ balances, installments, openOrders, openPos, invoices, dashboard, today, from }: {
@@ -29,12 +29,12 @@ export function buildSignals({ balances, installments, openOrders, openPos, invo
     .filter((row: any) => row.product && row.product.is_active !== false)
     .map((row: any) => ({
       product: row.product?.name ?? "—",
+      productId: row.product_id ?? row.product?.sku ?? row.product?.name,
       sku: row.product?.sku ?? "",
       qty: num(row.on_hand) - num(row.reserved) - num(row.problem_qty),
       minimum: Math.max(num(row.minimum_level), num(row.product?.minimum_stock)),
     }))
-    .filter((row: any) => row.qty <= row.minimum)
-    .slice(0, 25);
+    .filter((row: any) => row.qty <= row.minimum);
 
   const overdueCredit = rowsOf(installments)
     .filter((row: any) => LIVE_CREDIT_STATUSES.includes(String(row.credit?.status || ""))
@@ -52,23 +52,33 @@ export function buildSignals({ balances, installments, openOrders, openPos, invo
     invoice: row.invoice_no,
     customer: row.customer?.name ?? "—",
     dueDate: row.due_date,
+    currency: String(row.currency || "AZN").toUpperCase(),
     remaining: num(row.total) - num(row.paid_amount),
     overdue: row.due_date ? row.due_date < today : false,
   })).filter((row: any) => row.remaining > 0);
+  const lateInvoices = overdueInvoices.filter(row => row.overdue);
+  const invoiceTotals = new Map<string, number>();
+  lateInvoices.forEach(row => invoiceTotals.set(row.currency, (invoiceTotals.get(row.currency) || 0) + row.remaining));
+  const overdueInvoiceTotals = [...invoiceTotals].sort(([a], [b]) => a.localeCompare(b))
+    .map(([currency, amount]) => ({ currency, amount: Math.round(amount * 100) / 100 }));
 
   return {
     period: { from, to: today },
     salesSummary: dashboard?.data ?? null,
-    lowStock,
-    lowStockCount: lowStock.length,
+    lowStock: lowStock.slice(0, 25),
+    lowStockCount: new Set(lowStock.map(row => row.productId)).size,
     overdueCredit: overdueCredit.slice(0, 20),
     // Late installments are grouped per credit: "8 kredit" counted eight installments of one contract.
     overdueCreditCount: new Set(overdueCredit.map((row: any) => row.contract)).size,
     overdueCreditTotal: overdueCredit.reduce((sum: number, row: any) => sum + row.remaining, 0),
     overdueInvoices: overdueInvoices.slice(0, 20),
-    overdueInvoiceTotal: overdueInvoices.filter((row: any) => row.overdue).reduce((sum: number, row: any) => sum + row.remaining, 0),
+    overdueInvoiceTotal: overdueInvoiceTotals.find(row => row.currency === "AZN")?.amount ?? 0,
+    overdueInvoiceTotals,
+    overdueInvoiceCount: lateInvoices.length,
     openOrders: rowsOf(openOrders).slice(0, 20),
+    openOrderCount: openOrders?.count ?? rowsOf(openOrders).length,
     openPurchaseOrders: rowsOf(openPos).slice(0, 20),
+    openPurchaseOrderCount: openPos?.count ?? rowsOf(openPos).length,
   };
 }
 
@@ -102,15 +112,16 @@ export function buildInsights(signals: Signals, dismissedKeys: Set<string>): Ins
     });
   }
 
-  if (signals.overdueInvoiceTotal > 0) {
+  if (signals.overdueInvoiceCount > 0) {
+    const amounts = signals.overdueInvoiceTotals.map(row => money(row.amount, row.currency)).join(" · ");
     add({
       key: "overdue-invoice-collection",
       category: "receivables",
       priority: "high",
       title: "Vaxtı keçmiş fakturaları bağlayın",
-      detail: `${signals.overdueInvoices.filter((row: any) => row.overdue).length} faktura üzrə ${money(signals.overdueInvoiceTotal)} vaxtı keçmiş debitor borcu var.`,
+      detail: `${signals.overdueInvoiceCount} faktura üzrə ${amounts} vaxtı keçmiş debitor borcu var.`,
       action: "Məsul şəxsləri təyin edin və fakturalar üzrə ödəniş tarixlərini təsdiqləyin.",
-      impact: `${money(signals.overdueInvoiceTotal)} debitor riski`,
+      impact: `${amounts} debitor riski`,
     });
   }
 
@@ -127,27 +138,27 @@ export function buildInsights(signals: Signals, dismissedKeys: Set<string>): Ins
     });
   }
 
-  if (signals.openOrders.length > 0) {
+  if (signals.openOrderCount > 0) {
     add({
       key: "open-sales-orders",
       category: "sales",
       priority: "medium",
       title: "Açıq satış sifarişlərini tamamlayın",
-      detail: `${signals.openOrders.length} satış sifarişi təsdiq və ya təhvil mərhələsini gözləyir.`,
+      detail: `${signals.openOrderCount} satış sifarişi təsdiq və ya təhvil mərhələsini gözləyir.`,
       action: "Anbar rezervini və təhvil imkanını yoxlayıb gecikən sifarişlərə məsul şəxs təyin edin.",
-      impact: `${signals.openOrders.length} açıq sifariş`,
+      impact: `${signals.openOrderCount} açıq sifariş`,
     });
   }
 
-  if (signals.openPurchaseOrders.length > 0) {
+  if (signals.openPurchaseOrderCount > 0) {
     add({
       key: "open-purchase-orders",
       category: "procurement",
       priority: "medium",
       title: "Açıq alış sifarişlərini izləyin",
-      detail: `${signals.openPurchaseOrders.length} alış sifarişi hələ tam qəbul edilməyib.`,
+      detail: `${signals.openPurchaseOrderCount} alış sifarişi hələ tam qəbul edilməyib.`,
       action: "Təchizatçılardan gözlənilən tarixləri dəqiqləşdirin və gecikən mədaxilləri prioritetləşdirin.",
-      impact: `${signals.openPurchaseOrders.length} açıq alış sifarişi`,
+      impact: `${signals.openPurchaseOrderCount} açıq alış sifarişi`,
     });
   }
 

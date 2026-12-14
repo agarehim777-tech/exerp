@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowLeft, BarChart3, Building2, PackageCheck, Receipt, 
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useTenantRequestScope } from "../../shared/hooks/useTenantRequestScope.js";
 import { useRealtimeResync } from "../../shared/hooks/useRealtimeResync.js";
+import { formatCurrencyTotals } from "../../shared/lib/currencyTotals.ts";
 import "./procurement.css";
 import { IconButton, PO_STATUS, emptyPo, emptyPoLine, emptyVendor, groupBy, matchesQuery, money, nextNumber } from "./procurementShared.jsx";
 import {
@@ -156,7 +157,7 @@ function ProcurementWorkspace({ tenantId, user }) {
         <Metric icon={Building2} label="Aktiv təchizatçı" value={vendors.filter((vendor) => vendor.is_active).length} hint={`${vendors.length} təchizatçı`} tone="blue" />
         <Metric icon={ShoppingCart} label="Açıq alış sifarişi" value={stats.openPo.length} hint={`${purchaseOrders.length} ümumi alış sifarişi`} tone="amber" />
         <Metric icon={Truck} label="Mədaxil gözləyir" value={stats.waitingReceipt.length} hint="Təsdiqli və qismən alış sifarişi" tone="green" />
-        <Metric icon={WalletCards} label="Alış sifarişi dəyəri" value={money(stats.approvedSpend)} hint={`${purchaseOrders.length} ümumi alış sifarişi`} tone="rose" />
+        <Metric icon={WalletCards} label="Təsdiqli alış sifarişlərinin dəyəri" value={formatCurrencyTotals(stats.approvedSpend)} hint="Qaralama və ləğv edilmiş sifarişlər xaricdir" tone="rose" />
       </section>
 
       <section className="procurement-page-styles-toolbar">

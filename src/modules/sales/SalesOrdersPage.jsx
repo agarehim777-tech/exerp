@@ -4,6 +4,7 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { AlertTriangle, ChevronLeft, ChevronRight, CreditCard, Download, PackageCheck, ReceiptText, X } from 'lucide-react';
 import { downloadReportCsv } from '../../shared/lib/reportDownload.js';
 import { useAuth } from '../../auth/AuthProvider.jsx';
+import { usePermissions } from '../../shared/hooks/usePermissions.js';
 import { useCashbook } from '../../shared/hooks/useCashbook.js';
 import StatusBadge from './StatusBadge.jsx';
 import OrderDrawer from './OrderDrawer.jsx';
@@ -26,6 +27,7 @@ const STATUS_FILTERS = [['active', 'Aktiv'], ['cancelled', 'Ləğv edilmiş'], [
 
 export default function SalesOrdersPage({ repository, customers = [], products = [], selectedOrderId = '', onSelectedOrderHandled = null }) {
   const { activeTenantId, user, activeMembership, isPlatformAdmin } = useAuth();
+  const { canEdit } = usePermissions();
   const { orders, update, updateStatus, updateHeader, registerPayment, remove, previewRemoval, hasMore, loadMore, loading: ordersLoading, error: ordersError } = repository;
   const { accounts: cashAccounts } = useCashbook(activeTenantId);
   const [pageQuery, setPageQuery] = usePageQuery({ order: '', view: 'table', q: '', from: '', to: '', page: '1', status: 'active' });
@@ -207,9 +209,17 @@ export default function SalesOrdersPage({ repository, customers = [], products =
 
       {selected && (
         <OrderDrawer
+          key={`${activeTenantId}:${selected.id}`}
           order={selected} customers={customers} products={products}
           cashAccounts={cashAccounts.filter(account => account.is_active !== false)}
           canManageOrder={Boolean(isPlatformAdmin || ['owner', 'admin'].includes(activeMembership?.role) || (selected.created_by && selected.created_by === user?.id))}
+          projectAssignment={activeTenantId && canEdit('projects') && canEdit('sales') ? {
+            tenantId: activeTenantId,
+            onSaved: projectId => {
+              setSelected(current => current?.id === selected.id ? { ...current, project_id: projectId } : current);
+              void repository.refresh?.();
+            },
+          } : null}
           onClose={closeOrder}
           onStatus={(id, s) => updateStatus(id, s)}
           onPatch={(id, p) => updateHeader(id, p)}

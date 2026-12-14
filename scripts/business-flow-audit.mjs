@@ -1272,8 +1272,25 @@ async function auditProjectRoiWorkflow(browser) {
     const sale = await createCreditSale(page);
     await selectModule(page, 12);
     await page.locator('[data-testid="project-roi-control-panel"]').waitFor();
-    const panelText = await page.locator(".project-roi-panel").innerText();
-    assert(panelText.includes("Avtomatik satış layihəsi") || panelText.includes(sale.order.id), "Project ROI page did not derive a project portfolio from sales");
+    const projectName = `Audit ROI ${sale.order.orderNo}`;
+    await page.getByRole('button', { name: 'Yeni layihə', exact: true }).click();
+    await page.getByLabel('Layihənin adı', { exact: true }).fill(projectName);
+    await page.getByRole('button', { name: 'Saxla', exact: true }).click();
+    await page.locator('.project-roi-panel').getByText(projectName, { exact: true }).waitFor();
+
+    await selectModule(page, 2);
+    await page.getByRole('link', { name: sale.order.orderNo, exact: true }).click();
+    const card = page.getByRole('dialog', { name: 'Sifariş kartı', exact: true });
+    const projectPicker = card.getByRole('combobox', { name: 'Layihə', exact: true });
+    await projectPicker.getByRole('option', { name: projectName, exact: true }).waitFor({ state: 'attached' });
+    await projectPicker.selectOption({ label: projectName });
+    const assigned = await auditResponse(page, response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname.endsWith('/rpc/assign_erp_project'),
+    () => card.getByRole('button', { name: 'Saxla', exact: true }).click());
+    assert(assigned.ok(), 'Project assignment failed: ' + await assigned.text());
+    await card.getByRole('button', { name: 'Sifariş kartını bağla', exact: true }).click();
+    await selectModule(page, 12);
+    await page.locator('.project-roi-panel').getByText(projectName, { exact: true }).waitFor();
 
     await page.locator(".page-header .primary-btn").click();
     const state = await waitForState(state => state.reportExports?.some(row =>
