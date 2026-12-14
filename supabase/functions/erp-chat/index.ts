@@ -1,18 +1,8 @@
 import { convertToModelMessages, streamText, tool, stepCountIs, type UIMessage } from "npm:ai";
 import { z } from "npm:zod";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { createOpenAICompatible } from "npm:@ai-sdk/openai-compatible";
+import { createOpenAI } from "npm:@ai-sdk/openai";
 import { canReadTenant, isTenantId, salesPeriod, tenantSelect } from "./tenant-data.js";
-
-function createOpenAiProvider(apiKey: string) {
-  return createOpenAICompatible({
-    name: "openai",
-    baseURL: "https://api.openai.com/v1",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-    },
-  });
-}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,7 +51,8 @@ Deno.serve(async (req) => {
     const sanitizeSearch = (value: string) =>
       value.replace(/[,()."'\\*%:]/g, " ").trim().slice(0, 80);
 
-    const gateway = createOpenAiProvider(key);
+    const openai = createOpenAI({ apiKey: key });
+    const modelId = Deno.env.get("OPENAI_CHAT_MODEL")?.trim() || "gpt-6.1-terra";
 
     const tools = {
       list_customers: tool({
@@ -150,7 +141,10 @@ Data lazım olduqda tools çağır. Sistemdə şirkət təcridi RLS ilə təmin 
 Nə cavab verə biləcəyin: müştəri/məhsul/sifariş axtarışı, statistika, az qalan məhsullar, satış xülasəsi.`;
 
     const result = streamText({
-      model: gateway("gpt-5-mini"),
+      model: openai.responses(modelId),
+      providerOptions: {
+        openai: { store: false, reasoningEffort: "low", include: ["reasoning.encrypted_content"] },
+      },
       system,
       messages: await convertToModelMessages(Array.isArray(messages) ? messages : []),
       tools,
