@@ -73,11 +73,12 @@ export function PurchaseOrdersTab({
           {/* A currency is offered only when the company has a cash account in it (20261218090000). */}
           {currencyChoices(currencyOptions, form.currency).length > 1 && <label className="procurement-page-styles-field">
             <span>Valyuta</span>
-            <select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
+            <select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value, ...(event.target.value === "AZN" ? { exchange_rate: "1" } : {}) })}>
               {currencyChoices(currencyOptions, form.currency).map((code) => <option key={code} value={code}>{code}</option>)}
             </select>
           </label>}
           {currencyChoices(currencyOptions, form.currency).length > 1 && <Field label="Məzənnə" type="number" value={form.exchange_rate} onChange={(value) => setForm({ ...form, exchange_rate: value })} />}
+          {form.currency !== "AZN" && <small className="procurement-page-styles-field-wide">Məzənnə 1 qalsa, Valyutalar səhifəsindəki məzənnə götürülür (USD üçün yoxdursa 1,70). Mal bu məzənnə ilə anbara düşür; göndəriş və ya faktura yarandıqdan sonra dəyişmək olmur.</small>}
           <Field label="Ödəniş şərti" value={form.payment_terms} onChange={(value) => setForm({ ...form, payment_terms: value })} />
           <Field label="Qeyd" value={form.notes} onChange={(value) => setForm({ ...form, notes: value })} wide />
 
