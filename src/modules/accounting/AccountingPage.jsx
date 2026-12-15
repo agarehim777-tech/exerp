@@ -10,6 +10,7 @@ import { AccountingPeriodPanel } from "../finance/components/AccountingPeriodPan
 import { LedgerReconciliationPanel } from "./LedgerReconciliationPanel.jsx";
 import { TaxLiabilitiesPanel } from "./TaxLiabilitiesPanel.jsx";
 import { FixedAssetsPanel } from "./FixedAssetsPanel.jsx";
+import { FxRevaluationPanel } from "./FxRevaluationPanel.jsx";
 import ConfirmActionDialog from "../../shared/components/ConfirmActionDialog.jsx";
 import { appAlert } from "../../shared/ui/dialogService.js";
 import { Badge, Button, Card, DataTable, FormGrid, Input, Notice, PageStack, Select, TableActions, Tabs, Toolbar } from "../../shared/ui/primitives.jsx";
@@ -39,6 +40,7 @@ export default function AccountingPage({ onExportJournal, initialTab = "coa" } =
       {tab === "ledger-check" && <LedgerReconciliationPanel tenantId={tenantId} />}
       {tab === "taxes" && <TaxLiabilitiesPanel tenantId={tenantId} />}
       {tab === "fixed-assets" && <FixedAssetsPanel tenantId={tenantId} />}
+      {tab === "periods" && <FxRevaluationPanel tenantId={tenantId} />}
       {tab === "periods" && <AccountingPeriodPanel tenantId={tenantId} canManage={isAdmin} />}
     </PageStack>
   );
