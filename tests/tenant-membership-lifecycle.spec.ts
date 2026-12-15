@@ -38,9 +38,13 @@ test("member restrictions and suspension are company-specific @lifecycle", async
     await seed("POST", "/rest/v1/support_tickets", [tenant, otherTenant].map(tenant_id => ({
       tenant_id, record_key: marker, title: "Lifecycle ticket",
     })));
+    // A support conversation is a task thread with a ticket and no roster; an internal chat is seen only by its
+    // participants (20261211094148, 20261211095721). A Support restriction must hide only the former.
     await seed("POST", "/rest/v1/message_threads", [
-      { tenant_id: tenant, record_key: `${marker}-linked`, ticket_id: marker, title: "Linked" },
-      { tenant_id: tenant, record_key: `${marker}-plain`, ticket_id: null, title: "Ordinary" },
+      { tenant_id: tenant, record_key: `${marker}-linked`, type: "task", ticket_id: marker, title: "Linked",
+        participant_user_ids: [] },
+      { tenant_id: tenant, record_key: `${marker}-plain`, type: "direct", ticket_id: null, title: "Ordinary",
+        participant_user_ids: [userId] },
     ]);
     const session = await call("POST", "/auth/v1/token?grant_type=password", supabaseKey, supabaseKey, { email, password });
     const member = (method: string, path: string, data?: unknown) => call(method, path, supabaseKey, session.access_token, data);
@@ -54,6 +58,7 @@ test("member restrictions and suspension are company-specific @lifecycle", async
     });
     await expect(member("GET", ticket(tenant))).resolves.toHaveLength(1);
     await expect(member("GET", ticket(otherTenant))).resolves.toHaveLength(1);
+    await expect(member("GET", `${threads}&order=title`)).resolves.toEqual([{ title: "Linked" }, { title: "Ordinary" }]);
     await restriction("read_only");
     await expect(member("GET", ticket(tenant))).resolves.toHaveLength(1);
     await expect(member("PATCH", ticket(tenant), { title: "Must not change" })).resolves.toEqual([]);
