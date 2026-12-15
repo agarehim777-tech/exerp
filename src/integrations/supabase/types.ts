@@ -3727,6 +3727,20 @@ isOneToOne: false
               "created_at": string,"email": string,"full_name": string,"id": string,"role": string,"user_id": string
             }[]
                            },
+"list_suspended_tenant_members":
+{ Args: { "_tenant_id": string }; Returns: {
+              "email": string,"full_name": string,"id": string,"role": string,"user_id": string
+            }[]
+                           },
+"list_support_access_restrictions":
+{ Args: { "_tenant_id": string }; Returns: { "user_id": string,"access_level": string }[]
+                           },
+"set_support_access_restriction":
+{ Args: { "_tenant_id": string,"_member_id": string,"_access_level": string }; Returns: undefined
+                           },
+"set_tenant_membership_suspended":
+{ Args: { "_tenant_id": string,"_member_id": string,"_suspended": boolean }; Returns: undefined
+                           },
 "list_message_participants":
 { Args: { "_tenant_id": string }; Returns: { "user_id": string,"full_name": string | null }[]
                            },

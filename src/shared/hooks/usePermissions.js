@@ -13,8 +13,13 @@ export const PERMISSION_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];
  * Fails closed while permissions are loading or unavailable.
  */
 export function usePermissions() {
-  const { activeMembership, isPlatformAdmin, loading: authLoading } = useAuth();
+  const { activeMembership, isPlatformAdmin, loading: authLoading, user } = useAuth();
   const role = activeMembership?.role || null;
+  const tenantId = activeMembership?.tenant_id;
+  const userId = user?.id;
+  const restrictSupport = Boolean(tenantId && userId && (role === 'member' || role === 'viewer'));
+  const supportScope = restrictSupport ? `${tenantId}:${userId}:${role}` : '';
+  const [supportAccess, setSupportAccess] = useState({ scope: '', level: 'denied' });
   const [matrix, setMatrix] = useState(null); // { [module]: { can_view, can_edit } }
   const [loading, setLoading] = useState(true);
   const [loadedRole, setLoadedRole] = useState(null);
@@ -54,13 +59,33 @@ export function usePermissions() {
     return () => { cancelled = true; clearTimeout(retryTimer); };
   }, [role]);
 
+  useEffect(() => {
+    if (!supportScope) return;
+    let version = 0;
+    const loadSupport = async () => {
+      const current = ++version;
+      try {
+        const { data, error } = await supabase.rpc('list_support_access_restrictions', { _tenant_id: tenantId });
+        if (version !== current) return;
+        setSupportAccess({ scope: supportScope, level: error ? 'denied' : data?.find(row => row.user_id === userId)?.access_level || 'role_default' });
+      } catch {
+        if (version === current) setSupportAccess({ scope: supportScope, level: 'denied' });
+      }
+    };
+    void loadSupport();
+    window.addEventListener('focus', loadSupport);
+    return () => { version++; window.removeEventListener('focus', loadSupport); };
+  }, [supportScope, tenantId, userId]);
+
   const can = useCallback((module, action = "view") => {
     if (isPlatformAdmin) return true;
     if (permissionsLoading || !role || !matrix) return false;
     const entry = permissionForScreen(matrix, module);
     if (!entry) return false;
+    if (module === 'support' && supportScope && (supportAccess.scope !== supportScope
+      || supportAccess.level === 'denied' || (action === 'edit' && supportAccess.level === 'read_only'))) return false;
     return action === "edit" ? !!entry.edit : !!entry.view;
-  }, [matrix, role, permissionsLoading, isPlatformAdmin]);
+  }, [matrix, role, permissionsLoading, isPlatformAdmin, supportScope, supportAccess]);
 
   return useMemo(() => ({
     role,

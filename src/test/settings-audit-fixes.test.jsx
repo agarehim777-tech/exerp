@@ -18,7 +18,13 @@ vi.mock("../integrations/supabase/client", () => ({
     from: () => {
       const chain = {
         select: () => chain, eq: () => chain, is: () => chain, order: () => chain,
-        update: (values) => { mocks.update(values); return { eq: mocks.updateEq }; },
+        update: (values) => {
+          mocks.update(values);
+          // update().eq("tenant_id").eq("id").select("id").maybeSingle()
+          const write = { eq: (...args) => { mocks.updateEq(...args); return write; }, select: () => write,
+            maybeSingle: async () => ({ data: { id: "m-1" }, error: null }) };
+          return write;
+        },
         then: (resolve) => Promise.resolve({ data: [], error: null }).then(resolve),
       };
       return chain;
@@ -27,7 +33,7 @@ vi.mock("../integrations/supabase/client", () => ({
 }));
 
 import { appendAudit } from "../services/persistence.js";
-import { createSettingsActions, readBackupFile } from "../shared/state/settingsActions.js";
+import { createSettingsActions } from "../shared/state/settingsActions.js";
 import RolesPermissionsPage from "../modules/settings/RolesPermissionsPage.jsx";
 
 function setup(initial) {
@@ -38,7 +44,7 @@ function setup(initial) {
     activeRoleInfo: { name: "Admin" }, apiSecretRows: [], apiWebhookRows: [], auditServerSyncedAt: null,
     auditCurrentState: (next, audit) => appendAudit(next, audit), auditOperation: vi.fn(), creditRecords: [],
     currentUser: { email: "owner@example.test" }, getActionStamp: () => "stamp", goLiveReport: {}, integrityReport: {},
-    notificationProviderRows: [], notify, requirePermission: () => true, requireSystemBackup: () => true, setState, state,
+    notificationProviderRows: [], notify, requirePermission: () => true, requireSystemBackup: () => true, saveTenantSettings: vi.fn(), setState, state,
   });
   return { actions, setState, notify, get state() { return state; } };
 }
@@ -61,49 +67,19 @@ describe("company fields", () => {
 });
 
 describe("backup import", () => {
-  const backupFile = (content, name = "backup.json") => new File([JSON.stringify(content)], name, { type: "application/json" });
-
-  it("recognises only files that carry the ERP state", () => {
-    expect(readBackupFile({ app: "ERP+CRM AZ", exportedAt: "2026-12-01T10:00:00Z", state: { settings: {} } }))
-      .toEqual({ state: { settings: {} }, exportedAt: "2026-12-01T10:00:00Z" });
-    expect(readBackupFile({ settings: { company: "Old" }, orders: [] })?.state.settings.company).toBe("Old");
-    expect(readBackupFile({ name: "package", version: "1.0.0" })).toBeNull();
-    expect(readBackupFile([{ settings: {} }])).toBeNull();
-    expect(readBackupFile(null)).toBeNull();
-  });
-
-  it("refuses a JSON file that is not a backup without touching the data", async () => {
+  // Restoring a browser JSON file would replace the whole state and let the sync delete server records made after
+  // it, so it is switched off: a database restore is done on the server (restore drill / Supabase backup).
+  it("is disabled: it warns and leaves the data untouched", () => {
     const view = setup({ settings: { company: "Live" }, auditLog: [] });
-    view.actions.importBackup(backupFile({ name: "package", dependencies: {} }));
-    await waitFor(() => expect(view.notify).toHaveBeenCalledWith(expect.stringMatching(/ehtiyat nüsxəsi deyil/), "warning"));
+    view.actions.importBackup();
+    expect(view.notify).toHaveBeenCalledWith(expect.stringMatching(/deaktivdir.*serverdə/), "warning");
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(view.setState).not.toHaveBeenCalled();
-  });
-
-  it("asks before replacing the data and keeps it when the user declines", async () => {
-    mocks.confirm.mockResolvedValue(false);
-    const view = setup({ settings: { company: "Live" }, auditLog: [] });
-    view.actions.importBackup(backupFile({ app: "ERP+CRM AZ", exportedAt: "2026-12-01T10:00:00Z", state: { settings: { company: "Old" } } }));
-    await waitFor(() => expect(mocks.confirm).toHaveBeenCalledOnce());
-    expect(mocks.confirm.mock.calls[0][0]).toMatch(/backup\.json.*silinəcək/s);
-    expect(mocks.confirm.mock.calls[0][1]).toEqual({ danger: true });
-    await Promise.resolve();
-    expect(view.setState).not.toHaveBeenCalled();
-  });
-
-  it("restores the backup after confirmation", async () => {
-    mocks.confirm.mockResolvedValue(true);
-    const view = setup({ settings: { company: "Live" }, auditLog: [] });
-    view.actions.importBackup(backupFile({ app: "ERP+CRM AZ", exportedAt: "2026-12-01T10:00:00Z", state: { settings: { company: "Old" } } }));
-    await waitFor(() => expect(view.setState).toHaveBeenCalledOnce());
-    expect(view.state.settings.company).toBe("Old");
-    expect(view.state.dbMeta.lastRestoreFile).toBe("backup.json");
   });
 });
 
 describe("RolesPermissionsPage member role", () => {
   it("changes a member role only after confirmation", async () => {
-    mocks.updateEq.mockResolvedValue({ error: null });
     mocks.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     const noop = undefined;
     render(<RolesPermissionsPage appUsers={[]} appRoles={[]} canManageUsers onApplyDefaultPermissions={noop} onChangeAppUserRole={noop}
@@ -117,6 +93,7 @@ describe("RolesPermissionsPage member role", () => {
     expect(mocks.update).not.toHaveBeenCalled();
     fireEvent.change(select, { target: { value: "admin" } });
     await waitFor(() => expect(mocks.update).toHaveBeenCalledWith({ role: "admin" }));
+    expect(mocks.updateEq).toHaveBeenCalledWith("tenant_id", "tenant-a");
     expect(mocks.updateEq).toHaveBeenCalledWith("id", "m-1");
   });
 });

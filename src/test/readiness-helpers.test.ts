@@ -64,12 +64,12 @@ describe("readiness and payroll expense helpers", () => {
     });
     expect(report.items.map((item) => [item.area, item.status, item.score])).toEqual([
       ["Backend sərtləşdirmə", "Hazır", 100],
-      ["Backup/Restore", "Hazır", 100],
+      ["Backup/Restore", "Nəzarət", 65],
       ["Deployment monitorinqi", "Hazır", 90],
       ["Real provider inteqrasiyaları", "Hazır", 95],
       ["Kodun modullara parçalanması", "Nəzarət", 60],
     ]);
-    expect(report).toMatchObject({ score: 89, blockers: 0, watch: 1, ready: 4, status: "Production nəzarəti" });
+    expect(report).toMatchObject({ score: 82, blockers: 0, watch: 2, ready: 3, status: "Production nəzarəti" });
   });
 
   it("rates each module's handover readiness", () => {

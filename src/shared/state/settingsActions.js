@@ -1,26 +1,15 @@
 import { defaultRoles } from "../../services/permissions.js";
-import { appendAudit, defaultDbProvider, localDbSchemaVersion } from "../../services/persistence.js";
+import { appendAudit, localDbSchemaVersion } from "../../services/persistence.js";
 import { baseFinanceDate, getActiveRole, getDefaultModuleAccessForRole } from "../lib/appDomain.jsx";
-import { buildAllCreditRecords, buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport, hydrateState } from "../lib/appHelpers.jsx";
+import { buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport } from "../lib/appHelpers.jsx";
 import { formatNumber } from "../../services/format.js";
-import { formatDateTime } from "../../services/date.js";
-import { appConfirm } from "../ui/dialogService.js";
 
 const COMPANY_FIELD_LABELS = { company: "Şirkət adı", voen: "VÖEN", phone: "Telefon", email: "Email", address: "Ünvan" };
 const COMPANY_AUDIT_ACTION = "Şirkət məlumatı dəyişdi";
 
-// A backup is the object exportBackup writes ({ app, exportedAt, state }) or, for old files, the bare state.
-// Either way it carries the settings object; anything else (another JSON file) must not replace the data.
-export function readBackupFile(parsed) {
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-  const state = parsed.state && typeof parsed.state === "object" ? parsed.state : parsed;
-  if (!state || Array.isArray(state) || !state.settings || typeof state.settings !== "object" || Array.isArray(state.settings)) return null;
-  return { state, exportedAt: typeof parsed.exportedAt === "string" ? parsed.exportedAt : null };
-}
-
 // Settings, notification, readiness check, backup and role switch commands,
 // moved out of App.jsx unchanged. App-local values are passed in.
-export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, setState, state }) {
+export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, saveTenantSettings, setState, state }) {
   function markAllNotificationsRead() {
     if (!requirePermission("notifications.manage", "bildirişləri idarə etmək")) return;
 
@@ -76,9 +65,15 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     });
   }
 
-  function saveSettings() {
+  async function saveSettings() {
     if (!requirePermission("settings.manage", "ayarları yadda saxlamaq")) return;
 
+    try {
+      await saveTenantSettings();
+    } catch {
+      notify("Tənzimləmələr saxlanmadı. Yenidən cəhd edin.", "warning");
+      return;
+    }
     notify("Sistem tənzimləmələri yadda saxlanıldı.");
     auditOperation({
       module: "Ayarlar",
@@ -133,13 +128,7 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     if (!requireSystemBackup("production hardening yoxlaması")) return;
 
     const report = buildProductionHardeningReport(
-      {
-        ...state,
-        productionHardeningSnapshot: {
-          ...(state.productionHardeningSnapshot || {}),
-          backupCheckedAt: new Date().toISOString(),
-        },
-      },
+      state,
       {
         goLiveReport,
         auditServerSynced: Boolean(auditServerSyncedAt),
@@ -205,66 +194,9 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
     notify("Backup JSON faylı hazırlandı.");
   }
 
-  function importBackup(file) {
+  function importBackup() {
     if (!requireSystemBackup("backup import")) return;
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      let backup = null;
-      try { backup = readBackupFile(JSON.parse(String(reader.result || ""))); } catch { backup = null; }
-      if (!backup) {
-        notify("Bu fayl ERP ehtiyat nüsxəsi deyil. «Ehtiyat nüsxənin ixracı» ilə alınmış JSON faylı seçin.", "warning");
-        return;
-      }
-      // Restoring replaces the whole state; the collection sync then deletes server records the file does not
-      // have (projects, support tickets, notifications created after the backup). Ask first.
-      const takenAt = backup.exportedAt ? formatDateTime(backup.exportedAt) : "tarixi məlum deyil";
-      const confirmed = await appConfirm(
-        `«${file.name}» (${takenAt}) bərpa edilsin? Cari məlumatlar nüsxədəkilərlə əvəz olunacaq: nüsxədən sonra yaradılan layihələr, müraciətlər, bildirişlər və digər qeydlər silinəcək.`,
-        { danger: true },
-      );
-      if (!confirmed) return;
-      try {
-        const hydrated = hydrateState(backup.state);
-        const restoredCredits = buildAllCreditRecords(hydrated.orders || [], []);
-        const report = buildStateIntegrityReport(hydrated, restoredCredits);
-        const importedAt = new Date().toISOString();
-
-        setState(
-          appendAudit(
-            {
-              ...hydrated,
-              integritySnapshot: report,
-              dbMeta: {
-                ...(hydrated.dbMeta || {}),
-                provider:
-                  hydrated.dbMeta?.provider && hydrated.dbMeta.provider !== "Local persistent DB"
-                    ? hydrated.dbMeta.provider
-                    : defaultDbProvider,
-                runtime: hydrated.dbMeta?.runtime || "browser",
-                version: localDbSchemaVersion,
-                schemaVersion: localDbSchemaVersion,
-                lastRestoreAt: importedAt,
-                lastRestoreFile: file.name,
-              },
-            },
-            {
-              module: "Sistem/DB",
-              action: "Backup import",
-              detail: `${file.name} · ${report.issueCount} integrity siqnalı`,
-              status: report.status,
-              role: activeRoleInfo?.name || "System",
-            },
-          ),
-        );
-        notify(`Backup import edildi. Integrity: ${report.status}.`);
-      } catch {
-        notify("Backup faylı oxunmadı. JSON strukturunu yoxlayın.", "warning");
-      }
-    };
-    reader.onerror = () => notify("Backup faylı oxunarkən xəta baş verdi.", "warning");
-    reader.readAsText(file);
+    notify("JSON faylından məlumat bərpası deaktivdir. Baza bərpası serverdə aparılmalıdır.", "warning");
   }
 
   function changeCurrentRole(roleName) {

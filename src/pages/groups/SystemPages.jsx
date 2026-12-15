@@ -153,7 +153,6 @@ export function SystemPages({ active, activeTenantId, activeRoleInfo, collection
               onRunGoLiveCheck={runGoLiveCheck}
               onRunProductionHardeningCheck={runProductionHardeningCheck}
               onExportBackup={exportBackup}
-              onImportBackup={importBackup}
               notify={notify}
               requiresPassword={remoteApiEnabled}
               canManageSettings={can("settings.manage")}
