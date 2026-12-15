@@ -64,6 +64,7 @@ function ProcurementWorkspace({ tenantId, user }) {
     invoiceTaxAccountId, setInvoiceTaxAccountId, recoverableTax, setRecoverableTax,
     resetInvoicePayment, openInvoicePayment, payInvoice,
   } = useInvoicePayment({ tenantId, begin, saving, invoiceLinesByInvoice, load, setError, setNotice, setSaving });
+  const foreignInvoice = Boolean(payingInvoice && payingInvoice.currency !== 'AZN');
 
   const [poForm, setPoForm] = useState({ ...emptyPo, po_number: nextNumber("PO") });
   const [poDraftLines, setPoDraftLines] = useState([{ ...emptyPoLine }]);
@@ -355,15 +356,17 @@ function ProcurementWorkspace({ tenantId, user }) {
           <h2>{payingInvoice.invoice_number}</h2>
           <strong>{money(invoiceTotals.get(payingInvoice.id), payingInvoice.currency)}</strong>
           {payingInvoice.hasTax && <small>Məbləğ ƏDV daxil olmaqla göstərilir və kassadan bu məbləğ çıxılacaq.</small>}
-          {payingInvoice.currency !== 'AZN' && <p role="alert">Xarici valyutada ({payingInvoice.currency}) olan fakturaların ödənişi hələ dəstəklənmir. Fakturanı AZN ilə qeyd edin və ya mühasibat jurnalında əl ilə yazılış edin.</p>}
-          {payingInvoice.currency === 'AZN' && !paymentAccounts.length && <p role="alert">AZN valyutasında aktiv kassa/bank hesabı yoxdur. Əvvəlcə Kassa bölməsində hesab yaradın.</p>}
-          {payingInvoice.hasTax && !taxAccounts.length && <p role="alert">Uyğun ƏDV aktiv hesabı tapılmadı. Hesablar planında "1400 · Əvəzləşdirilən ƏDV" hesabını yaradın.</p>}
+          {/* 20261220090000: 2200 closes at the order's rate, cash leaves at the payment day's rate. */}
+          {foreignInvoice && !payingInvoice.hasTax && <small>Kassadan {payingInvoice.currency} çıxılır. Təchizatçı borcu sifarişin məzənnəsi ilə bağlanır, ödəniş günündəki məzənnə ilə fərq məzənnə fərqi kimi yazılır (4950 gəlir, 6950 zərər).</small>}
+          {foreignInvoice && payingInvoice.hasTax && <p role="alert">Xarici valyutalı fakturada ƏDV ola bilməz. İdxal ƏDV-si gömrükdə ödənilir və yükləmə xərci kimi yazılır.</p>}
+          {!paymentAccounts.length && <p role="alert">{payingInvoice.currency} valyutasında aktiv kassa/bank hesabı yoxdur. Əvvəlcə Kassa bölməsində hesab yaradın.</p>}
+          {payingInvoice.hasTax && !foreignInvoice && !taxAccounts.length && <p role="alert">Uyğun ƏDV aktiv hesabı tapılmadı. Hesablar planında "1400 · Əvəzləşdirilən ƏDV" hesabını yaradın.</p>}
           <label>Ödəniş hesabı<select aria-label="Ödəniş hesabı" value={invoiceAccountId} disabled={saving}
             onChange={event => setInvoiceAccountId(event.target.value)} required>
             <option value="">Hesab seçin</option>
             {paymentAccounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}
           </select></label>
-          {payingInvoice.hasTax && <>
+          {payingInvoice.hasTax && !foreignInvoice && <>
             <label>ƏDV uçot hesabı<select aria-label="ƏDV uçot hesabı" value={invoiceTaxAccountId} disabled={saving}
               onChange={event => setInvoiceTaxAccountId(event.target.value)} required>
               <option value="">Hesab seçin</option>
@@ -374,7 +377,7 @@ function ProcurementWorkspace({ tenantId, user }) {
           </>}
           <div className="modal-actions">
             <button type="button" className="secondary-btn" disabled={saving} onClick={() => setPayingInvoice(null)}>Ləğv et</button>
-            <button type="submit" className="primary-btn" disabled={saving || payingInvoice.currency !== 'AZN' || !invoiceAccountId || (payingInvoice.hasTax && (!invoiceTaxAccountId || !recoverableTax))}>{saving ? "Qeydə alınır..." : "Ödənişi təsdiq et"}</button>
+            <button type="submit" className="primary-btn" disabled={saving || !invoiceAccountId || (payingInvoice.hasTax && (foreignInvoice || !invoiceTaxAccountId || !recoverableTax))}>{saving ? "Qeydə alınır..." : "Ödənişi təsdiq et"}</button>
           </div>
           {error && <p role="alert">{error}</p>}
         </form>
