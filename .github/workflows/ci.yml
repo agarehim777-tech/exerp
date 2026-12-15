@@ -37,6 +37,9 @@ jobs:
       - name: ERP chat report authorization and formatting
         run: node --test supabase/functions/erp-chat/report.test.mjs
 
+      - name: Company selection access checks
+        run: node --test scripts/tenant-selection-check.mjs
+
       - name: Release gates
         id: release_gates
         run: npm run verify:release:offline
