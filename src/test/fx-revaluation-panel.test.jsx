@@ -17,7 +17,7 @@ beforeEach(() => {
   mocks.rpc.mockReset();
   mocks.rpc.mockImplementation((name) => {
     if (name === "fx_revaluation_preview") return Promise.resolve({ data: PENDING, error: null });
-    if (name === "run_fx_revaluation") return Promise.resolve({ data: { period: "2026-11", accounts: 1, gain: 7.5, loss: 0 }, error: null });
+    if (name === "run_fx_revaluation") return Promise.resolve({ data: { period: "2026-11", accounts: 1, receivables: 0, gain: 7.5, loss: 0 }, error: null });
     return Promise.resolve({ data: null, error: null });
   });
 });
@@ -54,5 +54,25 @@ describe("FxRevaluationPanel", () => {
     render(<FxRevaluationPanel tenantId="t1" />);
     expect(await screen.findByText("Dollar kassası")).toBeTruthy();
     expect(screen.queryByText("Məzənnə fərqini hesabla")).toBeNull();
+  });
+
+  // 20261221090000: receivables on USD sales are listed and revalued by the same button.
+  it("lists USD sales still owed and revalues them even when every cash account is done", async () => {
+    const SALES = [{ order_id: "o1", order_no: "SF-R1", customer_name: "Müştəri", currency: "USD", foreign_balance: 60, rate: 1.8,
+      book_value: 107, revalued_value: 108, difference: 1, done: false, later_done: false, rate_missing: false }];
+    mocks.rpc.mockImplementation((name) => {
+      if (name === "fx_revaluation_preview") return Promise.resolve({ data: [{ ...PENDING[0], done: true }], error: null });
+      if (name === "fx_receivable_revaluation_preview") return Promise.resolve({ data: SALES, error: null });
+      if (name === "run_fx_revaluation") return Promise.resolve({ data: { period: "2026-11", accounts: 0, receivables: 1, gain: 1, loss: 0 }, error: null });
+      return Promise.resolve({ data: null, error: null });
+    });
+    render(<FxRevaluationPanel tenantId="t1" />);
+    expect(await screen.findByText("SF-R1")).toBeTruthy();
+    expect(mocks.rpc).toHaveBeenCalledWith("fx_receivable_revaluation_preview", { _tenant_id: "t1", _period: "2026-11" });
+    expect(screen.getByText(/60,00 USD/)).toBeTruthy();
+    expect(screen.getByText("Hesablanıb")).toBeTruthy();
+    expect(screen.getByText("Gözləyir")).toBeTruthy();
+    fireEvent.click(screen.getByText("Məzənnə fərqini hesabla"));
+    expect(await screen.findByText(/Məzənnə fərqi yazıldı/)).toBeTruthy();
   });
 });

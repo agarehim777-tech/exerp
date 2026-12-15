@@ -3915,6 +3915,9 @@ isOneToOne: false
 "fx_revaluation_preview":
 { Args: { "_period": string,"_tenant_id": string }; Returns: { account_name: string; book_value: number; cash_account_id: string; currency: string; difference: number | null; done: boolean; foreign_balance: number; later_done: boolean; rate: number | null; rate_missing: boolean; revalued_value: number | null }[]
                            },
+"fx_receivable_revaluation_preview":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: { book_value: number; currency: string; customer_name: string; difference: number | null; done: boolean; foreign_balance: number; later_done: boolean; order_id: string; order_no: string; rate: number | null; rate_missing: boolean; revalued_value: number | null }[]
+                           },
 "run_fixed_asset_depreciation":
 { Args: { "_period": string,"_tenant_id": string }; Returns: Json
                            },
