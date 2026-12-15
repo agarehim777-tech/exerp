@@ -95,9 +95,13 @@ describe("HR domain logic", () => {
     expect([...getHrDepartmentScope(tree, "Kommersiya")!]).toEqual(["Kommersiya", "Satış"]);
     expect(getHrDepartmentScope(tree, "all")).toBeNull();
 
-    expect(buildHrPlanningRows(structure).find((row) => row.department === "Maliyyə")).toMatchObject({ vacancyNeed: 1, status: "Vakansiya aç" });
-    const recruitment = buildHrRecruitmentRows(buildHrPlanningRows(structure), [{ id: "V1", department: "IT" }]);
-    expect(recruitment.map((row) => row.id)).toEqual(["V1", "PLAN-Maliyyə"]);
+    // Only department figures and the vacancies someone created; no invented "open a vacancy" advice.
+    const planning = buildHrPlanningRows(structure, [{ id: "V1", department: "IT" }, { id: "V2", department: "IT", status: "Bağlanıb" }]);
+    expect(planning.find((row) => row.department === "Maliyyə")).toEqual(expect.objectContaining({ headcount: 1, openVacancies: 0 }));
+    expect(planning.find((row) => row.department === "IT")!.openVacancies).toBe(1);
+    expect(planning.some((row) => "status" in row || "payrollForecast" in row || "onboarding" in row)).toBe(false);
+    const recruitment = buildHrRecruitmentRows([{ id: "V1", department: "IT" }]);
+    expect(recruitment.map((row) => row.id)).toEqual(["V1"]);
   });
 
   it("builds the reporting forest and filters it by department scope", () => {

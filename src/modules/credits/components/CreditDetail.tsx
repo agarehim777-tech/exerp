@@ -18,7 +18,7 @@ type CreditDetailProps = {
   item: Row;
   sendCreditSms: (creditId: string) => void;
   // Absent for users without credit management: the schedule is shown read-only.
-  onUpdatePaymentDate?: (creditId: string, month: number, due: string) => void;
+  onUpdatePaymentDate?: (creditId: string, month: number, due: string) => unknown;
   onReceivePayment: ReceivePayment;
   onOpenSalesOrder?: (orderId: string) => void;
 };
@@ -295,7 +295,7 @@ export function CreditPaymentHistory({ payments }: { payments?: Row[] | null }) 
   );
 }
 
-export function CreditSchedule({ installments, onUpdatePaymentDate }: { installments: Row[]; onUpdatePaymentDate?: (month: number, due: string) => void }) {
+export function CreditSchedule({ installments, onUpdatePaymentDate }: { installments: Row[]; onUpdatePaymentDate?: (month: number, due: string) => unknown }) {
   const firstOpenMonth = installments.find((installment) => Number(installment.amount || 0) > 0)?.month;
 
   return (
@@ -309,17 +309,48 @@ export function CreditSchedule({ installments, onUpdatePaymentDate }: { installm
             <em>{installment.month}. ay</em>
             <strong>{money(amount)}</strong>
             <small>{status}</small>
-            <input
-              aria-label={`${installment.month}. ay ödəniş tarixi`}
-              type="date"
-              value={toDateInputValue(installment.due)}
-              disabled={!onUpdatePaymentDate}
-              onChange={(event) => onUpdatePaymentDate?.(installment.month, event.target.value)}
+            <ScheduleDateInput
+              month={installment.month}
+              due={toDateInputValue(installment.due)}
+              // A paid month cannot be moved (the server answers credit_installment_closed).
+              disabled={!onUpdatePaymentDate || amount <= 0}
+              onCommit={(due) => onUpdatePaymentDate?.(installment.month, due)}
             />
           </label>
         );
       })}
     </div>
+  );
+}
+
+// The date is sent once, when the field is left. It used to be sent on every change: typing the year by hand
+// fires 0002, 0020, 0202, 2026 one after another, and each went to the server as a new due date; clearing the
+// field sent an empty date.
+function ScheduleDateInput({ month, due, disabled, onCommit }: { month: number; due: string; disabled: boolean; onCommit: (due: string) => unknown }) {
+  const [value, setValue] = useState(due);
+  const [shownDue, setShownDue] = useState(due);
+  if (shownDue !== due) {
+    setShownDue(due);
+    setValue(due);
+  }
+  function commit() {
+    if (!value || value === due || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number(value.slice(0, 4)) < 2000) {
+      setValue(due);
+      return;
+    }
+    // A refused change (out of order, closed month) puts the saved date back in the field.
+    Promise.resolve(onCommit(value)).then((saved) => { if (saved === false) setValue(due); }, () => setValue(due));
+  }
+  return (
+    <input
+      aria-label={`${month}. ay ödəniş tarixi`}
+      type="date"
+      value={value}
+      disabled={disabled}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+    />
   );
 }
 

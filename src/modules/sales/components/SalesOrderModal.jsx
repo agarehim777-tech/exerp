@@ -21,6 +21,12 @@ import {
 } from "../services/salesOrderForm.ts";
 import { SearchableOrderSelect } from "./SearchableOrderSelect.tsx";
 import { lossPriceNote } from "../../../shared/lib/priceMargin.ts";
+import { defaultWarehouseId, selectableWarehouses } from "../../../shared/lib/warehouseDomain.ts";
+import { useCustomerCreditExposure } from "../../../shared/hooks/useCustomerCreditExposure.js";
+import { creditLimitWarning } from "../services/creditLimit.ts";
+import { useCashCurrencies } from "../../../shared/hooks/useCashCurrencies.js";
+import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
+import { describeFinanceError } from "../../../shared/lib/financeErrors.js";
 
 export function SalesOrderModal({ type, onClose, onCreate, orderOptions, defaults = {} }) {
   const submittingRef = useRef(false);
@@ -32,7 +38,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
   const sellers = orderOptions.sellers;
   const warehouses = orderOptions.warehouses || [];
   const warehouseStock = orderOptions.warehouseStock || {};
-  const [warehouseId, setWarehouseId] = useState(warehouses[0]?.id || "");
+  const [warehouseId, setWarehouseId] = useState(defaultWarehouseId(warehouses));
   const warehouseRows = Array.isArray(warehouseStock[warehouseId]) ? warehouseStock[warehouseId] : stock;
   const availableStock = buildSalesProductOptions(warehouseRows, catalogProducts);
   // A won CRM deal opens the sale with its customer already chosen.
@@ -42,6 +48,14 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
     return preset ? getCustomerIdentity(preset).value : "";
   });
   const [paymentMethod, setPaymentMethod] = useState(defaults.paymentMethod || "Nağd");
+  // A sale can be in another currency only when the company has a cash account in it; credit stays in AZN.
+  const tenantId = customers.find((customer) => customer?.tenant_id)?.tenant_id;
+  const currencyOptions = currencyChoices(useCashCurrencies(tenantId));
+  const [currency, setCurrency] = useState("AZN");
+  const changeCurrency = (next) => {
+    setCurrency(next);
+    if (next !== "AZN" && paymentMethod === "Kredit") setPaymentMethod("Nağd");
+  };
   const [creditMonths, setCreditMonths] = useState(12);
   const [initialPayment, setInitialPayment] = useState(0);
   const [depositPaid, setDepositPaid] = useState(0);
@@ -74,6 +88,9 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
   const depositNow = Math.min(Math.max(0, Number(depositPaid || 0)), Number(creditPlan.initialPayment || 0));
   const initialRemaining = Math.max(0, Number(creditPlan.initialPayment || 0) - depositNow);
   const paidAmount = paymentMethod === "Kredit" ? depositNow : orderTotal;
+  // Advisory only: the customer's open amount plus the unpaid part of this sale against the credit limit.
+  const customerExposure = useCustomerCreditExposure(selectedCustomer?.tenant_id, selectedCustomer?.id);
+  const limitWarning = creditLimitWarning(customerExposure, Math.max(0, orderTotal - paidAmount));
   const bonusRate = sellerRows.reduce((sum, item) => sum + Number(item.bonus || 0), 0);
   const bonusTotal = (paidAmount * bonusRate) / 100;
   const selectedSerials = productRows.flatMap((row) => row.serials || []);
@@ -251,6 +268,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
       customerId: selectedCustomer?.id || "",
       fin: getCustomerIdentity(selectedCustomer).fin || selectedCustomer?.tax_id || "",
       paymentMethod,
+      currency,
       warehouseId,
       creditMonths,
       initialPayment,
@@ -266,7 +284,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
       internalNotes,
     });
     } catch (error) {
-      setSubmitError(error?.message || "Sifariş yadda saxlanılmadı.");
+      setSubmitError(describeFinanceError(error, "Sifariş yadda saxlanılmadı."));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -301,8 +319,13 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                 <option>Nağd</option>
                 <option>Kart</option>
                 <option>Köçürmə</option>
-                <option>Kredit</option>
+                {currency === "AZN" && <option>Kredit</option>}
               </Select>
+              {currencyOptions.length > 1 && (
+                <Select aria-label="Valyuta" value={currency} onChange={(event) => changeCurrency(event.target.value)}>
+                  {currencyOptions.map((code) => <option key={code}>{code}</option>)}
+                </Select>
+              )}
             </div>
             <label className="order-sub-field">
               <span>ANBAR</span>
@@ -311,7 +334,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
                 value={warehouseId}
                 onChange={(event) => changeWarehouse(event.target.value)}
               >
-                {warehouses.map((warehouse) => (
+                {selectableWarehouses(warehouses, warehouseId).map((warehouse) => (
                   <option key={warehouse.id} value={warehouse.id}>
                     {warehouse.name} — {warehouse.city}
                   </option>
@@ -419,6 +442,12 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
               <span>ƏDV: <b>{money(orderVat)}</b></span>
               <strong>Ümumi: {money(orderTotal)}</strong>
             </div>
+            {limitWarning && (
+              <div className="order-stock-warning" role="status">
+                <CircleAlert size={16} />
+                <span>{limitWarning}</span>
+              </div>
+            )}
             {backorderRows.length > 0 && (
               <div className="order-backorder-box">
                 <div className="order-stock-warning">

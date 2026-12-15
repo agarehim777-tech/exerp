@@ -101,6 +101,21 @@ export function useJournalEntries() {
 
   useEffect(() => { reload(); }, [reload]);
 
+  // Control accounts (cash, 1200, 2050, 2200, 2300) change only through their documents; the server refuses
+  // them in manual entries and the form greys them out.
+  const [controlAccountIds, setControlAccountIds] = useState(/** @type {string[]} */ ([]));
+  useEffect(() => {
+    let active = true;
+    setControlAccountIds([]);
+    if (!tenantId) return undefined;
+    // Only a hint for the form: if the read fails the server still refuses these accounts.
+    Promise.resolve()
+      .then(() => supabase.rpc("manual_journal_control_accounts", { _tenant: tenantId }))
+      .then((result) => { if (active) setControlAccountIds(Array.isArray(result?.data) ? result.data.map(String) : []); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [tenantId]);
+
   const createEntry = async ({ entry_date, reference, description, lines }) => {
     const { data: id, error } = await supabase.rpc("create_manual_journal_entry", {
       _tenant: tenantId, _entry_date: entry_date, _reference: reference,
@@ -118,7 +133,7 @@ export function useJournalEntries() {
   };
 
   const remove = async (id) => {
-    const { error } = await supabase.from("journal_entries").delete().eq("id", id).eq("posted", false);
+    const { error } = await supabase.rpc("delete_manual_journal_draft", { _entry: id });
     if (error) throw error;
     await reload();
   };
@@ -129,7 +144,7 @@ export function useJournalEntries() {
     await reload();
   };
 
-  return { entries, loading, error, reload, createEntry, post, remove, reverse, hasMore, loadMore };
+  return { entries, loading, error, reload, createEntry, post, remove, reverse, hasMore, loadMore, controlAccountIds };
 }
 
 export async function fetchTrialBalance(tenantId, from, to) {

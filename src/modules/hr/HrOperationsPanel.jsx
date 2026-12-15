@@ -7,6 +7,7 @@ import { useHrOperations } from "../../shared/hooks/useHrOperations.js";
 import { calcPayroll, periodLabel, workDaysInMonth } from "./payroll.js";
 import { attendanceForPeriod, closedPayrollSnapshot } from "./payrollSnapshot";
 import { toLocalIsoDate } from "../../services/date.js";
+import { workCalendarNotice } from "../../shared/lib/workCalendar.ts";
 import { supabase } from "../../integrations/supabase/client";
 
 const TABS = [
@@ -19,9 +20,35 @@ const money = (value) => formatAmount(value);
 const todayIso = () => toLocalIsoDate();
 const currentPeriod = () => toLocalIsoDate().slice(0, 7);
 
-export default function HrOperationsPanel({ employees = [], controlledTab = null }) {
+// The HR page reads employee_events once and passes them in (`ops`), so its employee profiles and these tabs
+// show the same records; used on its own, the panel reads them itself.
+// Server codes from closing a payroll month (20261210090000, 20261217090000).
+const PAYROLL_ERRORS = {
+  payroll_tax_mismatch: "Vergi və sığorta məbləğləri 2026 qaydalarına uyğun deyil. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_gross_exceeds_salary: "Hesablanmış məbləğ əməkdaşın maaşından (və bonusdan) böyükdür. Maaşı yoxlayın və səhifəni yeniləyin.",
+  payroll_net_mismatch: "Xalis məbləğ hesablama ilə uyğun gəlmir. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_calculation_required: "Hesablama tapılmadı. Səhifəni yeniləyib yenidən bağlayın.",
+  payroll_period_already_closed: "Bu əməkdaşın bu ayı artıq bağlanıb.",
+  payroll_closed_only_on_insert: "Əmək haqqı sətri yalnız \"Bağla\" düyməsi ilə bağlanır.",
+};
+const payrollErrorText = (error) => {
+  const message = error?.message || String(error);
+  const code = Object.keys(PAYROLL_ERRORS).find((key) => message.includes(key));
+  return code ? PAYROLL_ERRORS[code] : message;
+};
+
+export default function HrOperationsPanel({ ops = null, ...props }) {
+  return ops ? <HrOperationsBody ops={ops} {...props} /> : <HrOperationsWithOwnRead {...props} />;
+}
+
+function HrOperationsWithOwnRead(props) {
   const { activeTenantId } = useAuth();
   const ops = useHrOperations(activeTenantId);
+  return <HrOperationsBody ops={ops} {...props} />;
+}
+
+function HrOperationsBody({ ops, controlledTab = null }) {
+  const { activeTenantId } = useAuth();
   const [internalTab, setInternalTab] = useState("attendance");
   const tab = controlledTab || internalTab;
   const [busy, setBusy] = useState(false);
@@ -46,12 +73,13 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
     setBusy(true);
     setMessage(null);
     try { await fn(); setMessage({ tone: "ok", text: "Yadda saxlanıldı" }); }
-    catch (error) { setMessage({ tone: "err", text: error.message || String(error) }); }
+    catch (error) { setMessage({ tone: "err", text: payrollErrorText(error) }); }
     finally { setBusy(false); }
   };
 
   const [year, month] = period.split("-").map(Number);
   const norm = workDaysInMonth(year, month);
+  const calendarNotice = workCalendarNotice(year);
 
   const attendanceSummary = useMemo(() => {
     const map = attendanceForPeriod(ops.byType.attendance, period);
@@ -82,6 +110,24 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
     const { data, error } = await supabase.rpc("pay_payroll_period", { _tenant_id: activeTenantId, _period: period, _account_id: payAccountId });
     if (error) throw new Error(error.message === "insufficient_funds" ? "Seçilmiş kassada kifayət qədər vəsait yoxdur." : error.message);
     await ops.refresh();
+    return data;
+  });
+  // Payroll taxes and insurance owed for the month (posted when a line is closed, migration 20261210090000).
+  const [taxRows, setTaxRows] = useState([]);
+  const [taxVersion, setTaxVersion] = useState(0);
+  useEffect(() => {
+    if (!activeTenantId) { setTaxRows([]); return undefined; }
+    let active = true;
+    Promise.resolve().then(() => supabase.rpc("payroll_tax_balance", { _tenant_id: activeTenantId, _period: period }))
+      .then((result) => { if (active) setTaxRows(Array.isArray(result?.data) ? result.data : []); })
+      .catch(() => { if (active) setTaxRows([]); });
+    return () => { active = false; };
+  }, [activeTenantId, period, ops.byType.payroll, taxVersion]);
+  const taxOutstanding = taxRows.reduce((sum, row) => sum + Number(row.outstanding || 0), 0);
+  const payPayrollTaxes = () => guard(async () => {
+    const { data, error } = await supabase.rpc("pay_payroll_taxes", { _tenant_id: activeTenantId, _period: period, _account_id: payAccountId });
+    if (error) throw new Error(error.message === "insufficient_funds" ? "Seçilmiş kassada kifayət qədər vəsait yoxdur." : error.message);
+    setTaxVersion((value) => value + 1);
     return data;
   });
   const payrollTotals = payrollRows.reduce((acc, row) => ({
@@ -122,6 +168,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
       {message && <div className={message.tone === "ok" ? "ui-notice ui-notice-success" : "ui-notice ui-notice-danger"}>{message.text}</div>}
       {ops.error && <div className={"ui-notice ui-notice-danger"}>{ops.error.message}</div>}
       {ops.loading && <div className={"ui-notice ui-notice-info"}>Əməkdaş reyestri yenilənir...</div>}
+      {calendarNotice && <div className="ui-notice ui-notice-warning" role="note">{calendarNotice}</div>}
 
       {tab === "attendance" && (
         <>
@@ -154,7 +201,7 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
             <Total label="Qeyd olunmuş iş günü" value={`${attendanceTotals.days} gün`} tone="#0f766e" />
             <Total label="Cəmi iş saatı" value={`${formatNumber(attendanceTotals.hours, { maximumFractionDigits: 1 })} saat`} tone="#2563a9" />
           </div>
-          <SectionTitle title="Aylıq davamiyyət cədvəli" subtitle={`${norm} iş günü norması üzrə əməkdaş nəticələri`} />
+          <SectionTitle title="Aylıq davamiyyət cədvəli" subtitle={`${norm} iş günü norması üzrə əməkdaş nəticələri (bayram və köçürülmüş istirahət günləri çıxılıb)`} />
           <Table
             columns={["Əməkdaş", "Şöbə", "İş günü", `Norma (${norm})`, "Saat", "Faiz"]}
             rows={attendanceSummary.map(({ employee, days, hours, rate }) => [
@@ -249,6 +296,18 @@ export default function HrOperationsPanel({ employees = [], controlledTab = null
               Dövrü ödə
             </Button>
           </div>
+          {taxRows.some((row) => Number(row.accrued || 0) > 0) && (
+            <div className={"ui-toolbar"} data-testid="payroll-taxes">
+              <span className={"ui-help-text"}>
+                {taxOutstanding > 0
+                  ? `Ödəniləcək vergi və sığortalar: ${taxRows.filter((row) => Number(row.outstanding || 0) > 0).map((row) => `${row.name} ${money(Number(row.outstanding))}`).join(" · ")} · cəmi ${money(taxOutstanding)}. Ödəniş öhdəlik hesablarını bağlayır.`
+                  : "Bu dövrün vergi və sığortaları ödənilib."}
+              </span>
+              <Button className={"ui-button ui-button-secondary"} disabled={busy || !payAccountId || taxOutstanding <= 0} onClick={payPayrollTaxes}>
+                Vergiləri ödə
+              </Button>
+            </div>
+          )}
           <Table
             columns={["Əməkdaş", "Brutto", "Gəlir vergisi", "DSMF", "İşsizlik", "Tibbi", "Netto", ""]}
             rows={payrollRows.map((row) => [

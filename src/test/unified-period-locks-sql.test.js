@@ -20,9 +20,8 @@ const as = async (user) => {
   await db.exec('SET ROLE authenticated');
 };
 const journal = async (date) => {
-  const { id } = (await db.query(`INSERT INTO public.journal_entries (tenant_id, entry_date, reference) VALUES ($1, $2, 'PL') RETURNING id`, [T, date])).rows[0];
-  await db.query(`INSERT INTO public.journal_lines (entry_id, account_id, debit, credit, line_no) VALUES ($1, $2, 5, 0, 1), ($1, $3, 0, 5, 2)`, [id, CASH, REVENUE]);
-  return id;
+  const lines = JSON.stringify([{ account_id: CASH, debit: 5, credit: 0 }, { account_id: REVENUE, debit: 0, credit: 5 }]);
+  return (await db.query(`SELECT public.create_manual_journal_entry($1, $2, 'PL', NULL, $3::jsonb) id`, [T, date, lines])).rows[0].id;
 };
 const cash = (date) => db.query(`SELECT public.post_manual_cash_transaction($1, $2, $3, 'in', 5, 'digər', NULL, NULL, NULL, $4)`,
   [T, `PL-${(seq += 1)}`, ACCOUNT, date]);

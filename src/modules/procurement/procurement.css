@@ -134,5 +134,9 @@
 .landed-message { display:flex; justify-content:space-between; background:#fff8df; border:1px solid #e5d39a; border-radius:var(--radius); padding:9px 12px; }
 .landed-message button,.landed-cost-row button,.landed-card td button { border:0; background:transparent; cursor:pointer; color:#c24141; }
 .landed-error { color:#b42318; background:#fff1f0; padding:10px; border-radius:var(--radius); }
+.landed-success { color:#067647; background:#ecfdf3; padding:10px; border-radius:var(--radius); }
+.landed-hint { color:var(--muted, #667085); font-size:13px; margin:0 0 8px; }
+.landed-cost-row button.landed-pay { color:#1d4ed8; font-weight:600; }
+.landed-cost-row button.landed-pay:disabled { color:#98a2b3; cursor:not-allowed; }
 @media(max-width:900px){.landed-layout{grid-template-columns:1fr}.landed-list{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.landed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.landed-inline{grid-template-columns:1fr 1fr}}
 @media(max-width: 640px){.landed-grid,.landed-inline,.landed-complete-summary{grid-template-columns:1fr}.landed-shipment-heading{align-items:flex-start;flex-direction:column}}

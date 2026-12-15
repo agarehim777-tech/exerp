@@ -7,7 +7,9 @@ import { toLocalIsoDate, formatDate } from '../../services/date.js';
 import { parseOrderNotes, serializeOrderNotes } from '../../shared/utils/orderNotes.js';
 import { appAlert } from '../../shared/ui/dialogService.js';
 import { createIdempotencyKey } from '../../services/coreOperations.js';
-import { formatAmount, formatNumber } from '../../services/format.js';
+import { cashAmount, formatNumber } from '../../services/format.js';
+import { ProjectAssignment } from '../projects/ProjectAssignment';
+import { currencyChoices } from '../../shared/lib/cashCurrencies.js';
 // Ledger columns show plain 2-decimal amounts (debit/credit); Azerbaijani separators, no currency sign.
 const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -17,7 +19,9 @@ const priceEditOnly = true;
 /** @type {Record<string, { label: string, next?: string, nextLabel?: string }>} */
 const SALES_STATUS = Object.fromEntries(Object.entries(ORDER_STATUS_LABELS).map(([code, label]) => [code, { label }]));
 
-export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false, onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
+export default function OrderDrawer({ order, customers = [], products = [], cashAccounts = [], canManageOrder = false,
+  projectAssignment = /** @type {{ tenantId: string, onSaved: (projectId: string | null) => void } | null} */ (null),
+  onClose, onStatus, onPatch, onPayment, onUpdate, onDelete }) {
   const parsedOrderNotes = parseOrderNotes(order.notes || order.note);
   const [paidInput, setPaidInput] = useState('');
   // Card and transfer payments land on a bank account, cash on a cash desk; the sale's method picks the default.
@@ -95,7 +99,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
               <div className="u-font-size-12px u-color-text_secondary u-font-weight-600">SİFARİŞ</div>
               <h2 className="u-margin-4px_0 u-font-size-22px">{order.order_no}</h2>
               <div className="u-display-flex u-gap-6px u-margin-top-6px">
-                <StatusBadge status={salesStatus.label} size="md" />
+                <StatusBadge status={order.status} size="md" />
                 <StatusBadge status={order.payment_status} size="md" />
               </div>
             </div>
@@ -107,12 +111,15 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
         </header>
 
         <div className="u-padding-20px u-display-flex u-flex-direction-column u-gap-18px">
+          {canManageOrder && projectAssignment && order.status !== 'cancelled' &&
+            <ProjectAssignment {...projectAssignment} kind="sale" recordId={order.id} projectId={order.project_id ?? null} />}
           {!canManageOrder && <div className="u-padding-10px_12px u-border-radius-9px u-color-text_secondary u-background-surface_subtle u-border-1px_solid_border u-font-size-12px">Baxış rejimi — bu sifarişi yalnız onu yaradan satıcı və administrator redaktə və ya silə bilər.</div>}
           <Section title="Müştəri">
             {editing ? <div className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_150px_1fr u-gap-10px">
               <Select value={draft.customer_id} onChange={e => setDraft(current => ({ ...current, customer_id: e.target.value }))} ><option value="">Müştəri seçin</option>{customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}</Select>
               <Input type="date" value={draft.order_date} onChange={e => setDraft(current => ({ ...current, order_date: e.target.value }))}  />
-              <Select value={draft.currency} disabled={priceEditOnly} onChange={e => setDraft(current => ({ ...current, currency: e.target.value }))} ><option>AZN</option><option>USD</option><option>EUR</option></Select>
+              {/* A currency is offered only when the company has a cash account in it (20261218090000). */}
+              {currencyChoices(cashAccounts, draft.currency).length > 1 && <Select aria-label="Valyuta" value={draft.currency} disabled={priceEditOnly} onChange={e => setDraft(current => ({ ...current, currency: e.target.value }))} >{currencyChoices(cashAccounts, draft.currency).map(code => <option key={code}>{code}</option>)}</Select>}
             </div> : <><div className="u-font-weight-600">{order.customer?.name || '—'}</div><div className="u-font-size-12px u-color-text_secondary">Tarix: {formatDate(order.order_date || order.created_at)}</div></>}
           </Section>
 
@@ -130,7 +137,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
                   <EditField label="Miqdar"><Input type="number" min="0.01" step="0.01" value={it.qty} readOnly={priceEditOnly} onChange={e => changeItem(index, 'qty', e.target.value)}  /></EditField>
                   <EditField label="Qiymət"><Input type="number" min="0" step="0.01" value={it.unit_price} onChange={e => changeItem(index, 'unit_price', e.target.value)}  /></EditField>
                   <EditField label="ƏDV"><Select value={Number(it.vat_rate || 0)} onChange={e => changeItem(index, 'vat_rate', Number(e.target.value))} ><option value="0">ƏDV yoxdur</option><option value="18">18% ƏDV</option></Select></EditField>
-                  <div className="u-min-width-78px u-text-align-right"><small className="u-display-block u-color-text_secondary u-margin-bottom-8px">{formatAmount(lineTotal)}</small>{!priceEditOnly && <Button variant="danger" onClick={() => removeItem(index)}>Sil</Button>}</div>
+                  <div className="u-min-width-78px u-text-align-right"><small className="u-display-block u-color-text_secondary u-margin-bottom-8px">{cashAmount(lineTotal, order.currency || 'AZN')}</small>{!priceEditOnly && <Button variant="danger" onClick={() => removeItem(index)}>Sil</Button>}</div>
                 </Card>;
               })}
               {!priceEditOnly && <Button variant="secondary" type="button" onClick={addItem}>+ Məhsul əlavə et</Button>}
@@ -148,7 +155,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
             <div className="u-display-flex u-align-items-center u-justify-content-space_between u-gap-14px u-flex-wrap-wrap">
               <div>
                 <span className="u-display-block u-color-text_secondary u-font-size-11px u-margin-bottom-5px">Cari status</span>
-                <StatusBadge status={salesStatus.label} size="md" />
+                <StatusBadge status={order.status} size="md" />
               </div>
               <div className="u-display-flex u-gap-8px u-flex-wrap-wrap">
                 {salesStatus.next && <Button type="button" onClick={() => changeStatus(salesStatus.next)} disabled={busy}>{busy ? 'Yenilənir…' : salesStatus.nextLabel}</Button>}
@@ -160,8 +167,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
 
           {canManageOrder && <Section title="Ödəniş qeydiyyatı">
             <div className="u-display-flex u-justify-content-space_between u-margin-bottom-8px u-font-size-13px">
-              <span>Ödənilib: <b>{formatAmount(Number(order.paid_amount || 0))}</b></span>
-              <span>Qalıq: <b className="u-color-danger">{formatAmount((Number(order.total) - Number(order.paid_amount || 0)))}</b></span>
+              <span>Ödənilib: <b>{cashAmount(Number(order.paid_amount || 0), order.currency || 'AZN')}</b></span>
+              <span>Qalıq: <b className="u-color-danger">{cashAmount(Number(order.total) - Number(order.paid_amount || 0), order.currency || 'AZN')}</b></span>
               <span>Ödəniş üsulu: <b>{PAYMENT_METHOD_LABELS[order.payment_method] || 'Təyin edilməyib'}</b></span>
             </div>
             {/* A credit sale's money goes to its instalments; paid here it would reduce the sale but no instalment. */}
@@ -201,17 +208,18 @@ function Section({ title, children }) {
 function Totals({ order }) {
   return (
     <div className="u-margin-top-10px u-padding-top-10px u-border-top-1px_solid_border u-font-size-13px">
-      <Row label="Aralıq" v={order.subtotal} />
-      {order.discount_total > 0 && <Row label="Endirim" v={-order.discount_total} />}
-      <Row label="ƏDV" v={order.tax_total || order.vat_total} />
-      <Row label="ÜMUMİ" v={order.total} bold />
+      <Row label="Aralıq" v={order.subtotal} currency={order.currency} />
+      {order.discount_total > 0 && <Row label="Endirim" v={-order.discount_total} currency={order.currency} />}
+      <Row label="ƏDV" v={order.tax_total || order.vat_total} currency={order.currency} />
+      <Row label="ÜMUMİ" v={order.total} currency={order.currency} bold />
     </div>
   );
 }
-function Row({ label, v, bold = false }) {
+// USD and EUR sales showed their amounts with the ₼ sign; every figure now carries the sale's own currency.
+function Row({ label, v, currency = 'AZN', bold = false }) {
   return (
     <div className={`ui-total-row${bold ? ' ui-total-row-emphasis' : ''}`}>
-      <span>{label}</span><span>{formatAmount(Number(v || 0))}</span>
+      <span>{label}</span><span>{cashAmount(Number(v || 0), currency || 'AZN')}</span>
     </div>
   );
 }

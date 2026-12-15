@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildInsights, buildSignals, money } from '../../supabase/functions/erp-insights/signals.ts';
+import { readSignalRows } from '../../supabase/functions/erp-insights/readSignalRows.ts';
 
 // AI Tövsiyələr counted installments of cancelled and closed credits as late debt (12.052 ₼ from "8 kredit"
 // while Kreditlər showed 0 overdue) and printed money as "12,052.00 ₼". Only live credits and active products
@@ -66,4 +67,32 @@ it('speaks Azerbaijani in every recommendation', () => {
   });
   const text = buildInsights(result, new Set()).flatMap((insight) => [insight.title, insight.detail, insight.action, insight.impact]).join(' ');
   expect(text).not.toMatch(/\b(PO|Vendor\w*|SKU)\b/);
+});
+
+it('uses exact counts and separates invoice currencies independently of sample size', () => {
+  const result = buildSignals({
+    balances: { data: Array.from({ length: 30 }, (_, i) => ({
+      product_id: i, on_hand: 0, minimum_level: 1, product: { name: String(i) },
+    })) },
+    installments: { data: [] },
+    openOrders: { data: Array.from({ length: 25 }, () => ({})), count: 90 },
+    openPos: { data: [{}], count: 74 },
+    invoices: { data: [
+      { currency: 'AZN', total: 100, due_date: '2026-11-01' },
+      { currency: 'USD', total: 50, due_date: '2026-11-02' },
+    ] },
+    today: TODAY, from: '2026-11-03',
+  });
+  expect(result).toMatchObject({ lowStockCount: 30, openOrderCount: 90, openPurchaseOrderCount: 74, overdueInvoiceCount: 2 });
+  expect(result.openOrders).toHaveLength(20);
+  expect(result.overdueInvoiceTotals).toEqual([{ currency: 'AZN', amount: 100 }, { currency: 'USD', amount: 50 }]);
+  expect(buildInsights(result, new Set()).find(row => row.key === 'open-sales-orders')?.impact).toBe('90 açıq sifariş');
+});
+
+it('loads every page and reports an unexpectedly empty page as an error', async () => {
+  const rows = Array.from({ length: 1030 }, (_, index) => index);
+  const all = await readSignalRows(async (start, end) => ({ data: rows.slice(start, end + 1), count: rows.length, error: null }));
+  expect(all).toEqual({ data: rows, error: null });
+  const incomplete = await readSignalRows(async () => ({ data: [], count: 10, error: null }));
+  expect(incomplete).toMatchObject({ data: null, error: expect.any(Error) });
 });

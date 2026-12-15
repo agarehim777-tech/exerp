@@ -6,7 +6,7 @@ import { remoteApiEnabled } from "../../remote-api.js";
 import { defaultRoles, permissionCatalog } from "../../services/permissions.js";
 import { filterRows, modulePermissionCatalog } from "../../shared/lib/appDomain.jsx";
 
-export function SystemPages({ active, activeTenantId, activeRoleInfo, collectionsLoading, addSupportTicketComment, apiSecretRows, applyDefaultUserPermissions, archiveMessageConversation, can, changeCurrentRole, choosePage, conversationId, createMessageConversation, createUser, creditRecords, currentUser, deleteMessageConversation, draftMessage, exportBackup, filtered, goLiveReport, helpArticles, helpModuleGuides, importBackup, integrityReport, markAllNotificationsRead, onOpeningImported, messageContextOptions, messageParticipantOptions, notificationAutomationRows, notificationFilter, notificationProviderRows, notify, onboardingRows, openLinkedCredit, openLinkedCustomer, openLinkedSalesOrder, openSupportConversation, openSupportTicket, productionHardeningReport, query, rotateApiSecret, runApiAction, runGoLiveCheck, runIntegrityCheck, runNotificationDispatchAction, runProductionHardeningCheck, saveSettings, selectMessageThread, selectedSupportTicketId, sendMessage, setDraftMessage, setNotificationFilter, setSelectedSupportTicketId, state, toggleSetting, toggleUserModuleAccess, updateCompany, updateSupportTicketStatus, updateUserProfile, updateUserRole, updateUserStatus }) {
+export function SystemPages({ active, activeTenantId, activeRoleInfo, collectionsLoading, addSupportTicketComment, apiSecretRows, applyDefaultUserPermissions, archiveMessageConversation, can, changeCurrentRole, choosePage, conversationId, createMessageConversation, createUser, creditRecords, currentUser, deleteMessageConversation, draftMessage, exportBackup, filtered, goLiveReport, helpArticles, helpModuleGuides, importBackup, integrityReport, markAllNotificationsRead, onOpeningImported, messageContextOptions, messageDirectory, notificationAutomationRows, notificationFilter, notificationProviderRows, notify, onboardingRows, openLinkedCredit, openLinkedCustomer, openLinkedSalesOrder, openSupportConversation, openSupportTicket, productionHardeningReport, query, rotateApiSecret, runApiAction, runGoLiveCheck, runIntegrityCheck, runNotificationDispatchAction, runProductionHardeningCheck, saveSettings, selectMessageThread, selectedSupportTicketId, sendMessage, setDraftMessage, setNotificationFilter, setSelectedSupportTicketId, state, toggleSetting, toggleUserModuleAccess, updateCompany, updateSupportTicketStatus, updateUserProfile, updateUserRole, updateUserStatus }) {
   return (
     <>
           {active === "platform" && <PlatformAdminPage />}
@@ -72,6 +72,7 @@ export function SystemPages({ active, activeTenantId, activeRoleInfo, collection
           )}
           {active === "messages" && (
             <MessagesPageV2
+              key={activeTenantId}
               conversations={filtered.conversations}
               loading={collectionsLoading}
               conversationId={conversationId}
@@ -82,7 +83,9 @@ export function SystemPages({ active, activeTenantId, activeRoleInfo, collection
               canSend={can("messages.send")}
               canManage={can("messages.manage")}
               currentUser={currentUser}
-              participants={messageParticipantOptions}
+              participants={messageDirectory?.options}
+              participantsLoading={messageDirectory?.loading}
+              participantsError={messageDirectory?.error}
               contextOptions={messageContextOptions}
               onCreateConversation={createMessageConversation}
               onArchiveConversation={archiveMessageConversation}

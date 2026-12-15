@@ -4,6 +4,9 @@ import { baseFinanceDate, getActiveRole, getDefaultModuleAccessForRole } from ".
 import { buildGoLiveReadiness, buildProductionHardeningReport, buildStateIntegrityReport } from "../lib/appHelpers.jsx";
 import { formatNumber } from "../../services/format.js";
 
+const COMPANY_FIELD_LABELS = { company: "Şirkət adı", voen: "VÖEN", phone: "Telefon", email: "Email", address: "Ünvan" };
+const COMPANY_AUDIT_ACTION = "Şirkət məlumatı dəyişdi";
+
 // Settings, notification, readiness check, backup and role switch commands,
 // moved out of App.jsx unchanged. App-local values are passed in.
 export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhookRows, auditCurrentState, auditOperation, auditServerSyncedAt, creditRecords, currentUser, getActionStamp, goLiveReport, integrityReport, notificationProviderRows, notify, requirePermission, requireSystemBackup, saveTenantSettings, setState, state }) {
@@ -51,17 +54,14 @@ export function createSettingsActions({ activeRoleInfo, apiSecretRows, apiWebhoo
   function updateCompany(field, value) {
     if (!requirePermission("settings.manage", "şirkət məlumatlarını dəyişmək")) return;
 
-    setState((current) => ({
-      ...current,
-      settings: {
-        ...current.settings,
-        [field]: value,
-      },
-    }));
-    auditOperation({
-      module: "Ayarlar",
-      action: "Şirkət məlumatı dəyişdi",
-      detail: field,
+    // Each keystroke used to add its own row to the immutable audit log (typing a company name wrote one row per
+    // letter). Consecutive edits of the same field are one change: audit it once.
+    const detail = COMPANY_FIELD_LABELS[field] || field;
+    setState((current) => {
+      const next = { ...current, settings: { ...current.settings, [field]: value } };
+      const last = current.auditLog?.[0];
+      if (last?.module === "Ayarlar" && last?.action === COMPANY_AUDIT_ACTION && last?.detail === detail) return next;
+      return auditCurrentState(next, { module: "Ayarlar", action: COMPANY_AUDIT_ACTION, detail });
     });
   }
 

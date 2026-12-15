@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
-  updates: [] as Array<{ table: string; payload: unknown; id: unknown }>,
+  updates: [] as Array<{ table: string; payload: unknown; id: unknown; not?: unknown[] }>,
   deletes: [] as Array<{ table: string; id: unknown }>,
   error: null as null | { message: string },
   confirm: vi.fn(),
@@ -15,7 +15,13 @@ vi.mock("../integrations/supabase/client", () => ({
   supabase: {
     rpc: mocks.rpc,
     from: (table: string) => ({
-      update: (payload: unknown) => ({ eq: async (_column: string, id: unknown) => { mocks.updates.push({ table, payload, id }); return { error: mocks.error }; } }),
+      // eq() resolves like the Supabase builder and can be followed by .not() (recomputePoStatus).
+      update: (payload: unknown) => ({ eq: (_column: string, id: unknown) => {
+        const entry: { table: string; payload: unknown; id: unknown; not?: unknown[] } = { table, payload, id };
+        mocks.updates.push(entry);
+        const result = Promise.resolve({ error: mocks.error });
+        return Object.assign(result, { not: (...args: unknown[]) => { entry.not = args; return result; } });
+      } }),
       delete: () => ({ eq: async (_column: string, id: unknown) => { mocks.deletes.push({ table, id }); return { error: mocks.error }; } }),
     }),
   },
@@ -119,6 +125,19 @@ describe("usePoActions", () => {
     await act(() => view.result.current.recomputePoStatus("PO1", []));
     await act(() => view.result.current.recomputePoStatus("PO-EMPTY", []));
     expect(mocks.updates.map((update) => (update.payload as Row).status)).toEqual(["partial", "received", "approved"]);
+    // Closed and cancelled orders keep their status (same rule as save_goods_receipt).
+    expect(mocks.updates.every((update) => JSON.stringify(update.not) === JSON.stringify(["status", "in", "(closed,cancelled)"]))).toBe(true);
+  });
+
+  it("asks before cancelling or closing a PO and does nothing when declined", async () => {
+    const { view, setNotice } = setup();
+    mocks.confirm.mockResolvedValueOnce(false);
+    await act(() => view.result.current.updatePoStatus("PO1", "cancelled"));
+    expect(mocks.updates).toEqual([]);
+    mocks.confirm.mockResolvedValueOnce(true);
+    await act(() => view.result.current.updatePoStatus("PO1", "closed"));
+    expect(mocks.updates[0]).toMatchObject({ payload: { status: "closed" }, id: "PO1" });
+    expect(setNotice).toHaveBeenLastCalledWith("Alış sifarişi statusu dəyişdi: Bağlandı.");
   });
 
   it("updates status with its label and refuses to delete a PO that has receipts", async () => {
@@ -136,6 +155,6 @@ describe("usePoActions", () => {
     mocks.confirm.mockResolvedValueOnce(true);
     await act(() => view.result.current.deletePo({ id: "PO2", po_number: "PO-2" }));
     expect(mocks.deletes).toEqual([{ table: "purchase_orders", id: "PO2" }]);
-    expect(setNotice).toHaveBeenLastCalledWith("PO silindi.");
+    expect(setNotice).toHaveBeenLastCalledWith("Alış sifarişi silindi.");
   });
 });

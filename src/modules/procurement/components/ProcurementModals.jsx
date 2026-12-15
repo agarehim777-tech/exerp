@@ -4,6 +4,7 @@ import { ProgressRow, TwoLine } from "../../../shared/ui/primitives.tsx";
 import { formatDateInput } from "../../../services/date.js";
 import { money } from "../../../services/format.js";
 import { addDays } from "../../../shared/lib/credit.js";
+import { defaultWarehouseId, selectableWarehouses } from "../../../shared/lib/warehouseDomain.ts";
 import {
   currentBusinessDate,
   normalizeVendor,
@@ -49,7 +50,7 @@ export function FactoryPurchaseOrderModal({ vendors = [], warehouses = [], produ
   const initialSnapshot = getProductProcurementSnapshot(firstProduct?.name || "", warehouseStock, products, purchaseOrders);
   const [values, setValues] = useState({
     product: firstProduct?.name || "", vendor: vendors[0]?.name || "", supplierSource: vendors[0]?.name || "",
-    warehouseId: warehouses[0]?.id || "", qty: Math.max(1, initialSnapshot.orderGap || initialSnapshot.suggestedQty || 1),
+    warehouseId: defaultWarehouseId(warehouses), qty: Math.max(1, initialSnapshot.orderGap || initialSnapshot.suggestedQty || 1),
     unitCost: Number(firstProduct?.costPrice || 0), salePrice: Number(firstProduct?.salePrice || firstProduct?.costPrice || 0),
     expectedAt: formatDateInput(addDays(currentBusinessDate, 14)), note: "",
   });
@@ -76,7 +77,7 @@ export function FactoryPurchaseOrderModal({ vendors = [], warehouses = [], produ
         <label className="full"><span>Məhsul</span><select value={values.product} required onChange={(event) => selectProduct(event.target.value)}><option value="">Məhsul seçin</option>{productOptions.map((product) => <option key={product.id} value={product.name}>{product.sku} · {product.name}</option>)}</select></label>
         <div className="factory-order-snapshot full"><div><span>Satış üçün</span><strong>{snapshot.available}</strong></div><div><span>Minimum</span><strong>{snapshot.reorderPoint || "—"}</strong></div><div><span>Açıq sifariş</span><strong>{snapshot.orderedQty}</strong></div><div><span>Təklif</span><strong>{snapshot.orderGap || snapshot.suggestedQty || 1}</strong></div></div>
         <label><span>Haradan alınır</span><input list="factory-vendors" value={values.supplierSource} required onChange={(event) => setValues((current) => ({ ...current, supplierSource: event.target.value, vendor: event.target.value }))} /><datalist id="factory-vendors">{vendors.map((vendor) => <option key={vendor.name} value={vendor.name} />)}</datalist></label>
-        <label><span>Anbar</span><select value={values.warehouseId} required onChange={(event) => updateValue("warehouseId", event.target.value)}>{warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name} · {warehouse.city}</option>)}</select></label>
+        <label><span>Anbar</span><select value={values.warehouseId} required onChange={(event) => updateValue("warehouseId", event.target.value)}>{selectableWarehouses(warehouses, values.warehouseId).map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name} · {warehouse.city}</option>)}</select></label>
         <label><span>Miqdar</span><input type="number" min="1" value={values.qty} required onChange={(event) => updateValue("qty", event.target.value)} /></label>
         <label><span>Alış qiyməti</span><input type="number" min="0" step="0.01" value={values.unitCost} required onChange={(event) => updateValue("unitCost", event.target.value)} /></label>
         <label><span>Stok/satış qiyməti</span><input type="number" min="0" step="0.01" value={values.salePrice} required onChange={(event) => updateValue("salePrice", event.target.value)} /></label>

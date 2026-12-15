@@ -4,6 +4,7 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { AlertTriangle, ChevronLeft, ChevronRight, CreditCard, Download, PackageCheck, ReceiptText, X } from 'lucide-react';
 import { downloadReportCsv } from '../../shared/lib/reportDownload.js';
 import { useAuth } from '../../auth/AuthProvider.jsx';
+import { usePermissions } from '../../shared/hooks/usePermissions.js';
 import { useCashbook } from '../../shared/hooks/useCashbook.js';
 import StatusBadge from './StatusBadge.jsx';
 import OrderDrawer from './OrderDrawer.jsx';
@@ -13,18 +14,24 @@ import ModuleLink from '../../shared/ui/ModuleLink.jsx';
 import { pathForRecord } from '../../config/routes.js';
 import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { cashAmount, formatAmount } from '../../services/format.js';
+import { formatCurrencyTotals } from '../../shared/lib/currencyTotals.ts';
 import './sales-reversal.css';
 import { formatDate } from '../../services/date.js';
 
 const KANBAN_STATUSES = ['confirmed', 'delivered', 'cancelled'];
 const STATUS_LABELS = ORDER_STATUS_LABELS;
 const canonicalStatus = status => ['draft', 'pending', 'processing', 'shipped'].includes(status) ? 'confirmed' : status;
+const PAYMENT_STATUS_LABELS = { unpaid: 'Ödənilməyib', partial: 'Qismən', paid: 'Ödənilib' };
+// Cancelled sales were filtered out everywhere, so the Kanban "Ləğv edilib" column was always empty.
+const STATUS_FILTERS = [['active', 'Aktiv'], ['cancelled', 'Ləğv edilmiş'], ['all', 'Hamısı']];
 
 export default function SalesOrdersPage({ repository, customers = [], products = [], selectedOrderId = '', onSelectedOrderHandled = null }) {
   const { activeTenantId, user, activeMembership, isPlatformAdmin } = useAuth();
+  const { canEdit } = usePermissions();
   const { orders, update, updateStatus, updateHeader, registerPayment, remove, previewRemoval, hasMore, loadMore, loading: ordersLoading, error: ordersError } = repository;
   const { accounts: cashAccounts } = useCashbook(activeTenantId);
-  const [pageQuery, setPageQuery] = usePageQuery({ order: '', view: 'table', q: '', from: '', to: '', page: '1' });
+  const [pageQuery, setPageQuery] = usePageQuery({ order: '', view: 'table', q: '', from: '', to: '', page: '1', status: 'active' });
+  const statusFilter = ['active', 'cancelled', 'all'].includes(pageQuery.status) ? pageQuery.status : 'active';
   const view = pageQuery.view === 'kanban' ? 'kanban' : 'table';
   const { q, from: fromDate, to: toDate } = pageQuery;
   const setFilter = patch => setPageQuery({ ...patch, page: '1' }, { replace: true });
@@ -44,22 +51,49 @@ export default function SalesOrdersPage({ repository, customers = [], products =
   const openOrder = order => { setActionError(''); setSelected(order); setPageQuery({ order: order.id }); };
   const closeOrder = () => { setSelected(null); setPageQuery({ order: '' }); };
 
-  const filtered = useMemo(() => orders.filter(o =>
-    o.status !== 'cancelled'
+  // Kanban shows every status, the cancelled column included; the table follows the status filter.
+  const statusScope = view === 'kanban' ? 'all' : statusFilter;
+  // The loaded list holds the newest 200 active sales only. A search text, a date or another status scope asks the
+  // database (repository.search) so older and cancelled sales are found too; loaded rows stay the fresher copy.
+  const serverSearch = repository.search;
+  const searchKey = (q.trim() || fromDate || toDate || statusScope !== 'active')
+    ? JSON.stringify([q.trim(), fromDate, toDate, statusScope]) : '';
+  const [remote, setRemote] = useState({ key: '', rows: [], truncated: false, loading: false, error: '' });
+  useEffect(() => {
+    if (!searchKey || !serverSearch) { setRemote({ key: '', rows: [], truncated: false, loading: false, error: '' }); return undefined; }
+    let current = true;
+    const [text, from, to, status] = JSON.parse(searchKey);
+    setRemote(prev => ({ ...prev, loading: true, error: '' }));
+    const timer = setTimeout(() => {
+      serverSearch({ q: text, from, to, status })
+        .then(result => { if (current && result) setRemote({ key: searchKey, rows: result.rows, truncated: result.truncated, loading: false, error: '' }); })
+        .catch(error => { if (current) setRemote(prev => ({ ...prev, loading: false, error: error?.message || 'Axtarış alınmadı.' })); });
+    }, 300);
+    return () => { current = false; clearTimeout(timer); };
+  }, [searchKey, serverSearch, orders]);
+  const candidates = useMemo(() => {
+    if (!searchKey || remote.key !== searchKey) return orders;
+    const byId = new Map(remote.rows.map(row => [row.id, row]));
+    orders.forEach(row => byId.set(row.id, row));
+    return [...byId.values()].sort((a, b) => String(b.order_date || '').localeCompare(String(a.order_date || ''))
+      || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  }, [orders, remote, searchKey]);
+  const filtered = useMemo(() => candidates.filter(o =>
+    (statusScope === 'all' || (statusScope === 'cancelled' ? o.status === 'cancelled' : o.status !== 'cancelled'))
     && (!fromDate || String(o.order_date || '').slice(0, 10) >= fromDate)
     && (!toDate || String(o.order_date || '').slice(0, 10) <= toDate)
     && (!q || foldSearchText(o.order_no).includes(foldSearchText(q)) || foldSearchText(o.customer?.name).includes(foldSearchText(q)))
-  ), [orders, q, fromDate, toDate]);
+  ), [candidates, q, fromDate, toDate, statusScope]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / 50));
   const currentPage = Math.min(page, pageCount - 1);
   const pageRows = filtered.slice(currentPage * 50, (currentPage + 1) * 50);
 
   const exportRegistry = () => downloadReportCsv({
-    title: 'Satis reyestri',
-    columns: ['Sifariş', 'Müştəri', 'Müqavilə', 'Məbləğ', 'Ödənilib', 'Qalıq', 'Valyuta', 'Tarix', 'Status'],
+    title: 'Satış reyestri',
+    columns: ['Sifariş', 'Müştəri', 'Müqavilə', 'Məbləğ', 'Ödənilib', 'Qalıq', 'Valyuta', 'Tarix', 'Status', 'Ödəniş statusu'],
     rows: filtered.map(o => [o.order_no, o.customer?.name || '', o.credit?.contract_no || '',
       Number(o.total), Number(o.paid_amount || 0), Math.max(0, Number(o.total) - Number(o.paid_amount || 0)),
-      o.currency, o.order_date, o.status].map(value => typeof value === 'string' && /^[\s]*[=+@-]/.test(value) ? `'${value}` : value)),
+      o.currency, o.order_date, STATUS_LABELS[o.status] || o.status, PAYMENT_STATUS_LABELS[o.payment_status] || o.payment_status || ''].map(value => typeof value === 'string' && /^[\s]*[=+@-]/.test(value) ? `'${value}` : value)),
   });
 
   useEffect(() => {
@@ -67,7 +101,8 @@ export default function SalesOrdersPage({ repository, customers = [], products =
     setSelected(null);
     setDetailLoading(false);
     if (!requestedId) return;
-    const target = orders.find(order => order.status !== 'cancelled' && (String(order.id) === String(requestedId) || String(order.order_no) === String(requestedId)));
+    // A link may point at a cancelled sale too; it opens like any other.
+    const target = orders.find(order => String(order.id) === String(requestedId) || String(order.order_no) === String(requestedId));
     if (target) {
       setSelected(target);
       if (selectedOrderId) onSelectedOrderHandled?.();
@@ -87,6 +122,9 @@ export default function SalesOrdersPage({ repository, customers = [], products =
     <div className="ui-page-stack sales-registry">
       {detailLoading && <p role="status">Sifariş yüklənir...</p>}
       {ordersError && <div role="alert" className="form-error">{ordersError.message || 'Satış məlumatları oxunmadı.'}</div>}
+      {searchKey && remote.loading && <p role="status" className="u-color-text_secondary u-font-size-12px">Bütün satışlarda axtarılır…</p>}
+      {searchKey && remote.error && <div role="alert" className="form-error">Bütün satışlarda axtarış alınmadı: {remote.error}. Yalnız yüklənmiş satışlar göstərilir.</div>}
+      {searchKey && !remote.loading && remote.key === searchKey && remote.truncated && <p role="status" className="u-color-text_secondary u-font-size-12px">Ən yeni 200 uyğun satış göstərilir — axtarışı və ya tarixi dəqiqləşdirin.</p>}
       {actionError && <div role="alert" className="u-padding-10px_14px u-border-1px_solid_fecaca u-border-radius-10px u-background-fff1f2 u-color-danger u-font-size-13px">{actionError}</div>}
       <div className="ui-toolbar sales-registry-toolbar">
         <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar..."
@@ -96,6 +134,9 @@ export default function SalesOrdersPage({ repository, customers = [], products =
         <label className="toolbar-date-filter"><span>Son</span>
           <Input aria-label="Son tarix" type="date" min={fromDate || undefined} value={toDate} onChange={e => setToDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" /></label>
         <Button variant="secondary" type="button" onClick={exportRegistry} disabled={!filtered.length || ordersLoading}  title="Görünən satışları CSV formatında ixrac et"><Download size={16} /> CSV ixrac</Button>
+        {view === 'table' && <select aria-label="Satış statusu" className="ui-input" value={statusFilter} onChange={e => setFilter({ status: e.target.value })}>
+          {STATUS_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>}
         <Tabs items={[["table", "Cədvəl"], ["kanban", "Kanban"]]} value={view} onChange={value => setPageQuery({ view: value })} />
       </div>
 
@@ -121,7 +162,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
                 case 'total': return <b className="money-value">{cashAmount(order.total, order.currency || 'AZN')}</b>;
                 case 'paid': return <b className={`money-value ${Number(order.paid_amount) > 0 ? 'amount-positive' : ''}`}>{cashAmount(Math.max(0, Number(order.paid_amount || 0)), order.currency || 'AZN')}</b>;
                 case 'balance': return <b className={`money-value ${balance > 0 ? 'amount-due' : 'amount-positive'}`}>{cashAmount(balance, order.currency || 'AZN')}</b>;
-                case 'status': return <StatusBadge status={STATUS_LABELS[order.status] || order.status} />;
+                case 'status': return <StatusBadge status={order.status} />;
                 case 'payment': return <StatusBadge status={order.payment_status} />;
                 case 'date': return formatDate(order.order_date || order.created_at);
                 default: return null;
@@ -133,12 +174,11 @@ export default function SalesOrdersPage({ repository, customers = [], products =
         <div className="u-display-flex u-gap-12px u-overflow-x-auto u-padding-bottom-12px">
           {KANBAN_STATUSES.map(st => {
             const col = filtered.filter(o => canonicalStatus(o.status) === st);
-            const sum = col.reduce((s, o) => s + Number(o.total || 0), 0);
             return (
               <div key={st} className="u-min-width-260px u-background-surface_subtle u-border-radius-12px u-padding-10px">
                 <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-bottom-8px">
-                  <StatusBadge status={STATUS_LABELS[st]} />
-                  <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{col.length} · {formatAmount(sum, { decimals: 0 })}</div>
+                  <StatusBadge status={st} />
+                  <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{col.length} · {formatCurrencyTotals(col.map(o => ({ amount: o.total, currency: o.currency })))}</div>
                 </div>
                 <div className="u-display-flex u-flex-direction-column u-gap-8px">
                   {col.filter(o => pageRows.includes(o)).map(o => (
@@ -169,9 +209,17 @@ export default function SalesOrdersPage({ repository, customers = [], products =
 
       {selected && (
         <OrderDrawer
+          key={`${activeTenantId}:${selected.id}`}
           order={selected} customers={customers} products={products}
           cashAccounts={cashAccounts.filter(account => account.is_active !== false)}
           canManageOrder={Boolean(isPlatformAdmin || ['owner', 'admin'].includes(activeMembership?.role) || (selected.created_by && selected.created_by === user?.id))}
+          projectAssignment={activeTenantId && canEdit('projects') && canEdit('sales') ? {
+            tenantId: activeTenantId,
+            onSaved: projectId => {
+              setSelected(current => current?.id === selected.id ? { ...current, project_id: projectId } : current);
+              void repository.refresh?.();
+            },
+          } : null}
           onClose={closeOrder}
           onStatus={(id, s) => updateStatus(id, s)}
           onPatch={(id, p) => updateHeader(id, p)}

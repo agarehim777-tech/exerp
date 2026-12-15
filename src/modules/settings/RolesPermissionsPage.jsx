@@ -21,7 +21,17 @@ const ROLES = [
   { key: "viewer", label: "Baxış" },
 ];
 
-const MODULES = navItems.filter((n) => n.id !== "platform");
+// Menu shortcuts open a tab of another screen and share its permission row.
+const MODULES = navItems.filter((n) => n.id !== "platform" && !n.shortcutOf);
+
+// Row-level security and the invite commands answer "new row violates row-level security policy" (42501) or
+// "forbidden"; show the reason, not the database text.
+function describeAccessError(error) {
+  const text = `${error?.message || ""} ${error?.code || ""}`;
+  if (error?.code === "42501" || /forbidden|permission_denied|row-level security/i.test(text)) return "Bu əməliyyat üçün icazəniz yoxdur.";
+  return error?.message || "Əməliyyat tamamlanmadı.";
+}
+const roleLabel = (key) => ROLES.find((role) => role.key === key)?.label || key;
 
 export default function RolesPermissionsPage({
   appUsers = [],
@@ -37,7 +47,9 @@ export default function RolesPermissionsPage({
   requiresPassword = false,
   canManageUsers = false,
 }) {
-  const { activeMembership, user: authUser } = useAuth();
+  const { activeMembership, isPlatformAdmin, user: authUser } = useAuth();
+  // role_permissions is shared by every company: only a platform admin may change it (set_role_permission).
+  const canEditMatrix = Boolean(isPlatformAdmin);
   const { isAdmin, role: currentRole } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
   const [rows, setRows] = useState([]);
@@ -49,6 +61,7 @@ export default function RolesPermissionsPage({
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [permissionsReady, setPermissionsReady] = useState(false);
   const reloadSeq = useRef(0);
   const loadedTenantRef = useRef(tenantId);
   const [inviteEmail, setInviteEmail] = useState("");
@@ -103,12 +116,14 @@ export default function RolesPermissionsPage({
       setSupportRestrictions(restrictions.error ? null : Object.fromEntries(
         (restrictions.data || []).map(row => [row.user_id, row.access_level]),
       ));
+      setPermissionsReady(!perms.error);
       const failed = [perms.error && "icazə matrisi", mems.error && "üzvlər", invs.error && "dəvətlər", suspended.error && "bloklanmış üzvlər", restrictions.error && "fərdi Dəstək icazələri"].filter(Boolean);
       const firstError = perms.error || mems.error || invs.error || suspended.error || restrictions.error;
       setLoadError(failed.length ? `Yüklənmədi: ${failed.join(", ")} — ${firstError.message || "naməlum xəta"}` : "");
     } catch (error) {
       if (!isCurrent()) return;
       setSupportRestrictions(null);
+      setPermissionsReady(false);
       setLoadError(`Yüklənmədi: ${error?.message || "naməlum xəta"}`);
     } finally {
       if (isCurrent()) setLoading(false);
@@ -205,19 +220,39 @@ export default function RolesPermissionsPage({
     );
   }
 
-  const changeRole = async (memberId, newRole) => {
-    if (!tenantId) return;
+  const toggle = async (role, module, field) => {
+    if (role === "owner" || !permissionsReady || !canEditMatrix) return;
+    setSaving(true); setMsg("");
+    const cur = matrix[role]?.[module] || { view: false, edit: false };
+    const next = { ...cur, [field]: !cur[field] };
+    if (field === "view" && !next.view) next.edit = false;
+    if (field === "edit" && next.edit) next.view = true;
+    const { error } = await supabase.rpc("set_role_permission", { _role: role, _module: module, _can_view: next.view, _can_edit: next.edit });
+    if (error) setMsg("Xəta: " + describeAccessError(error));
+    await reload();
+    setSaving(false);
+  };
+
+  // A role change takes effect at once (an owner can hand over the whole company), so it is confirmed first.
+  const changeRole = async (member, newRole) => {
+    if (!tenantId || newRole === member.role) return;
+    const confirmed = await appConfirm(
+      `${member.name || member.email || "İstifadəçi"} üçün rol «${roleLabel(member.role)}» → «${roleLabel(newRole)}» dəyişdirilsin?`
+        + (newRole === "owner" ? " Sahib bütün icazələri alır." : ""),
+      { danger: newRole === "owner" || member.role === "owner" || member.role === "admin" },
+    );
+    if (!confirmed || loadedTenantRef.current !== tenantId) return;
     setSaving(true); setMsg("");
     try {
       const { data, error } = await supabase.from("tenant_members").update({ role: newRole })
-        .eq("tenant_id", tenantId).eq("id", memberId).select("id").maybeSingle();
+        .eq("tenant_id", tenantId).eq("id", member.memberId).select("id").maybeSingle();
       if (error) throw error;
       if (!data) setMsg("Rol dəyişdirilmədi. Üzvlüyü və icazələri yoxlayın.");
       await reload();
     } catch (error) {
       setMsg(error?.message === "tenant_last_owner_required"
         ? "Şirkətdə ən azı bir sahib qalmalıdır."
-        : "Rol dəyişdirilmədi: " + (error?.message || "naməlum xəta"));
+        : "Rol dəyişdirilmədi: " + describeAccessError(error));
     } finally {
       setSaving(false);
     }
@@ -270,7 +305,7 @@ export default function RolesPermissionsPage({
       _role: inviteRole,
     });
     const row = Array.isArray(data) ? data[0] : data;
-    if (error) setMsg("Xəta: " + error.message);
+    if (error) setMsg("Xəta: " + describeAccessError(error));
     else if (!row?.token) setMsg("Xəta: dəvət yaradıla bilmədi");
     else {
       const link = inviteLink(row.token);
@@ -285,7 +320,7 @@ export default function RolesPermissionsPage({
   const revokeInvite = async (id) => {
     setSaving(true);
     const { error } = await supabase.from("tenant_invites").delete().eq("id", id);
-    if (error) setMsg("Xəta: " + error.message);
+    if (error) setMsg("Xəta: " + describeAccessError(error));
     await reload();
     setSaving(false);
   };
@@ -370,6 +405,7 @@ export default function RolesPermissionsPage({
           </div>
         )}
         {msg && <div className="u-background-fdecea u-color-8b1e1e u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px">{msg}</div>}
+        {!canEditMatrix && <div className="u-font-size-12px u-color-6b7a72 u-margin-bottom-10px">Rol icazələri bütün şirkətlər üçün eynidir və yalnız platforma administratoru tərəfindən dəyişdirilir. İstifadəçinin rolunu aşağıdakı siyahıdan dəyişə bilərsiniz.</div>}
         {loading ? <div>Yüklənir…</div> : (
           <div className="u-overflow-x-auto">
             <Table className={"ui-table"}>
@@ -403,10 +439,12 @@ export default function RolesPermissionsPage({
                       return (
                         <>
                           <td key={r.key + mod.id + "v"} className={""}>
-                            <Input type="checkbox" checked={!!cell.view || locked} disabled aria-label={`${r.label}, ${mod.label}, baxış`} />
+                            <Input type="checkbox" checked={!!cell.view || locked} aria-label={`${r.label}, ${mod.label}, baxış`} disabled={locked || saving || !permissionsReady || !canEditMatrix}
+                              onChange={() => toggle(r.key, mod.id, "view")} />
                           </td>
                           <td key={r.key + mod.id + "e"} className={""}>
-                            <Input type="checkbox" checked={!!cell.edit || locked} disabled aria-label={`${r.label}, ${mod.label}, redaktə`} />
+                            <Input type="checkbox" checked={!!cell.edit || locked} aria-label={`${r.label}, ${mod.label}, redaktə`} disabled={locked || saving || !permissionsReady || !canEditMatrix}
+                              onChange={() => toggle(r.key, mod.id, "edit")} />
                           </td>
                         </>
                       );
@@ -448,7 +486,7 @@ export default function RolesPermissionsPage({
                     <Select
                       value={user.role}
                       disabled={saving || user.status === "Bloklanıb" || user.userId === (authUser?.id || activeMembership?.user_id) || (user.role === "owner" && currentRole !== "owner")}
-                      onChange={(event) => changeRole(user.memberId, event.target.value)}
+                      onChange={(event) => changeRole(user, event.target.value)}
                       className={"ui-input"}
                     >
                       {ROLES.filter((role) => role.key !== "owner" || currentRole === "owner" || user.role === "owner").map((role) => <option key={role.key} value={role.key}>{role.label}</option>)}

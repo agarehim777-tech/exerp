@@ -26,16 +26,39 @@ async function readPages(query, isCurrent, identity) {
   return null;
 }
 
-export async function readStockMovementHistory(tenantId, select, isCurrent = () => true) {
+// productId narrows the read to one product (Product 360); without it the whole tenant history is read.
+export async function readStockMovementHistory(tenantId, select, isCurrent = () => true, productId = null) {
   if (!tenantId) throw new Error('Active tenant is required');
   const rows = await readPages(last => {
     let query = supabase.from('stock_movements').select(select, { count: 'exact' })
       .eq('tenant_id', tenantId).order('id');
+    if (productId) query = query.eq('product_id', productId);
     if (last) query = query.gt('id', last.id);
     return query;
   }, isCurrent, row => row.id);
   return rows?.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)
     || String(a.id).localeCompare(String(b.id))) ?? null;
+}
+
+// The tenant's inventory method as the server applies it: 'fifo' only when the setting says so (no row
+// means the column default, weighted average).
+export async function readInventoryValuationMethod(tenantId) {
+  if (!tenantId) throw new Error('Active tenant is required');
+  const { data, error } = await supabase.from('inventory_accounting_settings').select('valuation_method')
+    .eq('tenant_id', tenantId).maybeSingle();
+  if (error) throw error;
+  return data?.valuation_method === 'fifo' ? 'fifo' : 'average';
+}
+
+// Open FIFO cost layers. Under FIFO they are the stock value the books hold (issued oldest first).
+export async function readOpenCostLayers(tenantId, isCurrent = () => true) {
+  if (!tenantId) throw new Error('Active tenant is required');
+  return readPages(last => {
+    let query = supabase.from('inventory_cost_layers').select('id, product_id, remaining_qty, unit_cost', { count: 'exact' })
+      .eq('tenant_id', tenantId).gt('remaining_qty', 0).order('id');
+    if (last) query = query.gt('id', last.id);
+    return query;
+  }, isCurrent, row => row.id);
 }
 
 export async function readInventoryBase(tenantId, balanceSelect, isCurrent = () => true) {

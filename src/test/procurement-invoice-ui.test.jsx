@@ -79,7 +79,8 @@ it('debounces related table events into one registry reload', async () => {
     });
     expect(mocks.selects).toHaveLength(before);
     await act(async () => vi.advanceTimersByTimeAsync(1200));
-    expect(mocks.selects.slice(before)).toEqual(mocks.selects.slice(0, before));
+    // The cash account currencies (useCashCurrencies) are read once, not on registry reloads.
+    expect(mocks.selects.slice(before)).toEqual(mocks.selects.slice(0, before).filter(item => item.table !== 'cash_accounts'));
     expect(container.querySelector('.procurement-page')).toHaveAttribute('aria-busy', 'false');
   } finally { vi.useRealTimers(); }
 });
@@ -185,4 +186,43 @@ it('requires an explicitly selected tax account and recoverability confirmation 
     _tenant_id: 'tenant-a', _request_key: 'invoice-payment:invoice-a',
     _payload: expect.objectContaining({ tax_account_id: 'tax-a', tax_treatment: 'recoverable', invoice_id: 'invoice-a', account_id: 'cash-a' }),
   })));
+});
+
+// 20261220090000: a USD invoice is paid from a USD cash account; VAT on one is refused.
+it('pays a USD invoice from a USD cash account and explains the exchange difference', async () => {
+  mocks.rows.purchase_orders[0].currency = 'USD';
+  mocks.rows.vendor_invoices[0] = { ...mocks.rows.vendor_invoices[0], currency: 'USD', status: 'matched' };
+  mocks.rows.cash_accounts = [{ id: 'usd-a', name: 'Dollar kassası', currency: 'USD' }];
+  render(<MemoryRouter><ProcurementPage /></MemoryRouter>);
+  await waitFor(() => expect(screen.queryByText('Məlumatlar yüklənir')).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Fakturalar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ödəniş et' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Təchizatçı fakturasının ödənişi' });
+  expect(within(dialog).getByText(/sifarişin məzənnəsi ilə bağlanır/)).toBeVisible();
+  expect(within(dialog).queryByText(/dəstəklənmir/)).not.toBeInTheDocument();
+  expect(within(dialog).queryByLabelText('ƏDV uçot hesabı')).not.toBeInTheDocument();
+  expect(within(dialog).getByRole('option', { name: 'Dollar kassası · USD' })).toBeInTheDocument();
+  const submit = within(dialog).getByRole('button', { name: 'Ödənişi təsdiq et' });
+  expect(submit).toBeEnabled();
+  fireEvent.click(submit);
+  await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith('pay_vendor_invoice_atomic', expect.objectContaining({
+    _payload: expect.objectContaining({ invoice_id: 'invoice-a', account_id: 'usd-a' }),
+  })));
+});
+
+it('blocks VAT on a USD invoice and shows the server refusal in Azerbaijani', async () => {
+  mocks.rows.purchase_orders[0].currency = 'USD';
+  mocks.rows.vendor_invoices[0] = { ...mocks.rows.vendor_invoices[0], currency: 'USD', status: 'matched' };
+  mocks.rows.vendor_invoice_lines[0].tax_rate = 18;
+  mocks.rows.cash_accounts = [{ id: 'usd-a', name: 'Dollar kassası', currency: 'USD' }];
+  render(<MemoryRouter><ProcurementPage /></MemoryRouter>);
+  await waitFor(() => expect(screen.queryByText('Məlumatlar yüklənir')).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: 'Fakturalar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Ödəniş et' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Təchizatçı fakturasının ödənişi' });
+  expect(within(dialog).getByText(/Xarici valyutalı fakturada ƏDV ola bilməz/)).toBeVisible();
+  expect(within(dialog).getByRole('button', { name: 'Ödənişi təsdiq et' })).toBeDisabled();
+  const { getError } = await import('../modules/procurement/procurementShared.jsx');
+  expect(getError({ message: 'purchase_order_currency_locked' })).toContain('dəyişmək olmaz');
+  expect(getError({ message: 'exchange_rate_missing' })).toContain('Valyutalar səhifəsində');
 });

@@ -5,7 +5,7 @@ import { createPrefixedId } from "../utils/id.js";
 // Support ticket and message thread commands for the browser state (comments, status,
 // conversations, sending), moved out of App.jsx unchanged. App passes in the state, its
 // setters and the audit/notification helpers they use.
-export function createMessagingActions({ activeRoleInfo, auditCurrentState, auditOperation, conversationId, creditRecords, currentUser, draftMessage, getActionStamp, messageContextOptions, messageParticipantOptions, notify, requirePermission, setActive, setConversationId, setDraftMessage, setMobileNav, setQuery, setSelectedSupportTicketId, setState, state, syncCommunicationWorkflow }) {
+export function createMessagingActions({ activeRoleInfo, auditCurrentState, auditOperation, conversationId, creditRecords, currentUser, draftMessage, getActionStamp, messageContextOptions, messageParticipantOptions, messageAuthorId, notify, requirePermission, setActive, setConversationId, setDraftMessage, setMobileNav, setQuery, setSelectedSupportTicketId, setState, state }) {
   function addSupportTicketComment(ticketId, text) {
     if (!requirePermission("support.manage", "support taskına comment yazmaq")) return;
     const body = String(text || "").trim();
@@ -159,10 +159,15 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
   function createMessageConversation(values = {}) {
     if (!requirePermission("messages.manage", "mesaj söhbəti və qrup yaratmaq")) return;
     const stamp = getActionStamp();
-    const participantIds = values.participantIds || [];
-    const participantNames = messageParticipantOptions
-      .filter((participant) => participantIds.includes(participant.id))
-      .map((participant) => participant.name);
+    const participantIds = [...new Set(values.participantIds || [])];
+    const selectedParticipants = messageParticipantOptions.filter((participant) => participantIds.includes(participant.id));
+    const type = values.type === "group" ? "group" : "direct";
+    if (!messageAuthorId || selectedParticipants.length !== participantIds.length || participantIds.includes(messageAuthorId) ||
+      (type === "direct" ? participantIds.length !== 1 : participantIds.length < 1 || participantIds.length > 49)) {
+      notify("Şirkət hesablarından etibarlı iştirakçı seçin.", "warning");
+      return;
+    }
+    const participantNames = selectedParticipants.map((participant) => participant.name);
     const currentName = currentUser?.name || activeRoleInfo?.name || "Admin";
     const participants = [...new Set([currentName, ...participantNames].filter(Boolean))];
     const context = getMessageContextPayload(values.linkedType, values.linkedId, {
@@ -175,7 +180,6 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
       messageContextOptions.find((item) => item.type === values.linkedType && item.id === values.linkedId)?.label ||
       context.linkedLabel ||
       "";
-    const type = values.type || (participants.length > 2 ? "group" : "direct");
     const title =
       values.title?.trim() ||
       (type === "group" ? "Yeni qrup" : participantNames[0]) ||
@@ -203,7 +207,7 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
       initials: getInitials(title),
       team: values.team || (type === "group" ? "Qrup" : "Daxili"),
       participants,
-      participantIds,
+      participantUserIds: [messageAuthorId, ...participantIds].sort(),
       createdAt: stamp,
       createdBy: currentName,
       status: "Aktiv",
@@ -231,7 +235,6 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
     setConversationId(conversation.id);
     setDraftMessage("");
     notify(type === "group" ? "Qrup yaradıldı." : "Yeni söhbət yaradıldı.");
-    queueMicrotask(() => syncCommunicationWorkflow(conversation));
   }
 
   function archiveMessageConversation(id) {
@@ -264,10 +267,6 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
       ),
     );
     notify(nextArchived ? "Söhbət arxivləndi." : "Söhbət arxivdən çıxarıldı.");
-    queueMicrotask(() => syncCommunicationWorkflow(
-      { ...target, archived: nextArchived, status: nextArchived ? "Arxiv" : "Aktiv" },
-      nextArchived ? "archived" : "active",
-    ));
   }
 
   function deleteMessageConversation(id) {
@@ -301,7 +300,9 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
     if (!body) return;
     const stamp = getActionStamp();
     const sender = currentUser?.name || activeRoleInfo?.name || "Admin";
-    const selectedThreadForSync = (state.conversations || []).find((conversation) => conversation.id === conversationId);
+    const selectedThread = (state.conversations || []).find((conversation) => conversation.id === conversationId);
+    if (selectedThread?.type === "task" && selectedThread.ticketId &&
+        !requirePermission("support.manage", "dəstək söhbətinə mesaj göndərmək")) return;
     const comment = {
       id: createPrefixedId("COM"),
       author: sender,
@@ -312,7 +313,7 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
     setState((current) => {
       const selectedConversation = (current.conversations || []).find((conversation) => conversation.id === conversationId);
       if (!selectedConversation) return current;
-      const ticketId = selectedConversation?.ticketId;
+      const ticketId = selectedConversation.type === "task" ? selectedConversation.ticketId : null;
       const nextConversations = (current.conversations || []).map((conversation) =>
         conversation.id === conversationId
           ? {
@@ -364,17 +365,6 @@ export function createMessagingActions({ activeRoleInfo, auditCurrentState, audi
       );
     });
     setDraftMessage("");
-    if (selectedThreadForSync) {
-      queueMicrotask(() => syncCommunicationWorkflow({
-        ...selectedThreadForSync,
-        preview: body,
-        archived: false,
-        messages: [
-          ...(selectedThreadForSync.messages || []),
-          { id: comment.id, from: sender, text: body, time: stamp, status: "Göndərildi", readAt: stamp },
-        ],
-      }));
-    }
   }
 
   return { addSupportTicketComment, updateSupportTicketStatus, openSupportConversation, openSupportTicket, openLinkedCustomer, selectMessageThread, createMessageConversation, archiveMessageConversation, deleteMessageConversation, sendMessage };

@@ -5,10 +5,8 @@ import * as barrel from "../shared/lib/appDomain.jsx";
 import * as platforms from "../modules/hr/components/HrPlatforms.tsx";
 import * as structureComponents from "../modules/hr/components/HrStructure.tsx";
 import {
-  HrAttendancePlatform,
   HrEmployeePlatform,
   HrLeavePlatform,
-  HrPayrollPlatform,
   HrRecruitmentPlatform,
 } from "../modules/hr/components/HrPlatforms.tsx";
 import { HrStructureTree } from "../modules/hr/components/HrStructure.tsx";
@@ -47,21 +45,17 @@ describe("HR components", () => {
     expect(container.textContent).toContain("Filtrə uyğun əməkdaş tapılmadı");
   });
 
-  it("approves leave and closes payroll from the tables", () => {
+  it("still decides pending requests in the older leave list, and hides the list when it is empty", () => {
     const onUpdateStatus = vi.fn();
-    const leave = render(<HrLeavePlatform rows={[{ id: "L1", employee: "Orxan", days: 2, balance: 10, status: "Təsdiq gözləyir" }]} onCreate={vi.fn()} onUpdateStatus={onUpdateStatus} />);
+    const leave = render(<HrLeavePlatform rows={[{ id: "L1", employee: "Orxan", days: 2, balance: 10, status: "Təsdiq gözləyir" }]} onUpdateStatus={onUpdateStatus} />);
     fireEvent.click(leave.getByText("Təsdiq"));
     expect(onUpdateStatus).toHaveBeenCalledWith("L1", "Təsdiq edildi");
-
-    const onMarkPaid = vi.fn();
-    const payroll = render(<HrPayrollPlatform rows={[{ employeeKey: "E1", employee: "Rəna", salary: 1000, bonus: 0, deductions: 115, netSalary: 885, employerCost: 1169, status: "Hesablama hazırdır" }]} onMarkPaid={onMarkPaid} />);
-    fireEvent.click(payroll.getByText("HR qeydi: ödənildi"));
-    expect(onMarkPaid).toHaveBeenCalledWith("E1");
+    expect(leave.queryByText(/Məzuniyyət qeydi/)).toBeNull();
+    const empty = render(<HrLeavePlatform rows={[]} onUpdateStatus={onUpdateStatus} />);
+    expect(empty.container.innerHTML).toBe("");
   });
 
-  it("renders attendance and recruitment summaries", () => {
-    const attendance = render(<HrAttendancePlatform rows={[{ employee: "Rəna", attendanceRate: 80, lateDays: 3, status: "Nəzarət" }]} />);
-    expect(attendance.container.querySelector(".hr-platform-summary")?.textContent).toContain("3");
+  it("renders the recruitment summary", () => {
     const recruitment = render(<HrRecruitmentPlatform rows={[{ role: "Analitik", department: "IT", owner: "HR", candidates: 4, stage: "Müsahibə", status: "Aktiv vakansiya" }]} onCreate={vi.fn()} />);
     expect(recruitment.container.querySelector(".hr-recruitment-card")?.textContent).toContain("Analitik");
   });

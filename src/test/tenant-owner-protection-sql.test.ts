@@ -33,7 +33,11 @@ beforeEach(async () => {
     CREATE FUNCTION private.is_tenant_admin(uuid,uuid) RETURNS boolean LANGUAGE sql STABLE AS
       $$ SELECT EXISTS(SELECT 1 FROM public.tenant_members WHERE tenant_id=$1 AND user_id=$2 AND role IN ('owner','admin')) $$;
     CREATE TABLE public.support_tickets(tenant_id uuid, title text);
-    CREATE TABLE public.message_threads(tenant_id uuid, ticket_id text, title text);
+    CREATE TABLE public.message_threads(tenant_id uuid, type text, ticket_id text, title text);
+    -- As defined in 20261211094148: only a task thread with a ticket is a support conversation.
+    CREATE FUNCTION private.is_support_thread(_type text, _ticket_id text) RETURNS boolean LANGUAGE sql IMMUTABLE AS
+      $$ SELECT coalesce(_type = 'task' AND nullif(btrim(_ticket_id), '') IS NOT NULL, false) $$;
+    GRANT EXECUTE ON FUNCTION private.is_support_thread(text, text) TO authenticated;
     GRANT USAGE ON SCHEMA private TO authenticated;
     GRANT SELECT, INSERT, UPDATE, DELETE ON public.support_tickets, public.message_threads TO authenticated;
     ALTER TABLE public.support_tickets ENABLE ROW LEVEL SECURITY;
@@ -41,9 +45,9 @@ beforeEach(async () => {
     CREATE POLICY test_base_tickets ON public.support_tickets TO authenticated USING (true) WITH CHECK (true);
     CREATE POLICY test_base_threads ON public.message_threads TO authenticated USING (true) WITH CHECK (true);
   `);
-  await db.exec(await readFile(new URL('../../supabase/migrations/20261205111654_protect_tenant_owners.sql', import.meta.url), 'utf8'));
-  await db.exec(await readFile(new URL('../../supabase/migrations/20261205112039_suspend_tenant_memberships.sql', import.meta.url), 'utf8'));
-  await db.exec(await readFile(new URL('../../supabase/migrations/20261205113248_restrict_individual_support_access.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../supabase/migrations/20261222090000_protect_tenant_owners.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../supabase/migrations/20261222090100_suspend_tenant_memberships.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../../supabase/migrations/20261222090200_restrict_individual_support_access.sql', import.meta.url), 'utf8'));
   await db.query('INSERT INTO tenants VALUES ($1)', [tenant]);
   await db.query("INSERT INTO tenant_members(tenant_id,user_id,role) VALUES ($1,$2,'owner'),($1,$3,'admin')", [tenant, owner, admin]);
 }, 30000);
@@ -57,7 +61,10 @@ it('limits support tickets and linked threads without changing ordinary messages
     [tenant, otherTenant, viewer],
   );
   await db.query("INSERT INTO support_tickets VALUES ($1,'Restricted'),($2,'Other tenant')", [tenant, otherTenant]);
-  await db.query("INSERT INTO message_threads VALUES ($1,'ticket','Linked'),($1,NULL,'Ordinary')", [tenant]);
+  await db.query(
+    "INSERT INTO message_threads VALUES ($1,'task','ticket','Linked'),($1,'direct',NULL,'Ordinary'),($1,'direct','ticket','Internal')",
+    [tenant],
+  );
   const restrict = (level: string) => db.query('SELECT set_support_access_restriction($1,$2,$3)', [tenant, member.id, level]);
   await signInAs(admin);
   await restrict('read_only');
@@ -71,14 +78,15 @@ it('limits support tickets and linked threads without changing ordinary messages
   await signInAs(viewer);
   await db.exec('SET ROLE authenticated');
   expect((await db.query('SELECT title FROM support_tickets')).rows).toEqual([{ title: 'Other tenant' }]);
-  expect((await db.query('SELECT title FROM message_threads')).rows).toEqual([{ title: 'Ordinary' }]);
+  // Internal chats stay visible even when they carry a ticket reference; only the support thread is hidden.
+  expect((await db.query('SELECT title FROM message_threads ORDER BY title')).rows).toEqual([{ title: 'Internal' }, { title: 'Ordinary' }]);
   await expect(restrict('role_default')).rejects.toThrow('permission_denied');
   await db.exec('RESET ROLE');
   await signInAs(admin);
   await restrict('role_default');
   await signInAs(viewer);
   await db.exec('SET ROLE authenticated');
-  expect((await db.query('SELECT title FROM message_threads')).rows).toHaveLength(2);
+  expect((await db.query('SELECT title FROM message_threads')).rows).toHaveLength(3);
 }, 30000);
 
 afterEach(async () => { await db?.close(); });

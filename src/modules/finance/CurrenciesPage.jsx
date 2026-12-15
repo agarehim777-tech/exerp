@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useCurrencies } from "../../shared/hooks/useCurrencies.js";
 import { Badge, Button, Card, DataTable, Field, FormGrid, Input, Notice, PageStack, Select } from "../../shared/ui/primitives.jsx";
 import { toLocalIsoDate } from "../../services/date.js";
+import { describeFinanceError } from "../../shared/lib/financeErrors.js";
 
 const today = () => toLocalIsoDate();
 
@@ -13,12 +14,20 @@ export default function CurrenciesPage() {
   const [form, setForm] = useState({ code: "", name: "", symbol: "" });
   const [rateForm, setRateForm] = useState({ currency_code: "", rate_date: today(), rate: "" });
   const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   if (!tenantId) return <Card>Aktiv şirkət seçilməyib.</Card>;
 
+  // One write at a time: a double click on "Əlavə et" sent the insert twice and the second showed the raw
+  // unique-key error ("duplicate key value violates unique constraint").
   const run = async (fn, ok) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     try { await fn(); setMsg({ type: "ok", text: ok }); }
-    catch (e) { setMsg({ type: "err", text: e.message || String(e) }); }
+    catch (e) { setMsg({ type: "err", text: e?.code === "23505" ? "Bu kodla valyuta artıq var." : describeFinanceError(e) }); }
+    finally { busyRef.current = false; setBusy(false); }
   };
 
   return (
@@ -44,7 +53,7 @@ export default function CurrenciesPage() {
             <Input value={form.symbol} placeholder="$"
               onChange={(e) => setForm((f) => ({ ...f, symbol: e.target.value }))} />
           </Field>
-          <Button disabled={!form.code}
+          <Button disabled={busy || !form.code}
             onClick={() => run(async () => { await fx.addCurrency(form); setForm({ code: "", name: "", symbol: "" }); }, "Valyuta əlavə olundu.")}>
             Əlavə et
           </Button>
@@ -54,7 +63,7 @@ export default function CurrenciesPage() {
           code: <strong>{c.code}</strong>, name: c.name, symbol: c.symbol || "—",
           rate: c.is_base ? "1.000000 (əsas)" : fx.rateFor(c.code).toFixed(6),
           status: <><Badge tone={c.is_active ? "success" : "neutral"}>{c.is_active ? "Aktiv" : "Deaktiv"}</Badge>{c.is_base && <Badge tone="warning">Əsas</Badge>}</>,
-          actions: !c.is_base && <Button variant="secondary" size="compact" onClick={() => run(() => fx.toggleActive(c.id, !c.is_active), "Yeniləndi.")}>{c.is_active ? "Deaktiv et" : "Aktiv et"}</Button>,
+          actions: !c.is_base && <Button variant="secondary" size="compact" disabled={busy} onClick={() => run(() => fx.toggleActive(c.id, !c.is_active), "Yeniləndi.")}>{c.is_active ? "Deaktiv et" : "Aktiv et"}</Button>,
         })[column.key]} />
       </Card>
 
@@ -76,7 +85,7 @@ export default function CurrenciesPage() {
               onChange={(e) => setRateForm((f) => ({ ...f, rate: e.target.value }))} />
           </Field>
           <Button
-            disabled={!rateForm.currency_code || !Number(rateForm.rate)}
+            disabled={busy || !rateForm.currency_code || !Number(rateForm.rate)}
             onClick={() => run(async () => { await fx.setRate(rateForm); setRateForm((f) => ({ ...f, rate: "" })); }, "Məzənnə yadda saxlanıldı.")}>
             Yadda saxla
           </Button>

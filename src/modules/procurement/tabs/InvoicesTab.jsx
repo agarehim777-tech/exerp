@@ -1,7 +1,9 @@
 import { CheckCircle2, Eye, FileText, Pencil, Receipt, RefreshCw, Save, Trash2, WalletCards, X, XCircle } from "lucide-react";
+import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
 import { DataTable, Field, IconButton, InvoiceDetailTable, Panel, StatusPill, TwoLine, money, qty } from "../procurementShared.jsx";
 
 export function InvoicesTab({
+  currencyOptions = [],
   form,
   setForm,
   draftLines,
@@ -41,14 +43,13 @@ export function InvoicesTab({
           <Field label="Faktura nömrəsi" value={form.invoice_number} onChange={(value) => setForm({ ...form, invoice_number: value })} required />
           <Field label="Faktura tarixi" type="date" value={form.invoice_date} onChange={(value) => setForm({ ...form, invoice_date: value })} />
           <Field label="Ödəniş tarixi" type="date" value={form.due_date} onChange={(value) => setForm({ ...form, due_date: value })} />
-          <label className="procurement-page-styles-field">
+          {/* A currency is offered only when the company has a cash account in it (20261218090000). */}
+          {currencyChoices(currencyOptions, form.currency).length > 1 && <label className="procurement-page-styles-field">
             <span>Valyuta</span>
             <select value={form.currency} onChange={(event) => setForm({ ...form, currency: event.target.value })}>
-              <option value="AZN">AZN</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
+              {currencyChoices(currencyOptions, form.currency).map((code) => <option key={code} value={code}>{code}</option>)}
             </select>
-          </label>
+          </label>}
           <Field label="Match qeydi" value={form.match_notes} onChange={(value) => setForm({ ...form, match_notes: value })} wide />
 
           <div className="procurement-page-styles-lines-block">
@@ -88,8 +89,9 @@ export function InvoicesTab({
               <StatusPill key="status" status={invoice.status} type="invoice" />,
               <div key="actions" className="procurement-page-styles-row-actions">
                 <IconButton icon={Eye} label={isExpanded ? "Bağla" : "Bax"} onClick={() => setExpandedInvoice(isExpanded ? null : invoice.id)} />
-                <IconButton icon={RefreshCw} label="Match" onClick={() => onMatch(invoice)} />
-                <IconButton icon={Pencil} label="Düzəliş" onClick={() => onEdit(invoice)} disabled={invoice.status === "paid"} />
+                {/* Matching rewrites the status, so it is offered only while the invoice is still open. */}
+                {!["paid", "cancelled"].includes(invoice.status) && <IconButton icon={RefreshCw} label="Uyğunlaşdır" onClick={() => onMatch(invoice)} />}
+                <IconButton icon={Pencil} label="Düzəliş" onClick={() => onEdit(invoice)} disabled={["paid", "cancelled"].includes(invoice.status)} />
                 {invoice.status === "matched" && <IconButton icon={CheckCircle2} label="Təsdiq" onClick={() => onApprove(invoice)} tone="success" />}
                 {["matched", "approved"].includes(invoice.status) && <IconButton icon={WalletCards} label="Ödəniş et" onClick={() => onPaid(invoice)} tone="success" />}
                 {!["paid", "cancelled"].includes(invoice.status) && <IconButton icon={XCircle} label="Ləğv" onClick={() => onCancelInvoice(invoice)} tone="danger" />}

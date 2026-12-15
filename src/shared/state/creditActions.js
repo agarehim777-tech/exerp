@@ -4,11 +4,24 @@ import { postCreditPayment, rescheduleCreditInstallment, startCreditContract } f
 import { money } from "../../services/format.js";
 import { applyCreditPrincipalPayment, isCreditStarted } from "../lib/credit.js";
 import { round2 } from "../utils/invoiceMath.js";
+import { describeCreditError } from "../lib/creditErrors.js";
 
 // Credit commands (payment schedule dates, payments, initial payments, activation, SMS).
 // All of them go through the server commands
 // (rescheduleCreditInstallment, postCreditPayment, startCreditContract); there is no browser credits list.
 export function createCreditActions({ activeTenantId, auditOperation, creditRecords, notify, refreshDbOrders, requirePermission }) {
+  // The command is already saved when this runs. A failed reload used to land in the command's catch and say
+  // "qeydə alınmadı", so the cashier took the same payment again under a new receipt key.
+  async function refreshAfterSave() {
+    try {
+      await refreshDbOrders();
+      return true;
+    } catch {
+      notify("Əməliyyat saxlanıldı, amma kredit siyahısı yenilənmədi. Səhifəni yeniləyin.", "warning");
+      return false;
+    }
+  }
+
   function sendCreditSms() {
     if (!requirePermission("credits.manage", "kredit SMS göndərmək")) return;
     notify("SMS xidməti qoşulmayıb. Göndəriş icra olunmadı.", "warning");
@@ -28,11 +41,11 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
     try {
       if (!activeTenantId) throw new Error("Şirkət seçilməyib.");
       await rescheduleCreditInstallment({ tenantId: activeTenantId, creditId, installmentNo: Number(month), dueDate: due });
-      await refreshDbOrders();
     } catch (error) {
-      notify(`Ödəniş tarixi dəyişdirilmədi: ${error.message || error}`, "error");
+      notify(`Ödəniş tarixi dəyişdirilmədi: ${describeCreditError(error)}`, "error");
       return false;
     }
+    await refreshAfterSave();
     notify("Ödəniş tarixi yeniləndi.");
     auditOperation({
       module: "Kredit",
@@ -84,12 +97,12 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
           paymentMethod: "cash",
           note: values.note || null,
         });
-        await refreshDbOrders();
       }
     } catch (error) {
-      notify(`Kredit ödənişi qeydə alınmadı: ${error.message}`, "error");
+      notify(`Kredit ödənişi qeydə alınmadı: ${describeCreditError(error)}`, "error");
       return false;
     }
+    await refreshAfterSave();
 
     notify(`${targetCredit.contractId || targetCredit.id}: ${money(cashAmount)} kassaya daxil oldu.`);
     return true;
@@ -121,12 +134,12 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
           _note: "İlkin ödəniş (beh) qəbulu",
         });
         if (rpcError) throw rpcError;
-        await refreshDbOrders();
       }
     } catch (error) {
-      notify(`İlkin ödəniş qeydə alınmadı: ${error.message}`, "error");
+      notify(`İlkin ödəniş qeydə alınmadı: ${describeCreditError(error)}`, "error");
       return false;
     }
+    await refreshAfterSave();
 
     notify(`${money(payment)} ilkin ödəniş kassaya qəbul edildi.`);
     return true;
@@ -157,11 +170,11 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
     try {
       if (!activeTenantId || !targetCredit.id) throw new Error("Kreditin database bağlantısı tapılmadı.");
       await startCreditContract({ tenantId: activeTenantId, creditId: targetCredit.id, startDate });
-      await refreshDbOrders();
     } catch (error) {
-      notify(`Kredit başladılmadı: ${error.message || error}`, "error");
+      notify(`Kredit başladılmadı: ${describeCreditError(error)}`, "error");
       return false;
     }
+    await refreshAfterSave();
 
     notify("Kredit başladıldı və ödəniş cədvəli aktiv edildi.");
     return true;

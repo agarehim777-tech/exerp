@@ -6,19 +6,16 @@ import { money, normalize } from "../../services/format.js";
 import { getEmployeeKey, isPurchaseOrderOpen, getVendorKey } from "../../shared/lib/appDomain.jsx";
 import { WarehouseImportModal } from "../../modules/warehouse/components/WarehouseImportModal.jsx";
 
-const ExpenseOperationModal = lazy(() => import("./OperationModals.jsx").then((module) => ({ default: module.ExpenseOperationModal })));
 const OperationDeleteModal = lazy(() => import("./OperationModals.jsx").then((module) => ({ default: module.OperationDeleteModal })));
 const ProductFormModal = lazy(() => import("../../modules/warehouse/components/WarehouseProductModals.jsx").then((module) => ({ default: module.ProductFormModal })));
 const WarehouseFormModal = lazy(() => import("../../modules/warehouse/components/WarehouseProductModals.jsx").then((module) => ({ default: module.WarehouseFormModal })));
 const HrDepartmentModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrDepartmentModal })));
 const HrEmployeeDeleteModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrEmployeeDeleteModal })));
 const HrEmployeeModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrEmployeeModal })));
-const HrLeaveRequestModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrLeaveRequestModal })));
 const HrVacancyModal = lazy(() => import("../../modules/hr/components/HrModals.jsx").then((module) => ({ default: module.HrVacancyModal })));
 const StockIntakeModal = lazy(() => import("../../modules/warehouse/components/StockIntakeModal.jsx").then((module) => ({ default: module.StockIntakeModal })));
 const FactoryPurchaseOrderModal = lazy(() => import("../../modules/procurement/components/ProcurementModals.jsx").then((module) => ({ default: module.FactoryPurchaseOrderModal })));
 const VendorFormModal = lazy(() => import("../../modules/procurement/components/ProcurementModals.jsx").then((module) => ({ default: module.VendorFormModal })));
-const SalesOperationModal = lazy(() => import("../../modules/sales/components/SalesOrderModals.jsx").then((module) => ({ default: module.SalesOperationModal })));
 const SalesOrderModal = lazy(() => import("../../modules/sales/components/SalesOrderModals.jsx").then((module) => ({ default: module.SalesOrderModal })));
 
 /**
@@ -80,8 +77,6 @@ function CreateModal({
   product,
   employee,
   vendor,
-  salesOrder,
-  expense,
   contract,
   companySettings,
   orderOptions,
@@ -94,17 +89,12 @@ function CreateModal({
   onImportWarehouseStock,
   onUpdateProduct,
   onDeleteProduct,
-  onUpdateSalesOrder,
-  onDeleteSalesOrder,
-  onUpdateExpense,
-  onDeleteExpense,
   onSaveVendor,
   onRequestVendorDelete,
   onDeleteVendor,
   onSaveEmployee,
   onCreateDepartment,
   onDeleteEmployee,
-  onCreateLeaveRequest,
   onCreateVacancy,
 }) {
   const modalKind = resolveModalKind(type);
@@ -218,10 +208,6 @@ function CreateModal({
     return <HrDepartmentModal employees={orderOptions.employees} departments={orderOptions.departments} onClose={onClose} onSubmit={onCreateDepartment} />;
   }
 
-  if (modalKind === "leaveRequest") {
-    return <HrLeaveRequestModal employees={orderOptions.employees} onClose={onClose} onSubmit={onCreateLeaveRequest} />;
-  }
-
   if (modalKind === "vacancy") {
     return <HrVacancyModal employees={orderOptions.employees} departments={orderOptions.departments} onClose={onClose} onSubmit={onCreateVacancy} />;
   }
@@ -248,51 +234,6 @@ function CreateModal({
 
   if (modalKind === "contractPrint" && contract) {
     return <ContractPrintModal contract={contract} settings={companySettings} onClose={onClose} />;
-  }
-
-  if (modalKind === "salesOperation" && salesOrder) {
-    return (
-      <SalesOperationModal
-        order={salesOrder}
-        orderOptions={orderOptions}
-        onClose={onClose}
-        onSubmit={(values) => onUpdateSalesOrder(salesOrder.id, values)}
-      />
-    );
-  }
-
-  if (modalKind === "salesOperationDelete" && salesOrder) {
-    return (
-      <OperationDeleteModal
-        title="Satış əməliyyatını sil"
-        description={`${salesOrder.id} · ${salesOrder.customer} · ${money(salesOrder.amount)}`}
-        warning="Təhvil verilməyibsə rezerv açılacaq. Kreditli satışdırsa bağlı kredit, müqavilə və kassa daxilolmaları da təmizlənəcək."
-        onClose={onClose}
-        onConfirm={() => onDeleteSalesOrder(salesOrder.id)}
-      />
-    );
-  }
-
-  if (modalKind === "expenseOperation" && expense) {
-    return (
-      <ExpenseOperationModal
-        expense={expense}
-        onClose={onClose}
-        onSubmit={(values) => onUpdateExpense(expense.id, values)}
-      />
-    );
-  }
-
-  if (modalKind === "expenseOperationDelete" && expense) {
-    return (
-      <OperationDeleteModal
-        title="Xərc əməliyyatını sil"
-        description={`${expense.id} · ${expense.description} · ${money(expense.amount)}`}
-        warning="Bu xərc mühasibat kitabı, mənfəət-zərər və kassa qalığı hesablamalarından çıxarılacaq."
-        onClose={onClose}
-        onConfirm={() => onDeleteExpense(expense.id)}
-      />
-    );
   }
 
   if (modalKind === "salesOrder") {

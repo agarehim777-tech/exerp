@@ -21,7 +21,7 @@ const ticket = {
 };
 
 beforeAll(async () => {
-  ({ db, skipped } = await replayMigrations());
+  ({ db, skipped } = await replayMigrations({ before: '20261211094148' }));
   await db.exec(`
     INSERT INTO auth.users (id, email) VALUES ('${USER}', 'support@example.test');
     ALTER TABLE public.tenants DISABLE TRIGGER USER;

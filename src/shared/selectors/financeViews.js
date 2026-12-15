@@ -70,9 +70,8 @@ export function useFinanceViews({ state, creditRecords }) {
         stock: state.stock,
         products: state.products || [],
         invoices: invoiceRows,
-        taxRows: taxCalendarRows,
       }),
-    [creditRecords, activeOrders, state.expenses, state.stock, state.products, invoiceRows, taxCalendarRows],
+    [creditRecords, activeOrders, state.expenses, state.stock, state.products, invoiceRows],
   );
   return { receivableRows, invoiceRows, payrollTaxRows, accountingData, taxCalendarRows, currencyExposureRows, todayActionRows };
 }

@@ -466,6 +466,35 @@ export function exportWarehouseBalanceCsv(rows: Row[], view: string): void {
   URL.revokeObjectURL(url);
 }
 
+// A movement row as normalizeStockMovement returns it: in/out carry an absolute qty, an adjustment keeps its sign.
+// Counting a shortage is a minus adjustment, so it must not look like a receipt.
+export function stockMovementSignedQty(movement: Row): number {
+  const qty = Number(movement?.qty) || 0;
+  if (movement?.move_type === "in") return Math.abs(qty);
+  if (movement?.move_type === "out") return -Math.abs(qty);
+  return qty;
+}
+
+export function stockMovementTone(movement: Row): "green" | "red" | "amber" {
+  if (movement?.move_type === "in") return "green";
+  if (movement?.move_type === "out") return "red";
+  return stockMovementSignedQty(movement) < 0 ? "red" : "amber";
+}
+
+// An inactive warehouse keeps its history and balances but takes no new documents. Pickers that start a
+// document list only active ones, plus the one the record already points at, so editing never swaps it.
+export function isWarehouseActive(warehouse: Row): boolean {
+  return warehouse?.is_active !== false && warehouse?.status !== "Passiv";
+}
+
+export function selectableWarehouses(warehouses: Row[] = [], keepId: unknown = ""): Row[] {
+  return (warehouses || []).filter((warehouse) => isWarehouseActive(warehouse) || (keepId !== "" && keepId != null && String(warehouse?.id) === String(keepId)));
+}
+
+export function defaultWarehouseId(warehouses: Row[] = []): string {
+  return (warehouses || []).find(isWarehouseActive)?.id || "";
+}
+
 export function getWarehouseBalanceStatus(available: number, reorderPoint: number): string {
   if (available <= 0) return "Stok tükənib";
   if (reorderPoint > 0 && available <= Math.max(1, Math.floor(reorderPoint / 2))) return "Kritik stok";
@@ -479,4 +508,11 @@ export function getFreeQuantity(item: Row): number {
 
 export function getShortageQuantity(item: Row): number {
   return Math.max(0, -getFreeQuantity(item));
+}
+
+// Balance rows that still hold stock in a warehouse. Deleting a warehouse also deletes its balance rows
+// (ON DELETE CASCADE), so such a warehouse must not be deleted; the stock has to be moved out first.
+export function warehouseHeldStock(balances: Record<string, any>[] = [], warehouseId: string): Record<string, any>[] {
+  return balances.filter((row) => row.warehouse_id === warehouseId
+    && (Number(row.on_hand ?? row.qty ?? 0) > 0 || Number(row.reserved || 0) > 0 || Number(row.problem_qty || 0) > 0));
 }

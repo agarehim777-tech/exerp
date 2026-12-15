@@ -2,17 +2,18 @@ import { useMemo } from "react";
 import { buildProductionPlanRows, buildProjectRoiRows } from "../lib/appHelpers.jsx";
 
 // Project ROI and production plan rows.
-export function useOperationsViews({ state }) {
+export function useOperationsViews({ state, projects, projectOrders }) {
   const projectRoiRows = useMemo(
     () =>
       buildProjectRoiRows({
-        projects: state.projects || [],
-        orders: state.orders,
+        projects,
+        orders: projectOrders,
         expenses: state.expenses,
         products: state.products || [],
         warehouseStock: state.warehouseStock || {},
+        strictLinks: true,
       }),
-    [state.projects, state.orders, state.expenses, state.products, state.warehouseStock],
+    [projects, projectOrders, state.expenses, state.products, state.warehouseStock],
   );
   const productionRows = useMemo(
     () => buildProductionPlanRows(state.productionPlans || [], state.stock, state.warehouseStock, state.products || [], state.warehouses),

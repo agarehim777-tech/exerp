@@ -158,6 +158,9 @@ export function usePoActions({
   }
 
   async function updatePoStatus(poId: string, status: any) {
+    // Cancelling or closing cannot be undone from the page (no button reopens the order), so it is confirmed first.
+    if (status === "cancelled" && !(await appConfirm("Alış sifarişi ləğv edilsin? Ləğv edilmiş sifarişi yenidən açmaq olmur.", { danger: true }))) return;
+    if (status === "closed" && !(await appConfirm("Alış sifarişi bağlansın? Bağlanmış sifarişə yeni mədaxil edilmir."))) return;
     setSaving(true);
     const { error: statusError } = await supabase.from("purchase_orders").update({ status }).eq("id", poId);
     if (statusError) setError(getError(statusError));
@@ -180,7 +183,10 @@ export function usePoActions({
     const allReceived = lines.every((line) => (map.get(line.id) || 0) >= toNumber(line.qty_ordered));
     const nextStatus = allReceived ? "received" : anyReceived ? "partial" : "approved";
     // Returns the write error (if any) so the caller can tell the user the PO status is stale.
-    const { error: statusError } = await supabase.from("purchase_orders").update({ status: nextStatus }).eq("id", poId);
+    // Closed and cancelled orders keep their status, as in save_goods_receipt; before, deleting a receipt
+    // turned a cancelled order back into "Təsdiqli".
+    const { error: statusError } = await supabase.from("purchase_orders").update({ status: nextStatus }).eq("id", poId)
+      .not("status", "in", "(closed,cancelled)");
     return statusError || null;
   }
 
@@ -196,7 +202,7 @@ export function usePoActions({
     const { error: poError } = await supabase.from("purchase_orders").delete().eq("id", po.id);
     if (poError) setError(getError(poError));
     else {
-      setNotice("PO silindi.");
+      setNotice("Alış sifarişi silindi.");
       await load();
     }
     setSaving(false);

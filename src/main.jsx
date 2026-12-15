@@ -33,10 +33,9 @@ function Loading({ label = "Yüklənir…" }) {
 }
 
 function ProtectedApp() {
-  const { profile, memberships, isPlatformAdmin, loading } = useAuth();
+  const { activeTenantId, isPlatformAdmin, loading } = useAuth();
   if (loading) return <Loading />;
-  const activeTenant = profile?.active_tenant_id ?? null;
-  if (!isPlatformAdmin && (!memberships?.length || !activeTenant)) {
+  if (!isPlatformAdmin && !activeTenantId) {
     return (
       <Suspense fallback={<Loading />}>
         <TenantBootstrap />
@@ -45,7 +44,7 @@ function ProtectedApp() {
   }
   return (
     <Suspense fallback={<Loading label="Tətbiq yüklənir…" />}>
-      <PageQueryProvider scope={activeTenant}><App /></PageQueryProvider>
+      <PageQueryProvider scope={activeTenantId}><App /></PageQueryProvider>
     </Suspense>
   );
 }

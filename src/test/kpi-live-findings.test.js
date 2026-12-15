@@ -19,7 +19,7 @@ const employees = [{ id: 'e1', name: 'Seyidov Fəqan', salary: 1000 }, { id: 'e2
 it('counts sales once, keeps cents and keeps sellers without an HR card in the payout', () => {
   const rows = buildKpiEmployeeScoreRows(employees, bonuses);
   const seller = rows.find((row) => row.name === 'Seyidov Fəqan');
-  expect(seller).toMatchObject({ salesOrders: 1, salesPaid: 150, salesBonus: 3, payoutAmount: 3, payoutStatus: 'Ödənişə hazır', kpi: 0 });
+  expect(seller).toMatchObject({ salesOrders: 1, salesPaid: 150, salesBonus: 3, payoutAmount: 3, payoutStatus: 'Ödənişə hazır', kpi: null });
   expect(rows.find((row) => row.name === 'Əliyeva Gülüstan')).toMatchObject({ salesOrders: 1, salesBonus: 1.5, payoutAmount: 1.5, payoutStatus: 'HR kartı yoxdur' });
   const snapshot = buildKpiPeriodSnapshot({ period: '2026-12', targetRows: [], employeeRows: rows, salesBonuses: bonuses });
   expect(snapshot.payoutAmount).toBe(4.5);

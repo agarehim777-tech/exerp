@@ -10,6 +10,7 @@ import { useCustomers } from "../../shared/hooks/useCustomers.js";
 import { useProducts } from "../../shared/hooks/useProducts.js";
 import { useCashbook } from "../../shared/hooks/useCashbook.js";
 import { appConfirm } from "../../shared/ui/dialogService.js";
+import { describeFinanceError } from "../../shared/lib/financeErrors.js";
 import { computeDraftTotals } from "../../lib/invoiceDraft.js";
 import BillingRunPanel from "./components/BillingRunPanel.jsx";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
@@ -81,7 +82,7 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
 
   const run = async (fn) => {
     setMsg("");
-    try { await fn(); return true; } catch (error) { setMsg(`Xəta: ${error.message}`); return false; }
+    try { await fn(); return true; } catch (error) { setMsg(`Xəta: ${describeFinanceError(error)}`); return false; }
   };
 
   if (!tenantId) return <div className="ui-card">Aktiv şirkət seçilməyib.</div>;

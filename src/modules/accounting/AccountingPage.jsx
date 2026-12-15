@@ -8,6 +8,9 @@ import { ReconciliationPanel } from "../finance/ReconciliationPanel.jsx";
 import { toLocalIsoDate } from "../../services/date.js";
 import { AccountingPeriodPanel } from "../finance/components/AccountingPeriodPanel.jsx";
 import { LedgerReconciliationPanel } from "./LedgerReconciliationPanel.jsx";
+import { TaxLiabilitiesPanel } from "./TaxLiabilitiesPanel.jsx";
+import { FixedAssetsPanel } from "./FixedAssetsPanel.jsx";
+import { FxRevaluationPanel } from "./FxRevaluationPanel.jsx";
 import ConfirmActionDialog from "../../shared/components/ConfirmActionDialog.jsx";
 import { appAlert } from "../../shared/ui/dialogService.js";
 import { Badge, Button, Card, DataTable, FormGrid, Input, Notice, PageStack, Select, TableActions, Tabs, Toolbar } from "../../shared/ui/primitives.jsx";
@@ -20,21 +23,24 @@ const fixed2 = (value) => formatNumber(Number(value) || 0, { minimumFractionDigi
 
 const TYPE_LABEL = { asset: "Aktiv", liability: "Öhdəlik", equity: "Kapital", revenue: "Gəlir", expense: "Xərc" };
 
-/** @param {{ onExportJournal?: () => void }} props */
-export default function AccountingPage({ onExportJournal } = {}) {
+/** @param {{ onExportJournal?: () => void, initialTab?: string }} props */
+export default function AccountingPage({ onExportJournal, initialTab = "coa" } = {}) {
   const { activeMembership } = useAuth();
   const { isAdmin } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
-  const [tab, setTab] = useState("coa");
+  const [tab, setTab] = useState(initialTab);
 
   return (
     <PageStack>
-      <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["ledger-check", "Uçot tutuşdurması"], ["periods", "Dövr bağlanışı"]]} />
+      <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["ledger-check", "Uçot tutuşdurması"], ["taxes", "Vergi öhdəlikləri"], ["fixed-assets", "Əsas vəsaitlər"], ["periods", "Dövr bağlanışı"]]} />
       {tab === "coa" && <ChartOfAccountsPanel isAdmin={isAdmin} />}
       {tab === "journal" && <JournalPanel isAdmin={isAdmin} onExportJournal={onExportJournal} />}
       {tab === "tb" && <TrialBalancePanel tenantId={tenantId} />}
       {tab === "reconciliation" && <ReconciliationPanel />}
       {tab === "ledger-check" && <LedgerReconciliationPanel tenantId={tenantId} />}
+      {tab === "taxes" && <TaxLiabilitiesPanel tenantId={tenantId} />}
+      {tab === "fixed-assets" && <FixedAssetsPanel tenantId={tenantId} />}
+      {tab === "periods" && <FxRevaluationPanel tenantId={tenantId} />}
       {tab === "periods" && <AccountingPeriodPanel tenantId={tenantId} canManage={isAdmin} />}
     </PageStack>
   );
@@ -83,7 +89,8 @@ function ChartOfAccountsPanel({ isAdmin }) {
 
 /** @param {{ isAdmin: boolean, onExportJournal?: () => void }} props */
 function JournalPanel({ isAdmin, onExportJournal }) {
-  const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore } = useJournalEntries();
+  const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore, controlAccountIds } = useJournalEntries();
+  const lockedAccounts = useMemo(() => new Set(controlAccountIds || []), [controlAccountIds]);
   const { accounts } = useChartOfAccounts();
   const [showForm, setShowForm] = useState(false);
   const [entryDate, setEntryDate] = useState(toLocalIsoDate());
@@ -121,6 +128,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
       {msg && <Notice tone={msg.startsWith("Xəta") || msg.includes("bərabər") ? "danger" : "info"}>{msg}</Notice>}
       {showForm && (
         <form onSubmit={submit} className="ui-form-surface ui-spacer-top">
+          <Notice tone="info">Kassa, debitor (1200), anbar (2050), təchizatçı (2200) və avans (2300) hesablarına əl ilə yazılış edilmir: bu qalıqlar yalnız kassa, satış, anbar və satınalma sənədləri ilə dəyişir.</Notice>
           <FormGrid>
             <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} required />
             <Input placeholder="Reference" value={reference} onChange={(e) => setReference(e.target.value)} />
@@ -134,7 +142,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
                   <td>
                     <Select value={l.account_id} onChange={(e) => upd(i, "account_id", e.target.value)} required>
                       <option value="">— Hesab seç —</option>
-                      {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
+                      {accounts.map((a) => <option key={a.id} value={a.id} disabled={lockedAccounts.has(a.id)}>{a.code} — {a.name}{lockedAccounts.has(a.id) ? " (yalnız sənədlə)" : ""}</option>)}
                     </Select>
                   </td>
                   <td><Input type="number" step="0.01" min="0" value={l.debit} onChange={(e) => upd(i, "debit", e.target.value)} /></td>

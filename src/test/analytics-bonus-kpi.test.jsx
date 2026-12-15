@@ -35,7 +35,8 @@ it("labels report figures by what they count", () => {
   const page = readFileSync("src/modules/reports/ReportsPage.jsx", "utf8");
   expect(page).toContain('label="Satış dövriyyəsi"');
   expect(page).toContain("ƏDV daxil");
-  expect(page).toContain("xərc (təsdiq gözləyənlər daxil)");
+  expect(page).toContain("təsdiq gözləyir");
+  expect(page).not.toContain("təsdiq gözləyənlər daxil");
   expect(page).not.toContain("data sətri");
   expect(page).toContain("formatExportTime(row.at)");
   expect(readFileSync("src/shared/hooks/useReportTotals.ts", "utf8")).toContain('mədaxil`, count:');

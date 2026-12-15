@@ -1,4 +1,4 @@
-import { formatAmount, formatNumber } from "../../services/format.js";
+import { cashAmount, formatAmount, formatNumber } from "../../services/format.js";
 import React, { Suspense, lazy } from 'react';
 import { BarChart3, CircleDollarSign, ReceiptText, ShoppingCart, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
@@ -37,6 +37,12 @@ export default function SalesDashboardPage() {
     color: STATUS_META[key]?.color || '#94a3b8',
   })).filter((item) => item.value > 0);
   const statusTotal = statusData.reduce((sum, item) => sum + item.value, 0);
+  // Revenue, average and rankings are AZN figures; sales in other currencies are listed beside them, not added in.
+  const otherCurrencies = (data.revenue_by_currency || []).filter((row) => row.currency !== 'AZN' && Number(row.amount || 0) !== 0);
+  const otherCurrencyHint = otherCurrencies.length
+    ? `+ ${otherCurrencies.map((row) => cashAmount(Number(row.amount || 0), row.currency)).join(' · ')}`
+    : '';
+  const cancelledCount = Number(data.cancelled_count || 0);
 
   return (
     <main className="sales-analytics-page">
@@ -45,14 +51,14 @@ export default function SalesDashboardPage() {
       </header>
 
       <section className="sales-analytics-kpis" aria-label="Əsas satış göstəriciləri">
-        <Kpi label="Dövriyyə" value={money(data.revenue)} icon={CircleDollarSign} tone="green" />
-        <Kpi label="Sifariş sayı" value={data.orders_count || 0} icon={ShoppingCart} tone="blue" />
+        <Kpi label="Dövriyyə" value={money(data.revenue)} hint={otherCurrencyHint} icon={CircleDollarSign} tone="green" />
+        <Kpi label="Sifariş sayı" value={data.orders_count || 0} hint={cancelledCount ? `${cancelledCount} ləğv edilib` : ''} icon={ShoppingCart} tone="blue" />
         <Kpi label="Açıq sifariş" value={data.open_orders || 0} icon={ReceiptText} tone="amber" />
-        <Kpi label="Orta satış" value={money(data.avg_ticket)} icon={TrendingUp} tone="violet" />
+        <Kpi label="Orta satış" value={money(data.avg_ticket)} hint={otherCurrencies.length ? 'AZN satışlar üzrə' : ''} icon={TrendingUp} tone="violet" />
       </section>
 
       <section className="sales-analytics-chart-grid">
-        <Card title="Gündəlik satış dinamikası" subtitle="Son 30 gün üzrə satış məbləği">
+        <Card title="Gündəlik satış dinamikası" subtitle={otherCurrencies.length ? 'Son 30 gün üzrə AZN satış məbləği' : 'Son 30 gün üzrə satış məbləği'}>
           <div className="sales-analytics-chart">
             {(data.daily || []).length ? (
               <Suspense fallback={<ChartLoading />}><DailySalesChart daily={data.daily} /></Suspense>
@@ -111,10 +117,10 @@ function DashboardState({ text }) {
   return <div className="sales-analytics-state"><BarChart3 size={24} /><span>{text}</span></div>;
 }
 
-function Kpi({ label, value, icon: Icon, tone }) {
+function Kpi({ label, value, hint = '', icon: Icon, tone }) {
   return (
     <article className={`sales-analytics-kpi tone-${tone}`}>
-      <div><span>{label}</span><strong>{value}</strong></div>
+      <div><span>{label}</span><strong>{value}</strong>{hint && <small className="sales-analytics-kpi-hint">{hint}</small>}</div>
       <i><Icon size={20} /></i>
     </article>
   );

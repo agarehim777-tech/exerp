@@ -14,20 +14,52 @@ async function readPages(query, limit, isCurrent) {
   return isCurrent() ? rows : null;
 }
 
+const ORDER_COLUMNS = '*, customer:customers(id,name), items:order_items(*), reservations:stock_reservations(warehouse_id,status)';
+
 export function readOrderPage(tenantId, limit, isCurrent) {
   return readPages(() => supabase.from('orders')
-    .select('*, customer:customers(id,name), items:order_items(*), reservations:stock_reservations(warehouse_id,status)', { count: 'exact' })
+    .select(ORDER_COLUMNS, { count: 'exact' })
     .eq('tenant_id', tenantId).neq('status', 'cancelled')
     .order('order_date', { ascending: false }).order('created_at', { ascending: false }).order('id'), limit, isCurrent);
 }
 
 export async function readOrderById(tenantId, orderId, isCurrent) {
   const { data, error } = await supabase.from('orders')
-    .select('*, customer:customers(id,name), items:order_items(*), reservations:stock_reservations(warehouse_id,status)')
-    .eq('tenant_id', tenantId).eq('id', orderId).neq('status', 'cancelled').maybeSingle();
+    .select(ORDER_COLUMNS)
+    .eq('tenant_id', tenantId).eq('id', orderId).maybeSingle();
   if (!isCurrent()) return null;
   if (error) throw error;
   return data;
+}
+
+// Characters that would break a PostgREST or()/ilike filter are dropped from the typed search text.
+export const orderSearchText = (value) => String(value || '').replace(/[%*,()"'\\]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Satışlar searched only the newest 200 loaded sales, and cancelled sales were never loaded. With a search text, a date
+// or the cancelled filter the page asks the database: number or customer name, order date range, status scope.
+export async function searchOrders(tenantId, { q = '', from = '', to = '', status = 'active', limit = 200 } = {}, isCurrent) {
+  const text = orderSearchText(q);
+  let customerIds = [];
+  if (text) {
+    const { data, error } = await supabase.from('customers').select('id')
+      .eq('tenant_id', tenantId).ilike('name', `%${text}%`).limit(200);
+    if (!isCurrent()) return null;
+    if (error) throw error;
+    customerIds = (data || []).map((row) => row.id);
+  }
+  return readPages(() => {
+    let query = supabase.from('orders').select(ORDER_COLUMNS, { count: 'exact' }).eq('tenant_id', tenantId);
+    if (status === 'cancelled') query = query.eq('status', 'cancelled');
+    else if (status !== 'all') query = query.neq('status', 'cancelled');
+    if (from) query = query.gte('order_date', from);
+    if (to) query = query.lte('order_date', to);
+    if (text) {
+      query = customerIds.length
+        ? query.or(`order_no.ilike.*${text}*,customer_id.in.(${customerIds.join(',')})`)
+        : query.ilike('order_no', `%${text}%`);
+    }
+    return query.order('order_date', { ascending: false }).order('created_at', { ascending: false }).order('id');
+  }, limit, isCurrent);
 }
 
 // Credits brought over from another system (import_opening_balances) have no sale order, so the order read

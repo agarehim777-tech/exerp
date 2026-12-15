@@ -4,6 +4,7 @@ import { useAuth } from "../../auth/AuthProvider.jsx";
 import { usePermissions } from "../../shared/hooks/usePermissions.js";
 import ValuationPanel from "./ValuationPanel.jsx";
 import StockAgingPanel from "./StockAgingPanel.jsx";
+import StockCountsPanel from "./StockCountsPanel.jsx";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn, badgeClass, tabClass } from "../../shared/ui/tokens.js";
@@ -12,6 +13,8 @@ import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
+import { sellableQty } from "../../shared/lib/stockMath.js";
+import { isWarehouseActive, selectableWarehouses, stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
 
 const MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş", transfer: "Transfer" };
 const MANUAL_MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş" };
@@ -36,11 +39,11 @@ function TablePages({ value, label }) {
   </nav>;
 }
 
-export default function StockPage({ inventory: stock, products = [] }) {
+export default function StockPage({ inventory: stock, products = [], initialTab = "warehouses" }) {
   const { activeMembership } = useAuth();
   const { isAdmin } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
-  const [tab, setTab] = useState("warehouses");
+  const [tab, setTab] = useState(initialTab);
 
   const totals = useMemo(() => {
     const qty = stock.balances.reduce((sum, b) => sum + Number(b.qty || 0), 0);
@@ -49,7 +52,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       0,
     );
     const low = stock.balances.filter(
-      (b) => Number(b.reorder_point) > 0 && Number(b.qty) - Number(b.reserved || 0) - Number(b.problem_qty || 0) <= Number(b.reorder_point),
+      (b) => Number(b.reorder_point) > 0 && sellableQty(b) <= Number(b.reorder_point),
     ).length;
     return { qty, value, low };
   }, [stock.balances]);
@@ -78,7 +81,7 @@ export default function StockPage({ inventory: stock, products = [] }) {
       </div>
 
       <div className="ui-tok-tab-bar">
-        {[["warehouses", "Anbarlar"], ["balances", "Anbarlar üzrə qalıqlar"], ["transfer", "Daxili transfer"], ["movements", "Hərəkətlər"], ["valuation", "Dəyərləmə"], ["aging", "Stok yaşlandırması"]].map(([k, l]) => (
+        {[["warehouses", "Anbarlar"], ["balances", "Anbarlar üzrə qalıqlar"], ["transfer", "Daxili transfer"], ["movements", "Hərəkətlər"], ["valuation", "Dəyərləmə"], ["aging", "Stok yaşlandırması"], ["counts", "Sayım"]].map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`${tabClass(tab === k)}`}>{l}</button>
         ))}
       </div>
@@ -91,8 +94,9 @@ export default function StockPage({ inventory: stock, products = [] }) {
       {tab === "balances" && <BalancesPanel stock={stock} />}
       {tab === "transfer" && <TransferPanel stock={stock} />}
       {tab === "movements" && <MovementsPanel stock={stock} products={products} />}
-      {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} products={products} balances={stock.balances} />}
+      {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} loadBookValuation={stock.fetchBookValuation} products={products} balances={stock.balances} />}
       {tab === "aging" && <StockAgingPanel tenantId={tenantId} />}
+      {tab === "counts" && <StockCountsPanel tenantId={tenantId} warehouses={stock.warehouses} products={products} onPosted={stock.refresh} />}
       {tab === "warehouses" && <WarehousesPanel stock={stock} isAdmin={isAdmin} />}
     </div>
   );
@@ -107,8 +111,7 @@ function BalancesPanel({ stock }) {
   const filteredBalances = useMemo(() => {
     const query = foldSearchText(filters.query.trim());
     return stock.balances.filter((balance) => {
-      const saleable = Number(balance.qty) - Number(balance.reserved || 0) - Number(balance.problem_qty || 0);
-      const low = Number(balance.reorder_point) > 0 && saleable <= Number(balance.reorder_point);
+      const low = Number(balance.reorder_point) > 0 && sellableQty(balance) <= Number(balance.reorder_point);
       const matchesWarehouse = !filters.warehouseId || balance.warehouse_id === filters.warehouseId;
       const matchesStatus = filters.status === "all"
         || (filters.status === "low" && low)
@@ -187,7 +190,7 @@ function BalancesPanel({ stock }) {
         </thead>
         <tbody>
           {balancePage.rows.map((b) => {
-            const saleable = Number(b.qty) - Number(b.reserved || 0) - Number(b.problem_qty || 0);
+            const saleable = sellableQty(b);
             const low = Number(b.reorder_point) > 0 && saleable <= Number(b.reorder_point);
             const key = balanceKey(b);
             const isEditing = editingKey === key;
@@ -246,6 +249,9 @@ function BalancesPanel({ stock }) {
   );
 }
 
+// Receipts read +, issues and minus count corrections read −, so a shortage never looks like stock coming in.
+const formatSignedQty = (qty) => (qty > 0 ? `+${formatNumber(qty)}` : qty < 0 ? `−${formatNumber(-qty)}` : formatNumber(0));
+
 function MovementsPanel({ stock, products }) {
   const [form, setForm] = useState({
     warehouse_id: "", product_id: "", move_type: "in", qty: "", unit_cost: "", doc_no: "", note: "",
@@ -276,7 +282,7 @@ function MovementsPanel({ stock, products }) {
       <form onSubmit={submit} className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_130px_1fr u-gap-8px u-margin-bottom-16px">
         <Select required value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} className="ui-tok-input">
           <option value="">Anbar seç…</option>
-          {stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          {selectableWarehouses(stock.warehouses, form.warehouse_id).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </Select>
         <ProductSearchSelect products={products} value={form.product_id} onChange={(productId) => setForm({ ...form, product_id: productId })} />
         <Select value={form.move_type} onChange={(e) => setForm({ ...form, move_type: e.target.value })} className="ui-tok-input">
@@ -285,6 +291,7 @@ function MovementsPanel({ stock, products }) {
         <Input required type="number" step="0.001" placeholder="Say" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" />
         <Input type="number" step="0.01" placeholder="Maya dəyəri" value={form.unit_cost} onChange={(e) => setForm({ ...form, unit_cost: e.target.value })} className="ui-tok-input" />
         <Input placeholder="Sənəd №" value={form.doc_no} onChange={(e) => setForm({ ...form, doc_no: e.target.value })} className="ui-tok-input" />
+        <Input placeholder="Qeyd" aria-label="Hərəkət qeydi" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="ui-tok-input" />
         <button type="submit" disabled={busy || !stock.warehouses.length} className="ui-tok-primary-btn">+ Qeyd et</button>
       </form>
       {!stock.warehouses.length && <div className="ui-tok-msg-box">Əvvəlcə «Anbarlar» bölməsindən anbar yaradın.</div>}
@@ -301,8 +308,8 @@ function MovementsPanel({ stock, products }) {
               <td className="ui-tok-td">{formatDate(m.moved_at)}</td>
               <td className="ui-tok-td">{m.warehouse?.name || "—"}</td>
               <td className="ui-tok-td">{m.product?.name || m.sku || "—"}</td>
-              <td className="ui-tok-td"><span className={`${badgeClass(m.move_type === "out" ? "red" : "green")}`}>{MOVE_LABEL[m.move_type]}</span></td>
-              <td className="ui-tok-td">{formatNumber(Number(m.qty))}</td>
+              <td className="ui-tok-td"><span className={`${badgeClass(stockMovementTone(m))}`}>{MOVE_LABEL[m.move_type]}</span></td>
+              <td className="ui-tok-td">{formatSignedQty(stockMovementSignedQty(m))}</td>
               <td className="ui-tok-td">{m.doc_no || "—"}</td>
             </tr>
           ))}
@@ -342,7 +349,8 @@ function TransferPanel({ stock }) {
   const [form, setForm] = useState({ fromWarehouseId: "", toWarehouseId: "", productId: "", qty: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const sourceBalances = stock.balances.filter((row) => row.warehouse_id === form.fromWarehouseId && Number(row.qty || 0) > 0);
+  // Only stock that is free to move: reserved (sold, not delivered) and problem stock stay where they are.
+  const sourceBalances = stock.balances.filter((row) => row.warehouse_id === form.fromWarehouseId && sellableQty(row) > 0);
   const selectedBalance = sourceBalances.find((row) => row.product_id === form.productId);
 
   const submit = async (event) => {
@@ -361,10 +369,10 @@ function TransferPanel({ stock }) {
       <p className="stock-page-section-subtitle">Məhsulu bir anbardan digərinə köçürün. Çıxış və giriş birlikdə qeydə alınır.</p>
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       <form onSubmit={submit} className="stock-page-form-grid">
-        <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
-        <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{stock.warehouses.filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
-        <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: row.qty }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd`} /></label>
-        <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance?.qty || undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
+        <label className="stock-page-field-label">Mənbə anbar<Select required value={form.fromWarehouseId} onChange={(e) => setForm({ ...form, fromWarehouseId: e.target.value, productId: "" })} className="ui-tok-input"><option value="">Seçin…</option>{selectableWarehouses(stock.warehouses, form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
+        <label className="stock-page-field-label">Hədəf anbar<Select required value={form.toWarehouseId} onChange={(e) => setForm({ ...form, toWarehouseId: e.target.value })} className="ui-tok-input"><option value="">Seçin…</option>{selectableWarehouses(stock.warehouses, form.toWarehouseId).filter((w) => w.id !== form.fromWarehouseId).map((w) => <option key={w.id} value={w.id}>{w.code} · {w.name}</option>)}</Select></label>
+        <label className="stock-page-field-label">Məhsul<ProductSearchSelect disabled={!form.fromWarehouseId} products={sourceBalances.map((row) => ({ id: row.product_id, name: row.product?.name || row.sku, sku: row.sku, qty: sellableQty(row) }))} value={form.productId} onChange={(productId) => setForm({ ...form, productId })} renderMeta={(product) => `${formatNumber(Number(product.qty))} ədəd köçürülə bilər`} /></label>
+        <label className="stock-page-field-label">Miqdar<Input required type="number" min="0.001" step="0.001" max={selectedBalance ? sellableQty(selectedBalance) : undefined} value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" /></label>
         <label className="stock-page-field-label sx-b452654">Qeyd<Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Transfer səbəbi" className="ui-tok-input" /></label>
         <div className="u-grid-column-1_1 u-display-flex u-justify-content-flex_end"><button type="submit" disabled={busy || stock.warehouses.length < 2} className="ui-tok-primary-btn">{busy ? "Köçürülür…" : "Transfer et"}</button></div>
       </form>
@@ -415,6 +423,19 @@ function WarehousesPanel({ stock, isAdmin }) {
     setIsFormOpen((open) => !open);
   };
 
+  // An inactive warehouse keeps its history but takes no new documents; it must be empty (see updateWarehouse).
+  const toggleActive = async (warehouse) => {
+    const active = isWarehouseActive(warehouse);
+    if (active && !(await appConfirm(`“${warehouse.name}” anbarı deaktiv edilsin? Tarixçəsi qalır, yeni sənədlərdə və stok əmrlərində seçilməyəcək.`))) return;
+    setMsg("");
+    try {
+      await stock.updateWarehouse(warehouse.id, { code: warehouse.code, name: warehouse.name, address: warehouse.address, is_active: !active });
+      setMsg(active ? "Anbar deaktiv edildi." : "Anbar yenidən aktivdir.");
+    } catch (error) {
+      setMsg(`Xəta: ${error.message}`);
+    }
+  };
+
   const remove = async (warehouse) => {
     if (!(await appConfirm(`“${warehouse.name}” anbarı silinsin?`, { danger: true }))) return;
     setMsg("");
@@ -437,7 +458,7 @@ function WarehousesPanel({ stock, isAdmin }) {
           </button></PageAction>
         )}
       </div>
-      <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək və silmək üçün vahid idarəetmə ekranı.</p>
+      <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək, deaktiv etmək və silmək üçün vahid idarəetmə ekranı.</p>
       <Input type="search" aria-label="Anbar axtarışı" placeholder="Anbar axtar..." value={query} onChange={event => setQuery(event.target.value)} className="ui-tok-input sx-6179637" />
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       {isAdmin && isFormOpen && (
@@ -451,17 +472,18 @@ function WarehousesPanel({ stock, isAdmin }) {
       )}
       <div className="u-overflow-x-auto">
       <Table className="ui-tok-table">
-        <thead><tr><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Ad</th><th className="ui-tok-th">Ünvan</th>{isAdmin && <th className="ui-tok-th" />}</tr></thead>
+        <thead><tr><th className="ui-tok-th">Kod</th><th className="ui-tok-th">Ad</th><th className="ui-tok-th">Ünvan</th><th className="ui-tok-th">Status</th>{isAdmin && <th className="ui-tok-th" />}</tr></thead>
         <tbody>
           {warehousePage.rows.map((w) => (
             <tr key={w.id}>
               <td className="ui-tok-td"><b>{w.code}</b></td>
               <td className="ui-tok-td">{w.name}</td>
               <td className="ui-tok-td">{w.address || "—"}</td>
-              {isAdmin && <td className="ui-tok-td sx-4ddbe90"><button className="stock-page-secondary-action-btn" onClick={() => edit(w)}>Redaktə et</button><button className="ui-tok-del-btn" onClick={() => remove(w)}>Sil</button></td>}
+              <td className="ui-tok-td"><span className={badgeClass(isWarehouseActive(w) ? "green" : "gray")}>{isWarehouseActive(w) ? "Aktiv" : "Passiv"}</span></td>
+              {isAdmin && <td className="ui-tok-td sx-4ddbe90"><button className="stock-page-secondary-action-btn" onClick={() => edit(w)}>Redaktə et</button><button className="stock-page-secondary-action-btn" onClick={() => toggleActive(w)}>{isWarehouseActive(w) ? "Deaktiv et" : "Aktiv et"}</button><button className="ui-tok-del-btn" onClick={() => remove(w)}>Sil</button></td>}
             </tr>
           ))}
-          {!filteredWarehouses.length && <tr><td className="ui-tok-td" colSpan={4}>Anbar yoxdur.</td></tr>}
+          {!filteredWarehouses.length && <tr><td className="ui-tok-td" colSpan={5}>Anbar yoxdur.</td></tr>}
         </tbody>
       </Table>
       </div>

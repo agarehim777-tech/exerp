@@ -179,14 +179,14 @@ isOneToOne: false
                   ]
                 },"cash_accounts": {
                   Row: {
-                    "account_no": string | null,"code": string,"created_at": string,"currency": string,"gl_account_id": string | null,"id": string,"is_active": boolean,"name": string,"opening_balance": number,"tenant_id": string,"type": string,"updated_at": string
+                    "account_no": string | null,"code": string,"created_at": string,"currency": string,"fx_rate": number,"gl_account_id": string | null,"id": string,"is_active": boolean,"name": string,"opening_balance": number,"tenant_id": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_no"?: string | null,"code": string,"created_at"?: string,"currency"?: string,"gl_account_id"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"opening_balance"?: number,"tenant_id": string,"type"?: string,"updated_at"?: string
+                    "account_no"?: string | null,"code": string,"created_at"?: string,"currency"?: string,"fx_rate"?: number,"gl_account_id"?: string | null,"id"?: string,"is_active"?: boolean,"name": string,"opening_balance"?: number,"tenant_id": string,"type"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "account_no"?: string | null,"code"?: string,"created_at"?: string,"currency"?: string,"gl_account_id"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"opening_balance"?: number,"tenant_id"?: string,"type"?: string,"updated_at"?: string
+                    "account_no"?: string | null,"code"?: string,"created_at"?: string,"currency"?: string,"fx_rate"?: number,"gl_account_id"?: string | null,"id"?: string,"is_active"?: boolean,"name"?: string,"opening_balance"?: number,"tenant_id"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -205,14 +205,14 @@ isOneToOne: false
                   ]
                 },"cash_transactions": {
                   Row: {
-                    "account_id": string,"amount": number,"category": string,"counterparty": string | null,"created_at": string,"created_by": string,"currency": string,"customer_id": string | null,"description": string | null,"direction": string,"id": string,"occurred_at": string,"reference": string | null,"reference_id": string | null,"reference_type": string | null,"reversal_of": string | null,"tenant_id": string,"transaction_no": string,"updated_at": string,"vendor_id": string | null
+                    "account_id": string,"amount": number,"category": string,"counterparty": string | null,"created_at": string,"created_by": string,"currency": string,"fx_rate": number,"customer_id": string | null,"description": string | null,"direction": string,"id": string,"occurred_at": string,"reference": string | null,"reference_id": string | null,"reference_type": string | null,"reversal_of": string | null,"tenant_id": string,"transaction_no": string,"updated_at": string,"vendor_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"amount": number,"category": string,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"customer_id"?: string | null,"description"?: string | null,"direction": string,"id"?: string,"occurred_at"?: string,"reference"?: string | null,"reference_id"?: string | null,"reference_type"?: string | null,"reversal_of"?: string | null,"tenant_id": string,"transaction_no"?: string,"updated_at"?: string,"vendor_id"?: string | null
+                    "account_id": string,"amount": number,"category": string,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"fx_rate"?: number,"customer_id"?: string | null,"description"?: string | null,"direction": string,"id"?: string,"occurred_at"?: string,"reference"?: string | null,"reference_id"?: string | null,"reference_type"?: string | null,"reversal_of"?: string | null,"tenant_id": string,"transaction_no"?: string,"updated_at"?: string,"vendor_id"?: string | null
                   }
                   Update: {
-                    "account_id"?: string,"amount"?: number,"category"?: string,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"customer_id"?: string | null,"description"?: string | null,"direction"?: string,"id"?: string,"occurred_at"?: string,"reference"?: string | null,"reference_id"?: string | null,"reference_type"?: string | null,"reversal_of"?: string | null,"tenant_id"?: string,"transaction_no"?: string,"updated_at"?: string,"vendor_id"?: string | null
+                    "account_id"?: string,"amount"?: number,"category"?: string,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string,"currency"?: string,"fx_rate"?: number,"customer_id"?: string | null,"description"?: string | null,"direction"?: string,"id"?: string,"occurred_at"?: string,"reference"?: string | null,"reference_id"?: string | null,"reference_type"?: string | null,"reversal_of"?: string | null,"tenant_id"?: string,"transaction_no"?: string,"updated_at"?: string,"vendor_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -805,14 +805,14 @@ isOneToOne: false
                   ]
                 },"customers": {
                   Row: {
-                    "address": string | null,"archived_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"customer_level_override": string | null,"email": string | null,"fin": string | null,"id": string,"last_activity_at": string | null,"name": string,"notes": string | null,"owner_id": string | null,"phone": string | null,"segment": string,"tax_id": string | null,"telegram_chat_id": string | null,"tenant_id": string,"updated_at": string
+                    "address": string | null,"archived_at": string | null,"birth_date": string | null,"created_at": string,"created_by": string | null,"credit_limit": number,"customer_level_override": string | null,"email": string | null,"fin": string | null,"id": string,"last_activity_at": string | null,"name": string,"notes": string | null,"owner_id": string | null,"phone": string | null,"segment": string,"tax_id": string | null,"telegram_chat_id": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id": string,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_limit"?: number,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name": string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                    "address"?: string | null,"archived_at"?: string | null,"birth_date"?: string | null,"created_at"?: string,"created_by"?: string | null,"credit_limit"?: number,"customer_level_override"?: string | null,"email"?: string | null,"fin"?: string | null,"id"?: string,"last_activity_at"?: string | null,"name"?: string,"notes"?: string | null,"owner_id"?: string | null,"phone"?: string | null,"segment"?: string,"tax_id"?: string | null,"telegram_chat_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1021,13 +1021,16 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
+                    "project_id": string | null
                     "account_id": string | null,"amount": number,"approved_at": string | null,"approved_by": string | null,"cash_account_id": string | null,"cash_transaction_id": string | null,"category": string,"created_at": string,"created_by": string,"currency": string,"description": string | null,"expense_date": string,"expense_no": string,"id": string,"note": string | null,"source": string | null,"status": string,"tenant_id": string,"updated_at": string,"vat_amount": number
                   }
                   ComputedFields: never
                   Insert: {
+                    "project_id"?: string | null
                     "account_id"?: string | null,"amount": number,"approved_at"?: string | null,"approved_by"?: string | null,"cash_account_id"?: string | null,"cash_transaction_id"?: string | null,"category": string,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"expense_date"?: string,"expense_no": string,"id"?: string,"note"?: string | null,"source"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string,"vat_amount"?: number
                   }
                   Update: {
+                    "project_id"?: string | null
                     "account_id"?: string | null,"amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"cash_account_id"?: string | null,"cash_transaction_id"?: string | null,"category"?: string,"created_at"?: string,"created_by"?: string,"currency"?: string,"description"?: string | null,"expense_date"?: string,"expense_no"?: string,"id"?: string,"note"?: string | null,"source"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"vat_amount"?: number
                   }
                   Relationships: [
@@ -1649,14 +1652,14 @@ isOneToOne: false
                   ]
                 },"message_threads": {
                   Row: {
-                    "last_at": string | null,"metadata": NonNullable<Json>,"person": string | null,"record_key": string,"sort_position": number,"status": string | null,"team": string | null,"tenant_id": string,"ticket_id": string | null,"title": string | null,"type": string | null,"unread": number | null
+                    "last_at": string | null,"metadata": NonNullable<Json>,"participant_user_ids": string[],"person": string | null,"record_key": string,"sort_position": number,"status": string | null,"team": string | null,"tenant_id": string,"ticket_id": string | null,"title": string | null,"type": string | null,"unread": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "last_at"?: string | null,"metadata"?: NonNullable<Json>,"person"?: string | null,"record_key": string,"sort_position"?: number,"status"?: string | null,"team"?: string | null,"tenant_id": string,"ticket_id"?: string | null,"title"?: string | null,"type"?: string | null,"unread"?: number | null
+                    "last_at"?: string | null,"metadata"?: NonNullable<Json>,"participant_user_ids"?: string[],"person"?: string | null,"record_key": string,"sort_position"?: number,"status"?: string | null,"team"?: string | null,"tenant_id": string,"ticket_id"?: string | null,"title"?: string | null,"type"?: string | null,"unread"?: number | null
                   }
                   Update: {
-                    "last_at"?: string | null,"metadata"?: NonNullable<Json>,"person"?: string | null,"record_key"?: string,"sort_position"?: number,"status"?: string | null,"team"?: string | null,"tenant_id"?: string,"ticket_id"?: string | null,"title"?: string | null,"type"?: string | null,"unread"?: number | null
+                    "last_at"?: string | null,"metadata"?: NonNullable<Json>,"participant_user_ids"?: string[],"person"?: string | null,"record_key"?: string,"sort_position"?: number,"status"?: string | null,"team"?: string | null,"tenant_id"?: string,"ticket_id"?: string | null,"title"?: string | null,"type"?: string | null,"unread"?: number | null
                   }
                   Relationships: [
                     {
@@ -1839,14 +1842,17 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"currency": string,"customer_id": string | null,"discount_total": number,"due_date": string | null,"id": string,"notes": string | null,"order_date": string,"order_no": string,"paid_amount": number,"payment_method": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"quote_id": string | null,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"tax_total": number,"tenant_id": string,"total": number,"updated_at": string,"vat_total": number
+                    "project_id": string | null
+                    "created_at": string,"created_by": string | null,"currency": string,"fx_rate": number,"customer_id": string | null,"discount_total": number,"due_date": string | null,"id": string,"notes": string | null,"order_date": string,"order_no": string,"paid_amount": number,"payment_method": string | null,"payment_status": Database["public"]['Enums']["payment_status"],"quote_id": string | null,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"tax_total": number,"tenant_id": string,"total": number,"updated_at": string,"vat_total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no": string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id": string,"total"?: number,"updated_at"?: string,"vat_total"?: number
+                    "project_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"fx_rate"?: number,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no": string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id": string,"total"?: number,"updated_at"?: string,"vat_total"?: number
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no"?: string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string,"vat_total"?: number
+                    "project_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"fx_rate"?: number,"customer_id"?: string | null,"discount_total"?: number,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"order_date"?: string,"order_no"?: string,"paid_amount"?: number,"payment_method"?: string | null,"payment_status"?: Database["public"]['Enums']["payment_status"],"quote_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"tax_total"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string,"vat_total"?: number
                   }
                   Relationships: [
                     {
@@ -2327,13 +2333,19 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
+                    "legacy_record_key": string | null
+                    "roi_metadata": NonNullable<Json>
                     "budget": number,"created_at": string,"description": string | null,"end_date": string | null,"id": string,"name": string,"start_date": string | null,"status": string,"tenant_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
+                    "legacy_record_key"?: string | null
+                    "roi_metadata"?: NonNullable<Json>
                     "budget"?: number,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"id"?: string,"name": string,"start_date"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
+                    "legacy_record_key"?: string | null
+                    "roi_metadata"?: NonNullable<Json>
                     "budget"?: number,"created_at"?: string,"description"?: string | null,"end_date"?: string | null,"id"?: string,"name"?: string,"start_date"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
@@ -2827,6 +2839,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "stock_balances_warehouse_id_fkey"
+      columns: ["warehouse_id"]
+isOneToOne: false
+      referencedRelation: "warehouses"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_count_lines": {
+                  Row: {
+                    "book_qty": number | null,"count_id": string,"counted_qty": number | null,"difference": number | null,"id": string,"movement_id": string | null,"product_id": string,"system_qty": number,"tenant_id": string,"unit_cost": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book_qty"?: number | null,"count_id": string,"counted_qty"?: number | null,"difference"?: number | null,"id"?: string,"movement_id"?: string | null,"product_id": string,"system_qty"?: number,"tenant_id": string,"unit_cost"?: number | null
+                  }
+                  Update: {
+                    "book_qty"?: number | null,"count_id"?: string,"counted_qty"?: number | null,"difference"?: number | null,"id"?: string,"movement_id"?: string | null,"product_id"?: string,"system_qty"?: number,"tenant_id"?: string,"unit_cost"?: number | null
+                  }
+                  Relationships: [
+    {
+      foreignKeyName: "stock_count_lines_count_id_fkey"
+      columns: ["count_id"]
+isOneToOne: false
+      referencedRelation: "stock_counts"
+      referencedColumns: ["id"]
+    },    {
+      foreignKeyName: "stock_count_lines_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stock_counts": {
+                  Row: {
+                    "count_no": string,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"posted_at": string | null,"posted_by": string | null,"status": string,"tenant_id": string,"warehouse_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count_no": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"posted_at"?: string | null,"posted_by"?: string | null,"status"?: string,"tenant_id": string,"warehouse_id": string
+                  }
+                  Update: {
+                    "count_no"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"posted_at"?: string | null,"posted_by"?: string | null,"status"?: string,"tenant_id"?: string,"warehouse_id"?: string
+                  }
+                  Relationships: [
+    {
+      foreignKeyName: "stock_counts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },    {
+      foreignKeyName: "stock_counts_warehouse_id_fkey"
       columns: ["warehouse_id"]
 isOneToOne: false
       referencedRelation: "warehouses"
@@ -3655,6 +3719,9 @@ isOneToOne: false
 "is_tenant_member":
 { Args: { "_tenant": string,"_user": string }; Returns: boolean
                            },
+"search_company_audit_logs":
+{ Args: { "_tenant_id": string,"_query"?: string,"_table"?: string,"_action"?: string,"_from"?: string,"_through"?: string,"_offset"?: number }; Returns: Json
+                           },
 "list_tenant_members":
 { Args: { "_tenant_id": string }; Returns: {
               "created_at": string,"email": string,"full_name": string,"id": string,"role": string,"user_id": string
@@ -3673,6 +3740,12 @@ isOneToOne: false
                            },
 "set_tenant_membership_suspended":
 { Args: { "_tenant_id": string,"_member_id": string,"_suspended": boolean }; Returns: undefined
+                           },
+"list_message_participants":
+{ Args: { "_tenant_id": string }; Returns: { "user_id": string,"full_name": string | null }[]
+                           },
+"assign_erp_project":
+{ Args: { "_tenant_id": string,"_kind": string,"_record_id": string,"_project_id": string | null,"_expected_project_id": string | null }; Returns: string | null
                            },
 "lock_accounting_period":
 { Args: { "_period_end": string,"_period_start": string,"_reason"?: string,"_tenant_id": string }; Returns: string
@@ -3814,8 +3887,83 @@ isOneToOne: false
 "pay_payroll_period":
 { Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
                            },
+"pay_payroll_taxes":
+{ Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"pay_shipment_cost":
+{ Args: { "_account_id": string,"_cost_id": string | null,"_shipment_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"shipment_cost_payables":
+{ Args: { "_shipment_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"start_stock_count":
+{ Args: { "_note"?: string | null,"_tenant_id": string,"_warehouse_id": string }; Returns: string
+                           },
+"save_stock_count_line":
+{ Args: { "_count_id": string,"_counted_qty": number | null,"_product_id": string,"_tenant_id": string }; Returns: undefined
+                           },
+"post_stock_count":
+{ Args: { "_count_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"cancel_stock_count":
+{ Args: { "_count_id": string,"_tenant_id": string }; Returns: undefined
+                           },
+"delete_manual_journal_draft":
+{ Args: { "_entry": string }; Returns: undefined
+                           },
+"manual_journal_control_accounts":
+{ Args: { "_tenant": string }; Returns: string[]
+                           },
+"set_role_permission":
+{ Args: { "_can_edit": boolean,"_can_view": boolean,"_module": string,"_role": Database["public"]["Enums"]["app_role"] }; Returns: undefined
+                           },
+"customer_credit_exposure":
+{ Args: { "_customer_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"register_fixed_asset":
+{ Args: { "_account_id"?: string | null,"_acquired_on": string,"_category": string,"_cost": number,"_name": string,"_notes"?: string | null,"_opening_accumulated"?: number,"_salvage_value": number,"_tenant_id": string,"_useful_life_months": number }; Returns: Json
+                           },
+"run_fx_revaluation":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"fx_revaluation_preview":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: { account_name: string; book_value: number; cash_account_id: string; currency: string; difference: number | null; done: boolean; foreign_balance: number; later_done: boolean; rate: number | null; rate_missing: boolean; revalued_value: number | null }[]
+                           },
+"fx_receivable_revaluation_preview":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: { book_value: number; currency: string; customer_name: string; difference: number | null; done: boolean; foreign_balance: number; later_done: boolean; order_id: string; order_no: string; rate: number | null; rate_missing: boolean; revalued_value: number | null }[]
+                           },
+"run_fixed_asset_depreciation":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"dispose_fixed_asset":
+{ Args: { "_account_id"?: string | null,"_asset_id": string,"_disposed_on": string,"_notes"?: string | null,"_sale_amount"?: number,"_tenant_id": string }; Returns: Json
+                           },
+"cancel_fixed_asset":
+{ Args: { "_asset_id": string,"_tenant_id": string }; Returns: Json
+                           },
+"fixed_asset_register":
+{ Args: { "_tenant_id": string }; Returns: { accumulated: number; acquired_on: string; asset_no: string; book_value: number; category: string; cost: number; depreciation_count: number; disposal_amount: number | null; disposed_on: string | null; funding: string; id: string; last_period: string | null; monthly_amount: number; name: string; salvage_value: number; status: string; useful_life_months: number }[]
+                           },
+"pay_vat":
+{ Args: { "_account_id": string,"_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"vat_balance":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
+"payroll_tax_balance":
+{ Args: { "_period": string,"_tenant_id": string }; Returns: Json
+                           },
 "run_ledger_reconciliation":
 { Args: { "_tenant_id": string }; Returns: Json
+                           },
+"next_sales_numbers":
+{ Args: { "_tenant_id": string }; Returns: Json
+                           },
+"find_customer_duplicates":
+{ Args: { "_email"?: string | null,"_exclude_id"?: string | null,"_fin"?: string | null,"_phone"?: string | null,"_tenant_id": string }; Returns: Json
+                           },
+"customer_duplicate_pairs":
+{ Args: { "_limit"?: number,"_tenant_id": string }; Returns: Json
                            },
 "set_sales_order_payment_method":
 { Args: { "_method": string,"_order_id": string,"_tenant_id": string }; Returns: string

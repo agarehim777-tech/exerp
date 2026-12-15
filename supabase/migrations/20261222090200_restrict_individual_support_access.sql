@@ -33,19 +33,21 @@ CREATE POLICY individual_support_update ON public.support_tickets
 CREATE POLICY individual_support_delete ON public.support_tickets
   AS RESTRICTIVE FOR DELETE TO authenticated
   USING (private.support_access_allows(tenant_id, 'edit'));
+-- Internal chats are not support conversations; only threads that private.is_support_thread marks as one
+-- (20261211094148) follow the per-member Support restriction.
 CREATE POLICY individual_support_select ON public.message_threads
   AS RESTRICTIVE FOR SELECT TO authenticated
-  USING (ticket_id IS NULL OR private.support_access_allows(tenant_id, 'view'));
+  USING (NOT private.is_support_thread(type, ticket_id) OR private.support_access_allows(tenant_id, 'view'));
 CREATE POLICY individual_support_insert ON public.message_threads
   AS RESTRICTIVE FOR INSERT TO authenticated
-  WITH CHECK (ticket_id IS NULL OR private.support_access_allows(tenant_id, 'edit'));
+  WITH CHECK (NOT private.is_support_thread(type, ticket_id) OR private.support_access_allows(tenant_id, 'edit'));
 CREATE POLICY individual_support_update ON public.message_threads
   AS RESTRICTIVE FOR UPDATE TO authenticated
-  USING (ticket_id IS NULL OR private.support_access_allows(tenant_id, 'edit'))
-  WITH CHECK (ticket_id IS NULL OR private.support_access_allows(tenant_id, 'edit'));
+  USING (NOT private.is_support_thread(type, ticket_id) OR private.support_access_allows(tenant_id, 'edit'))
+  WITH CHECK (NOT private.is_support_thread(type, ticket_id) OR private.support_access_allows(tenant_id, 'edit'));
 CREATE POLICY individual_support_delete ON public.message_threads
   AS RESTRICTIVE FOR DELETE TO authenticated
-  USING (ticket_id IS NULL OR private.support_access_allows(tenant_id, 'edit'));
+  USING (NOT private.is_support_thread(type, ticket_id) OR private.support_access_allows(tenant_id, 'edit'));
 
 CREATE FUNCTION public.list_support_access_restrictions(_tenant_id uuid)
 RETURNS TABLE (user_id uuid, access_level text)

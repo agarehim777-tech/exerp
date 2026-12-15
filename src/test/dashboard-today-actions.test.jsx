@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentBusinessDate } from '../shared/lib/appDomain.jsx';
 import { shiftPaymentDate } from '../shared/lib/credit.js';
-import { money } from '../services/format.js';
+import { cashAmount, money } from '../services/format.js';
+import { toLocalIsoDate } from '../services/date.js';
 
 // The dashboard's "Bu gün" block: credit instalments due today and overdue, expenses waiting for approval and
 // the AZN cash balance, each opening the list behind it.
@@ -31,10 +32,33 @@ it('counts what is due today and overdue, what waits for approval and the AZN ca
   const result = buildTodayActions({ credits, expenses, cashAccounts, ledgerAccounts: mocks.cashbook.summary.accounts });
   expect(result.dueToday).toEqual({ count: 1, amount: 100 });
   expect(result.overdue).toEqual({ count: 1, amount: 100 });
-  expect(result.pendingExpenses).toEqual({ count: 2, amount: 50 });
+  expect(result.pendingExpenses).toEqual({ count: 2, totals: [{ currency: 'AZN', amount: 50 }] });
   expect(result.cashBalance).toBe(170);
   expect(result.otherCurrencyAccounts).toBe(1);
   expect(buildTodayActions({ ledgerAccounts: null }).cashBalance).toBeNull();
+});
+
+it('does not add pending expenses in different currencies', () => {
+  expect(buildTodayActions({ expenses: [
+    { status: 'pending', amount: 20, currency: 'AZN' },
+    { status: 'pending', amount: 10, cash_account_id: 'A2' },
+  ], cashAccounts }).pendingExpenses.totals).toEqual([
+    { currency: 'AZN', amount: 20 }, { currency: 'USD', amount: 10 },
+  ]);
+});
+
+it('switches the sales card and chart together without filtering order counts', () => {
+  const date = toLocalIsoDate();
+  const view = render(<DashboardPage customers={[]} onOpenPendingExpenses={vi.fn()} orders={[
+    { id: 'AZN-1', amount: 120, currency: 'AZN', date },
+    { id: 'USD-1', amount: 50, currency: 'USD', date },
+  ]} />);
+  const revenue = view.getByText('Aylıq gəlir').closest('.metric-card');
+  expect(revenue.textContent).toContain(cashAmount(120, 'AZN'));
+  fireEvent.change(view.getByRole('combobox', { name: 'Satış valyutası' }), { target: { value: 'USD' } });
+  expect(revenue.textContent).toContain(cashAmount(50, 'USD'));
+  expect(view.getByLabelText('Aylıq satış qrafiki').textContent).toContain(cashAmount(50, 'USD'));
+  expect(view.getByText('Açıq sifariş').closest('.metric-card')).toHaveTextContent('2');
 });
 
 it('shows the four tiles and opens the list behind each', () => {

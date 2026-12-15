@@ -1,5 +1,10 @@
 import { fireEvent, render } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
+vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => ({ activeTenantId: null }) }));
+vi.mock('../shared/hooks/useHrOperations.js', () => ({ useHrOperations: () => ({
+  employees: [], employeeMap: {}, events: [], byType: { attendance: [], leave: [], payroll: [], performance: [], document: [] },
+  loading: false, error: null, refresh: vi.fn(), createEvent: vi.fn(), updateEventStatus: vi.fn(),
+}) }));
 import HrPage from '../pages/HrPage.jsx';
 import { HrStructureBuilder } from '../shared/lib/appDomain.jsx';
 

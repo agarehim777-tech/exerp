@@ -56,6 +56,26 @@ describe("project and production helpers", () => {
     });
   });
 
+  it("prices a delivered sale at the cost its delivery booked, not today's stock price", () => {
+    const deliveryCosts = new Map([["SO-1", 540.456], ["SO-2", 0]]);
+    // Delivered: the booked cost wins over the catalog (600) and the stock average (700), and a booked 0 stays 0.
+    expect(getProjectOrderCost(orders[0], new Map([["laptop", products[0]]]), new Map([["laptop", 700]]), deliveryCosts)).toBe(540.46);
+    expect(getProjectOrderCost(orders[1], new Map(), new Map([["mouse", 30]]), deliveryCosts)).toBe(0);
+    // Not delivered yet: still estimated.
+    expect(getProjectOrderCost({ id: "SO-9", productLines: [{ product: "Laptop", qty: 2 }] }, new Map([["laptop", products[0]]]), new Map(), deliveryCosts)).toBe(1200);
+
+    const [row] = buildProjectRoiRows({
+      projects: [{ id: "P1", name: "Kampaniya", start: "2026-11-01", end: "2026-12-31", budget: 2000 }],
+      orders,
+      expenses: [],
+      products,
+      warehouseStock: { "WH-1": [{ product: "Laptop", total: 1, costPrice: 900 }] },
+      deliveryCosts: new Map([["SO-1", 550], ["SO-2", 120]]),
+    });
+    // SO-2's Mouse has no catalog cost: once delivered its booked cost counts and nothing is missing.
+    expect(row).toMatchObject({ orders: 2, productCost: 670, missingCostLines: 0, profit: 830 });
+  });
+
   it("plans production against warehouse stock and finds the bottleneck", () => {
     const plans = [
       { id: "PR-1", product: "Masa", plannedQty: 2, salePrice: 300, laborCost: 40, materials: [{ product: "Taxta", qty: 3 }, { product: "Vint", qty: 10 }] },

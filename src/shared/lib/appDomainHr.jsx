@@ -1,6 +1,8 @@
 // Legacy bridge: HR logic lives in hrDomain.ts and HR components in modules/hr/components/*.tsx.
 // Add or change HR code there (see AGENTS.md); do not add code here.
 import {
+  hasKpi,
+  averageKpi,
   buildKpiEmployeeScoreRows,
   getKpiPeriodKey,
   buildHrEmployeeRecords,
@@ -16,9 +18,7 @@ import {
   buildHrStructure,
   isHrLeadershipLevel,
   buildHrPlanningRows,
-  buildHrAttendanceRows,
   buildHrLeaveRows,
-  buildHrPayrollRows,
   buildHrRecruitmentRows,
   hrPlatformTabs,
   hrPlatformTabLabels,
@@ -30,11 +30,20 @@ import {
   getHrDraft,
   getDepartmentParentName,
   hrLevelOptions,
+  workDaysInMonth,
+  attendanceForPeriod,
+  closedPayrollSnapshot,
+  ANNUAL_LEAVE_KIND,
+  leaveEventDays,
+  isAnnualLeave,
+  buildHrActivity,
 } from "./hrDomain.ts";
-import { HrEmployeePlatform, HrAttendancePlatform, HrLeavePlatform, HrPayrollPlatform, HrRecruitmentPlatform } from "../../modules/hr/components/HrPlatforms.tsx";
+import { HrEmployeePlatform, HrLeavePlatform, HrRecruitmentPlatform } from "../../modules/hr/components/HrPlatforms.tsx";
 import { HrStructureBuilder, HrStructureTree, HrOrganizationNode, HrEmployeeTreeNode } from "../../modules/hr/components/HrStructure.tsx";
 
 export {
+  hasKpi,
+  averageKpi,
   buildKpiEmployeeScoreRows,
   getKpiPeriodKey,
   buildHrEmployeeRecords,
@@ -50,9 +59,7 @@ export {
   buildHrStructure,
   isHrLeadershipLevel,
   buildHrPlanningRows,
-  buildHrAttendanceRows,
   buildHrLeaveRows,
-  buildHrPayrollRows,
   buildHrRecruitmentRows,
   hrPlatformTabs,
   hrPlatformTabLabels,
@@ -64,10 +71,15 @@ export {
   getHrDraft,
   getDepartmentParentName,
   hrLevelOptions,
+  workDaysInMonth,
+  attendanceForPeriod,
+  closedPayrollSnapshot,
+  ANNUAL_LEAVE_KIND,
+  leaveEventDays,
+  isAnnualLeave,
+  buildHrActivity,
   HrEmployeePlatform,
-  HrAttendancePlatform,
   HrLeavePlatform,
-  HrPayrollPlatform,
   HrRecruitmentPlatform,
   HrStructureBuilder,
   HrStructureTree,

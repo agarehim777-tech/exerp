@@ -30,7 +30,7 @@ it('reads the FİN from customers.fin first', () => {
   expect(dbCustomerToLegacy({ id: 'c3', name: 'X', fin: 'FIN1234', notes: '__crm_meta__:{"fin_code":"OLD0000"}' }).fin_code).toBe('FIN1234');
   const hook = readFileSync('src/shared/hooks/useCustomers.js', 'utf8');
   expect(hook).toContain("fin: String(fin_code || '').trim().toUpperCase() || null,");
-  expect(hook).toContain('fin_code: customer.fin || meta.fin_code ||');
+  expect(hook).toContain('fin_code: row.fin || meta.fin_code ||');
   expect(hook).toContain(".is('archived_at', null)");
   expect(hook).toContain("supabase.rpc('remove_customer', { _customer_id: id })");
 });

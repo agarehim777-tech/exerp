@@ -6,8 +6,9 @@ import { stockBalanceKey } from '../lib/stockBalanceIdentity.js';
 import { useTenantRequestScope } from './useTenantRequestScope';
 import { postManualStockMovement, receiveStock, transferStock as transferStockCommand } from '../../services/coreOperations.js';
 import { describeStockCommandError } from '../lib/stockErrors.js';
-import { readInventoryBase, readStockMovementHistory } from '../../services/inventoryRead.js';
+import { readInventoryBase, readInventoryValuationMethod, readOpenCostLayers, readStockMovementHistory } from '../../services/inventoryRead.js';
 import { formatNumber } from '../../services/format.js';
+import { warehouseHeldStock } from '../lib/warehouseDomain.ts';
 
 const MOVEMENT_SELECT = '*, product:products(id,name,sku), warehouse:warehouses(id,name)';
 const BALANCE_SELECT = '*, product:products(id,name,sku,unit,price,minimum_stock,is_active), warehouse:warehouses(id,name,code)';
@@ -69,17 +70,32 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
   useEffect(() => { fetchMovements(movementsPage); }, [fetchMovements, movementsPage]);
 
   /** Dəyərləmə (FIFO/orta) üçün bütün hərəkətləri səhifələnmiş şəkildə yükləyir. */
-  const fetchAllMovements = useCallback(async () => {
+  const fetchAllMovements = useCallback(async (productId = null) => {
     if (!tenantId) return [];
     const lane = Symbol('movement-history');
     const isCurrent = begin(lane);
     try {
-      const rows = await readStockMovementHistory(tenantId, MOVEMENT_SELECT, isCurrent);
+      const rows = await readStockMovementHistory(tenantId, MOVEMENT_SELECT, isCurrent, productId);
       if (!rows || !isCurrent()) throw new Error('Inventory request is no longer current');
       return rows.map(normalizeMovement);
     } catch (err) {
       if (isCurrent()) setError(err);
       throw err;
+    } finally {
+      scope.requests.delete(lane);
+    }
+  }, [tenantId, begin, scope]);
+
+  // The valuation report shows its own message when this fails, so it does not set the page error.
+  const fetchBookValuation = useCallback(async () => {
+    if (!tenantId) return { method: 'average', layers: null };
+    const lane = Symbol('book-valuation');
+    const isCurrent = begin(lane);
+    try {
+      const method = await readInventoryValuationMethod(tenantId);
+      const layers = method === 'fifo' ? await readOpenCostLayers(tenantId, isCurrent) : null;
+      if ((method === 'fifo' && !layers) || !isCurrent()) throw new Error('Inventory request is no longer current');
+      return { method, layers };
     } finally {
       scope.requests.delete(lane);
     }
@@ -260,7 +276,16 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     await fetchBase();
   };
 
+  // The stock commands refuse an inactive warehouse on either side (private.assert_stock_scope), so stock
+  // left in one could not even be transferred out: an inactive warehouse must be empty.
   const updateWarehouse = async (id, payload) => {
+    const current = warehouses.find((warehouse) => warehouse.id === id);
+    if (payload.is_active === false && current?.is_active !== false) {
+      const held = warehouseHeldStock(balances, id);
+      if (held.length) {
+        throw new Error(`Anbarda ${held.length} məhsulun qalığı var. Deaktiv etməzdən əvvəl qalığı başqa anbara köçürün.`);
+      }
+    }
     const { error: err } = await supabase
       .from('warehouses')
       .update({
@@ -275,9 +300,18 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     await fetchBase();
   };
 
+  // Stock balances are deleted together with their warehouse (ON DELETE CASCADE), so a warehouse that still
+  // holds stock is refused here; one with movement history is refused by the database (stock_movements RESTRICT).
   const removeWarehouse = async (id) => {
-    const { error: err } = await supabase.from('warehouses').delete().eq('id', id);
-    if (err) throw err;
+    const held = warehouseHeldStock(balances, id);
+    if (held.length) {
+      throw new Error(`Anbarda ${held.length} məhsulun qalığı var. Əvvəlcə qalığı başqa anbara köçürün.`);
+    }
+    const { error: err } = await supabase.from('warehouses').delete().eq('id', id).eq('tenant_id', tenantId);
+    if (err) {
+      if (err.code === '23503') throw new Error('Bu anbarın hərəkət və ya sənəd tarixçəsi var, ona görə silinə bilməz. Onu deaktiv edə bilərsiniz.');
+      throw err;
+    }
     await fetchBase();
   };
 
@@ -371,6 +405,7 @@ export function useStock(tenantId, { movementsPageSize = DEFAULT_PAGE_SIZE } = {
     degraded,
     setMovementsPage,
     fetchAllMovements,
+    fetchBookValuation,
     loading,
     error,
     refresh,

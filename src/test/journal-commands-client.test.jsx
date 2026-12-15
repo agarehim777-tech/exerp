@@ -2,13 +2,18 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 // The journal page posts, reverses and deletes entries through these calls. Posting and reversing are server
-// commands (the server checks balance, accounting edit and the reason); deleting is limited to unposted
-// drafts, and a server refusal reaches the page instead of being swallowed.
+// commands (the server checks balance, accounting edit and the reason); deleting an unposted draft is a server
+// command too (direct journal deletes are revoked), the form learns which control accounts it may not use, and a
+// server refusal reaches the page instead of being swallowed.
 const calls = vi.hoisted(() => ({ rpc: [], deletes: [], rpcError: null }));
 vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => ({ activeMembership: { tenant_id: 'tenant-a' } }) }));
 vi.mock('../integrations/supabase/client', () => ({
   supabase: {
-    rpc: async (name, args) => { calls.rpc.push([name, args]); return { data: 'new-id', error: calls.rpcError }; },
+    rpc: async (name, args) => {
+      if (name === 'manual_journal_control_accounts') return { data: ['ACC-1200', 'ACC-2200'], error: null };
+      calls.rpc.push([name, args]);
+      return { data: 'new-id', error: calls.rpcError };
+    },
     from: () => {
       const filters = [];
       const query = {
@@ -47,10 +52,16 @@ it('creates, posts and reverses entries through the server commands', async () =
   ]);
 });
 
-it('deletes only an unposted draft', async () => {
+it('deletes a draft through the server command', async () => {
   const result = await ready();
   await act(() => result.current.remove('E-2'));
-  expect(calls.deletes).toEqual([[['id', 'E-2'], ['posted', false]]]);
+  expect(calls.rpc).toEqual([['delete_manual_journal_draft', { _entry: 'E-2' }]]);
+  expect(calls.deletes).toEqual([]);
+});
+
+it('loads the control accounts the form greys out', async () => {
+  const result = await ready();
+  await waitFor(() => expect(result.current.controlAccountIds).toEqual(['ACC-1200', 'ACC-2200']));
 });
 
 it('passes a server refusal on to the page', async () => {

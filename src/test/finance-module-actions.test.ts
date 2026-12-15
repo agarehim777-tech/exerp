@@ -7,7 +7,7 @@ import { baseFinanceDate } from "../shared/lib/hrDomain.ts";
 type Row = Record<string, any>;
 
 function setup(overrides: Row = {}, initial: Row = {}) {
-  let state: Row = { orders: [], expenses: [], taxCalendar: [], ...initial };
+  let state: Row = { orders: [], expenses: [], ...initial };
   const audits: Row[] = [];
   const deps = {
     accountingData: { journalRows: [{}, {}], balance: { assets: 900 }, pl: { netProfit: 120 } },
@@ -16,7 +16,6 @@ function setup(overrides: Row = {}, initial: Row = {}) {
     notify: vi.fn(),
     receivableRows: [],
     setState: vi.fn((update: (current: Row) => Row) => { state = update(state); }),
-    taxCalendarRows: [],
     ...overrides,
   };
   return { deps, actions: createFinanceModuleActions(deps), audits, getState: () => state };
@@ -25,7 +24,7 @@ function setup(overrides: Row = {}, initial: Row = {}) {
 describe("finance module actions", () => {
   it("are still returned by createModuleActions", () => {
     const actions = createModuleActions({ notify: vi.fn(), invoiceRows: [] } as any);
-    expect(Object.keys(actions)).toEqual(expect.arrayContaining(["getActionStamp", "runInvoiceAction", "runAccountingAction", "runTaxAction", "runReceivableSyncAction", "runApiAction"]));
+    expect(Object.keys(actions)).toEqual(expect.arrayContaining(["getActionStamp", "runInvoiceAction", "runAccountingAction", "runReceivableSyncAction", "runApiAction"]));
     expect(actions.getActionStamp).toBe(getActionStamp);
   });
 
@@ -56,16 +55,6 @@ describe("finance module actions", () => {
     const { actions, getState } = setup();
     actions.runAccountingAction();
     expect(getState().accountingClose).toMatchObject({ period: baseFinanceDate.slice(0, 7), journalCount: 2, balance: 900, netProfit: 120 });
-  });
-
-  it("creates one tax payment expense and links it to the calendar row", () => {
-    const tax = { id: "VAT-11", title: "ƏDV", period: "2026-10", status: "Bu gün", amount: 180.4, type: "ƏDV" };
-    const { actions, getState, deps } = setup({ taxCalendarRows: [tax] });
-    actions.runTaxAction();
-    actions.runTaxAction();
-    expect(getState().expenses).toEqual([expect.objectContaining({ id: "TAXPAY-VAT-11", amount: 180, category: "Vergi", status: "Təsdiq gözləyir" })]);
-    expect(getState().taxCalendar).toEqual([expect.objectContaining({ id: "VAT-11", paymentStatus: "Ödəniş tapşırığı", paymentTaskId: "TAXPAY-VAT-11" })]);
-    expect(deps.notify).toHaveBeenLastCalledWith("ƏDV üçün ödəniş tapşırığı maliyyəyə düşdü.");
   });
 
   it("summarises the receivable register", () => {

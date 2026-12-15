@@ -35,8 +35,8 @@ const createConfig = {
         type: "select",
         options: ["Gümüş", "Qızıl", "Platin"],
       },
-      { name: "limit", label: "Kredit limiti", type: "number" },
-      { name: "debt", label: "Cari borc", type: "number", value: "0" },
+      // The customer's debt comes from sales and credits; it is not typed in.
+      { name: "limit", label: "Kredit limiti, ₼ (0 — limit yoxdur)", type: "number" },
     ],
   },
   sales: {
@@ -107,7 +107,7 @@ const createConfig = {
         options: hrLevelOptions,
       },
       { name: "salary", label: "Maaş", type: "number", required: true },
-      { name: "kpi", label: "KPI", type: "number", value: "85" },
+      { name: "kpi", label: "KPI (boş: tətbiq olunmur)", type: "number", value: "" },
       { name: "hireDate", label: "İşə qəbul tarixi", type: "date", value: currentBusinessDate },
       {
         name: "workMode",
