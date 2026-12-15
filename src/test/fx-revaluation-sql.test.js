@@ -4,6 +4,7 @@ import { replayMigrations } from './support/migrationReplay.js';
 
 // 20261219090000: at the end of a finished month a foreign-currency cash account is revalued at that month's
 // rate; the difference goes to 4950 (gain) or 6950 (loss) and the nightly cash check still matches.
+// (20261221090000 adds the receivables count to what run_fx_revaluation returns.)
 const FILE = '20261219090000_fx_revaluation.sql';
 const TENANT = '00000000-0000-4000-8000-0000000006a1';
 const ADMIN = '00000000-0000-4000-8000-0000000006a2';
@@ -48,7 +49,7 @@ it('revalues USD cash at the month-end rate and posts the gain to 4950', async (
   await rate('2026-09-30', 1.75);
   expect(await preview('2026-09')).toEqual([{ cash_account_id: USD, f: 150, r: 1.75, b: 255, d: 7.5, done: false, later_done: false }]);
 
-  expect(await run('2026-09')).toEqual({ period: '2026-09', accounts: 1, gain: 7.5, loss: 0 });
+  expect(await run('2026-09')).toEqual({ period: '2026-09', accounts: 1, receivables: 0, gain: 7.5, loss: 0 });
   expect(await posted()).toEqual([{ code: '1000', d: 7.5, c: 0 }, { code: '4950', d: 0, c: 7.5 }]);
   expect(await one(`SELECT e.entry_date::text AS d FROM public.journal_entries e WHERE e.tenant_id = $1 AND e.source_type = 'fx_revaluation'`, [TENANT]))
     .toEqual({ d: '2026-09-30' });
@@ -63,7 +64,7 @@ it('counts earlier revaluations, so the next month posts only the new difference
   await line(USD, 'out', 20, '2026-10-05');
   await rate('2026-10-31', 1.7);
   expect(await preview('2026-10')).toEqual([{ cash_account_id: USD, f: 130, r: 1.7, b: 227.5, d: -6.5, done: false, later_done: false }]);
-  expect(await run('2026-10')).toEqual({ period: '2026-10', accounts: 1, gain: 0, loss: 6.5 });
+  expect(await run('2026-10')).toEqual({ period: '2026-10', accounts: 1, receivables: 0, gain: 0, loss: 6.5 });
   expect(await posted()).toEqual([{ code: '1000', d: 7.5, c: 6.5 }, { code: '4950', d: 0, c: 7.5 }, { code: '6950', d: 6.5, c: 0 }]);
   expect(await check('cash')).toMatchObject({ ok: true });
   // 130 USD × 1.70 = 221 ₼ is what the account now stands at in the ledger.
