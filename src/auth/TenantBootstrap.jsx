@@ -14,7 +14,7 @@ function slugify(s) {
 }
 
 export default function TenantBootstrap() {
-  const { user, isPlatformAdmin, refresh, signOut } = useAuth();
+  const { user, memberships, isPlatformAdmin, refresh, setActiveTenant, signOut } = useAuth();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,6 +47,46 @@ export default function TenantBootstrap() {
     } else {
       setError(msg || "Xəta baş verdi");
     }
+  }
+
+  async function selectCompany(tenantId) {
+    setError(null);
+    setBusy(true);
+    try {
+      await setActiveTenant(tenantId);
+    } catch (error) {
+      logger.error("Company selection failed", { message: error?.message });
+      setError("Şirkəti seçmək mümkün olmadı. Yenidən cəhd edin.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (memberships.length) {
+    return (
+      <main className="tenant-bootstrap-wrap">
+        <div className="tenant-bootstrap-card">
+          <h1 className="u-font-family-Sora_sans_serif u-margin-0 u-font-size-22px u-color-text_primary">
+            Şirkəti seçin
+          </h1>
+          <div className="u-display-grid u-gap-10px u-margin-top-16px">
+            {memberships.map((membership, index) => (
+              <button
+                key={membership.tenant_id}
+                type="button"
+                disabled={busy}
+                className="tenant-bootstrap-btn"
+                onClick={() => selectCompany(membership.tenant_id)}
+              >
+                {membership.tenants?.name || membership.tenants?.slug || `Şirkət ${index + 1}`}
+              </button>
+            ))}
+          </div>
+          {error && <p role="alert" className="u-color-b23a3a u-margin-top-12px u-font-size-13px">{error}</p>}
+          <button onClick={signOut} className="tenant-bootstrap-link">Çıxış</button>
+        </div>
+      </main>
+    );
   }
 
   // Regular users (company admins/members without a tenant assignment yet)

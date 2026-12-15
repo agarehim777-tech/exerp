@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { supabase } from "../integrations/supabase/client";
+import { resolveTenantSelection } from "./tenant-selection.mjs";
 import { logger } from "../lib/logger";
 import { setUser as setObsUser } from "../lib/observability";
 
@@ -98,6 +99,9 @@ export function AuthProvider({ children }) {
   const setActiveTenant = useCallback(
     async (tenantId) => {
       if (!session?.user?.id) return;
+      if (!isPlatformAdmin && !memberships.some((membership) => membership.tenant_id === tenantId)) {
+        throw new Error("Company membership is required");
+      }
       const { error } = await supabase
         .from("profiles")
         .update({ active_tenant_id: tenantId })
@@ -108,7 +112,7 @@ export function AuthProvider({ children }) {
       }
       await refresh(session.user.id);
     },
-    [session, refresh],
+    [session, refresh, isPlatformAdmin, memberships],
   );
 
   const signOut = useCallback(async () => {
@@ -130,8 +134,7 @@ export function AuthProvider({ children }) {
       profile,
       memberships,
       isPlatformAdmin,
-      activeTenantId: profile?.active_tenant_id ?? null,
-      activeMembership: memberships.find((m) => m.tenant_id === profile?.active_tenant_id) ?? null,
+      ...resolveTenantSelection(profile, memberships, isPlatformAdmin),
       loading,
       refresh: () => refresh(session?.user?.id),
       setActiveTenant,
