@@ -363,7 +363,7 @@ async function auditCreditSale(browser) {
   const { context, page, errors } = await createFlowPage(browser);
   try {
     const sale = await createCreditSale(page);
-    await page.getByPlaceholder('Axtar...', { exact: true }).fill(sale.order.orderNo);
+    await page.getByPlaceholder('Axtar…', { exact: true }).fill(sale.order.orderNo);
     await page.getByLabel('Başlanğıc tarixi', { exact: true }).fill(sale.order.date);
     await page.getByLabel('Son tarix', { exact: true }).fill(sale.order.date);
     await page.locator('main.main table tbody tr').filter({ hasText: sale.order.orderNo }).waitFor({ state: 'visible' });
@@ -377,7 +377,7 @@ async function auditCreditSale(browser) {
     const csv = await readFile(await download.path(), 'utf8');
     assert(csv.includes(sale.order.orderNo) && csv.includes(sale.contract.id), 'Sales export lost the order/contract link');
     await selectModule(page, 9);
-    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true }).fill(sale.contract.id);
+    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true }).fill(sale.contract.id);
     await page.locator('main.main tr').filter({ hasText: sale.contract.id }).waitFor();
     assert(sale.credit.orderId === sale.order.id && sale.contract.creditId === sale.credit.id, 'Credit registry contract lost its structural order link');
     assert(errors.length === 0, `Credit sale produced browser errors: ${errors.join(" | ")}`);
@@ -478,7 +478,7 @@ async function auditCreditPayment(browser) {
     const fixture = fixtureByPage.get(page);
     const readScope = { scope: 'credit-ledger', customerId: fixture.customer.id, warehouseId: sale.warehouse.id, productId: fixture.product.id };
     await selectModule(page, 9);
-    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true }).fill(sale.contract.id);
+    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true }).fill(sale.contract.id);
     const creditRow = page.locator('.credit-directory-panel tr').filter({ hasText: sale.contract.id });
     await creditRow.getByRole('button', { name: 'Krediti başlat', exact: true }).click();
     const startModal = page.getByRole('dialog', { name: 'Krediti başlat', exact: true });
@@ -526,7 +526,7 @@ async function auditCreditPayment(browser) {
     // Coming back from the sales page reloads the credit directory. A reload that lands after the search
     // was typed resets the filter, so the row never appears: re-type the search until the row shows.
     const returnedCreditRow = page.locator(".credit-directory-panel tr").filter({ hasText: sale.contract.id });
-    const creditSearch = page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true });
+    const creditSearch = page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true });
     const rowDeadline = Date.now() + AUDIT_WAIT_TIMEOUT_MS;
     for (;;) {
       await creditSearch.fill(sale.contract.id);
@@ -614,11 +614,11 @@ async function auditSeparateCreditContracts(browser) {
       "Separate credit contracts did not keep independent warehouse reservations",
     );
     await selectModule(page, 9);
-    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true }).fill(fin);
+    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true }).fill(fin);
     await page.locator('[data-testid="credit-contract-cell"]').filter({ hasText: firstSale.contract.id }).waitFor();
     await page.locator('[data-testid="credit-contract-cell"]').filter({ hasText: secondSale.contract.id }).waitFor();
     await selectModule(page, 1);
-    await page.getByPlaceholder('Axtar: ad, telefon, FİN, VÖEN, vəsiqə...', { exact: true }).fill(fin);
+    await page.getByPlaceholder('Axtar: ad, telefon, FİN, VÖEN, vəsiqə…', { exact: true }).fill(fin);
     await page.locator('main.main tr').filter({ hasText: fin }).click();
     let customerCard = page.getByRole('dialog', { name: 'Müştəri kartı', exact: true });
     await customerCard.getByRole('tab', { name: 'Kreditlər', exact: true }).click();
@@ -636,7 +636,7 @@ async function auditSeparateCreditContracts(browser) {
     await linkedOrderCard.getByRole('button', { name: 'Sifariş kartını bağla', exact: true }).click();
     await linkedOrderCard.waitFor({ state: 'hidden' });
     await selectModule(page, 1);
-    await page.getByPlaceholder('Axtar: ad, telefon, FİN, VÖEN, vəsiqə...', { exact: true }).fill(fin);
+    await page.getByPlaceholder('Axtar: ad, telefon, FİN, VÖEN, vəsiqə…', { exact: true }).fill(fin);
     await page.locator('main.main tr').filter({ hasText: fin }).click();
     customerCard = page.getByRole('dialog', { name: 'Müştəri kartı', exact: true });
     await customerCard.getByRole('tab', { name: 'Kreditlər', exact: true }).click();
@@ -909,7 +909,7 @@ async function auditFinanceModuleIntegration(browser) {
   try {
     const sale = await createCreditSale(page);
     await selectModule(page, 9);
-    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true }).fill(sale.contract.id);
+    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true }).fill(sale.contract.id);
     const creditRow = page.locator('.credit-directory-panel tr').filter({ hasText: sale.contract.id });
     await creditRow.getByRole('button', { name: 'Krediti başlat', exact: true }).click();
     const startModal = page.getByRole('dialog', { name: 'Krediti başlat', exact: true });
@@ -1032,7 +1032,7 @@ async function auditReceivableCreditorWorkflow(browser) {
   try {
     const sale = await createCreditSale(page);
     await selectModule(page, 9);
-    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...', { exact: true }).fill(sale.contract.id);
+    await page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…', { exact: true }).fill(sale.contract.id);
     const creditRow = page.locator('.credit-directory-panel tr').filter({ hasText: sale.contract.id });
     await creditRow.getByRole('button', { name: 'Krediti başlat', exact: true }).click();
     const startModal = page.getByRole('dialog', { name: 'Krediti başlat', exact: true });
@@ -1845,7 +1845,7 @@ async function auditSupportMessaging(browser) {
     await page.locator(".chat-panel").waitFor();
     const chatText = await page.locator(".chat-panel").innerText();
     assert(chatText.includes(ticket.id), "Message thread does not show the linked support task");
-    await page.getByPlaceholder('Mesaj yazın...', { exact: true }).fill(replyText);
+    await page.getByPlaceholder('Mesaj yazın…', { exact: true }).fill(replyText);
     await saveMessage(replyText, () => page.getByRole('button', { name: 'Mesaj göndər', exact: true }).click());
     const replyThread = s => s.conversations?.some(item => item.ticketId === ticket.id && item.messages?.some(message => message.text === replyText));
     const replyAudit = s => s.auditLog?.some(entry => entry.action === "Bağlı task-a mesaj yazıldı");

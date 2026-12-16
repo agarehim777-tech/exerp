@@ -24,10 +24,6 @@ body { background: var(--bg); }
 .metric-card {
   min-height: 128px;
   padding: 20px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
   border-radius: var(--radius-panel, 12px);
   background: var(--surface, #fff);
   position: relative;
@@ -38,6 +34,7 @@ body { background: var(--bg); }
   font-variant-numeric: tabular-nums;
 }
 .metric-card small { color: var(--text-secondary, var(--muted)); font-weight: 500; }
+.metric-card > div { min-width: 0; }
 .metric-card-clickable { cursor: pointer; }
 .metric-card-clickable:focus-visible {
   outline: 2px solid var(--focus-ring, #3478bd);
