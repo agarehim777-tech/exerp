@@ -3,7 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
-import { Send, Sparkles, Wrench, Loader2, Bot, User as UserIcon, X, MessageCircle } from "lucide-react";
+import { Send, Wrench, Loader2, Bot, User as UserIcon, X, MessageCircle } from "lucide-react";
 
 const SUGGESTIONS = [
   "Dövriyyə?",
@@ -73,7 +73,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           <div className="floating-assistant-header">
             <div className="floating-assistant-title">
               <div className="floating-assistant-avatar">
-                <Sparkles size={16} />
+                <Bot size={16} aria-hidden="true" />
               </div>
               <div>
                 <div className="floating-assistant-name">ExERP AI</div>
@@ -124,7 +124,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={activeTenantId ? "Sual yazın..." : "Şirkət seçin"}
+              placeholder={activeTenantId ? "Sual yazın…" : "Şirkət seçin"}
               disabled={!activeTenantId || !session?.access_token}
  className="floating-assistant-input"
  />
@@ -166,7 +166,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           height: 52px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, var(--color-primary, #10b981), var(--color-primary-dark, #059669));
+          background: var(--action, #08765d);
           color: #fff;
           display: grid;
           place-items: center;
@@ -201,7 +201,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           justify-content: space-between;
           padding: 14px 16px;
           border-bottom: 1px solid var(--color-border, #e2e8f0);
-          background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(5,150,105,0.04));
+          background: var(--surface-subtle, #f4f4f5);
         }
         .floating-assistant-title {
           display: flex;
@@ -212,7 +212,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           width: 34px;
           height: 34px;
           border-radius: var(--radius);
-          background: linear-gradient(135deg, var(--color-primary, #10b981), var(--color-primary-dark, #059669));
+          background: var(--action, #08765d);
           color: #fff;
           display: grid;
           place-items: center;
@@ -276,7 +276,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           color: var(--color-text, #0f172a);
           font-size: 12px;
           cursor: pointer;
-          transition: all 0.15s ease;
+          transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
         .floating-assistant-chip:hover {
           background: var(--color-primary-soft, #ecfdf5);
@@ -381,7 +381,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           flex-shrink: 0;
         }
         .floating-assistant-send {
-          background: linear-gradient(135deg, var(--color-primary, #10b981), var(--color-primary-dark, #059669));
+          background: var(--action, #08765d);
           color: #fff;
         }
         .floating-assistant-send:disabled {

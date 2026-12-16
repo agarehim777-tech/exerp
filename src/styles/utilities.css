@@ -38,11 +38,11 @@
 .u-border-1px_solid_8b1e1e{border:1px solid #8b1e1e}
 .u-border-1px_solid_border{border:1px solid var(--border)}
 .u-border-1px_solid_d1d5db{border:1px solid #d1d5db}
-.u-border-1px_solid_d4c9a3{border:1px solid #d4c9a3}
+.u-border-1px_solid_d4c9a3{border:1px solid #d4d4d8}
 .u-border-1px_solid_d5dfdc{border:1px solid #d5dfdc}
 .u-border-1px_solid_e2d8bc{border:1px solid #e2d8bc}
 .u-border-1px_solid_e5e7eb{border:1px solid #e5e7eb}
-.u-border-1px_solid_e6dfc9{border:1px solid #e6dfc9}
+.u-border-1px_solid_e6dfc9{border:1px solid #e4e4e7}
 .u-border-1px_solid_fdba74{border:1px solid #fdba74}
 .u-border-1px_solid_fecaca{border:1px solid #fecaca}
 .u-border-1px_solid_fecdd3{border:1px solid #fecdd3}
@@ -67,7 +67,7 @@
 .u-box-shadow-0_0_0_4px_dcfce7{box-shadow:0 0 0 4px #dcfce7}
 .u-box-shadow-0_12px_30px_rgba_21_55_45_16{box-shadow:0 12px 30px rgba(21,55,45,.16)}
 .u-box-shadow-0_20px_55px_rgba_15_23_42_22{box-shadow:0 20px 55px rgba(15,23,42,.22)}
-.u-box-shadow-0_4px_14px_rgba_16_185_129_0_35{box-shadow:0 4px 14px rgba(16,185,129,0.35)}
+.u-box-shadow-0_4px_14px_rgba_16_185_129_0_35{box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06)}
 .u-box-shadow-0_8px_24px_rgba_0_0_0_0_1{box-shadow:0 8px 24px rgba(0,0,0,0.1)}
 .u-box-shadow-0_8px_32px_rgba_0_0_0_0_08{box-shadow:0 8px 32px rgba(0,0,0,0.08)}
 .u-box-shadow-10px_0_30px_rgba_15_23_42_16{box-shadow:-10px 0 30px rgba(15,23,42,.16)}
@@ -132,8 +132,8 @@
 .u-font-size-28px{font-size:28px}
 .u-font-size-48px{font-size:48px}
 .u-font-weight-600{font-weight:600}
-.u-font-weight-700{font-weight:700}
-.u-font-weight-800{font-weight:800}
+.u-font-weight-700{font-weight: 600}
+.u-font-weight-800{font-weight: 600}
 .u-gap-0{gap:0}
 .u-gap-10px{gap:10px}
 .u-gap-12px{gap:12px}
@@ -185,7 +185,7 @@
 .u-justify-content-space_between{justify-content:space-between}
 .u-left-0{left:0}
 .u-left-10px{left:10px}
-.u-letter-spacing-0_5px{letter-spacing:0.5px}
+.u-letter-spacing-0_5px{letter-spacing: 0}
 .u-line-height-1_2{line-height:1.2}
 .u-line-height-1_55{line-height:1.55}
 .u-line-height-1{line-height:1}
@@ -322,7 +322,7 @@
 .u-text-align-left{text-align:left}
 .u-text-align-right{text-align:right}
 .u-text-transform-capitalize{text-transform:capitalize}
-.u-text-transform-uppercase{text-transform:uppercase}
+.u-text-transform-uppercase{text-transform: none}
 .u-top-0{top:0}
 .u-top-100{top:100%}
 .u-top-11px{top:11px}

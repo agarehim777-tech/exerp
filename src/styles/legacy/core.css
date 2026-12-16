@@ -1,27 +1,27 @@
 :root {
-  /* Emerald Prestige palette */
-  --bg: #f5f0e0;
-  --bg-soft: #faf6ea;
+  /* Graphite neutrals; the brand green marks actions and selection only. */
+  --bg: #f7f7f8;
+  --bg-soft: #fafafa;
   --canvas: #ffffff;
   --panel: #ffffff;
-  --sidebar: #064e3b;
-  --sidebar-soft: #0d7a5f;
-  --sidebar-text: #f5f0e0;
-  --text: #0f2a20;
-  --muted: #5f7a70;
-  --line: #e6dfc9;
-  --line-strong: #d4c9a3;
-  --accent: #0d7a5f;
-  --accent-strong: #064e3b;
-  --gold: #c9a84c;
-  --gold-soft: #e8d38a;
+  --sidebar: #fafafa;
+  --sidebar-soft: #efeff1;
+  --sidebar-text: #18181b;
+  --text: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --accent: #08765d;
+  --accent-strong: #065f4b;
+  --gold: #08765d;
+  --gold-soft: #d4d4d8;
   --blue: #2563eb;
   --cyan: #0891b2;
-  --amber: #c9a84c;
+  --amber: #a8620b;
   --red: #b23a3a;
-  --green: #0d7a5f;
-  --shadow: 0 10px 30px rgba(6, 78, 59, 0.08);
-  --shadow-lifted: 0 18px 44px rgba(6, 78, 59, 0.14);
+  --green: #08765d;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lifted: 0 4px 12px rgba(0, 0, 0, 0.06);
   --radius: 14px;
   --radius-lg: 22px;
   font-family:
@@ -36,7 +36,7 @@ h3 { font-size: 16px; }
 h4 { font-size: 14px; }
 
 h1, h2, h3, h4, .brand-title, .kpi-value, .stat-value {
-  font-family: Sora, Manrope, ui-sans-serif, system-ui, sans-serif;
+  font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0;
 }
 
@@ -81,9 +81,7 @@ button {
   display: grid;
   place-items: center;
   padding: 24px;
-  background:
-    linear-gradient(180deg, rgba(18, 128, 92, 0.08), transparent 42%),
-    var(--bg);
+  background: var(--bg);
 }
 
 .login-card {
@@ -116,10 +114,10 @@ button {
 
 .login-card label {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .login-card select,
@@ -141,7 +139,7 @@ button {
   margin: 0;
   color: var(--red);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .login-role-preview {
@@ -159,10 +157,8 @@ button {
   width: 268px;
   min-height: 100vh;
   color: var(--sidebar-text);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 24%),
-    var(--sidebar);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   position: sticky;
@@ -175,31 +171,30 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius);
+  border-radius: var(--radius-control, 8px);
   color: white;
-  font-weight: 800;
-  background: linear-gradient(135deg, #12805c, #2563eb);
-  box-shadow: 0 10px 24px rgba(18, 128, 92, 0.28);
+  font-weight: 600;
+  background: var(--accent);
 }
 
 .brand-name {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
 .brand-subtitle,
 .admin-mail {
-  color: rgba(244, 247, 251, 0.62);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -215,59 +210,64 @@ button {
   align-content: start;
   padding: 12px;
   display: grid;
-  gap: 3px;
+  gap: 2px;
   overflow-y: auto;
 }
 
 .nav-item {
   width: 100%;
   border: 0;
-  color: rgba(244, 247, 251, 0.78);
+  color: #3f3f46;
   background: transparent;
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-height: 38px;
-  padding: 9px 10px;
+  gap: 10px;
+  min-height: 36px;
+  padding: 8px 12px;
   border-radius: var(--radius-control);
   text-align: left;
   font-size: 14px;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
+.nav-item svg { color: var(--muted); }
+
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: white;
+  background: #f1f1f3;
+  color: var(--text);
 }
 
 .nav-item.active {
   background: var(--sidebar-soft);
-  color: white;
-  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
+
+.nav-item.active svg { color: var(--accent); }
 
 .admin-card {
   margin-top: auto;
   padding: 14px 16px 18px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 12px;
+  border-top: 1px solid var(--line);
 }
 
 .sidebar-logout {
   width: calc(100% - 24px);
   min-height: 42px;
   margin: 8px 12px 0;
-  padding: 0 13px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius);
-  color: rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control, 8px);
+  color: var(--text);
+  background: #fff;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -276,9 +276,9 @@ button {
 }
 
 .sidebar-logout:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: #f4f4f5;
 }
 
 .sidebar-logout:focus-visible {
@@ -298,7 +298,7 @@ button {
   border-radius: 50%;
   background: #e6f4ef;
   color: var(--accent-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .avatar {
@@ -339,7 +339,7 @@ button {
   height: 40px;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding: 0 12px;
   color: var(--muted);
   background: #f1f4f8;
@@ -442,7 +442,7 @@ button {
   color: var(--text);
   background: transparent;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .session-pill {
@@ -462,7 +462,7 @@ button {
 .session-pill span {
   color: var(--text);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .session-pill strong {
@@ -512,7 +512,7 @@ button {
   background: var(--accent);
   color: white;
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .counter.danger {
@@ -537,7 +537,7 @@ button {
   margin: 0;
   font-size: clamp(23px, 3vw, 30px);
   line-height: 1.14;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -583,10 +583,10 @@ button {
 }
 
 .period-readiness.warning { border-color: #fde68a; background: #fffbeb; color: #92400e; }
-.period-readiness div { display: grid; gap: 3px; }
+.period-readiness div { display: grid; gap: 4px; }
 .period-readiness span, .period-permission-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
-.period-confirmation { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; }
-.period-confirmation input { margin-top: 3px; accent-color: var(--accent); }
+.period-confirmation { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; }
+.period-confirmation input { margin-top: 4px; accent-color: var(--accent); }
 .period-error { padding: 10px 12px; border-radius: var(--radius); background: #fff1f2; color: var(--red); font-size: 13px; }
 .accounting-period-history h3 { margin: 0 0 12px; font-size: 14px; }
 .accounting-period-history .table-wrap { max-height: 310px; overflow: auto; }
@@ -598,7 +598,7 @@ button {
 }
 
 .page-header p {
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.5;
 }

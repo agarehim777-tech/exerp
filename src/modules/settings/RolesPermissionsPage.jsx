@@ -597,7 +597,7 @@ export default function RolesPermissionsPage({
           E-poçt daxil edin, sistem dəvət linki yaradacaq — həmin şəxs qeydiyyatdan keçib linkə keçəndə şirkətə əlavə olunacaq
         </p>
         <form onSubmit={sendInvite} className="u-display-grid u-grid-template-columns-1fr_140px_auto u-gap-8px u-margin-bottom-12px">
-          <Input type="email" required placeholder="user@example.com" value={inviteEmail}
+          <Input aria-label="E-poçt" type="email" required placeholder="user@example.com" value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)} className="u-padding-8px_10px u-border-radius-6px u-border-1px_solid_d4c9a3" />
           <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={"ui-input"}>
             {ROLES.filter((r) => !r.locked).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}

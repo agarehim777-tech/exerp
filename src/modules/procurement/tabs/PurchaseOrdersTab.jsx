@@ -220,7 +220,7 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
             {payments.map((payment) => (
               <tr key={payment.id} className="u-border-top-1px_solid_border">
                 <td className="u-padding-8px_10px">{payment.payment_date}</td>
-                <td className="u-padding-8px_10px u-font-weight-700">{money(payment.amount, po.currency)}</td>
+                <td className="u-padding-8px_10px u-font-weight-600">{money(payment.amount, po.currency)}</td>
                 <td className="u-padding-8px_10px">{payment.payment_method || "bank"}</td>
                 <td className="u-padding-8px_10px">{payment.reference_no || "—"}</td>
                 <td className="u-padding-8px_10px">{payment.notes || "—"}</td>

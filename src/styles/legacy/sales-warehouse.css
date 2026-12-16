@@ -10,7 +10,7 @@
   min-height: 86px;
   display: grid;
   align-content: center;
-  gap: 5px;
+  gap: 4px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -146,7 +146,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  row-gap: 3px;
+  row-gap: 4px;
 }
 
 .stock-signal small {
@@ -162,7 +162,7 @@
   margin-bottom: 4px;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sales-order-head h3 {
@@ -228,12 +228,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 999px;
   color: #334155;
   background: #eef2f6;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .stock-row,
@@ -290,7 +290,7 @@
   color: #334155;
   background: #eef2f6;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .warehouse-layout {
@@ -329,7 +329,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   color: var(--muted);
@@ -368,7 +368,7 @@
   background: transparent;
   padding: 0 4px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .warehouse-balance-tabs button.active {
@@ -400,7 +400,7 @@
 .warehouse-balance-actions .secondary-btn,
 .warehouse-balance-actions .primary-btn {
   min-height: 36px;
-  padding: 0 11px;
+  padding: 0 12px;
   font-size: 13px;
 }
 
@@ -445,7 +445,7 @@
   border-radius: var(--radius-control);
   color: var(--text);
   background: transparent;
-  padding: 0 9px;
+  padding: 0 8px;
   text-align: left;
   font-size: 13px;
   font-weight: 600;
@@ -466,7 +466,7 @@
 }
 
 .warehouse-balance-title { display:flex; align-items:center; gap:8px; min-width:max-content; color:#17372e; font-size:14px; }
-.warehouse-balance-title span { min-width:22px; height:20px; display:grid; place-items:center; border-radius:var(--radius-control); color:#08745a; background:#e3f3ed; font-size:11px; font-weight:800; }
+.warehouse-balance-title span { min-width:22px; height:20px; display:grid; place-items:center; border-radius:var(--radius-control); color:#08745a; background:#e3f3ed; font-size:11px; font-weight: 600; }
 
 .warehouse-balance-filters > label {
   min-width: 0;
@@ -477,7 +477,7 @@
 .warehouse-balance-filters label > span {
   color: #526071;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .warehouse-balance-filters select,
@@ -493,7 +493,7 @@
 }
 
 .warehouse-balance-filters select {
-  padding: 0 9px;
+  padding: 0 8px;
 }
 
 .warehouse-balance-filters select:focus,
@@ -586,12 +586,12 @@
   color: #526071;
   background: #f8fafc;
   font-size: 11px;
-  font-weight: 700;
-  padding: 10px 9px;
+  font-weight: 600;
+  padding: 10px 8px;
 }
 
 .warehouse-balance-table td {
-  padding: 10px 9px;
+  padding: 10px 8px;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -623,7 +623,7 @@
 }
 
 .balance-qty {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .balance-qty.good {
@@ -645,7 +645,7 @@
   border-bottom: 0;
   color: #1e3a5f;
   background: #eff4fa;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .warehouse-operations-drawer {
@@ -665,7 +665,7 @@
   cursor: pointer;
   list-style: none;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .warehouse-operations-drawer > summary::-webkit-details-marker {
@@ -710,7 +710,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -744,7 +744,7 @@
 
 .warehouse-import-errors {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   margin: 10px 0 14px;
   padding: 10px 12px;
   border: 1px solid #fecaca;
@@ -840,7 +840,7 @@
   min-height: 86px;
   display: grid;
   align-content: center;
-  gap: 5px;
+  gap: 4px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -1038,7 +1038,7 @@
 }
 
 .warehouse-detail-head p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
 }
 
 .warehouse-info-grid {
@@ -1071,7 +1071,7 @@
 }
 
 .warehouse-stock-toolbar p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
@@ -1080,7 +1080,7 @@
 .warehouse-distribution {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   min-width: 220px;
 }
 

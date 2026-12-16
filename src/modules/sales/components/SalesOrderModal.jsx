@@ -296,7 +296,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
       <div className="modal-card order-modal-card">
         <div className="modal-head order-modal-head">
           <div>
-            <h2>Yeni Satış Sifarişi</h2>
+            <h2>Yeni satış sifarişi</h2>
             <p>Müştəri, məhsul və satıcı bonus faizlərini daxil edin.</p>
           </div>
           <Button variant="ghost" className="icon-btn" onClick={onClose} disabled={submitting} aria-label="Pəncərəni bağla">
@@ -310,7 +310,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
               MÜŞTƏRİ
             </label>
             <div className="order-two-col">
-              <SearchableOrderSelect value={customerFin} options={customerSearchOptions(customers)} onChange={setCustomerFin} placeholder="Ad, telefon, FİN və ya VÖEN ilə axtarın..." ariaLabel="Müştəri axtar və seç" />
+              <SearchableOrderSelect value={customerFin} options={customerSearchOptions(customers)} onChange={setCustomerFin} placeholder="Ad, telefon, FİN və ya VÖEN ilə axtarın…" ariaLabel="Müştəri axtar və seç" />
               <Select
                 aria-label="Ödəniş tipi"
                 value={paymentMethod}
@@ -382,7 +382,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
             <div className="order-lines">
               {productRows.map((row) => (
                 <div className="order-line-grid" key={row.id}>
-                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul adı və ya məhsul kodu..." ariaLabel="Məhsul axtar və seç" />
+                  <SearchableOrderSelect value={row.product} options={productSearchOptions(availableStock)} onChange={(value) => changeProduct(row.id, "product", value)} placeholder="Məhsul adı və ya məhsul kodu…" ariaLabel="Məhsul axtar və seç" />
                   <Input
                     aria-label="Miqdar"
                     type="number"
@@ -589,7 +589,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
             <div className="order-lines">
               {sellerRows.map((row) => (
                 <div className="seller-line-grid" key={row.id}>
-                  <SearchableOrderSelect value={row.seller} options={sellerSearchOptions(sellers)} onChange={(value) => changeSeller(row.id, "seller", value)} placeholder="Satıcı adı ilə axtarın..." ariaLabel="Satıcı axtar və seç" />
+                  <SearchableOrderSelect value={row.seller} options={sellerSearchOptions(sellers)} onChange={(value) => changeSeller(row.id, "seller", value)} placeholder="Satıcı adı ilə axtarın…" ariaLabel="Satıcı axtar və seç" />
                   <label className="bonus-input">
                     <Input
                       aria-label="Bonus faizi"
@@ -628,7 +628,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
               id="order-note"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Çatdırılma şərtləri, xüsusi istəklər..."
+              placeholder="Çatdırılma şərtləri, xüsusi istəklər…"
             />
           </section>
 

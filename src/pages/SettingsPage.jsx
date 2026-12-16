@@ -426,7 +426,7 @@ function SettingsPage({
 
       <Panel className="settings-security-panel go-live-panel">
         <PanelHeader
-          title="Real Mühitə Çıxış"
+          title="Real mühitə çıxış"
           subtitle="Production ERP üçün blokerlər, nəzarət maddələri və deploy öncəsi yoxlama"
           icon={Database}
         />

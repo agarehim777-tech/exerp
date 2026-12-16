@@ -66,7 +66,7 @@ export default function CashbookPage() {
 
       <Tabs items={[["accounts", "Hesablar"], ["transactions", "Əməliyyatlar"], ["expenses", "Xərclər"]]} value={tab} onChange={setTab} />
 
-      {book.loading && <div className="ui-notice" role="status">Kassa məlumatları yüklənir...</div>}
+      {book.loading && <div className="ui-notice" role="status">Kassa məlumatları yüklənir…</div>}
       {book.error && <div className="ui-notice ui-notice-danger ui-toolbar" role="alert">
         <span>Xəta: {describeFinanceError(book.error)}</span>
         <Button variant="secondary" disabled={book.loading} onClick={() => book.refresh()}><RefreshCw size={16} /> Yenidən yüklə</Button>
@@ -115,13 +115,13 @@ function AccountsPanel({ book }) {
         {book.accounts.length > 1 && <Button type="button" variant="secondary" onClick={() => setOpenForm(current => current === "transfer" ? "" : "transfer")}><ArrowLeftRight size={14} aria-hidden="true" className="u-vertical-align-middle" /> Pul transferi</Button>}
       </div>
       {openForm === "account" && <form onSubmit={submit} className="ui-form-grid ui-form-surface">
-        <Input required placeholder="Hesab adı" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}  />
+        <Input aria-label="Hesab adı" required placeholder="Hesab adı" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}  />
         <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} >
           {Object.entries(ACCOUNT_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Select>
         <Input placeholder="Valyuta" aria-label="Valyuta" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}  />
-        <Input placeholder="Hesab №" value={form.account_no} onChange={(e) => setForm({ ...form, account_no: e.target.value })}  />
-        <Input type="number" step="0.01" placeholder="Açılış qalığı" value={form.opening_balance} onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}  />
+        <Input aria-label="Hesab №" placeholder="Hesab №" value={form.account_no} onChange={(e) => setForm({ ...form, account_no: e.target.value })}  />
+        <Input aria-label="Açılış qalığı" type="number" step="0.01" placeholder="Açılış qalığı" value={form.opening_balance} onChange={(e) => setForm({ ...form, opening_balance: e.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "+ Hesab"}</Button>
         {String(form.currency || "AZN").trim().toUpperCase() !== "AZN" && <p className="muted">Bu kassanın əməliyyatları uçota AZN ilə yazılır: məzənnə Valyutalar səhifəsindən götürülür, USD üçün məzənnə yoxdursa 1 USD = 1,70 AZN. Bu kassa yaradılandan sonra satış və alışda bu valyutanı seçmək olar.</p>}
       </form>}
@@ -135,9 +135,9 @@ function AccountsPanel({ book }) {
       }} className="ui-form-grid ui-form-surface">
         <Select required value={transfer.fromAccountId} onChange={event => setTransfer({ ...transfer, fromAccountId: event.target.value })} ><option value="">Haradan</option>{book.accounts.map(account => <option key={account.id} value={account.id}>{account.name} — {cashAmount(book.balanceOf(account.id), account.currency)}</option>)}</Select>
         <Select required value={transfer.toAccountId} onChange={event => setTransfer({ ...transfer, toAccountId: event.target.value })} ><option value="">Haraya</option>{book.accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</Select>
-        <Input required type="number" min="0.01" step="0.01" placeholder="Məbləğ" value={transfer.amount} onChange={event => setTransfer({ ...transfer, amount: event.target.value })}  />
+        <Input aria-label="Məbləğ" required type="number" min="0.01" step="0.01" placeholder="Məbləğ" value={transfer.amount} onChange={event => setTransfer({ ...transfer, amount: event.target.value })}  />
         <Input type="date" value={transfer.occurredAt} onChange={event => setTransfer({ ...transfer, occurredAt: event.target.value })}  />
-        <Input placeholder="Qeyd" value={transfer.description} onChange={event => setTransfer({ ...transfer, description: event.target.value })}  />
+        <Input aria-label="Qeyd" placeholder="Qeyd" value={transfer.description} onChange={event => setTransfer({ ...transfer, description: event.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Göndərilir…" : "Transfer et"}</Button>
       </form>}
       <DataTable label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
@@ -278,14 +278,14 @@ function TransactionsPanel({ book, tenantId }) {
           <option value="in">Mədaxil</option>
           <option value="out">Məxaric</option>
         </Select>
-        <Input required type="number" step="0.01" placeholder="Məbləğ" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}  />
-        <Input placeholder="Kateqoriya" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}  />
+        <Input aria-label="Məbləğ" required type="number" step="0.01" placeholder="Məbləğ" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}  />
+        <Input aria-label="Kateqoriya" placeholder="Kateqoriya" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}  />
         <Select value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value, counterparty: "" })} >
           <option value="">Müştəri seç (istəyə bağlı)</option>
           {book.customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}{customer.fin ? ` · ${customer.fin}` : ""}</option>)}
         </Select>
         <Input disabled={Boolean(form.customer_id)} placeholder={form.direction === "in" ? "Ödəyən şəxsin ad-soyadı" : "Ödənişi alanın ad-soyadı"} value={form.counterparty} onChange={(e) => setForm({ ...form, counterparty: e.target.value })}  />
-        <Input placeholder="Qeyd / izah" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}  />
+        <Input aria-label="Qeyd / izah" placeholder="Qeyd / izah" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}  />
         <Input type="date" value={form.occurred_at} onChange={(e) => setForm({ ...form, occurred_at: e.target.value })}  />
         <Button type="submit" disabled={!book.accounts.length || savingTransaction} >{savingTransaction ? "Saxlanır…" : "+ Qeyd et"}</Button>
       </form>
@@ -294,7 +294,7 @@ function TransactionsPanel({ book, tenantId }) {
         <b>{visibleTransactions.length} əməliyyat</b>
         <div className="ui-table-actions ui-spacer-bottom">
           {hiddenIds.size > 0 && <Button type="button" variant="secondary" onClick={() => setShowHidden(value => !value)}>{showHidden ? "Aktiv siyahı" : `Silinmişləri göstər (${hiddenIds.size})`}</Button>}
-          <Input aria-label="Kassa əməliyyatlarında axtarış" placeholder="Ad, sənəd, kateqoriya və ya qeyd üzrə axtar..." value={search} onChange={event => setSearch(event.target.value)}  />
+          <Input aria-label="Kassa əməliyyatlarında axtarış" placeholder="Ad, sənəd, kateqoriya və ya qeyd üzrə axtar…" value={search} onChange={event => setSearch(event.target.value)}  />
         </div>
       </div>
       <DataTable label="Kassa əməliyyatları" rows={visibleTransactions}
@@ -413,9 +413,9 @@ function ExpensesPanel({ book, canApprove, projectTenant }) {
         <Select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} >
           {categoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
         </Select>
-        <Input required placeholder="Təsvir" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}  />
-        <Input required type="number" step="0.01" placeholder="Məbləğ" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}  />
-        <Input type="number" step="0.01" placeholder="ƏDV" value={form.vat_amount} onChange={(e) => setForm({ ...form, vat_amount: e.target.value })}  />
+        <Input aria-label="Təsvir" required placeholder="Təsvir" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}  />
+        <Input aria-label="Məbləğ" required type="number" step="0.01" placeholder="Məbləğ" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}  />
+        <Input aria-label="ƏDV" type="number" step="0.01" placeholder="ƏDV" value={form.vat_amount} onChange={(e) => setForm({ ...form, vat_amount: e.target.value })}  />
         <Input type="date" value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Saxlanır…" : "+ Xərc"}</Button>
       </form>}

@@ -202,7 +202,7 @@ function CreditsPage({
             <RefreshCw size={16} /> Yenidən yüklə
           </Button>
         </div>
-      ) : loading ? <p role="status">Kredit məlumatları yüklənir...</p> : null}
+      ) : loading ? <p role="status">Kredit məlumatları yüklənir…</p> : null}
       {!loading && !error && detailCreditId && !detailItem && <div role="alert" className="ui-notice ui-notice-warning">
         Kredit tapılmadı və ya bu şirkətdə əlçatan deyil.
         <Button variant="ghost" type="button" className="text-btn" onClick={closeDetail}>Bağla</Button>
@@ -291,7 +291,7 @@ function CreditsPage({
                 <Input
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Müştəri, kredit kodu, müqavilə..."
+                  placeholder="Müştəri, kredit kodu, müqavilə…"
                 />
               </div>
             </label>

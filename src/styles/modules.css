@@ -45,7 +45,7 @@
 .main .credit-search-field input:focus-visible { outline: none; box-shadow: none; }
 .credit-directory-panel :is(.credit-customer-copy strong, .credit-contract-cell strong, .two-line strong) { font-size: var(--font-size-md); }
 .credit-directory-panel :is(.credit-customer-copy span, .credit-contract-cell span, .credit-contract-cell em, .two-line span, .status) { font-size: var(--font-size-sm); line-height: 1.45; }
-.credit-directory-panel .credit-deposit-target { color: var(--text-primary); font-weight: 800; }
+.credit-directory-panel .credit-deposit-target { color: var(--text-primary); font-weight: 600; }
 .credit-customer-cell { min-width: 180px; }
 .credit-contract-cell { min-width: 150px; }
 .credit-table-actions { flex-wrap: nowrap; }
@@ -56,7 +56,7 @@
   min-height: 104px;
   padding: 16px;
   background: var(--panel);
-  box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .main > .stack:not(.dashboard-page) .metric-card::after {
@@ -89,7 +89,7 @@
   border: 1px solid #d4e0dc;
   border-radius: var(--radius);
   background: #fff;
-  box-shadow: 0 2px 8px rgba(25, 65, 53, 0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .dashboard-page .mobile-operations button {
@@ -98,14 +98,14 @@
   height: 36px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   padding: 0 12px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   color: #31574b;
   font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -134,7 +134,7 @@
 
 .credit-detail-modal-head h2 { font-size: 20px; }
 .credit-detail-modal-head > div > p { margin-top: 4px; }
-.credit-detail-title-meta { margin-top: 7px; }
+.credit-detail-title-meta { margin-top: 8px; }
 .credit-detail-title-meta span { max-width: 210px; border-radius: var(--radius-control); background: #f1f5f3; }
 .credit-detail-modal-body { padding: 14px; container: credit-modal / inline-size; }
 
@@ -203,8 +203,8 @@
 .credit-terms-strip > div {
   min-width: 0;
   display: grid;
-  gap: 5px;
-  padding: 11px 13px;
+  gap: 4px;
+  padding: 12px 12px;
   border-right: 1px solid #e2e9e6;
 }
 

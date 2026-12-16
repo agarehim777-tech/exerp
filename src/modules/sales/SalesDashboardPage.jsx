@@ -18,7 +18,7 @@ const STATUS_META = {
   draft: { label: 'Qaralama', color: '#94a3b8' },
   pending: { label: 'Gözləyir', color: '#f59e0b' },
   confirmed: { label: 'Təsdiqlənib', color: '#3b82f6' },
-  processing: { label: 'Hazırlanır', color: '#8b5cf6' },
+  processing: { label: 'Hazırlanır', color: '#52525b' },
   shipped: { label: 'Göndərilib', color: '#14b8a6' },
   delivered: { label: 'Təhvil verilib', color: '#10b981' },
   cancelled: { label: 'Ləğv edilib', color: '#ef4444' },
@@ -28,7 +28,7 @@ export default function SalesDashboardPage() {
   const { activeTenantId } = useAuth();
   const { data, loading } = useSalesDashboard(activeTenantId, 30);
 
-  if (loading && !data) return <DashboardState text="Satış göstəriciləri yüklənir..." />;
+  if (loading && !data) return <DashboardState text="Satış göstəriciləri yüklənir…" />;
   if (!data) return <DashboardState text="Göstəriləcək satış məlumatı yoxdur." />;
 
   const statusData = Object.entries(data.status_breakdown || {}).map(([key, value]) => ({

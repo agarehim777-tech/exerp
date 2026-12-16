@@ -136,7 +136,7 @@ export default function SupportPage({
                 <textarea
                   value={commentDraft}
                   onChange={(event) => setCommentDraft(event.target.value)}
-                  placeholder="Tapşırıq üzrə şərh yazın..."
+                  placeholder="Tapşırıq üzrə şərh yazın…"
                   data-testid="support-comment-input"
                 />
                 <button className="primary-btn" onClick={submitComment} data-testid="support-comment-submit">

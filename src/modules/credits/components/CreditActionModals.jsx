@@ -131,7 +131,7 @@ export function StartCreditModal({ item, onStartCredit, onPayInitial, onClose })
                 onClick={collectDeposit}
                 disabled={Boolean(saving) || Boolean(depositError) || depositValue <= 0}
               >
-                {saving === "deposit" ? "Qəbul edilir..." : "Behi kassaya qəbul et"}
+                {saving === "deposit" ? "Qəbul edilir…" : "Behi kassaya qəbul et"}
               </Button>
               <p className="form-help">
                 İlkin ödəniş tam yığılmayınca kredit başladıla bilməz. Hədəf tamamlananda cədvəl avtomatik aktivləşir.
@@ -188,7 +188,7 @@ export function StartCreditModal({ item, onStartCredit, onPayInitial, onClose })
           <div className="modal-actions">
             <Button variant="secondary" type="button"  disabled={Boolean(saving)} onClick={onClose}>Ləğv et</Button>
             <Button variant="primary" type="submit"  disabled={Boolean(saving) || !initialComplete}>
-              <Play size={16} /> {saving === "start" ? "Başladılır..." : "Krediti başlat"}
+              <Play size={16} /> {saving === "start" ? "Başladılır…" : "Krediti başlat"}
             </Button>
           </div>
         </form>
@@ -287,7 +287,7 @@ export function QuickCollectModal({ item, onReceivePayment, onClose }) {
           <div className="modal-actions">
             <Button variant="secondary" type="button" onClick={onClose} disabled={pending}>Ləğv et</Button>
             <Button variant="primary" type="submit" disabled={pending || (principal <= 0 && penalty <= 0)}>
-              {pending ? "Qeyd edilir..." : "Ödənişi qeyd et"}
+              {pending ? "Qeyd edilir…" : "Ödənişi qeyd et"}
             </Button>
           </div>
         </form>

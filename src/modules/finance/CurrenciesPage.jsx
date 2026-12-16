@@ -42,15 +42,15 @@ export default function CurrenciesPage() {
         </p>
         <FormGrid className="ui-form-surface ui-spacer-top">
           <Field label="Kod">
-            <Input value={form.code} placeholder="USD"
+            <Input aria-label="Valyuta kodu" value={form.code} placeholder="USD"
               onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} />
           </Field>
           <Field label="Ad">
-            <Input value={form.name} placeholder="ABŞ dolları"
+            <Input aria-label="Valyuta adı" value={form.name} placeholder="ABŞ dolları"
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
           </Field>
           <Field label="Simvol">
-            <Input value={form.symbol} placeholder="$"
+            <Input aria-label="Valyuta simvolu" value={form.symbol} placeholder="$"
               onChange={(e) => setForm((f) => ({ ...f, symbol: e.target.value }))} />
           </Field>
           <Button disabled={busy || !form.code}

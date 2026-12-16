@@ -74,7 +74,7 @@ function WarehouseImportModal({ warehouses, onClose, onImport }) {
             onChange={(event) => readFile(event.target.files?.[0])}
           />
           <button type="button" className="primary-btn" disabled={isReading || saving} onClick={() => fileInputRef.current?.click()}>
-            <Upload size={16} /> {isReading ? "Oxunur..." : "CSV seçin"}
+            <Upload size={16} /> {isReading ? "Oxunur…" : "CSV seçin"}
           </button>
           <button type="button" className="secondary-btn" onClick={downloadWarehouseImportTemplate}>
             <Download size={16} /> Şablon CSV
@@ -114,7 +114,7 @@ function WarehouseImportModal({ warehouses, onClose, onImport }) {
         <div className="modal-actions">
           <button type="button" className="secondary-btn" disabled={saving} onClick={onClose}>Ləğv et</button>
           <button type="button" className="primary-btn" disabled={analysis.rows.length === 0 || analysis.errors.length > 0 || isReading || saving} onClick={submitImport}>
-            <Upload size={16} /> {saving ? 'Saxlanılır...' : 'İmport et'}
+            <Upload size={16} /> {saving ? 'Saxlanılır…' : 'İmport et'}
           </button>
         </div>
         {saveError && <p role="alert">{saveError}</p>}

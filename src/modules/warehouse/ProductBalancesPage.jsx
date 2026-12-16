@@ -109,7 +109,7 @@ export function Product360Modal({ product, warehouses, warehouseStock, inventory
               {product.imageUrl || product.image_url ? <img src={product.imageUrl || product.image_url} alt={`${product.name} şəkli`} /> : <Package size={24} />}
             </div>
             <div>
-              <span className="u-color-0b7a5c u-font-weight-700 u-font-size-13px">MƏHSUL 360</span>
+              <span className="u-color-0b7a5c u-font-weight-600 u-font-size-13px">MƏHSUL 360</span>
               <h2 id="product-360-title" className="u-margin-4px_0">{product.name}</h2>
               <p className="u-margin-0">{product.sku || "Kod yoxdur"} · {product.category || "Kateqoriyasız"}</p>
             </div>

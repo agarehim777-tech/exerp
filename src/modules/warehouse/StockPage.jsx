@@ -165,7 +165,7 @@ function BalancesPanel({ stock }) {
           <option value="">Bütün anbarlar</option>
           {stock.warehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.code} · {warehouse.name}</option>)}
         </Select>
-        <Input
+        <Input aria-label="Məhsul axtarışı"
           type="search"
           placeholder="Məhsul adı və ya məhsul kodu axtar…"
           value={filters.query}
@@ -288,9 +288,9 @@ function MovementsPanel({ stock, products }) {
         <Select value={form.move_type} onChange={(e) => setForm({ ...form, move_type: e.target.value })} className="ui-tok-input">
           {Object.entries(MANUAL_MOVE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Select>
-        <Input required type="number" step="0.001" placeholder="Say" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" />
-        <Input type="number" step="0.01" placeholder="Maya dəyəri" value={form.unit_cost} onChange={(e) => setForm({ ...form, unit_cost: e.target.value })} className="ui-tok-input" />
-        <Input placeholder="Sənəd №" value={form.doc_no} onChange={(e) => setForm({ ...form, doc_no: e.target.value })} className="ui-tok-input" />
+        <Input aria-label="Say" required type="number" step="0.001" placeholder="Say" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} className="ui-tok-input" />
+        <Input aria-label="Maya dəyəri" type="number" step="0.01" placeholder="Maya dəyəri" value={form.unit_cost} onChange={(e) => setForm({ ...form, unit_cost: e.target.value })} className="ui-tok-input" />
+        <Input aria-label="Sənəd №" placeholder="Sənəd №" value={form.doc_no} onChange={(e) => setForm({ ...form, doc_no: e.target.value })} className="ui-tok-input" />
         <Input placeholder="Qeyd" aria-label="Hərəkət qeydi" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="ui-tok-input" />
         <button type="submit" disabled={busy || !stock.warehouses.length} className="ui-tok-primary-btn">+ Qeyd et</button>
       </form>
@@ -459,13 +459,13 @@ function WarehousesPanel({ stock, isAdmin }) {
         )}
       </div>
       <p className="stock-page-section-subtitle">Anbar yaratmaq, redaktə etmək, deaktiv etmək və silmək üçün vahid idarəetmə ekranı.</p>
-      <Input type="search" aria-label="Anbar axtarışı" placeholder="Anbar axtar..." value={query} onChange={event => setQuery(event.target.value)} className="ui-tok-input sx-6179637" />
+      <Input type="search" aria-label="Anbar axtarışı" placeholder="Anbar axtar…" value={query} onChange={event => setQuery(event.target.value)} className="ui-tok-input sx-6179637" />
       {msg && <div className="ui-tok-msg-box">{msg}</div>}
       {isAdmin && isFormOpen && (
         <form onSubmit={submit} className="u-display-grid u-grid-template-columns-repeat_auto_fit_minmax_min_100_140px_1fr u-gap-10px u-margin-bottom-18px u-align-items-end">
-          <Input required placeholder="Kod" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="ui-tok-input" />
-          <Input required placeholder="Ad" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="ui-tok-input" />
-          <Input placeholder="Ünvan" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="ui-tok-input" />
+          <Input aria-label="Kod" required placeholder="Kod" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} className="ui-tok-input" />
+          <Input aria-label="Ad" required placeholder="Ad" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="ui-tok-input" />
+          <Input aria-label="Ünvan" placeholder="Ünvan" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="ui-tok-input" />
           <button type="submit" className="ui-tok-primary-btn">{form.id ? "Yadda saxla" : "+ Anbar"}</button>
           {form.id && <button type="button" className="stock-page-secondary-action-btn" onClick={() => { setForm(emptyForm); setIsFormOpen(false); }}>Ləğv et</button>}
         </form>

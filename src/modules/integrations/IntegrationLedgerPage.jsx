@@ -53,7 +53,7 @@ export default function IntegrationLedgerPage() {
     {error && <p className="inline-alert danger" role="alert">{error}</p>}
     <div className="toolbar">
       <button className="primary-btn" disabled={pending || !canEdit('api')} onClick={dispatch} data-testid="webhook-http-test">
-        <Send size={16} /> {pending ? 'Göndərilir...' : 'ERP HTTP bağlantısını yoxla'}</button>
+        <Send size={16} /> {pending ? 'Göndərilir…' : 'ERP HTTP bağlantısını yoxla'}</button>
       <button className="icon-btn" title="Yenilə" aria-label="Yenilə" onClick={load}><RefreshCw size={16} /></button>
     </div>
     <section><h3>İmzalama açarları</h3>{endpoints.map(endpoint => <div className="toolbar" key={endpoint.id}>

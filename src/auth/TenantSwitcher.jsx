@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useAuth } from "./AuthProvider.jsx";
 import { supabase } from "../integrations/supabase/client";
 import { appAlert, appConfirm } from "../shared/ui/dialogService.js";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Building2, Check, ChevronDown, X } from "lucide-react";
 
 export default function TenantSwitcher() {
   const { memberships, activeTenantId, setActiveTenant, refresh } = useAuth();
@@ -35,13 +35,13 @@ export default function TenantSwitcher() {
   return (
     <div className="u-position-fixed u-bottom-16px u-right-16px u-z-index-40 u-font-family-Manrope_system_ui">
       <button onClick={() => setOpen(!open)} className="tenant-switcher-btn">
-        🏢 {active?.tenants?.name || "Şirkət"}
+        <Building2 size={14} aria-hidden="true" className="u-vertical-align-middle" /> {active?.tenants?.name || "Şirkət"}
         {active?.role && <span className="tenant-switcher-role-badge">{roleLabel(active.role)}</span>}
         <ChevronDown size={14} aria-hidden="true" className="u-margin-left-4px u-vertical-align-middle" />
       </button>
       {open && (
         <div className="tenant-switcher-panel">
-          <div className="u-font-size-11px u-color-5f7a70 u-padding-6px_10px u-text-transform-uppercase u-letter-spacing-0_5px">
+          <div className="u-font-size-11px u-color-5f7a70 u-padding-6px_10px">
             Şirkətləriniz ({memberships.length})
           </div>
           {memberships.map((m) => {

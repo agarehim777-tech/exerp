@@ -169,7 +169,7 @@ function MessagesPageV2({
                 <input
                   value={newThread.team}
                   onChange={(event) => setNewThread((current) => ({ ...current, team: event.target.value }))}
-                  placeholder="Satış, Anbar, Maliyyə..."
+                  placeholder="Satış, Anbar, Maliyyə…"
                 />
               </label>
 
@@ -217,7 +217,7 @@ function MessagesPageV2({
                 <textarea
                   value={newThread.firstMessage}
                   onChange={(event) => setNewThread((current) => ({ ...current, firstMessage: event.target.value }))}
-                  placeholder="İstəyə bağlı başlanğıc mesajı..."
+                  placeholder="İstəyə bağlı başlanğıc mesajı…"
                 />
               </label>
 
@@ -331,7 +331,7 @@ function MessagesPageV2({
                       sendMessage();
                     }
                   }}
-                  placeholder="Mesaj yazın..."
+                  placeholder="Mesaj yazın…"
                   disabled={!canSend || selected.archived}
                   title={!canSend ? "Daxili mesaj göndərmək üçün icazə yoxdur" : ""}
                 />

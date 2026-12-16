@@ -3,7 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
-import { Send, Sparkles, Wrench, Loader2, Bot, User as UserIcon } from "lucide-react";
+import { Send, Wrench, Loader2, Bot, User as UserIcon } from "lucide-react";
 
 const SUGGESTIONS = [
   "Bu ay dövriyyə nə qədərdir?",
@@ -66,7 +66,7 @@ export default function AssistantPage() {
   return (
     <div className="assistant-page-styles-wrap">
       <div className="assistant-page-styles-header">
-        <div className="assistant-page-styles-header-icon"><Sparkles size={20} /></div>
+        <div className="assistant-page-styles-header-icon"><Bot size={20} aria-hidden="true" /></div>
         <div>
           <div className="assistant-page-styles-header-title">ExERP AI köməkçisi</div>
           <div className="assistant-page-styles-header-sub">Şirkət datası ilə birbaşa danışın — müştəri, məhsul, satış, statistika.</div>
@@ -110,7 +110,7 @@ export default function AssistantPage() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={activeTenantId ? "Sual yazın..." : "Əvvəlcə şirkət seçin"}
+          placeholder={activeTenantId ? "Sual yazın…" : "Əvvəlcə şirkət seçin"}
           disabled={!activeTenantId || !session?.access_token}
  className="assistant-page-styles-input"
  />

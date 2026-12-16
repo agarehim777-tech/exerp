@@ -163,7 +163,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
               <Search size={16} />
               <Input
                 value={deliverySearch}
-                placeholder="Müştəri, sifariş və ya məhsul axtar..."
+                placeholder="Müştəri, sifariş və ya məhsul axtar…"
                 onChange={(event) => setDeliverySearch(event.target.value)}
               />
             </label>

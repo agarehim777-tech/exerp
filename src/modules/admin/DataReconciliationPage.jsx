@@ -144,7 +144,7 @@ export default function DataReconciliationPage() {
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Yoxlama vaxtı</div><div className={["ui-stat-value",'ui-small-value'].filter(Boolean).join(' ')}>{formatDateTime(operations.report.checkedAt)}</div></div>
           </div>
           <div className={"ui-card"}>
-            <div className="u-font-weight-700 u-margin-bottom-10px">Satış, kredit, maliyyə və anbar əlaqələri</div>
+            <div className="u-font-weight-600 u-margin-bottom-10px">Satış, kredit, maliyyə və anbar əlaqələri</div>
             <Table className={"ui-table"}>
               <thead><tr><th className={""}>Modul</th><th className={""}>Problem</th><th className={""}>Detallar</th><th className={""}>Tövsiyə edilən düzəliş</th><th className={""}>Ciddilik</th></tr></thead>
               <tbody>
@@ -155,7 +155,7 @@ export default function DataReconciliationPage() {
           </div>
           {serverReport && (
             <div className={"ui-card"}>
-              <div className="u-font-weight-700 u-margin-bottom-10px">Verilənlər bazasının həyat dövrü: ön baxış</div>
+              <div className="u-font-weight-600 u-margin-bottom-10px">Verilənlər bazasının həyat dövrü: ön baxış</div>
               <p className="u-opacity-0_72">Yoxlama məlumatı dəyişmir. Düzəliş yalnız səbəb yazıldıqdan və ayrıca düymə basıldıqdan sonra tətbiq edilir.</p>
               <Input value={repairReason} onChange={(event) => setRepairReason(event.target.value)} placeholder="Təsdiqli düzəliş səbəbi" className="u-width-100 u-margin-bottom-10px" />
               <Table className={"ui-table"}>
@@ -321,7 +321,7 @@ export default function DataReconciliationPage() {
           </div>
           {recovery.error && <div className={"ui-notice ui-notice-warning"}>{recovery.error}</div>}
           <div className={"ui-card"}>
-            <div className="u-font-weight-700">Bərpa hazırlığı</div>
+            <div className="u-font-weight-600">Bərpa hazırlığı</div>
             <p className="u-opacity-0_72 u-margin-bottom-14px">Backup checksum ilə yoxlanılır; restore yalnız ayrıca staging bazasına icazə verir.</p>
             <div className="u-display-flex u-gap-8px u-flex-wrap-wrap">
               <a className={"ui-button ui-button-secondary"} href="https://github.com/agarehim777-tech/exerp/actions/workflows/backup-supabase.yml" target="_blank" rel="noreferrer">Backup tarixçəsi</a>

@@ -90,7 +90,7 @@ export default function ValuationPanel({ loadMovements, loadBookValuation = unde
   const hasBookMismatch = bookTotal !== null && method === book.method && Math.abs(totals.inventoryValue - bookTotal) > 0.01;
 
   if (loadError) return <div role="alert" className="ui-tok-card">{loadError}</div>;
-  if (loading) return <div role="status" className="ui-tok-card">Tarixçə yüklənir...</div>;
+  if (loading) return <div role="status" className="ui-tok-card">Tarixçə yüklənir…</div>;
 
   return (
     <div className="ui-tok-card">

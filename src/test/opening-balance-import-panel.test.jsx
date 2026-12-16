@@ -50,7 +50,7 @@ it('blocks a file with errors, keeps the request key after a failed import and c
   chooseFile(view, 'Kassa və bank hesabları CSV faylı', 'Kod;Ad;Açılış qalığı\nK1;Kassa;5\n');
   await waitFor(() => expect(view.getByRole('button', { name: 'İdxal et (1 sətir)' })).toBeEnabled());
   fireEvent.click(view.getByRole('button', { name: 'İdxal et (1 sətir)' }));
-  expect(view.getByRole('button', { name: 'İdxal edilir...' })).toBeDisabled();
+  expect(view.getByRole('button', { name: 'İdxal edilir…' })).toBeDisabled();
   await act(async () => fail(new Error('Sətir 2: bu kodla hesab artıq var.')));
   expect(view.getByRole('status')).toHaveTextContent('Sətir 2: bu kodla hesab artıq var.');
   fireEvent.click(view.getByRole('button', { name: 'İdxal et (1 sətir)' }));

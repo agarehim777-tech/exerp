@@ -452,7 +452,7 @@ export default function Login() {
                   </div>
                   <input id="xp-p" className="xp-in" required type="password" autoComplete={isSignup ? "new-password" : "current-password"} placeholder="••••••••" value={password} onChange={(e)=>setPassword(e.target.value)}/>
                 </div>
-                <button disabled={busy} type="submit" className="xp-sub">{busy ? "Gözləyin..." : isSignup ? "Qeydiyyatdan keç" : "Daxil ol"}</button>
+                <button disabled={busy} type="submit" className="xp-sub">{busy ? "Gözləyin…" : isSignup ? "Qeydiyyatdan keç" : "Daxil ol"}</button>
               </form>
               <div className="xp-dv"><span>və ya</span></div>
               <button type="button" onClick={google} className="xp-g">

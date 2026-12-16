@@ -127,7 +127,7 @@ export default function InsightsPage() {
             ? formatCurrencyTotals(signals.overdueInvoiceTotals)
             : formatAmount(Number(signals.overdueInvoiceTotal || 0))} tone="#b91c1c" />
           <Signal label="Açıq sifariş" value={signals.openOrderCount} tone="#0f766e" />
-          <Signal label="Açıq satınalma" value={signals.openPurchaseOrderCount} tone="#4338ca" />
+          <Signal label="Açıq satınalma" value={signals.openPurchaseOrderCount} tone="#065f4b" />
         </div>
       )}
 
@@ -136,7 +136,7 @@ export default function InsightsPage() {
       {!data && !loading && (
         <div className="insights-page--s-empty">
           <Zap size={28} color="#94a3b8" />
-          <div className="u-font-weight-700 u-color-text_primary u-margin-top-8px">Hələ təhlil aparılmayıb</div>
+          <div className="u-font-weight-600 u-color-text_primary u-margin-top-8px">Hələ təhlil aparılmayıb</div>
           <div className="u-font-size-13px u-color-text_secondary">“Təhlil et” düyməsi ilə şirkət datası üzrə tövsiyələr yaradın.</div>
         </div>
       )}
@@ -206,18 +206,18 @@ function Signal({ label, value, tone }) {
 
 const S = {
   header: { display: "flex", gap: 12, alignItems: "center", background: "#fff", padding: 16, borderRadius: 14, border: "1px solid #e2e8f0" },
-  headerIcon: { width: 40, height: 40, borderRadius: 12, background: "linear-gradient(135deg,#6366f1,#4338ca)", color: "#fff", display: "grid", placeItems: "center" },
-  title: { fontSize: 16, fontWeight: 800, color: "#0f172a" },
+  headerIcon: { width: 40, height: 40, borderRadius: 12, background: "#08765d", color: "#fff", display: "grid", placeItems: "center" },
+  title: { fontSize: 16, fontWeight: 600, color: "#0f172a" },
   sub: { fontSize: 12, color: "#64748b", marginTop: 2 },
-  primaryBtn: { display: "inline-flex", gap: 8, alignItems: "center", padding: "10px 16px", borderRadius: 10, border: "none", background: "#4338ca", color: "#fff", fontWeight: 700, cursor: "pointer" },
+  primaryBtn: { display: "inline-flex", gap: 8, alignItems: "center", padding: "10px 16px", borderRadius: 10, border: "none", background: "#065f4b", color: "#fff", fontWeight: 600, cursor: "pointer" },
   signalGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 },
   signal: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 12, display: "grid", gap: 4 },
   card: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16 },
   cardHead: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" },
-  badge: { fontSize: 11, fontWeight: 700, padding: "3px 8px", borderRadius: 999, border: "1px solid" },
+  badge: { fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 999, border: "1px solid" },
   category: { fontSize: 12, color: "#475569", fontWeight: 600 },
-  impact: { marginLeft: "auto", fontSize: 12, color: "#0f766e", fontWeight: 700 },
-  cardTitle: { fontSize: 15, fontWeight: 800, color: "#0f172a", marginTop: 8 },
+  impact: { marginLeft: "auto", fontSize: 12, color: "#0f766e", fontWeight: 600 },
+  cardTitle: { fontSize: 15, fontWeight: 600, color: "#0f172a", marginTop: 8 },
   cardDetail: { fontSize: 13, color: "#475569", marginTop: 4, lineHeight: 1.55 },
   action: { fontSize: 13, color: "#0f172a", marginTop: 8, background: "#f8fafc", borderRadius: 8, padding: "8px 10px" },
   cardActions: { display: "flex", gap: 8, alignItems: "center", marginTop: 12, flexWrap: "wrap" },

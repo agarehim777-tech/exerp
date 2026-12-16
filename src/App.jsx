@@ -578,6 +578,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Əsas məzmuna keç</a>
       <Sidebar
         active={active}
         items={visibleNavItems}
@@ -606,7 +607,7 @@ function App() {
           canSwitchUser={!remoteApiEnabled && !authUser}
         />
 
-        <main className="main">
+        <main className="main" id="main-content" tabIndex={-1}>
           {expenseSync.phase === "error" && (
             <div role="alert" className="error-banner">
               <span>Xərc məlumatları saxlanmadı: {expenseSync.error?.message || "Bağlantını yoxlayın."}</span>

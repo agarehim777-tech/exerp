@@ -263,7 +263,7 @@ export default function PlatformAdminPage() {
         {error && <div className="form-error u-margin-top-10px" >{error}</div>}
         {credential && (
           <div className="u-margin-top-12px u-padding-14px u-border-radius-12px u-background-e6f4ef u-border-1px_solid_0d7a5f">
-            <div className="u-font-weight-700 u-color-text_primary u-margin-bottom-6px">Admin girişi yaradıldı</div>
+            <div className="u-font-weight-600 u-color-text_primary u-margin-bottom-6px">Admin girişi yaradıldı</div>
             <div className="u-font-size-13px u-color-0f2a20">Bu məlumatı admin ilə paylaşın — bu pəncərəni bağladıqdan sonra parolu yenidən görə bilməyəcəksiniz.</div>
             <div className="u-margin-top-8px u-display-grid u-gap-4px u-font-family-monospace u-font-size-14px">
               <div><strong>E-poçt:</strong> {credential.email}</div>

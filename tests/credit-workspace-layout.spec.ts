@@ -41,7 +41,7 @@ for (const width of [1920, 1440, 1180, 900, 640, 375]) {
     const clipped = await page.locator('.metric-card strong, .credit-handover-item strong').evaluateAll(nodes =>
       nodes.some(node => node.scrollWidth > node.clientWidth + 1));
     expect(clipped).toBe(false);
-    const search = page.getByPlaceholder('Müştəri, kredit kodu, müqavilə...');
+    const search = page.getByPlaceholder('Müştəri, kredit kodu, müqavilə…');
     await search.focus();
     const searchGeometry = await search.evaluate(input => {
       const inner = input.getBoundingClientRect();
