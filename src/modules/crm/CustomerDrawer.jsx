@@ -118,7 +118,7 @@ function CustomerTimeline({ items }) {
   if (!items.length) return <div className="ui-empty-box">Timeline məlumatı yoxdur.</div>;
   return <div className="u-display-grid u-gap-0">{items.map(item => <div key={item.id} className="u-display-grid u-grid-template-columns-86px_12px_minmax_0_1fr u-gap-10px u-min-height-66px">
     <small className="u-color-text_secondary u-padding-top-2px">{item.at ? formatDate(item.at) : '—'}</small>
-    <span className="u-width-10px u-height-10px u-border-radius-50 u-background-0b7a5c u-margin-top-3px u-box-shadow-0_0_0_4px_dcfce7" />
+    <span className="u-width-10px u-height-10px u-border-radius-50 u-background-0b7a5c u-margin-top-4px u-box-shadow-0_0_0_4px_dcfce7" />
     <div className="u-border-bottom-1px_solid_border u-padding-bottom-12px"><b className="u-display-block">{item.type} · {item.title}</b><span className="u-color-text_secondary u-font-size-13px">{item.detail || '—'}</span></div>
   </div>)}</div>;
 }

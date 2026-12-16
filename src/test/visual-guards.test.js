@@ -38,9 +38,9 @@ describe('visual guards', () => {
     expect(lost).toEqual([]);
   });
 
-  it('keeps the landing logo letter dark on the gold mark', () => {
-    // `.xp-brand span` (gold text) used to win over `.xp-mark`, so the "E" had the same colour as its background.
-    expect(readFileSync('src/auth/Login.jsx', 'utf8')).toMatch(/\.xp-brand \.xp-mark \{[^}]*color:#0b1f1a/);
+  it('keeps the landing logo letter white on the green mark', () => {
+    // `.xp-brand span` (accent text) used to win over `.xp-mark`, so the "E" had the same colour as its background.
+    expect(readFileSync('src/auth/Login.jsx', 'utf8')).toMatch(/\.xp-brand \.xp-mark \{[^}]*background:#0b8a6a; color:#fff;/);
   });
 
   it('keeps the production form fields shrinkable on phones', () => {
