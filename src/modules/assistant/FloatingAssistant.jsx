@@ -219,7 +219,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         }
         .floating-assistant-name {
           font-size: 14px;
-          font-weight: 700;
+          font-weight: 600;
           color: var(--color-text, #0f172a);
         }
         .floating-assistant-sub {

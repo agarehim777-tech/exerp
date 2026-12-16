@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { expect, it } from 'vitest';
 
 // One type scale for the app. 26 font sizes (11.5px, 15px, 0.78rem ...) and 16 weights (650, 760 ...) had
-// crept in; Manrope is loaded at 400-700 and Sora at 500-800, so in-between weights were rounded by the
+// crept in; Manrope is loaded at 400-600, so in-between weights were rounded by the
 // browser. Use a step below (or a --font-size-* token) for new styles.
 const SIZES = new Set([11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 48]);
 const WEIGHTS = new Set([400, 500, 600, 700, 800]);

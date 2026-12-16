@@ -154,7 +154,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
           {canManageOrder && <Section title="Status axını">
             <div className="u-display-flex u-align-items-center u-justify-content-space_between u-gap-14px u-flex-wrap-wrap">
               <div>
-                <span className="u-display-block u-color-text_secondary u-font-size-11px u-margin-bottom-5px">Cari status</span>
+                <span className="u-display-block u-color-text_secondary u-font-size-11px u-margin-bottom-4px">Cari status</span>
                 <StatusBadge status={order.status} size="md" />
               </div>
               <div className="u-display-flex u-gap-8px u-flex-wrap-wrap">

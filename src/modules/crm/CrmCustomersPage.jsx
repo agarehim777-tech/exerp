@@ -168,8 +168,8 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
 
       <section className="ui-detail-stack">
         <div className="u-display-flex u-justify-content-space_between u-gap-12px u-align-items-center u-margin-bottom-12px">
-          <div><h3 className="u-margin-0 u-font-size-16px">Ad günləri</h3><p className="u-margin-3px_0_0 u-color-text_secondary u-font-size-12px">Bu gün və qarşıdakı 30 gün</p></div>
-          <span className="u-background-fef3c7 u-color-92400e u-padding-5px_10px u-border-radius-999px u-font-size-12px u-font-weight-600">{birthdays.length} müştəri</span>
+          <div><h3 className="u-margin-0 u-font-size-16px">Ad günləri</h3><p className="u-margin-4px_0_0 u-color-text_secondary u-font-size-12px">Bu gün və qarşıdakı 30 gün</p></div>
+          <span className="u-background-fef3c7 u-color-92400e u-padding-4px_10px u-border-radius-999px u-font-size-12px u-font-weight-600">{birthdays.length} müştəri</span>
         </div>
         {!birthdays.length ? <div className="u-color-text_secondary u-font-size-13px">Yaxınlaşan ad günü yoxdur.</div> : <div className="u-display-grid u-gap-8px">
           {birthdaysToday.map(({ customer }) => <Button variant="secondary" className="ui-record-action" key={customer.id} type="button" onClick={() => setOpenId(customer.id)}><span><strong>{customer.name}</strong><small className="u-display-block u-color-text_secondary">{customer.phone || 'Telefon yoxdur'}</small></span><strong className="u-color-15803d">Bu gün</strong></Button>)}
@@ -256,7 +256,7 @@ function NewCustomerModal({ onClose, onCreate }) {
       <form onClick={e => e.stopPropagation()} onSubmit={submit}
         className="u-background-surface u-border-radius-16px u-width-500px u-max-width-100 u-max-height-calc_100vh_40px u-overflow-y-auto u-display-flex u-flex-direction-column u-box-shadow-0_20px_55px_rgba_15_23_42_22">
         <div className="u-position-sticky u-top-0 u-z-index-2 u-display-flex u-align-items-center u-justify-content-space_between u-gap-12px u-padding-18px_20px u-border-bottom-1px_solid_border u-background-surface">
-          <div><h2 className="u-margin-0 u-font-size-20px">Yeni müştəri</h2><p className="u-margin-3px_0_0 u-color-text_secondary u-font-size-12px">Müştərinin əsas məlumatlarını daxil edin</p></div>
+          <div><h2 className="u-margin-0 u-font-size-20px">Yeni müştəri</h2><p className="u-margin-4px_0_0 u-color-text_secondary u-font-size-12px">Müştərinin əsas məlumatlarını daxil edin</p></div>
           <Button type="button" onClick={onClose} aria-label="Pəncərəni bağla">×</Button>
         </div>
         <div className="u-display-flex u-flex-direction-column u-gap-12px u-padding-18px_20px_8px">
