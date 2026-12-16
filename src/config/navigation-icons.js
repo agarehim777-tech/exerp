@@ -1,13 +1,13 @@
 import {
   BarChart3, Bell, Boxes, Building2, CalendarClock, CreditCard, FileText,
   LayoutDashboard, MessageSquare, Package, Settings, ShieldCheck, ShoppingCart,
-  Award, Brain, Sparkles, TrendingUp, Truck, UserCog, Users, Wallet, Warehouse,
+  Award, Bot, Lightbulb, TrendingUp, Truck, UserCog, Users, Wallet, Warehouse,
 } from "lucide-react";
 
 export const navIcons = {
   dashboard: LayoutDashboard,
-  assistant: Sparkles,
-  insights: Brain,
+  assistant: Bot,
+  insights: Lightbulb,
   platform: Building2,
   crm: Users,
   "crm-deals": TrendingUp,

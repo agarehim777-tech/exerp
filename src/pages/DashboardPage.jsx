@@ -248,7 +248,7 @@ export default function DashboardPage({
       <section className="dashboard-grid">
         <Panel className="ui-grid-full">
           <PanelHeader
-            title="Aylıq Satış Dinamikası"
+            title="Aylıq satış dinamikası"
             subtitle={`Son 5 ay üzrə dövriyyə · ${currency}`}
             icon={TrendingUp}
           />
@@ -261,10 +261,11 @@ export default function DashboardPage({
               <span>Ləğv edilməmiş satış sifarişləri burada aylar üzrə görünəcək.</span>
             </div>
           ) : <div className="bar-chart" aria-label="Aylıq satış qrafiki">
-            {chart.map((item) => {
+            {chart.map((item, index) => {
               const height = item.value > 0 ? Math.max(9, (item.value / chartMax) * 100) : 2;
+              const isCurrent = index === chart.length - 1;
               return (
-                <div className="bar-item" key={item.month}>
+                <div className={`bar-item${isCurrent ? " is-current" : ""}`} key={item.month} aria-current={isCurrent ? "date" : undefined}>
                   <span>{item.value >= 1 ? `${formatNumber(item.value, { maximumFractionDigits: item.value >= 100 ? 0 : 1 })} min` : cashAmount(item.amount, currency)}</span>
                   <svg className="bar-visual" viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true">
                     <rect x="0" y={100 - height} width="58" height={height} rx="6" />

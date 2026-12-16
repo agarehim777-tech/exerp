@@ -78,7 +78,7 @@ export default function CrmTasksPage() {
         <label className="u-display-inline_flex u-gap-4px u-align-items-center u-font-size-13px">
           <input type="checkbox" checked={mineOnly} onChange={e => setMineOnly(e.target.checked)} /> Yalnız mənə aid
         </label>
-        <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-700">+ Əlavə et</Button>
+        <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-600">+ Əlavə et</Button>
       </div>
 
       {(actionError || loadError) && (
@@ -110,7 +110,7 @@ function Bucket({ title, color, tasks, onToggle, onRemove }) {
       <div className="u-display-flex u-align-items-center u-gap-8px u-margin-bottom-10px">
         <span className="sx-90bc849 sx-c984939 sx-8f633ef" style={{ background: color }} />
         <b>{title}</b>
-        <span className="u-margin-left-auto u-background-surface_subtle u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-700 u-color-text_secondary">{tasks.length}</span>
+        <span className="u-margin-left-auto u-background-surface_subtle u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-600 u-color-text_secondary">{tasks.length}</span>
       </div>
       <div className="u-display-flex u-flex-direction-column u-gap-6px">
         {tasks.length === 0 ? <div className="u-color-line_strong u-font-size-13px u-text-align-center u-padding-12px">Boşdur</div>

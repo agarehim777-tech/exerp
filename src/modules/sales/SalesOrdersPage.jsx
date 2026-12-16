@@ -120,14 +120,14 @@ export default function SalesOrdersPage({ repository, customers = [], products =
 
   return (
     <div className="ui-page-stack sales-registry">
-      {detailLoading && <p role="status">Sifariş yüklənir...</p>}
+      {detailLoading && <p role="status">Sifariş yüklənir…</p>}
       {ordersError && <div role="alert" className="form-error">{ordersError.message || 'Satış məlumatları oxunmadı.'}</div>}
       {searchKey && remote.loading && <p role="status" className="u-color-text_secondary u-font-size-12px">Bütün satışlarda axtarılır…</p>}
       {searchKey && remote.error && <div role="alert" className="form-error">Bütün satışlarda axtarış alınmadı: {remote.error}. Yalnız yüklənmiş satışlar göstərilir.</div>}
       {searchKey && !remote.loading && remote.key === searchKey && remote.truncated && <p role="status" className="u-color-text_secondary u-font-size-12px">Ən yeni 200 uyğun satış göstərilir — axtarışı və ya tarixi dəqiqləşdirin.</p>}
       {actionError && <div role="alert" className="u-padding-10px_14px u-border-1px_solid_fecaca u-border-radius-10px u-background-fff1f2 u-color-danger u-font-size-13px">{actionError}</div>}
       <div className="ui-toolbar sales-registry-toolbar">
-        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar..."
+        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar…"
           className="u-flex-1 u-min-width-200px u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px" />
         <label className="toolbar-date-filter"><span>Başlanğıc</span>
           <Input aria-label="Başlanğıc tarixi" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="u-height-38px u-border-1px_solid_border u-border-radius-8px u-padding-0_8px" /></label>
@@ -143,7 +143,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
       {view === 'table' ? (
         <div>
           <DataTable label="Satış reyestri" rows={pageRows} onRowClick={openOrder}
-            emptyText={ordersLoading ? 'Yüklənir...' : ordersError ? 'Məlumat alınmadı' : 'Sifariş yoxdur'}
+            emptyText={ordersLoading ? 'Yüklənir…' : ordersError ? 'Məlumat alınmadı' : 'Sifariş yoxdur'}
             columns={[
               { key: 'order_no', label: '№', sticky: true, nowrap: true },
               { key: 'customer', label: 'Müştəri' },

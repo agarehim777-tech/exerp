@@ -62,7 +62,7 @@ it('exposes credit read failures and retries instead of presenting a successful 
   expect(refresh).toHaveBeenCalledOnce();
   view.rerender(<CreditsPage credits={[]} loading onRefresh={refresh} />);
   expect(view.queryByRole('alert')).toBeNull();
-  expect(view.getByRole('status')).toHaveTextContent('Kredit məlumatları yüklənir...');
+  expect(view.getByRole('status')).toHaveTextContent('Kredit məlumatları yüklənir…');
 });
 
 it('builds credit records only from database orders (the browser order fallback was removed)', () => {
@@ -85,7 +85,7 @@ it('submits activation once and closes only after the server command succeeds', 
   fireEvent.submit(form);
   expect(start).toHaveBeenCalledTimes(1);
   expect(close).not.toHaveBeenCalled();
-  expect(view.getByRole('button', { name: 'Başladılır...' })).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Başladılır…' })).toBeDisabled();
   expect(view.getByLabelText('Kreditin başlanma tarixi')).toBeDisabled();
   await act(async () => finish(true));
   expect(close).toHaveBeenCalledOnce();

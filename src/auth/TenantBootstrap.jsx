@@ -66,7 +66,7 @@ export default function TenantBootstrap() {
     return (
       <main className="tenant-bootstrap-wrap">
         <div className="tenant-bootstrap-card">
-          <h1 className="u-font-family-Sora_sans_serif u-margin-0 u-font-size-22px u-color-text_primary">
+          <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
             Şirkəti seçin
           </h1>
           <div className="u-display-grid u-gap-10px u-margin-top-16px">
@@ -95,7 +95,7 @@ export default function TenantBootstrap() {
     return (
       <main className="tenant-bootstrap-wrap">
         <div className="tenant-bootstrap-card">
-          <h1 className="u-font-family-Sora_sans_serif u-margin-0 u-font-size-22px u-color-text_primary">
+          <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
             Şirkət təyinatı gözlənilir
           </h1>
           <p className="u-color-5f7a70 u-margin-top-10px u-font-size-14px u-line-height-1_55">
@@ -113,14 +113,14 @@ export default function TenantBootstrap() {
   return (
     <main className="tenant-bootstrap-wrap">
       <div className="tenant-bootstrap-card">
-        <h1 className="u-font-family-Sora_sans_serif u-margin-0 u-font-size-22px u-color-text_primary">
+        <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
           İlk şirkətinizi yaradın
         </h1>
         <p className="u-color-5f7a70 u-margin-top-6px u-font-size-14px">
           Salam, {user?.email}. Platform administratoru kimi ilk şirkətinizi yaradın — sonra əlavə şirkətləri "Şirkətlər" bölməsindən idarə edə bilərsiniz.
         </p>
         <form onSubmit={submit} className="u-display-grid u-gap-10px u-margin-top-16px">
-          <input
+          <input aria-label="Şirkət adı"
             required
             placeholder="Şirkət adı"
             value={name}
@@ -130,7 +130,7 @@ export default function TenantBootstrap() {
             }}
  className="tenant-bootstrap-input"
  />
-          <input
+          <input aria-label="URL adı"
             placeholder="URL adı (slug)"
             value={slug}
             onChange={(e) => setSlug(slugify(e.target.value))}

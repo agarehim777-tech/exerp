@@ -17,7 +17,7 @@ it('shows a server-confirmed sale and refreshed payment directly from the creati
   const order = { id: 'order', order_no: 'SF-NEW', total: 1200, paid_amount: 0, currency: 'AZN',
     order_date: '2026-10-08', status: 'confirmed', customer: { name: 'Buyer' } };
   view.rerender(<SalesOrdersPage repository={{ ...repository, orders: [order] }} />);
-  fireEvent.change(screen.getByPlaceholderText('Axtar...'), { target: { value: 'SF-NEW' } });
+  fireEvent.change(screen.getByPlaceholderText('Axtar…'), { target: { value: 'SF-NEW' } });
   expect(screen.getByText('SF-NEW')).toBeVisible();
   view.rerender(<SalesOrdersPage repository={{ ...repository, orders: [{ ...order, paid_amount: 200 }] }} />);
   expect(screen.getByText((_, element) => element.tagName === 'B' && element.textContent === cashAmount(200))).toBeVisible();
@@ -34,7 +34,7 @@ it('bounds rendered rows while searching the complete loaded registry', () => {
   for (let index = 0; index < 4; index++) fireEvent.click(screen.getByRole('button', { name: 'Növbəti səhifə' }));
   expect(view.container.querySelectorAll('tbody tr')).toHaveLength(3);
   expect(screen.getByText('SF-202')).toBeVisible();
-  fireEvent.change(screen.getByPlaceholderText('Axtar...'), { target: { value: 'SF-175' } });
+  fireEvent.change(screen.getByPlaceholderText('Axtar…'), { target: { value: 'SF-175' } });
   expect(view.container.querySelectorAll('tbody tr')).toHaveLength(1);
   fireEvent.click(screen.getByText('SF-175'));
   expect(screen.getByRole('dialog')).toHaveTextContent('SF-175');

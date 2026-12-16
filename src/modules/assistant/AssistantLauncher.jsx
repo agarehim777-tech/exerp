@@ -36,7 +36,7 @@ function LauncherButton({ onOpen }) {
           height: 52px;
           border-radius: 50%;
           border: none;
-          background: linear-gradient(135deg, var(--color-primary, #10b981), var(--color-primary-dark, #059669));
+          background: var(--action, #08765d);
           color: #fff;
           display: grid;
           place-items: center;

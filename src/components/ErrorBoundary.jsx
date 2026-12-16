@@ -44,7 +44,7 @@ export default class ErrorBoundary extends React.Component {
       return (
         <main className="error-boundary-wrap">
           <div className="error-boundary-card">
-            <h1 className="u-font-family-Sora_sans_serif u-color-b23a3a u-margin-0 u-font-size-22px">
+            <h1 className="u-color-b23a3a u-margin-0 u-font-size-22px">
               Bir problem yarandı
             </h1>
             <p className="u-color-5f7a70 u-margin-top-10px u-font-size-14px">

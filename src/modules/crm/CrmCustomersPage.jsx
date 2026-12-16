@@ -1,4 +1,4 @@
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Users } from "lucide-react";
 import React, { useEffect, useState, useMemo } from 'react';
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { useAuth } from '../../auth/AuthProvider.jsx';
@@ -153,7 +153,7 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
       {duplicateGroups.length > 0 && <section className="u-background-fff7ed u-border-1px_solid_fdba74 u-border-radius-10px u-padding-14px"><b className="u-color-9a3412">Dublikat ola bilən müştərilər</b><div className="u-display-flex u-gap-8px u-flex-wrap-wrap u-margin-top-8px">{duplicateGroups.map(([left, right]) => <Button key={`${left.id}-${right.id}`} type="button" onClick={() => setOpenId(left.id)} variant="secondary" size="compact">{left.name} <ArrowLeftRight size={14} aria-hidden="true" className="u-vertical-align-middle" /> {right.name}</Button>)}</div></section>}
 
       <Toolbar>
-        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar: ad, telefon, FİN, VÖEN, vəsiqə..."
+        <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar: ad, telefon, FİN, VÖEN, vəsiqə…"
           className="ui-search-input" aria-label="Müştəri axtar" />
         <Select value={seg} onChange={e => setSeg(e.target.value)}
           aria-label="Müştəri tipi">
@@ -169,10 +169,10 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
       <section className="ui-detail-stack">
         <div className="u-display-flex u-justify-content-space_between u-gap-12px u-align-items-center u-margin-bottom-12px">
           <div><h3 className="u-margin-0 u-font-size-16px">Ad günləri</h3><p className="u-margin-3px_0_0 u-color-text_secondary u-font-size-12px">Bu gün və qarşıdakı 30 gün</p></div>
-          <span className="u-background-fef3c7 u-color-92400e u-padding-5px_10px u-border-radius-999px u-font-size-12px u-font-weight-700">{birthdays.length} müştəri</span>
+          <span className="u-background-fef3c7 u-color-92400e u-padding-5px_10px u-border-radius-999px u-font-size-12px u-font-weight-600">{birthdays.length} müştəri</span>
         </div>
         {!birthdays.length ? <div className="u-color-text_secondary u-font-size-13px">Yaxınlaşan ad günü yoxdur.</div> : <div className="u-display-grid u-gap-8px">
-          {birthdaysToday.map(({ customer }) => <Button variant="secondary" className="ui-record-action" key={customer.id} type="button" onClick={() => setOpenId(customer.id)}><span><strong>{customer.name}</strong><small className="u-display-block u-color-text_secondary">{customer.phone || 'Telefon yoxdur'}</small></span><strong className="u-color-15803d">Bu gün 🎉</strong></Button>)}
+          {birthdaysToday.map(({ customer }) => <Button variant="secondary" className="ui-record-action" key={customer.id} type="button" onClick={() => setOpenId(customer.id)}><span><strong>{customer.name}</strong><small className="u-display-block u-color-text_secondary">{customer.phone || 'Telefon yoxdur'}</small></span><strong className="u-color-15803d">Bu gün</strong></Button>)}
           {birthdaysUpcoming.map(({ customer, next }) => <Button variant="secondary" className="ui-record-action" key={customer.id} type="button" onClick={() => setOpenId(customer.id)}><span><strong>{customer.name}</strong><small className="u-display-block u-color-text_secondary">{customer.phone || 'Telefon yoxdur'}</small></span><span className="u-text-align-right"><strong>{formatDayMonth(next.date)}</strong><small className="u-display-block u-color-text_secondary">{next.days} gün qalıb</small></span></Button>)}
         </div>}
       </section>
@@ -188,7 +188,7 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
         </Card>
       ) : filtered.length === 0 ? (
         <Card className="ui-empty-box">
-          <div className="u-font-size-48px">👥</div>
+          <Users size={32} aria-hidden="true" className="u-color-text_secondary" />
           <h3 className="u-margin-12px_0_4px">Hələ müştəri yoxdur</h3>
           <p className="u-color-text_secondary u-margin-0">İlk müştərinizi əlavə edərək başlayın.</p>
         </Card>
@@ -262,7 +262,7 @@ function NewCustomerModal({ onClose, onCreate }) {
         <div className="u-display-flex u-flex-direction-column u-gap-12px u-padding-18px_20px_8px">
         {err && <div className="u-background-fef2f2 u-color-danger u-padding-8px u-border-radius-8px u-font-size-13px">{err}</div>}
         <label className="ui-field">Ad və soyad / şirkət adı *<Input autoFocus value={form.name} onChange={e => set('name', e.target.value)} placeholder={form.segment === 'business' ? 'Şirkətin hüquqi adı' : 'Ad və soyad'} className="u-margin-top-4px" /></label>
-        <label>Telefon<Input value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+994..." className="u-margin-top-4px" /></label>
+        <label>Telefon<Input value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+994…" className="u-margin-top-4px" /></label>
         <label>E-poçt <span className="u-color-text_secondary u-font-size-12px">(məcburi deyil)</span><Input type="email" value={form.email} onChange={e => set('email', e.target.value)} className="u-margin-top-4px" /></label>
         <label>Müştəri tipi
           <Select value={form.segment} onChange={e => set('segment', e.target.value)} className="u-margin-top-4px">

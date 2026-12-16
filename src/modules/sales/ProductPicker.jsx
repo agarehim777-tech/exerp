@@ -21,7 +21,7 @@ export default function ProductPicker({ products = [], value, onPick }) {
         onFocus={() => { setOpen(true); setQ(''); }}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onChange={e => setQ(e.target.value)}
-        placeholder="Məhsul seç..."
+        placeholder="Məhsul seç…"
         className="sx-6d56738 sx-bffb07e sx-4fd67c1 sx-a50337b sx-3044b60"
  />
       {open && filtered.length > 0 && (

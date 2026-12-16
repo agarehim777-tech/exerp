@@ -73,8 +73,8 @@ function ChartOfAccountsPanel({ isAdmin }) {
       {msg && <Notice tone={msg.startsWith("Xəta") ? "danger" : "info"}>{msg}</Notice>}
       {isAdmin && (
         <FormGrid as="form" onSubmit={doCreate} className="ui-form-surface ui-spacer-top">
-          <Input required placeholder="Kod" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
-          <Input required placeholder="Ad" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input aria-label="Kod" required placeholder="Kod" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+          <Input aria-label="Ad" required placeholder="Ad" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
             {Object.entries(TYPE_LABEL).map(([k,l]) => <option key={k} value={k}>{l}</option>)}
           </Select>
@@ -131,8 +131,8 @@ function JournalPanel({ isAdmin, onExportJournal }) {
           <Notice tone="info">Kassa, debitor (1200), anbar (2050), təchizatçı (2200) və avans (2300) hesablarına əl ilə yazılış edilmir: bu qalıqlar yalnız kassa, satış, anbar və satınalma sənədləri ilə dəyişir.</Notice>
           <FormGrid>
             <Input type="date" value={entryDate} onChange={(e) => setEntryDate(e.target.value)} required />
-            <Input placeholder="Reference" value={reference} onChange={(e) => setReference(e.target.value)} />
-            <Input placeholder="Təsvir" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <Input aria-label="İstinad" placeholder="Reference" value={reference} onChange={(e) => setReference(e.target.value)} />
+            <Input aria-label="Təsvir" placeholder="Təsvir" value={description} onChange={(e) => setDescription(e.target.value)} />
           </FormGrid>
           <div className="ui-table-wrap ui-spacer-top"><table className="ui-table">
             <thead><tr><th>Hesab</th><th className="is-numeric">Debet</th><th className="is-numeric">Kredit</th><th>Memo</th></tr></thead>

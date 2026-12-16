@@ -36,7 +36,7 @@ export default function ResetPassword() {
   return (
     <main className="reset-password-wrap">
       <div className="reset-password-card">
-        <h1 className="u-font-family-Sora_sans_serif u-margin-0 u-font-size-22px u-color-text_primary">
+        <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
           Şifrəni yenilə
         </h1>
         {!ready ? (
@@ -49,7 +49,7 @@ export default function ResetPassword() {
           </p>
         ) : (
           <form onSubmit={submit} className="u-display-grid u-gap-10px u-margin-top-16px">
-            <input
+            <input aria-label="Yeni şifrə"
               required
               type="password"
               minLength={8}

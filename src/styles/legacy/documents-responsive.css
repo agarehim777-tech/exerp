@@ -82,7 +82,7 @@
   min-width: 0;
   display: grid;
   gap: 4px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -146,7 +146,7 @@
 .vendor-command-actions {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
@@ -168,7 +168,7 @@
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .vendor-toolbar input,
@@ -285,7 +285,7 @@
 .vendor-profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 8px;
 }
 
 .vendor-profile-grid .two-line,
@@ -318,7 +318,7 @@
 .vendor-modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 9px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -341,7 +341,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;
@@ -356,7 +356,7 @@
   color: var(--accent-strong);
   padding: 0 10px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -383,8 +383,8 @@
 .aging-bucket {
   min-width: 0;
   display: grid;
-  gap: 5px;
-  padding: 13px;
+  gap: 4px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -972,7 +972,7 @@
   .credit-status-strip {
     flex-wrap: nowrap;
     overflow-x: auto;
-    padding-bottom: 3px;
+    padding-bottom: 4px;
   }
 
   .credit-status-chip {
@@ -1089,7 +1089,7 @@
   .hr-planning-panel td,
   .hr-employee-registry-panel th,
   .hr-employee-registry-panel td {
-    padding: 9px 7px;
+    padding: 8px 8px;
     font-size: 11px;
     white-space: normal;
     overflow-wrap: anywhere;

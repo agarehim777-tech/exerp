@@ -11,10 +11,10 @@
 
 .hr-builder-form label {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hr-builder-form input,
@@ -42,7 +42,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -112,7 +112,7 @@
 .hr-org-company-card > span:last-child {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .hr-org-company-card strong,
@@ -253,14 +253,14 @@
   right: 10px;
   color: rgba(30, 41, 59, 0.52);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .hr-org-card-label {
   color: rgba(30, 41, 59, 0.62);
   font-size: var(--font-size-xs);
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: 600;
+  text-transform: none;
 }
 
 .hr-org-card strong {
@@ -275,7 +275,7 @@
 .hr-org-card-count {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: rgba(30, 41, 59, 0.72);
   font-size: 11px;
 }
@@ -286,8 +286,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding-top: 7px;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 1px solid rgba(30, 41, 59, 0.12);
   text-align: left;
 }
@@ -431,7 +431,7 @@
 .hr-employee-node div {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .hr-root-node strong,
@@ -545,11 +545,11 @@
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto 20px;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 48px;
   color: var(--text);
   text-align: left;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -597,7 +597,7 @@
 .hr-reporting-head > div {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .hr-reporting-head strong,
@@ -639,7 +639,7 @@
 .hr-mobile-employee-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .hr-mobile-employee-meta span {
@@ -651,7 +651,7 @@
   color: var(--muted);
   background: #eef3f8;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hr-platform-panel {
@@ -679,7 +679,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 8px;
 }
 
 .hr-team-workspace {
@@ -691,7 +691,7 @@
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(150px, 220px) minmax(150px, 190px) auto;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .hr-team-controls select,
@@ -712,7 +712,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 11px;
+  padding: 0 12px;
   color: var(--muted);
 }
 
@@ -765,11 +765,11 @@
   min-height: 28px;
   display: inline-flex;
   align-items: center;
-  padding: 0 9px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid #dfe8e5;
   background: #f5f8f7;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hr-employee-platform {
@@ -811,7 +811,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 42px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   background: var(--panel, #fff);
@@ -827,7 +827,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -845,7 +845,7 @@
 .hr-person-status-stack {
   display: grid;
   justify-items: end;
-  gap: 5px;
+  gap: 4px;
 }
 
 .hr-profile-360 {
@@ -874,7 +874,7 @@
 }
 
 .hr-profile-head h3 {
-  margin: 3px 0 2px;
+  margin: 4px 0 2px;
   font-size: 22px;
   line-height: 1.18;
 }
@@ -916,7 +916,7 @@
 .hr-profile-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
+  gap: 8px;
 }
 
 .hr-profile-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -936,14 +936,14 @@
   flex: 1 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 11px;
+  gap: 8px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--radius-control);
   color: var(--muted);
   background: transparent;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .hr-profile-tabs button.active { color: var(--primary); background: #fff; box-shadow: 0 1px 3px rgba(20, 55, 45, 0.12); }
@@ -965,7 +965,7 @@
 }
 
 .hr-profile-focus-card > div,
-.hr-document-summary > div { min-width: 0; display: grid; flex: 1; gap: 3px; }
+.hr-document-summary > div { min-width: 0; display: grid; flex: 1; gap: 4px; }
 .hr-profile-focus-card span,
 .hr-profile-focus-card small,
 .hr-document-summary span { color: var(--muted); font-size: 12px; }
@@ -978,7 +978,7 @@
   min-width: 0;
   display: grid;
   gap: 4px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;
@@ -1002,7 +1002,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;

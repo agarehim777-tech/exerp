@@ -151,7 +151,7 @@ export default function HrPage({
             <div className="hr-team-controls">
               <label className="hr-team-search">
                 <Search size={16} />
-                <Input value={teamQuery} onChange={(event) => setTeamQuery(event.target.value)} placeholder="Əməkdaş, vəzifə və ya rəhbər axtar..." />
+                <Input value={teamQuery} onChange={(event) => setTeamQuery(event.target.value)} placeholder="Əməkdaş, vəzifə və ya rəhbər axtar…" />
               </label>
               <Select value={teamDepartment} onChange={(event) => setTeamDepartment(event.target.value)}>
                 <option>Hamısı</option>

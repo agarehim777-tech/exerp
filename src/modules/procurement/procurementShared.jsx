@@ -178,7 +178,7 @@ export function ProductAutocomplete({ products, value, onSelect }) {
   return (
     <div className="product-autocomplete">
       <Search size={16} aria-hidden="true" />
-      <input
+      <input aria-label="Məhsul"
         value={query}
         placeholder="Məhsul adı və ya məhsul kodu yazın"
         autoComplete="off"

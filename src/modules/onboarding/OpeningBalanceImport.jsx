@@ -122,7 +122,7 @@ export function OpeningBalanceImport({ tenantId, can = () => true, notify = () =
           disabled={saving || !allowed || !analysis.rows.length || analysis.errors.length > 0}
           onClick={submit}
         >
-          {saving ? "İdxal edilir..." : `İdxal et${analysis.rows.length ? ` (${analysis.rows.length} sətir)` : ""}`}
+          {saving ? "İdxal edilir…" : `İdxal et${analysis.rows.length ? ` (${analysis.rows.length} sətir)` : ""}`}
         </button>
       </div>
       {!allowed && <p className="opening-import-message is-error">Bu siyahını idxal etmək üçün icazəniz yoxdur.</p>}

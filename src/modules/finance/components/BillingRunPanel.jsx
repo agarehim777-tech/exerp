@@ -311,7 +311,7 @@ function InvoicePreviewModal({ initialDraft, customers = [], products = [], busy
                       }}
                     />
                   )}
-                  <Input
+                  <Input aria-label="Təsvir"
                     className={fieldClass(index, "description")}
                     value={row.description || ""}
                     placeholder="Təsvir"

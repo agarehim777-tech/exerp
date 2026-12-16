@@ -33,7 +33,7 @@ it('disables changes while saving, preserves an uncertain request and gives chan
   chooseFile(view);
   await waitFor(() => expect(view.getByRole('button', { name: 'İmport et' })).toBeEnabled());
   fireEvent.click(view.getByRole('button', { name: 'İmport et' }));
-  expect(view.getByRole('button', { name: 'Saxlanılır...' })).toBeDisabled();
+  expect(view.getByRole('button', { name: 'Saxlanılır…' })).toBeDisabled();
   expect(view.getByRole('button', { name: 'Ləğv et' })).toBeDisabled();
   expect(view.getByLabelText('CSV faylı seçin')).toBeDisabled();
   await act(async () => reject(new Error('Network unavailable')));

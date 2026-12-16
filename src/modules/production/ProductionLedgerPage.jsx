@@ -140,7 +140,7 @@ export default function ProductionLedgerPage() {
       <div className="production-actions">
         <button type="button" className="secondary-btn" disabled={pending || !editable || materials.length >= 100}
           onClick={() => setMaterials([...materials, { product_id: '', quantity: 1 }])}><Plus size={16} /> Xammal</button>
-        <button type="submit" className="primary-btn" disabled={pending || !editable}>{pending ? 'Qeydə alınır...' : 'İstehsalı tamamla'}</button>
+        <button type="submit" className="primary-btn" disabled={pending || !editable}>{pending ? 'Qeydə alınır…' : 'İstehsalı tamamla'}</button>
       </div>
     </form>
     <section className="production-register">

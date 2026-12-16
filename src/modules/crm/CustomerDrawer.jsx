@@ -42,10 +42,10 @@ export default function CustomerDrawer({ customerId, onClose, onUpdate, onOpenSa
         <style>{`@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
 
         {loading ? (
-          <div className="u-padding-40px u-text-align-center">Yüklənir...</div>
+          <div className="u-padding-40px u-text-align-center">Yüklənir…</div>
         ) : error || !c ? (
           <div className="u-padding-40px u-text-align-center">
-            <div className="u-color-danger u-font-weight-700 u-margin-bottom-8px">Müştəri məlumatları yüklənmədi</div>
+            <div className="u-color-danger u-font-weight-600 u-margin-bottom-8px">Müştəri məlumatları yüklənmədi</div>
             <div className="u-color-text_secondary u-font-size-13px u-margin-bottom-16px">{error?.message || 'Müştəri tapılmadı.'}</div>
             <Button onClick={refresh}>Yenidən yoxla</Button>
           </div>
@@ -173,8 +173,8 @@ function DocumentsTab({ documents, onUpload, onDownload, onRemove }) {
 
 const Stat = ({ label, value }) => (
   <div className="u-text-align-center">
-    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-text-transform-uppercase">{label}</div>
-    <div className="u-font-size-16px u-font-weight-700 u-color-text_primary u-margin-top-2px">{value}</div>
+    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</div>
+    <div className="u-font-size-16px u-font-weight-600 u-color-text_primary u-margin-top-2px">{value}</div>
   </div>
 );
 
@@ -221,7 +221,7 @@ function OverviewTab({ c, tags, onUpdate }) {
       {exposure && limit > 0 && <Row label="Qalan limit" value={<span className={exposure.available < 0 ? 'u-color-danger' : undefined}>{cashAmount(exposure.available, 'AZN')}</span>} />}
       <Row label="Müştəri səviyyəsi" value={c.customer_level_override ? `${c.customer_level_override} (manual)` : (c.customer_level || 'standard')} />
       <div>
-        <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-text-transform-uppercase u-margin-bottom-4px">Teqlər</div>
+        <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-margin-bottom-4px">Teqlər</div>
         <div className="u-display-flex u-flex-wrap-wrap u-gap-4px">
           {(tags || []).length === 0 ? <span className="u-color-text_secondary">—</span> : tags.map(t => (
             <Badge key={t.id} accentColor={t.color}>{t.name}</Badge>
@@ -265,7 +265,7 @@ function OverviewTab({ c, tags, onUpdate }) {
 
 const Row = ({ label, value }) => (
   <div>
-    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-text-transform-uppercase">{label}</div>
+    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</div>
     <div className="u-font-size-14px u-color-text_primary">{value || '—'}</div>
   </div>
 );

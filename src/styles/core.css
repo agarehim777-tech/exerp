@@ -24,13 +24,46 @@ textarea {
   font-size: var(--font-size-page);
 }
 
-body { background: #f3f6f5; }
+body { background: var(--bg); }
 
 .main {
-  background: linear-gradient(180deg, rgba(226, 239, 234, 0.72) 0, rgba(243, 246, 245, 0) 190px), #f3f6f5;
+  background: var(--bg);
 }
 
 .main :where(button, input, select, textarea) { letter-spacing: 0; }
+
+/* Keyboard users always see where they are, even where a component removed the outline. */
+:is(a, button, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: var(--z-dialog, 300);
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+.main:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Figures line up in columns and cards. */
+.main :where(td, th, strong, .is-numeric) { font-variant-numeric: tabular-nums; }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -38,7 +71,7 @@ body { background: #f3f6f5; }
 }
 
 .nav-item { text-decoration: none; }
-.record-link { color: var(--action); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.record-link { color: var(--action); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .record-link:hover { color: var(--action-hover); }
 .is-numeric { text-align: right; font-variant-numeric: tabular-nums; }
 .money-value { white-space: nowrap; font-variant-numeric: tabular-nums; }

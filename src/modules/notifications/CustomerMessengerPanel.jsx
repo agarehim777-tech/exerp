@@ -150,7 +150,7 @@ export default function CustomerMessengerPanel({ companyName = "ExERP" }) {
 
       {deliveries.length > 0 && (
         <div>
-          <div className="u-font-size-13px u-font-weight-700 u-margin-bottom-6px">Son göndərişlər</div>
+          <div className="u-font-size-13px u-font-weight-600 u-margin-bottom-6px">Son göndərişlər</div>
           <div className="u-display-grid u-gap-4px">
             {deliveries.map((row) => (
               <div key={row.id} className="customer-messenger-panel--s-log-row">
@@ -170,7 +170,7 @@ export default function CustomerMessengerPanel({ companyName = "ExERP" }) {
 const S = {
   wrap: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16, display: "grid", gap: 12 },
   head: { display: "flex", gap: 10, alignItems: "center" },
-  title: { fontSize: 15, fontWeight: 800, color: "#0f172a" },
+  title: { fontSize: 15, fontWeight: 600, color: "#0f172a" },
   sub: { fontSize: 12, color: "#64748b" },
   row: { display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" },
   tabs: { display: "flex", gap: 6 },
@@ -180,7 +180,7 @@ const S = {
   textarea: { width: "100%", padding: 12, borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13, fontFamily: "inherit", resize: "vertical" },
   actions: { display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" },
   link: { display: "inline-flex", gap: 5, alignItems: "center", fontSize: 13, color: "#0f766e", fontWeight: 600 },
-  primary: { marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center", padding: "9px 16px", borderRadius: 9, border: "none", background: "#0f766e", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13 },
+  primary: { marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center", padding: "9px 16px", borderRadius: 9, border: "none", background: "#0f766e", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 13 },
   ok: { background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#15803d", padding: 10, borderRadius: 8, fontSize: 13 },
   err: { background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: 10, borderRadius: 8, fontSize: 13 },
   logRow: { display: "grid", gridTemplateColumns: "90px 1fr 80px auto", gap: 8, alignItems: "center", fontSize: 13, padding: "5px 0", borderBottom: "1px solid #f1f5f9" },

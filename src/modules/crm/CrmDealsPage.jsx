@@ -43,7 +43,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
     return <div className="u-padding-40px u-text-align-center">
       <p>Satış mərhələləri hələ yaradılmayıb.</p>
       {canManage
-        ? <Button variant="ghost" onClick={() => seedDefault().then(() => setSeedError('')).catch((failure) => setSeedError(failure?.message || 'Mərhələlər yaradılmadı.'))} className="u-background-action u-color-surface u-border-0 u-padding-10px_18px u-border-radius-10px u-cursor-pointer u-font-weight-700">Standart satış mərhələlərini yarat</Button>
+        ? <Button variant="ghost" onClick={() => seedDefault().then(() => setSeedError('')).catch((failure) => setSeedError(failure?.message || 'Mərhələlər yaradılmadı.'))} className="u-background-action u-color-surface u-border-0 u-padding-10px_18px u-border-radius-10px u-cursor-pointer u-font-weight-600">Standart satış mərhələlərini yarat</Button>
         : <p className="u-color-text_secondary">Onları CRM-də redaktə icazəsi olan istifadəçi yarada bilər.</p>}
       {seedError && <div role="alert" className="ui-notice ui-notice-warning">{seedError}</div>}
     </div>;
@@ -85,7 +85,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
       {moveError && <div role="alert" className="ui-notice ui-notice-warning">{moveError}</div>}
       <header className="u-display-flex u-justify-content-space_between u-align-items-center u-flex-wrap-wrap u-gap-12px">
         <div>
-          <h2 className="u-margin-0 u-font-size-20px u-font-weight-700">{activePipeline.name}</h2>
+          <h2 className="u-margin-0 u-font-size-20px u-font-weight-600">{activePipeline.name}</h2>
           <div className="u-color-text_secondary u-font-size-14px">Açıq: <b className="u-color-action">{formatCurrencyTotals(openDeals)}</b> · {openDeals.length} sövdələşmə</div>
         </div>
         <Button variant="ghost" onClick={() => { setDefaultStage(stages[0]?.id); setShowNew(true); }}
@@ -167,7 +167,7 @@ function StageColumn({ stage, count, sum, onAdd, children }) {
         <div className="u-display-flex u-align-items-center u-gap-8px">
           <span className="sx-90bc849 sx-c984939 sx-8f633ef" style={{ background: stage.color }} />
           <b className="u-flex-1">{stage.name}</b>
-          <span className="u-background-surface u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-700 u-color-text_secondary">{count}</span>
+          <span className="u-background-surface u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-600 u-color-text_secondary">{count}</span>
         </div>
         <div className="u-font-size-12px u-color-text_secondary u-margin-top-4px">{sum}</div>
         <Button variant="ghost" onClick={onAdd} className="u-margin-top-6px u-width-100 u-background-transparent u-border-1px_dashed_line_strong u-padding-6px u-border-radius-8px u-cursor-pointer u-color-text_secondary u-font-size-12px">+ əlavə et</Button>
@@ -198,7 +198,7 @@ function DealCard({ deal, onOpen, onMove }) {
       {deal.status === 'lost' && deal.lost_reason && <div className="u-font-size-11px u-color-text_secondary">Səbəb: {deal.lost_reason}</div>}
       {deal.customer && <div className="u-font-size-12px u-color-text_secondary u-margin-top-2px">{deal.customer.name}</div>}
       <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-top-8px">
-        <span className="u-font-weight-700 u-color-action">{cashAmount(Number(deal.amount), deal.currency || 'AZN')}</span>
+        <span className="u-font-weight-600 u-color-action">{cashAmount(Number(deal.amount), deal.currency || 'AZN')}</span>
         {deal.expected_close && <span className="u-font-size-11px u-color-text_secondary">{formatDate(deal.expected_close)}</span>}
       </div>
     </div>
@@ -256,7 +256,7 @@ function NewDealModal({ stages, defaultStage, customers, onClose, onCreate }) {
         {error && <div role="alert" className="ui-notice ui-notice-danger">{error}</div>}
         <div className="u-display-flex u-justify-content-flex_end u-gap-8px">
           <Button variant="ghost" type="button" onClick={onClose} className="u-padding-8px_16px u-border-1px_solid_border u-border-radius-8px u-cursor-pointer u-background-surface">Ləğv</Button>
-          <Button variant="ghost" type="submit" disabled={busy} className="u-background-action u-color-surface u-border-0 u-padding-8px_16px u-border-radius-8px u-cursor-pointer u-font-weight-700">{busy ? '...' : 'Yarat'}</Button>
+          <Button variant="ghost" type="submit" disabled={busy} className="u-background-action u-color-surface u-border-0 u-padding-8px_16px u-border-radius-8px u-cursor-pointer u-font-weight-600">{busy ? '...' : 'Yarat'}</Button>
         </div>
       </form>
     </div>
@@ -326,7 +326,7 @@ function DealModal({ deal, stages, customers, canManage, onClose, onSave, onDele
           </div>
           <div className="u-display-flex u-gap-8px">
             <Button variant="ghost" type="button" onClick={onClose} className="u-padding-8px_16px u-border-1px_solid_border u-border-radius-8px u-cursor-pointer u-background-surface">Bağla</Button>
-            {canManage && <Button variant="ghost" type="submit" disabled={busy} className="u-background-action u-color-surface u-border-0 u-padding-8px_16px u-border-radius-8px u-cursor-pointer u-font-weight-700">{busy ? '...' : 'Yadda saxla'}</Button>}
+            {canManage && <Button variant="ghost" type="submit" disabled={busy} className="u-background-action u-color-surface u-border-0 u-padding-8px_16px u-border-radius-8px u-cursor-pointer u-font-weight-600">{busy ? '...' : 'Yadda saxla'}</Button>}
           </div>
         </div>
       </form>

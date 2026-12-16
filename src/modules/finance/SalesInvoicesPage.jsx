@@ -98,7 +98,7 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
 
       {msg && <div className="ui-notice ui-notice-warning">{msg}</div>}
       {ar.error && <div role="alert" className="ui-notice ui-notice-warning">{ar.error.message}</div>}
-      {customerLookup.loading && <div role="status">Müştərilər yüklənir...</div>}
+      {customerLookup.loading && <div role="status">Müştərilər yüklənir…</div>}
       {customerLookup.error && <div role="alert" className="ui-notice ui-notice-warning">
         {customerLookup.error.message}
         <Button type="button" variant="secondary" onClick={customerLookup.refresh}>Yenidən cəhd</Button>
@@ -157,7 +157,7 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
               {label} ({statusCounts[value] || 0})
             </Button>
           ))}
-          <Input
+          <Input aria-label="Faktura axtarışı"
             className="ui-search-input"
             placeholder="Faktura № və ya müştəri axtar…"
             value={search}
@@ -383,13 +383,13 @@ export function InvoiceForm({ customers, products, onSubmit, onCancel }) {
     >
       <fieldset disabled={busy} className="ui-fieldset">
       <div className="ui-form-grid ui-spacer-bottom">
-        <Input required placeholder="Faktura №" value={header.invoice_no} onChange={(e) => setHeader({ ...header, invoice_no: e.target.value })}  />
+        <Input aria-label="Faktura №" required placeholder="Faktura №" value={header.invoice_no} onChange={(e) => setHeader({ ...header, invoice_no: e.target.value })}  />
         <Select aria-label="Faktura müştərisi" required value={header.customer_id} onChange={(e) => setHeader({ ...header, customer_id: e.target.value })} >
           <option value="">Müştəri seç…</option>
           {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select>
         <Input type="date" value={header.invoice_date} onChange={(e) => setHeader({ ...header, invoice_date: e.target.value })}  />
-        <Input type="date" placeholder="Son ödəniş" value={header.due_date} onChange={(e) => setHeader({ ...header, due_date: e.target.value })}  />
+        <Input aria-label="Son ödəniş" type="date" placeholder="Son ödəniş" value={header.due_date} onChange={(e) => setHeader({ ...header, due_date: e.target.value })}  />
       </div>
 
       <div className="ui-table-wrap"><Table className="ui-table">
@@ -415,7 +415,7 @@ export function InvoiceForm({ customers, products, onSubmit, onCancel }) {
                     });
                   }}
                 />
-                <Input
+                <Input aria-label="Təsvir"
                   placeholder="Təsvir"
                   value={line.description}
                   onChange={(e) => patchLine(index, { description: e.target.value })}

@@ -148,7 +148,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
 
           {!editing && (parsedOrderNotes.general || parsedOrderNotes.internalNotes.length > 0) && <Section title="Sifariş qeydləri">
             {parsedOrderNotes.general && <div className="ui-notice ui-spacer-bottom"><strong className="u-display-block u-margin-bottom-4px u-font-size-11px u-color-text_secondary">ÜMUMİ QEYD</strong>{parsedOrderNotes.general}</div>}
-            <div className="u-display-grid u-gap-8px">{parsedOrderNotes.internalNotes.map((item, index) => <div key={`${item.recipient}-${index}`} className="ui-notice ui-note-row"><span className="u-color-0b7a5c u-font-weight-800 u-font-size-11px">{item.recipient}</span><span>{item.text}</span></div>)}</div>
+            <div className="u-display-grid u-gap-8px">{parsedOrderNotes.internalNotes.map((item, index) => <div key={`${item.recipient}-${index}`} className="ui-notice ui-note-row"><span className="u-color-0b7a5c u-font-weight-600 u-font-size-11px">{item.recipient}</span><span>{item.text}</span></div>)}</div>
           </Section>}
 
           {canManageOrder && <Section title="Status axını">
@@ -196,11 +196,11 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
   );
 }
 
-function EditField({ label, children }) { return <label className="u-display-flex u-flex-direction-column u-gap-6px u-min-width-0"><span className="u-font-size-11px u-color-text_secondary u-font-weight-700">{label}</span>{children}</label>; }
+function EditField({ label, children }) { return <label className="u-display-flex u-flex-direction-column u-gap-6px u-min-width-0"><span className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</span>{children}</label>; }
 function Section({ title, children }) {
   return (
     <div>
-      <h3 className="u-margin-0_0_8px u-font-size-12px u-text-transform-uppercase u-letter-spacing-0_5px u-color-text_secondary">{title}</h3>
+      <h3 className="u-margin-0_0_8px u-font-size-12px u-color-text_secondary">{title}</h3>
       <div className="ui-detail-stack">{children}</div>
     </div>
   );

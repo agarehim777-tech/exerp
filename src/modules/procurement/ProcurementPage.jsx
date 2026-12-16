@@ -166,7 +166,7 @@ function ProcurementWorkspace({ tenantId, user }) {
       <section className="procurement-page-styles-toolbar">
         <div className="procurement-page-styles-search-box">
           <Search size={16} />
-          <input className="procurement-page-styles-search-input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Təchizatçı, alış sifarişi, mədaxil qaiməsi və ya məhsul kodu axtar..." />
+          <input className="procurement-page-styles-search-input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Təchizatçı, alış sifarişi, mədaxil qaiməsi və ya məhsul kodu axtar…" />
         </div>
         {tab === "po" && (
           <select value={poStatus} onChange={(event) => setPoStatusFilter(event.target.value)} className="procurement-page-styles-select">
@@ -377,7 +377,7 @@ function ProcurementWorkspace({ tenantId, user }) {
           </>}
           <div className="modal-actions">
             <button type="button" className="secondary-btn" disabled={saving} onClick={() => setPayingInvoice(null)}>Ləğv et</button>
-            <button type="submit" className="primary-btn" disabled={saving || !invoiceAccountId || (payingInvoice.hasTax && (foreignInvoice || !invoiceTaxAccountId || !recoverableTax))}>{saving ? "Qeydə alınır..." : "Ödənişi təsdiq et"}</button>
+            <button type="submit" className="primary-btn" disabled={saving || !invoiceAccountId || (payingInvoice.hasTax && (foreignInvoice || !invoiceTaxAccountId || !recoverableTax))}>{saving ? "Qeydə alınır…" : "Ödənişi təsdiq et"}</button>
           </div>
           {error && <p role="alert">{error}</p>}
         </form>

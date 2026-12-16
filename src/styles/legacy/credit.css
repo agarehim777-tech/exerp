@@ -4,7 +4,7 @@
 
 .credit-management-shell {
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 
 .credit-management-topline {
@@ -22,7 +22,7 @@
 }
 
 .credit-management-topline p {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -40,7 +40,7 @@
   min-height: 27px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -63,13 +63,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 9px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: #334155;
   background: white;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
 
@@ -86,7 +86,7 @@
   min-height: 17px;
   display: inline-grid;
   place-items: center;
-  padding: 0 5px;
+  padding: 0 4px;
   border-radius: 999px;
   background: #f1f5f9;
   color: #475569;
@@ -133,8 +133,8 @@
 .credit-handover-item {
   min-width: 0;
   display: grid;
-  gap: 5px;
-  padding: 11px;
+  gap: 4px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-left: 4px solid #94a3b8;
   border-radius: var(--radius);
@@ -188,7 +188,7 @@
   gap: 14px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  background: #fff;
 }
 
 .credit-directory-head h3 {
@@ -201,14 +201,14 @@
 
 .credit-directory-head span {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--muted);
   font-size: 11px;
 }
 
 .credit-directory-head > strong {
   min-width: max-content;
-  padding: 5px 8px;
+  padding: 4px 8px;
   border: 1px solid #bae6fd;
   border-radius: 999px;
   color: #0369a1;
@@ -219,10 +219,10 @@
 .credit-directory-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   align-items: end;
   justify-content: flex-start;
-  padding: 9px 12px;
+  padding: 8px 12px;
   background: #fbfdff;
 }
 
@@ -238,7 +238,7 @@
   gap: 4px;
   color: var(--muted);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-directory-filters select,
@@ -250,7 +250,7 @@
   border-radius: var(--radius);
   color: var(--text);
   background: white;
-  padding: 0 9px;
+  padding: 0 8px;
   font: inherit;
   font-size: 11px;
 }
@@ -302,7 +302,7 @@
 
 .credit-directory-panel th,
 .credit-directory-panel td {
-  padding: 8px 7px;
+  padding: 8px 8px;
   line-height: 1.25;
 }
 
@@ -313,7 +313,7 @@
   border-bottom: 1px solid var(--line);
   font-size: var(--font-size-xs);
   letter-spacing: 0;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .credit-directory-panel tbody tr:nth-child(odd) {
@@ -327,7 +327,7 @@
 .credit-customer-cell {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 215px;
   max-width: 245px;
 }
@@ -342,7 +342,7 @@
   color: white;
   background: #0ea5e9;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-customer-copy {
@@ -370,14 +370,14 @@
 
 .credit-customer-copy b {
   color: #334155;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .credit-contract-cell {
   min-width: 175px;
   max-width: 195px;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .credit-contract-cell strong,
@@ -412,7 +412,7 @@
 .credit-table-actions {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .credit-table-actions .icon-btn {
@@ -431,7 +431,7 @@
 .credit-status-stack {
   min-width: 76px;
   display: grid;
-  gap: 3px;
+  gap: 4px;
   justify-items: start;
 }
 
@@ -452,14 +452,14 @@
 
 .credit-directory-panel .status {
   min-height: 23px;
-  padding: 3px 7px;
+  padding: 4px 8px;
   font-size: var(--font-size-xs);
 }
 
 .credit-directory-panel .primary-btn.compact {
   min-height: 30px;
-  padding: 0 9px;
-  gap: 5px;
+  padding: 0 8px;
+  gap: 4px;
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
@@ -497,7 +497,7 @@
   color: #334155;
   background: #f8fafc;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -531,7 +531,7 @@
 
 .credit-filter-tabs button {
   flex: 0 0 auto;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -553,7 +553,7 @@
 .credit-today {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -570,9 +570,9 @@
 
 .credit-control-tile {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   min-height: 96px;
-  padding: 13px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -637,7 +637,7 @@
 .credit-signal-row div {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .credit-signal-row strong,
@@ -649,7 +649,7 @@
 
 .credit-signal-row > span {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-signal-row div span,
@@ -684,7 +684,7 @@
   background: transparent;
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   outline: 0;
 }
 
@@ -798,7 +798,7 @@
 .credit-detail-head span {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-detail-head h2 {
@@ -815,7 +815,7 @@
 
 .credit-detail-values .two-line {
   min-height: 66px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -847,7 +847,7 @@
   min-width: 0;
   display: grid;
   gap: 4px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;
@@ -882,8 +882,8 @@
 
 .credit-payment-form {
   display: grid;
-  gap: 11px;
-  padding: 13px;
+  gap: 12px;
+  padding: 12px;
   border: 1px solid #c7d2fe;
   border-radius: var(--radius);
   background: white;
@@ -896,7 +896,7 @@
 }
 
 .credit-payment-form-head p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
@@ -910,10 +910,10 @@
 
 .credit-payment-inputs label {
   display: grid;
-  gap: 7px;
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-payment-inputs input {
@@ -946,7 +946,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 8px 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--muted);
@@ -969,7 +969,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;
@@ -980,7 +980,7 @@
 .credit-payment-history {
   display: grid;
   gap: 10px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -1008,12 +1008,12 @@
   min-width: max-content;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-history-list {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 
 .credit-payment-row {
@@ -1021,7 +1021,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: white;
@@ -1030,7 +1030,7 @@
 .credit-payment-row div {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .credit-payment-row strong,
@@ -1060,7 +1060,7 @@
 .credit-schedule-edit-block {
   display: grid;
   gap: 10px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fbfcfe;
@@ -1078,7 +1078,7 @@
 }
 
 .credit-schedule-head p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -1125,7 +1125,7 @@
   background: transparent;
   padding: 0;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -1157,7 +1157,7 @@
 .credit-contract-tile {
   min-width: 0;
   display: grid;
-  gap: 5px;
+  gap: 4px;
   min-height: 86px;
   padding: 12px;
   border: 1px solid var(--line);
@@ -1223,7 +1223,7 @@
   min-width: 0;
   display: grid;
   gap: 4px;
-  padding: 9px;
+  padding: 8px;
   border: 1px solid rgba(245, 158, 11, 0.22);
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.72);
@@ -1258,7 +1258,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-debt-formula .ok {
@@ -1287,7 +1287,7 @@
 .credit-payment-alert div {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 4px;
 }
 
 .credit-payment-alert strong {
@@ -1348,7 +1348,7 @@
   cursor: pointer;
   color: #334155;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .credit-schedule-panel summary::after {
@@ -1462,7 +1462,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(180px, auto);
   align-items: center;
   gap: 12px;
-  padding: 11px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -1524,11 +1524,11 @@
   min-height: 104px;
   display: grid;
   align-content: center;
-  gap: 7px;
+  gap: 8px;
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+  background: #fff;
   box-shadow: var(--shadow-soft);
 }
 
@@ -1570,7 +1570,7 @@
 .report-risk-toolbar > span {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1584,10 +1584,10 @@
   min-height: 34px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0 11px;
+  padding: 0 12px;
   color: var(--muted);
   background: white;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .report-risk-tabs button.active {
@@ -1619,14 +1619,14 @@
 .reports-filter-bar label {
   min-width: 0;
   display: grid;
-  gap: 5px;
+  gap: 4px;
 }
 
 .reports-filter-bar label > span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-weight: 600;
+  text-transform: none;
 }
 
 .reports-filter-bar select {
@@ -1662,7 +1662,7 @@
 .reports-trend-column > strong {
   color: var(--muted);
   font-size: 11px;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .reports-trend-bars {
@@ -1670,7 +1670,7 @@
   display: flex;
   align-items: end;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .reports-trend-empty {
@@ -1751,7 +1751,7 @@
   }
 
   .reports-trend-chart {
-    gap: 7px;
+    gap: 8px;
     padding-inline: 0;
   }
 

@@ -125,7 +125,7 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
       <button className="icon-btn mobile-menu" onClick={onMenu} aria-label="Menyunu aç"><Menu size={20} /></button>
       <div className="searchbox">
         <Search size={16} />
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Müştəri, sifariş, məhsul axtar..." />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Müştəri, sifariş, məhsul axtar…" />
         {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Axtarışı sil"><X size={14} /></button>}
       </div>
       <div className="top-actions">
@@ -138,8 +138,8 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
           </label>
         )}
         <div className="session-pill"><span>{currentUser?.name}</span><strong>{activeRole?.name}</strong></div>
-        <button className="icon-btn badge-host" onClick={onMessages} aria-label="Mesajlar"><MessageSquare size={20} /><span className="counter">{messages}</span></button>
-        <button className="icon-btn badge-host" onClick={onNotifications} aria-label="Bildirişlər"><Bell size={20} /><span className="counter danger">{unread}</span></button>
+        <button className="icon-btn badge-host" onClick={onMessages} aria-label="Mesajlar"><MessageSquare size={20} aria-hidden="true" />{messages > 0 && <span className="counter">{messages}</span>}</button>
+        <button className="icon-btn badge-host" onClick={onNotifications} aria-label="Bildirişlər"><Bell size={20} aria-hidden="true" />{unread > 0 && <span className="counter danger">{unread}</span>}</button>
         <button className="secondary-btn logout-btn" onClick={onLogout}>Çıxış</button>
       </div>
     </header>

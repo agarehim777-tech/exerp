@@ -46,9 +46,9 @@ export default function CrmActivitiesPage() {
           {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select>
         <Input value={subject} onChange={e => setSubject(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()}
-          placeholder="Sürətli aktivlik əlavə et..."
+          placeholder="Sürətli aktivlik əlavə et…"
  className="u-flex-1 u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px u-font-size-14px" />
-        <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-700">Əlavə et</Button>
+        <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-600">Əlavə et</Button>
       </div>
 
       <div className="u-display-flex u-gap-6px u-flex-wrap-wrap">

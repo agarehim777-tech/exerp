@@ -125,7 +125,7 @@ function PasswordLoginForm({ onLogin, isLoading, error }) {
       <label><span>Email</span><input type="email" autoComplete="username" value={email} required onChange={(event) => setEmail(event.target.value)} /></label>
       <label><span>Parol</span><input type="password" autoComplete="current-password" value={password} required onChange={(event) => setPassword(event.target.value)} /></label>
       {error && <p className="form-error">{error}</p>}
-      <button className="primary-btn full" type="submit" disabled={isLoading}><ShieldCheck size={16} />{isLoading ? "Yoxlanılır..." : "Sistemə daxil ol"}</button>
+      <button className="primary-btn full" type="submit" disabled={isLoading}><ShieldCheck size={16} />{isLoading ? "Yoxlanılır…" : "Sistemə daxil ol"}</button>
     </form>
   );
 }

@@ -44,15 +44,15 @@ export function ReceiptsTab({
             {draftLines.map((line, index) => (
               <div key={line.po_line_id} className="procurement-page-styles-receipt-line-grid">
                 <TwoLine title={line.label} subtitle={`Sifariş: ${qty(line.ordered)} · Qalıq: ${qty(line.outstanding)}`} />
-                <input type="number" min="0" max={line.outstanding} step="0.001" placeholder="Qəbul edildi" value={line.qty_received} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => {
+                <input aria-label="Qəbul edildi" type="number" min="0" max={line.outstanding} step="0.001" placeholder="Qəbul edildi" value={line.qty_received} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => {
                   if (itemIndex !== index) return item;
                   const raw = event.target.value;
                   if (raw === "") return { ...item, qty_received: "" };
                   const received = Math.min(Math.max(0, toNumber(raw)), toNumber(item.outstanding));
                   return { ...item, qty_received: String(received), qty_rejected: String(Math.min(toNumber(item.qty_rejected), received)) };
                 }))} className="procurement-page-styles-input" />
-                <input type="number" min="0.000001" step="0.000001" placeholder="Vahid həcm, m³" value={line.unit_volume_m3} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => itemIndex === index ? { ...item, unit_volume_m3: event.target.value } : item))} className="procurement-page-styles-input" />
-                <input type="number" min="0" max={line.qty_received || 0} step="0.001" placeholder="Rədd edildi" value={line.qty_rejected} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => {
+                <input aria-label="Vahid həcm, m³" type="number" min="0.000001" step="0.000001" placeholder="Vahid həcm, m³" value={line.unit_volume_m3} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => itemIndex === index ? { ...item, unit_volume_m3: event.target.value } : item))} className="procurement-page-styles-input" />
+                <input aria-label="Rədd edildi" type="number" min="0" max={line.qty_received || 0} step="0.001" placeholder="Rədd edildi" value={line.qty_rejected} onChange={(event) => setDraftLines(draftLines.map((item, itemIndex) => {
                   if (itemIndex !== index) return item;
                   const raw = event.target.value;
                   if (raw === "") return { ...item, qty_rejected: "" };

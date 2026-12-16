@@ -88,7 +88,7 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
       <label>Əməliyyat<Select value={form.disposition} onChange={(e) => setForm({ ...form, disposition: e.target.value })}><option value="quarantine">Problemli stok kimi qeyd et</option><option value="write_off">Məhsulu sil</option></Select></label>
       <label className="wide">Səbəb *<Input required value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="Zədə, nasazlıq və ya silinmə səbəbi" /></label>
       {/* The Button primitive defaults to type="button"; without "submit" this form never sent. */}
-      <Button variant="primary" type="submit" disabled={busy}>{busy ? "İşlənir..." : form.disposition === "quarantine" ? "Problemli stoka keçir" : "Məhsulu sil"}</Button>
+      <Button variant="primary" type="submit" disabled={busy}>{busy ? "İşlənir…" : form.disposition === "quarantine" ? "Problemli stoka keçir" : "Məhsulu sil"}</Button>
     </form>
     {message && <p className="product-return-message">{message}</p>}
     <div className="warehouse-balance-table-wrap"><Table className="warehouse-balance-table"><thead><tr><th>Nömrə</th><th>Miqdar</th><th>Əməliyyat</th><th>Səbəb</th><th>Anbar</th><th>Təmir statusu</th><th>İdarəetmə</th></tr></thead><tbody>

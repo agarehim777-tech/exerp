@@ -167,7 +167,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
 
       {message && <div className={message.tone === "ok" ? "ui-notice ui-notice-success" : "ui-notice ui-notice-danger"}>{message.text}</div>}
       {ops.error && <div className={"ui-notice ui-notice-danger"}>{ops.error.message}</div>}
-      {ops.loading && <div className={"ui-notice ui-notice-info"}>Əməkdaş reyestri yenilənir...</div>}
+      {ops.loading && <div className={"ui-notice ui-notice-info"}>Əməkdaş reyestri yenilənir…</div>}
       {calendarNotice && <div className="ui-notice ui-notice-warning" role="note">{calendarNotice}</div>}
 
       {tab === "attendance" && (
@@ -280,7 +280,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
             <Total label="Brutto fond" value={money(payrollTotals.gross)} />
             <Total label="Netto ödəniş" value={money(payrollTotals.net)} tone="#15803d" />
             <Total label="Vergi və ayırmalar" value={money(payrollTotals.tax)} tone="#b45309" />
-            <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="#4338ca" />
+            <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="#065f4b" />
           </div>
           <div className={"ui-toolbar"} data-testid="payroll-payout">
             <span className={"ui-help-text"}>
