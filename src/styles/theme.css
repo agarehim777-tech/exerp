@@ -1,0 +1,88 @@
+/* Graphite shell: a dark sidebar and a warm grey canvas, so white cards read as the surface they sit on.
+   Each module group keeps one muted colour, used only for its small mark in the sidebar and the page title. */
+
+:root {
+  --bg: #f1f1ef;
+  --bg-soft: #f6f6f4;
+  --canvas: #f1f1ef;
+
+  --sidebar: #1c1c1e;
+  --sidebar-raised: #2a2a2d;
+  --sidebar-line: #2f2f33;
+  --sidebar-text: #e4e4e7;
+  --sidebar-muted: #a1a1aa;
+  --sidebar-accent: #3fb68b;
+
+  --module-crm: #9b7fd4;
+  --module-sales: #3fb68b;
+  --module-supply: #c9924e;
+  --module-finance: #5b8bd6;
+  --module-ops: #d47a5b;
+  --module-analytics: #3aa6a0;
+  --module-system: #a1a1aa;
+}
+
+body,
+.main,
+.workspace { background: var(--canvas); }
+
+/* Sidebar */
+.sidebar {
+  background: var(--sidebar);
+  color: var(--sidebar-text);
+  border-right-color: var(--sidebar);
+}
+.sidebar .brand { border-bottom-color: var(--sidebar-line); }
+.sidebar .brand-name { color: #fafafa; }
+.sidebar .brand-subtitle,
+.sidebar .admin-mail { color: var(--sidebar-muted); }
+.sidebar .admin-name { color: #fafafa; }
+.sidebar .admin-card { border-top-color: var(--sidebar-line); }
+
+.sidebar .nav-item { color: var(--sidebar-text); }
+.sidebar .nav-item svg { color: var(--sidebar-muted); }
+.sidebar .nav-item:hover { background: #26262a; color: #fafafa; }
+.sidebar .nav-item.active {
+  background: var(--sidebar-raised);
+  color: #fafafa;
+  box-shadow: inset 0 0 0 1px #3a3a3f;
+}
+.sidebar .nav-item.active svg { color: var(--sidebar-accent); }
+.sidebar .nav-group-head.active-group { color: #fafafa; }
+
+.sidebar .sidebar-logout {
+  color: var(--sidebar-text);
+  background: transparent;
+  border-color: var(--sidebar-line);
+}
+.sidebar .sidebar-logout:hover { background: #26262a; border-color: #3a3a3f; color: #fafafa; }
+.sidebar .sidebar-logout:focus-visible { outline-color: var(--sidebar-accent); }
+.sidebar :focus-visible { outline-color: var(--sidebar-accent) !important; }
+
+/* Module marks */
+[data-module="crm"] { --module-color: var(--module-crm); }
+[data-module="sales"] { --module-color: var(--module-sales); }
+[data-module="supply"] { --module-color: var(--module-supply); }
+[data-module="finance"] { --module-color: var(--module-finance); }
+[data-module="ops"] { --module-color: var(--module-ops); }
+[data-module="analytics"] { --module-color: var(--module-analytics); }
+[data-module="system"] { --module-color: var(--module-system); }
+
+.sidebar .nav-group[data-module] > .nav-group-head svg:first-child { color: var(--module-color); }
+.sidebar .nav-group[data-module] .nav-item.active svg { color: var(--module-color); }
+
+.page-header[data-module] h1::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 12px;
+  border-radius: 3px;
+  vertical-align: 0.12em;
+  background: var(--module-color);
+}
+
+/* Dashboard: the three figures lead the page. */
+.dashboard-page .metric-card { min-height: 136px; }
+.dashboard-page .metric-card strong { font-size: 28px; line-height: 1.15; margin: 8px 0 4px; }
+.dashboard-page .metric-card small { font-size: 13px; }

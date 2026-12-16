@@ -66,6 +66,13 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
     const date = orderDate(order);
     return date && date >= weekStart && date <= now;
   }).length;
+  // The same stretch of last week (Monday up to this weekday), so the comparison is like for like.
+  const previousWeekStart = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() - 7);
+  const previousWeekNow = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, 23, 59, 59);
+  const previousWeeklyOrders = validOrders.filter((order) => {
+    const date = orderDate(order);
+    return date && date >= previousWeekStart && date <= previousWeekNow;
+  }).length;
   const chart = Array.from({ length: 5 }, (_, index) => {
     const start = monthStart(now, index - 4);
     const end = monthStart(now, index - 3);
@@ -75,11 +82,16 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
 
   // "Aktiv müştəri" = customers with a (not cancelled) sale this month, as Hesabatlar counts active customers for
   // a period; it was the size of the whole customer list.
-  const activeCustomers = new Set(validOrders.filter((order) => {
+  const buyersBetween = (from, to) => new Set(validOrders.filter((order) => {
     const date = orderDate(order);
-    return date && date >= currentStart && date < nextStart;
+    return date && date >= from && date < to;
   }).map((order) => order.customerId || order.customer).filter(Boolean)).size;
-  return { revenue, previousRevenue, revenueChange, activeCustomers, totalCustomers: customers.length, newCustomers, openOrders, weeklyOrders, chart };
+  const activeCustomers = buyersBetween(currentStart, nextStart);
+  const previousActiveCustomers = buyersBetween(previousStart, currentStart);
+  return {
+    revenue, previousRevenue, revenueChange, activeCustomers, previousActiveCustomers, totalCustomers: customers.length,
+    newCustomers, openOrders, weeklyOrders, previousWeeklyOrders, chart,
+  };
 }
 
 /**
@@ -123,6 +135,23 @@ export function revenueTrend({ revenue, previousRevenue, revenueChange }) {
   return revenueChange >= 0
     ? { trend: `+${percent(revenueChange)} keçən aya`, trendTone: "up" }
     : { trend: `${percent(revenueChange)} keçən aya`, trendTone: "down" };
+}
+
+/**
+ * A count card's comparison line, in words: "+3 keçən aya", "2 az keçən həftəyə", "Keçən ayla eyni".
+ * More is green, fewer is red, no change is grey.
+ * @param {number} current
+ * @param {number} previous
+ * @param {"ay" | "həftə"} period
+ * @returns {{ trend: string, trendTone: "up" | "down" | "neutral" }}
+ */
+export function countTrend(current, previous, period) {
+  const against = period === "həftə" ? "keçən həftəyə" : "keçən aya";
+  const difference = current - previous;
+  if (!difference) return { trend: period === "həftə" ? "Keçən həftə ilə eyni" : "Keçən ayla eyni", trendTone: "neutral" };
+  return difference > 0
+    ? { trend: `+${difference} ${against}`, trendTone: "up" }
+    : { trend: `${Math.abs(difference)} az ${against}`, trendTone: "down" };
 }
 
 export default function DashboardPage({
@@ -206,14 +235,16 @@ export default function DashboardPage({
         <MetricCard
           label="Bu ay alış edən"
           value={dashboard.activeCustomers}
-          trend={`${dashboard.totalCustomers} müştəridən · +${dashboard.newCustomers} yeni`}
+          {...countTrend(dashboard.activeCustomers, dashboard.previousActiveCustomers, "ay")}
+          title={`${dashboard.totalCustomers} müştəridən · bu ay +${dashboard.newCustomers} yeni`}
           icon={Users}
           tone="primary"
         />
         <MetricCard
           label="Açıq sifariş"
           value={dashboard.openOrders}
-          trend={`+${dashboard.weeklyOrders} bu həftə`}
+          trend={`${dashboard.weeklyOrders} yeni bu həftə · ${countTrend(dashboard.weeklyOrders, dashboard.previousWeeklyOrders, "həftə").trend.toLocaleLowerCase("az-AZ")}`}
+          trendTone={countTrend(dashboard.weeklyOrders, dashboard.previousWeeklyOrders, "həftə").trendTone}
           icon={ShoppingCart}
           tone="info"
         />
