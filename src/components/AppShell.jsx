@@ -66,7 +66,7 @@ function SidebarNav({ items, active, onSelect }) {
         const GroupIcon = GROUP_ICONS[entry.id] || Users;
         const hasActive = entry.children.some((child) => child.id === active);
         return (
-          <div key={entry.id} className={`nav-group ${isOpen ? "open" : ""}`}>
+          <div key={entry.id} className={`nav-group ${isOpen ? "open" : ""}`} data-module={entry.id}>
             <button
               type="button"
               className={`nav-item nav-group-head ${hasActive ? "active-group" : ""}`}
@@ -146,11 +146,11 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
   );
 }
 
-export function PageHeader({ meta, onAction, showAction = true, canAct = true, disabledReason = "" }) {
+export function PageHeader({ meta, module, onAction, showAction = true, canAct = true, disabledReason = "" }) {
   if (!meta) return null;
   const actionLabel = meta.action || "";
   return (
-    <div className="page-header">
+    <div className="page-header" data-module={module || undefined}>
       <div><h1>{meta.title}</h1><p>{meta.subtitle}</p></div>
       {/* Every page's main button sits here, top right: the header's own action and, through PageAction,
           the page's (a tab's "+ Yeni kassa", "+ Yeni faktura"). */}

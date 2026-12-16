@@ -622,6 +622,7 @@ function App() {
           )}
           <PageHeader
             meta={meta}
+            module={navItems.find((item) => item.id === active)?.group}
             onAction={openAction}
             showAction={pageHasHeaderAction}
             canAct={canPerformPageAction}

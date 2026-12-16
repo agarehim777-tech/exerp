@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRealtimeDashboard } from "../pages/DashboardPage.jsx";
+import { buildRealtimeDashboard, countTrend } from "../pages/DashboardPage.jsx";
 
 it("calculates monthly revenue, trends and chart in the selected currency only", () => {
   const orders = [
@@ -40,5 +40,30 @@ describe("realtime dashboard calculations", () => {
     expect(dashboard.openOrders).toBe(2);
     expect(dashboard.chart.map((row) => row.month)).toEqual(["Apr", "May", "İyn", "İyl", "Avq"]);
     expect(dashboard.chart.at(-1).amount).toBe(2000);
+    expect(dashboard.previousActiveCustomers).toBe(1);
+  });
+
+  it("compares this week's orders with the same days of last week", () => {
+    const dashboard = buildRealtimeDashboard(
+      [
+        { id: "1", order_date: "2026-08-17", total: 100, status: "confirmed" },
+        { id: "2", order_date: "2026-08-19", total: 100, status: "confirmed" },
+        { id: "3", order_date: "2026-08-11", total: 100, status: "confirmed" },
+        { id: "4", order_date: "2026-08-14", total: 100, status: "confirmed" },
+      ],
+      [],
+      new Date("2026-08-19T12:00:00"),
+    );
+    expect(dashboard.weeklyOrders).toBe(2);
+    // Last Monday to last Wednesday: the 11th counts, Friday the 14th is later in the week than today.
+    expect(dashboard.previousWeeklyOrders).toBe(1);
+  });
+});
+
+describe("countTrend", () => {
+  it("says the change in words and colours it", () => {
+    expect(countTrend(5, 2, "ay")).toEqual({ trend: "+3 keçən aya", trendTone: "up" });
+    expect(countTrend(1, 3, "həftə")).toEqual({ trend: "2 az keçən həftəyə", trendTone: "down" });
+    expect(countTrend(4, 4, "ay")).toEqual({ trend: "Keçən ayla eyni", trendTone: "neutral" });
   });
 });
