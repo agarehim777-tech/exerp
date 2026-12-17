@@ -111,7 +111,7 @@ export default function InsightsPage() {
       <div className="insights-page--s-header">
         <div className="insights-page--s-header-icon"><Brain size={20} /></div>
         <div className="u-flex-1">
-          <div className="insights-page--s-title">Risklər və tövsiyələr</div>
+          <div className="insights-page--s-title">Ağıllı tövsiyələr</div>
           <div className="insights-page--s-sub">Satış, satınalma, anbar qalıqları və vaxtı keçmiş borclar üzrə avtomatik təhlil. Rəyləriniz növbəti təhlildə nəzərə alınır.</div>
         </div>
         <button onClick={generate} disabled={loading || !activeTenantId} className="insights-page--s-primary-btn">

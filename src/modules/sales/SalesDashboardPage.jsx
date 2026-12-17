@@ -47,11 +47,11 @@ export default function SalesDashboardPage() {
   return (
     <main className="sales-analytics-page">
       <header className="sales-analytics-head">
-        <span className="sales-analytics-eyebrow"><BarChart3 size={16} /> Son 30 gün</span>
+        <span className="sales-analytics-eyebrow"><BarChart3 size={16} /> Son 30 gün üzrə sifarişlər</span>
       </header>
 
       <section className="sales-analytics-kpis" aria-label="Əsas satış göstəriciləri">
-        <Kpi label="Dövriyyə" value={money(data.revenue)} hint={["Son 30 gün üzrə sifarişlər", otherCurrencyHint].filter(Boolean).join(" · ")} icon={CircleDollarSign} tone="green" />
+        <Kpi label="Dövriyyə" value={money(data.revenue)} hint={otherCurrencyHint} icon={CircleDollarSign} tone="green" />
         <Kpi label="Sifariş sayı" value={data.orders_count || 0} hint={cancelledCount ? `${cancelledCount} ləğv edilib` : ''} icon={ShoppingCart} tone="blue" />
         <Kpi label="Açıq sifariş" value={data.open_orders || 0} icon={ReceiptText} tone="amber" />
         <Kpi label="Orta satış" value={money(data.avg_ticket)} hint={otherCurrencies.length ? 'AZN satışlar üzrə' : ''} icon={TrendingUp} tone="violet" />
