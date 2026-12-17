@@ -309,7 +309,7 @@ export function ProductionPage({
             })}
           />
         ) : (
-          <EmptyState title="Bu filtr üzrə istehsal planı yoxdur" />
+          <EmptyState kind="filtered" title="Bu filtr üzrə istehsal planı yoxdur" />
         )}
       </Panel>
 

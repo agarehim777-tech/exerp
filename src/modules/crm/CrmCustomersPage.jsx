@@ -9,7 +9,7 @@ import BirthDateInput from './BirthDateInput.jsx';
 import LoadMoreBar from '../../components/LoadMoreBar.jsx';
 import { PageAction } from '../../shared/ui/PageAction.jsx';
 import { appAlert, appConfirm } from '../../shared/ui/dialogService.js';
-import { Badge, Button, Card, DataTable, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
+import { Badge, Button, Card, DataTable, EmptyState, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
 import { formatDayMonth, toLocalIsoDate } from '../../services/date.js';
 import { supabase } from '../../integrations/supabase/client';
 import { readAllRows } from '../../services/readAllRows.js';
@@ -183,14 +183,12 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
         <Card className="ui-empty-box"><p role="status" className="u-margin-0">Yüklənir…</p></Card>
       ) : filtered.length === 0 && customers.length > 0 ? (
         <Card className="ui-empty-box">
-          <h3 className="u-margin-12px_0_4px">Axtarışa uyğun müştəri yoxdur</h3>
-          <p className="u-color-text_secondary u-margin-0">Axtarışı və ya müştəri tipini dəyişin.</p>
+          <EmptyState kind="filtered" title="Axtarışa uyğun müştəri yoxdur" description="Axtarışı və ya müştəri tipini dəyişin." />
         </Card>
       ) : filtered.length === 0 ? (
         <Card className="ui-empty-box">
-          <Users size={32} aria-hidden="true" className="u-color-text_secondary" />
-          <h3 className="u-margin-12px_0_4px">Hələ müştəri yoxdur</h3>
-          <p className="u-color-text_secondary u-margin-0">İlk müştərinizi əlavə edərək başlayın.</p>
+          <EmptyState icon={Users} title="Hələ müştəri yoxdur" description="İlk müştərinizi əlavə edərək başlayın."
+            action={<Button onClick={() => setShowNew(true)}>+ Yeni müştəri</Button>} />
         </Card>
       ) : (
         <div className="ui-detail-stack">

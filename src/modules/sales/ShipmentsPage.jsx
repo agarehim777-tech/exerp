@@ -3,7 +3,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useShipments } from '../../shared/hooks/useShipments.js';
 import StatusBadge from './StatusBadge.jsx';
 import { appConfirm } from '../../shared/ui/dialogService.js';
-import { Button, Table } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Table } from "../../shared/ui/primitives.tsx";
 import { formatDate } from "../../services/date.js";
 
 const NEXT = { pending: 'packed', packed: 'shipped', shipped: 'delivered' };
@@ -46,7 +46,7 @@ export default function ShipmentsPage() {
                 </Td>
               </tr>
             ))}
-            {shipments.length === 0 && <tr><td colSpan={8} className="u-padding-40px u-text-align-center u-color-text_secondary">Çatdırılma yoxdur — sifarişdən yaradın</td></tr>}
+            {shipments.length === 0 && <tr><td colSpan={8}><EmptyState compact title="Çatdırılma yoxdur" description="Çatdırılma satış sifarişindən yaradılır." /></td></tr>}
           </tbody>
         </Table>
       </div>

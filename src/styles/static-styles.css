@@ -2092,3 +2092,12 @@
 @media print {
   .stock-columns { display: none; }
 }
+
+/* Empty states: a quiet tile, a title, one line of help and at most one action. */
+.empty-state { min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 16px; text-align: center; color: var(--text-secondary, var(--muted)); font-size: 14px; }
+.empty-state-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-bottom: 8px; border-radius: 12px; background: var(--surface-subtle, #f4f4f5); border: 1px solid var(--border, #e4e4e7); color: var(--text-secondary, var(--muted)); }
+.empty-state-title { color: var(--text); font-size: 14px; font-weight: 600; }
+.empty-state-text { max-width: 360px; font-size: 13px; line-height: 1.5; }
+.empty-state-action { margin-top: 12px; }
+.empty-state--compact { min-height: 0; padding: 16px 12px; }
+.empty-state--compact .empty-state-icon { width: 36px; height: 36px; margin-bottom: 4px; border-radius: 10px; }

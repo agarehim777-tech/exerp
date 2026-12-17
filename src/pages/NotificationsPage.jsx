@@ -151,7 +151,7 @@ export default function NotificationsPage({
               </div>
             </article>
           ))}
-          {list.length === 0 && <EmptyState title="Bu filtrdə bildiriş yoxdur" />}
+          {list.length === 0 && <EmptyState kind="filtered" title="Bu filtrdə bildiriş yoxdur" />}
         </div>
       </Panel>
     </div>
