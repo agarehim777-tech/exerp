@@ -484,7 +484,7 @@ export function ReportsPage({
               <StatusBadge status={row.status} />,
             ])}
  />
-        ) : <EmptyState title="Seçilmiş filtr üzrə risk yoxdur" />}
+        ) : <EmptyState kind="filtered" title="Seçilmiş filtr üzrə risk yoxdur" />}
       </Panel>
 
       <section className="dashboard-grid">

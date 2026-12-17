@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import { usePipelines } from '../../shared/hooks/usePipelines.js';
 import { useDeals } from '../../shared/hooks/useDeals.js';
 import { useCustomers } from '../../shared/hooks/useCustomers.js';
-import { Button, Input, Select, Table, Tabs } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Select, Table, Tabs } from "../../shared/ui/primitives.tsx";
 import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { formatDate } from "../../services/date.js";
 import { cashAmount } from '../../services/format.js';
@@ -110,7 +110,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
                 </tr>
               ))}
             </tbody>
-          </Table> : <p className="u-color-text_secondary">Hələ sövdələşmə yoxdur.</p>}
+          </Table> : <EmptyState title="Hələ sövdələşmə yoxdur" description="Sövdələşmə əlavə edəndə burada mərhələləri ilə görünəcək." />}
         </div>
       ) : <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
         <div className="u-display-flex u-gap-12px u-overflow-x-auto u-padding-bottom-12px u-flex-1">

@@ -218,7 +218,7 @@ export default function BonusesPage({ salesBonuses = [] }) {
               ])}
             />
           ) : (
-            <EmptyState title="Sifariş tapılmadı" />
+            <EmptyState kind="filtered" title="Sifariş tapılmadı" />
           )}
         </Panel>
 
@@ -238,7 +238,7 @@ export default function BonusesPage({ salesBonuses = [] }) {
               ])}
             />
           ) : (
-            <EmptyState title="Sifariş sırası tapılmadı" />
+            <EmptyState kind="filtered" title="Sifariş sırası tapılmadı" />
           )}
         </Panel>
       </div>

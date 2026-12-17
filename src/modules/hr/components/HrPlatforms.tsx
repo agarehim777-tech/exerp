@@ -24,7 +24,7 @@ export function HrEmployeePlatform({ records, selectedRecord, onSelect, onEdit, 
   onUpdateDocuments?: (employeeKey: string, documentsComplete: number) => void;
 }) {
   const [profileView, setProfileView] = useState("Ümumi");
-  if (!selectedRecord) return <EmptyState title={records.length ? "Əməkdaş seçilməyib" : "Filtrə uyğun əməkdaş tapılmadı"} />;
+  if (!selectedRecord) return <EmptyState kind={records.length ? "empty" : "filtered"} title={records.length ? "Əməkdaş seçilməyib" : "Filtrə uyğun əməkdaş tapılmadı"} />;
 
   const documentRows = selectedRecord.documentRows || getHrDocumentRows(selectedRecord);
   // Closed or paid months carry the recorded net amount; an open month has none yet.

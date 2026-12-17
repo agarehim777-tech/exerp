@@ -53,7 +53,7 @@ export function HelpCenterPage({ articles, guides = [], onboardingRows = { steps
               </div>
             </article>
           ))}
-          {articles.length === 0 && <EmptyState title="Axtarışa uyğun təlimat tapılmadı" />}
+          {articles.length === 0 && <EmptyState kind="filtered" title="Axtarışa uyğun təlimat tapılmadı" />}
         </div>
       </Panel>
     </div>

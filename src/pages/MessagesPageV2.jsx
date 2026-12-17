@@ -254,7 +254,7 @@ function MessagesPageV2({
                 </div>
               </button>
             ))}
-            {visibleConversations.length === 0 && <EmptyState title={loading ? "Söhbətlər yüklənir…" : "Bu filtr üzrə söhbət yoxdur"} />}
+            {visibleConversations.length === 0 && <EmptyState kind="filtered" title={loading ? "Söhbətlər yüklənir…" : "Bu filtr üzrə söhbət yoxdur"} />}
           </div>
         </Panel>
 
@@ -347,7 +347,7 @@ function MessagesPageV2({
               </div>
             </>
           ) : (
-            <EmptyState title={loading ? "Söhbətlər yüklənir…" : "Mesaj tapılmadı"} />
+            <EmptyState kind="filtered" title={loading ? "Söhbətlər yüklənir…" : "Mesaj tapılmadı"} />
           )}
         </Panel>
       </section>

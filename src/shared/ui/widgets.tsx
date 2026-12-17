@@ -1,6 +1,6 @@
 // Typed ports of the former components/ui.jsx widgets. Markup and class names are identical
 // (metric-card, panel, panel-header, status, two-line, ...) so existing CSS and E2E selectors keep working.
-import { Filter } from 'lucide-react';
+import { Inbox, SearchX } from 'lucide-react';
 import type { ComponentType, HTMLAttributes, ReactNode } from 'react';
 import SharedDataTable, { type DataTableProps, type TableColumn } from './DataTable.tsx';
 
@@ -123,8 +123,29 @@ export function ProgressRow({ label, value, caption, compact = false }: { label?
   );
 }
 
-export function EmptyState({ title }: { title?: ReactNode }) {
-  return <div className="empty-state"><Filter size={20} /><span>{title}</span></div>;
+export interface EmptyStateProps {
+  title?: ReactNode;
+  /** One short line on what to do next. */
+  description?: ReactNode;
+  /** "empty": nothing recorded yet (default). "filtered": records exist but none match. */
+  kind?: 'empty' | 'filtered';
+  icon?: IconComponent;
+  /** Usually one button that creates the first record or clears the filter. */
+  action?: ReactNode;
+  /** Smaller variant for a table row or a narrow panel. */
+  compact?: boolean;
+}
+
+export function EmptyState({ title, description, kind = 'empty', icon, action, compact = false }: EmptyStateProps) {
+  const Icon = icon || (kind === 'filtered' ? SearchX : Inbox);
+  return (
+    <div className={`empty-state${compact ? ' empty-state--compact' : ''}`} data-kind={kind}>
+      <span className="empty-state-icon" aria-hidden="true"><Icon size={compact ? 18 : 20} /></span>
+      {title && <strong className="empty-state-title">{title}</strong>}
+      {description && <span className="empty-state-text">{description}</span>}
+      {action && <div className="empty-state-action">{action}</div>}
+    </div>
+  );
 }
 
 export function TextField({ label, value, onChange, full = false, disabled = false }: { label?: ReactNode; value?: string | number; onChange: (value: string) => void; full?: boolean; disabled?: boolean }) {

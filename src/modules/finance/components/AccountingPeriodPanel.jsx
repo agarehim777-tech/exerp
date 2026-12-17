@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock, CheckCircle2, LockKeyhole, RotateCcw, TriangleAlert } from "lucide-react";
-import { Button, Input, Panel, PanelHeader, StatusBadge, Table } from "../../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Panel, PanelHeader, StatusBadge, Table } from "../../../shared/ui/primitives.tsx";
 import { appPrompt } from "../../../shared/ui/dialogService.js";
 import { formatPaymentDate, toLocalIsoDate } from "../../../services/date.js";
 import {
@@ -157,7 +157,7 @@ export function AccountingPeriodPanel({ tenantId, canManage = false, expenses = 
                 ))}
               </tbody>
             </Table>
-            {!locks.length && !error && <div className="period-empty">Hələ bağlanmış period yoxdur.</div>}
+            {!locks.length && !error && <EmptyState compact icon={LockKeyhole} title="Hələ bağlanmış period yoxdur" description="Ay bağlananda həmin dövrün yazılışları dəyişməz qalır." />}
           </div>
         </div>
       </div>

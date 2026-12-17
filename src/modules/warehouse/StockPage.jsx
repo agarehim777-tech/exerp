@@ -8,7 +8,7 @@ import StockCountsPanel from "./StockCountsPanel.jsx";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn, badgeClass, tabClass } from "../../shared/ui/tokens.js";
-import { Button, Input, Select, Table } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Select, Table } from "../../shared/ui/primitives.tsx";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
@@ -91,7 +91,7 @@ export default function StockPage({ inventory: stock, products = [], initialTab 
         <div className="ui-tok-msg-box">Canlı yenilənmə kəsildi — məlumatlar avtomatik yenidən sinxronlaşdırılır…</div>
       )}
 
-      {tab === "balances" && <BalancesPanel stock={stock} />}
+      {tab === "balances" && <BalancesPanel stock={stock} onOpenMovements={() => setTab("movements")} />}
       {tab === "transfer" && <TransferPanel stock={stock} />}
       {tab === "movements" && <MovementsPanel stock={stock} products={products} />}
       {tab === "valuation" && <ValuationPanel loadMovements={stock.fetchAllMovements} loadBookValuation={stock.fetchBookValuation} products={products} balances={stock.balances} />}
@@ -102,7 +102,7 @@ export default function StockPage({ inventory: stock, products = [], initialTab 
   );
 }
 
-function BalancesPanel({ stock }) {
+function BalancesPanel({ stock, onOpenMovements }) {
   const [filters, setFilters] = useState({ warehouseId: "", query: "", status: "all" });
   const [editingKey, setEditingKey] = useState("");
   const [editValue, setEditValue] = useState("");
@@ -236,10 +236,11 @@ function BalancesPanel({ stock }) {
             );
           })}
           {!stock.balances.length && !stock.loading && (
-            <tr><td className="ui-tok-td" colSpan={9}>Qalıq yoxdur — «Hərəkətlər» bölməsindən mədaxil edin.</td></tr>
+            <tr><td className="ui-tok-td" colSpan={9}><EmptyState compact title="Qalıq yoxdur" description="Malı anbara mədaxil edəndə qalıqlar burada görünəcək."
+              action={onOpenMovements && <Button variant="secondary" onClick={onOpenMovements}>Hərəkətlərə keç</Button>} /></td></tr>
           )}
           {!!stock.balances.length && !filteredBalances.length && !stock.loading && (
-            <tr><td className="ui-tok-td" colSpan={9}>Seçilmiş filtrlərə uyğun qalıq tapılmadı.</td></tr>
+            <tr><td className="ui-tok-td" colSpan={9}><EmptyState compact kind="filtered" title="Seçilmiş filtrlərə uyğun qalıq tapılmadı" description="Axtarışı və ya filtrləri dəyişin." /></td></tr>
           )}
         </tbody>
       </Table>

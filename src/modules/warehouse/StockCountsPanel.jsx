@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 import { usePermissions } from "../../shared/hooks/usePermissions.js";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
-import { Input, Select, Table } from "../../shared/ui/primitives.tsx";
+import { EmptyState, Input, Select, Table } from "../../shared/ui/primitives.tsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn } from "../../shared/ui/tokens.js";
 import { formatNumber } from "../../services/format.js";
@@ -148,7 +148,7 @@ export default function StockCountsPanel({ tenantId, warehouses = [], products =
       <Table aria-label="Sayımlar">
         <thead><tr><th>Nömrə</th><th>Anbar</th><th>Tarix</th><th>Status</th><th>Qeyd</th></tr></thead>
         <tbody>
-          {counts.length === 0 && <tr><td colSpan={5}>Hələ sayım yoxdur.</td></tr>}
+          {counts.length === 0 && <tr><td colSpan={5}><EmptyState compact title="Hələ sayım yoxdur" description="Anbar seçib yeni sayım başladın: sistem qalıqları siyahıya özü gətirir." /></td></tr>}
           {counts.map((c) => (
             <tr key={c.id} className={c.id === selectedId ? "is-selected" : undefined}>
               <td><button type="button" className="stock-page-secondary-action-btn" onClick={() => setSelectedId(c.id)}>{c.count_no}</button></td>
