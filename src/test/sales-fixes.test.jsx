@@ -25,19 +25,21 @@ it("shows other currencies beside the AZN revenue and the cancelled count under 
   };
   render(<SalesDashboardPage />);
   expect(screen.getByText("1.000,00 ₼")).toBeTruthy();
-  expect(screen.getByText(/^\+ .*250/)).toBeTruthy();
+  // The revenue hint names the period first, then any other currencies: "Son 30 gün üzrə sifarişlər · + 250,00 $".
+  expect(screen.getByText(/^Son 30 gün üzrə sifarişlər · \+ .*250/)).toBeTruthy();
   expect(screen.getByText("2 ləğv edilib")).toBeTruthy();
   expect(screen.getByText("AZN satışlar üzrə")).toBeTruthy();
 });
 
-it("adds no hints when every sale is in AZN and none was cancelled", () => {
+it("names only the period when every sale is in AZN and none was cancelled", () => {
   dashboard.data = {
     revenue: 1000, orders_count: 3, cancelled_count: 0, open_orders: 1, avg_ticket: 500,
     revenue_by_currency: [{ currency: "AZN", amount: 1000, count: 3 }],
     daily: [], status_breakdown: {}, top_customers: [], top_products: [],
   };
   const { container } = render(<SalesDashboardPage />);
-  expect(container.querySelector(".sales-analytics-kpi-hint")).toBeNull();
+  const hints = [...container.querySelectorAll(".sales-analytics-kpi-hint")].map((hint) => hint.textContent);
+  expect(hints).toEqual(["Son 30 gün üzrə sifarişlər"]);
 });
 
 it("gives a status code and its label the same badge", () => {
