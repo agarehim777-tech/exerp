@@ -220,7 +220,7 @@ export default function DataReconciliationPage() {
                   <td className={""}>{r.balanceReserved}</td>
                   <td className={""}>{r.orderNos.length ? r.orderNos.join(', ') : '—'}</td>
                   <td className={["",(r.diff ? 'amount-due' : 'amount-positive')].filter(Boolean).join(' ')}>{r.diff}</td>
-                  <td className={""}><SevBadge severity={r.severity} />{r.severity === "warn" && !r.dbDeliveries && !r.blobSends && <div>Göndəriş qeydə alınmayıb</div>}</td>
+                  <td className={""}><SevBadge severity={r.severity} /></td>
                 </tr>
               ))}
             </tbody>
