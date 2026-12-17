@@ -44,7 +44,9 @@ function CompanyAccess({ user, tenantId, company }) {
     setError(null);
     const { data, error } = await supabase.rpc("check_my_access");
     if (error) setError(error.message);
-    else if (!tenantId || data?.active_tenant_id !== tenantId) setError("Aktiv şirkət təsdiqlənmədi. Şirkəti yenidən seçin.");
+    else if (!tenantId || !data || typeof data !== "object" || Array.isArray(data) || data.active_tenant_id !== tenantId) {
+      setError("Aktiv şirkət təsdiqlənmədi. Şirkəti yenidən seçin.");
+    }
     else setAccess(data);
     setLoading(false);
   }, [tenantId]);
@@ -73,7 +75,10 @@ function CompanyAccess({ user, tenantId, company }) {
     setProjectCheck(null);
     const { data, error } = await supabase.rpc("check_project_access", { _project: id });
     if (error) setProjectError(error.message);
-    else setProjectCheck(tenantId && data?.tenant_id === tenantId && data.can_view ? data : { found: false });
+    else if (tenantId && data && typeof data === "object" && !Array.isArray(data)
+      && data.tenant_id === tenantId && data.can_view === true) {
+      setProjectCheck(data);
+    } else setProjectCheck({ found: false });
     setProjectLoading(false);
   }, [tenantId]);
 
