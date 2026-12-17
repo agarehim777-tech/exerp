@@ -81,8 +81,3 @@ body,
   vertical-align: 0.12em;
   background: var(--module-color);
 }
-
-/* Dashboard: the three figures lead the page. */
-.dashboard-page .metric-card { min-height: 136px; }
-.dashboard-page .metric-card strong { font-size: 28px; line-height: 1.15; margin: 8px 0 4px; }
-.dashboard-page .metric-card small { font-size: 13px; }
