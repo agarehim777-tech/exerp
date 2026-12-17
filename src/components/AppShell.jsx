@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import {
   BarChart3, Bell, Check, ChevronDown, ChevronRight, LogOut, Menu,
   MessageSquare, Package, Plus, Search, Settings, ShoppingCart, UserCog, Users,
-  Wallet, Warehouse, X,
-} from "lucide-react";
+  Wallet, Warehouse, X, Rows3, Rows4 } from "lucide-react";
 import { navItems } from "../data.js";
 import { navIcons } from "../config/navigation-icons.js";
+import { useDensity } from "../shared/hooks/useDensity.js";
 import { pathForModule } from '../config/routes.js';
 import ModuleLink from '../shared/ui/ModuleLink.jsx';
 
@@ -120,6 +120,8 @@ export function Sidebar({ active, items = navItems, currentUser, activeRole, mob
 }
 
 export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, onNotifications, currentUser, activeRole, users = [], onLogin, onLogout, canSwitchUser = true }) {
+  const { density, toggleDensity } = useDensity();
+  const compact = density === "compact";
   return (
     <header className="topbar">
       <button className="icon-btn mobile-menu" onClick={onMenu} aria-label="Menyunu aç"><Menu size={20} /></button>
@@ -138,6 +140,16 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
           </label>
         )}
         <div className="session-pill"><span>{currentUser?.name}</span><strong>{activeRole?.name}</strong></div>
+        <button
+          type="button"
+          className="icon-btn density-toggle"
+          onClick={toggleDensity}
+          aria-pressed={compact}
+          aria-label="Sıx görünüş"
+          title={compact ? "Sıx görünüş: açıq. Rahat görünüşə qayıt" : "Sıx görünüş: cədvəllərdə daha çox sətir"}
+        >
+          {compact ? <Rows4 size={20} aria-hidden="true" /> : <Rows3 size={20} aria-hidden="true" />}
+        </button>
         <button className="icon-btn badge-host" onClick={onMessages} aria-label="Mesajlar"><MessageSquare size={20} aria-hidden="true" />{messages > 0 && <span className="counter">{messages}</span>}</button>
         <button className="icon-btn badge-host" onClick={onNotifications} aria-label="Bildirişlər"><Bell size={20} aria-hidden="true" />{unread > 0 && <span className="counter danger">{unread}</span>}</button>
         <button className="secondary-btn logout-btn" onClick={onLogout}>Çıxış</button>
