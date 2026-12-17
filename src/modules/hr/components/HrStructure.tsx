@@ -185,7 +185,7 @@ export function HrStructureTree({ structure, employees, onSelectEmployee }: {
       <div className="hr-reporting-panel">
         <div className="hr-reporting-head">
           <div>
-            <strong>{selectedTitle} üzrə tabeçilik xətti</strong>
+            <strong>{selectedDepartment === "all" ? "Tabeçilik xətti" : `${selectedTitle} üzrə tabeçilik xətti`}</strong>
             <span>{departmentScope ? `${departmentScope.size} şöbə` : `${employees.length} əməkdaş`}</span>
           </div>
           <StatusBadge status={`${reportingRoots.length} rəhbərlik xətti`} />

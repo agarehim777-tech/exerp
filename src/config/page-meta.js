@@ -9,11 +9,11 @@ export const pageMeta = {
   },
   assistant: {
     title: "AI Köməkçi",
-    subtitle: "Şirkət datası ilə təbii dildə danışın — müştəri, məhsul, satış statistikası.",
+    subtitle: "Müştəri, məhsul və satış hesabatları üçün sual verin.",
   },
   platform: {
     title: "Şirkətlər",
-    subtitle: "Tenant-ları, tarifləri, statusları və şirkət administratorlarını idarə edin.",
+    subtitle: "Şirkətləri, tarifləri, statusları və şirkət administratorlarını idarə edin.",
   },
   dashboard: {
     title: "İdarəetmə paneli",
@@ -26,7 +26,7 @@ export const pageMeta = {
   },
   "crm-deals": {
     title: "Sövdələşmələr",
-    subtitle: "Kanban pipeline, mərhələ dəyişikliyi və satış proqnozu.",
+    subtitle: "Satış mərhələləri, mərhələ dəyişikliyi və satış proqnozu.",
     action: "Yeni sövdələşmə",
   },
   "crm-activities": {
@@ -50,7 +50,7 @@ export const pageMeta = {
   },
   "sales-dashboard": {
     title: "Satış paneli",
-    subtitle: "Dövriyyə, orta çek, top müştəri və məhsul göstəriciləri.",
+    subtitle: "Sifarişlərin dəyəri, orta çek, əsas müştəri və məhsul göstəriciləri.",
   },
   stock: {
     title: "Anbar idarəetməsi",
@@ -125,7 +125,7 @@ export const pageMeta = {
   credits: {
     title: "Kreditlər",
     subtitle: "Avtomatik kredit cədvəli, ödəniş qəbulu və gecikmə nəzarəti.",
-    action: "Yeni kredit satış",
+    action: "Yeni kreditli satış",
   },
   receivables: {
     title: "Borclar",
@@ -176,8 +176,8 @@ export const pageMeta = {
     subtitle: "Mənfəət-Zərər, Balans, Pul axını və debitor yaşlanması.",
   },
   "data-reconciliation": {
-    title: "Data barışdırması",
-    subtitle: "Blob məlumatı ilə real cədvəllər (serial, rezerv, istehsal, bildiriş) arasında uyğunsuzluqlar.",
+    title: "Məlumatların tutuşdurulması",
+    subtitle: "Saxlanmış məlumatlarla cari cədvəllər (serial, rezerv, istehsal, bildiriş) arasında uyğunsuzluqlar.",
   },
   support: {
     title: "Dəstək",

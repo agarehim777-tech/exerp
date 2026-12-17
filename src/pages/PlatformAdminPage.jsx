@@ -185,15 +185,15 @@ export default function PlatformAdminPage() {
   return (
     <div className="page-grid">
       <section className="metric-grid four u-grid-column-1_1" >
-        <MetricCard label="Aktiv şirkət" value={activeTenantCount} trend={`${tenants.length} tenant`} icon={Building2} tone="success" />
-        <MetricCard label="Platform istifadəçisi" value={totalPlatformUsers} trend="Bütün tenant-lər" icon={Users} tone="primary" />
+        <MetricCard label="Aktiv şirkət" value={activeTenantCount} trend={`${tenants.length} şirkət`} icon={Building2} tone="success" />
+        <MetricCard label="Platform istifadəçisi" value={totalPlatformUsers} trend="Bütün şirkətlər" icon={Users} tone="primary" />
         <MetricCard label="Dondurulmuş" value={frozenTenantCount} trend="Giriş məhdudiyyəti" icon={ShieldCheck} tone={frozenTenantCount ? "warning" : "success"} />
         <MetricCard label="30 günə bitən" value={expiringTenantCount} trend="Lisenziya nəzarəti" icon={CalendarClock} tone={expiringTenantCount ? "warning" : "info"} />
       </section>
       <Panel>
         <PanelHeader
           title={editing ? `Şirkəti redaktə et — ${editing.name}` : "Yeni şirkət yarat"}
-          subtitle={editing ? "Dəyişiklikləri yadda saxlayın." : "Yeni tenant və (istəyə bağlı) admin — müvəqqəti parol yaradılır."}
+          subtitle={editing ? "Dəyişiklikləri yadda saxlayın." : "Yeni şirkət və (istəyə bağlı) admin — müvəqqəti parol yaradılır."}
           action={editing ? <button type="button" className="secondary-btn" onClick={cancelEdit}>Ləğv et</button> : null}
         />
         <form className="form-grid u-gap-12px" onSubmit={submit} >
@@ -285,7 +285,7 @@ export default function PlatformAdminPage() {
       <Panel>
         <PanelHeader
           title="Bütün şirkətlər"
-          subtitle={`${tenants.length} tenant`}
+          subtitle={`${tenants.length} şirkət`}
           action={<button type="button" className="secondary-btn" onClick={refreshTenants}>Yenilə</button>}
         />
         {loading ? <p className="muted">Yüklənir…</p> : (

@@ -47,10 +47,10 @@ export default function AuditLogPage() {
   return (
     <div className="u-display-grid u-gap-16px">
       <div className="u-display-flex u-gap-12px u-flex-wrap-wrap">
-        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Qeyd</div><div className="ui-tok-stat-value">{stats.total}</div></div>
-        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Yaradılıb</div><div className="ui-tok-stat-value">{stats.inserts}</div></div>
-        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Dəyişib</div><div className="ui-tok-stat-value">{stats.updates}</div></div>
-        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Silinib</div><div className="ui-tok-stat-value">{stats.deletes}</div></div>
+        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Qeyd</div><div className="ui-tok-stat-value">{loading || error ? "—" : stats.total}</div></div>
+        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Yaradılıb</div><div className="ui-tok-stat-value">{loading || error ? "—" : stats.inserts}</div></div>
+        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Dəyişib</div><div className="ui-tok-stat-value">{loading || error ? "—" : stats.updates}</div></div>
+        <div className="ui-tok-stat-tile"><div className="ui-tok-stat-label">Silinib</div><div className="ui-tok-stat-value">{loading || error ? "—" : stats.deletes}</div></div>
       </div>
 
       {error && <div role="alert" className="ui-tok-msg-box">Xəta: {error.message}</div>}

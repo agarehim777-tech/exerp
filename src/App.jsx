@@ -540,6 +540,10 @@ function App() {
         notify("Layihə məlumatları tam yüklənməyib.", "warning");
         return;
       }
+      if (!projectRoiRows.length) {
+        notify("İxrac üçün layihə məlumatı yoxdur.", "warning");
+        return;
+      }
       void runProjectsExportAction();
     },
     runReceivableSyncAction, runSupportAction, saveSettings, setModal,
@@ -624,7 +628,7 @@ function App() {
             meta={meta}
             module={navItems.find((item) => item.id === active)?.group}
             onAction={openAction}
-            showAction={pageHasHeaderAction}
+            showAction={pageHasHeaderAction && (active !== "projects" || Boolean(projectRoiRows.length))}
             canAct={canPerformPageAction}
             disabledReason={actionDeniedReason}
           />
@@ -676,7 +680,7 @@ function App() {
       </div>
 
       <Suspense fallback={null}>
-        <FloatingAssistant />
+        {active !== "assistant" && <FloatingAssistant />}
       </Suspense>
 
       {modal && (

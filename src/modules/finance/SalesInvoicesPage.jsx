@@ -92,7 +92,7 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
       <div className="ui-table-actions ui-spacer-bottom">
         <div className="ui-stat-card"><div className="ui-stat-label">Fakturalanmış</div><div className="ui-stat-value">{azn(totals.billed)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Ödənilmiş</div><div className="ui-stat-value">{azn(totals.paid)}</div></div>
-        <div className="ui-stat-card"><div className="ui-stat-label">Debitor borcu</div><div className="ui-stat-value">{azn(totals.receivable)}</div></div>
+        <div className="ui-stat-card"><div className="ui-stat-label">Fakturalar üzrə debitor borcu</div><div className="ui-stat-value">{azn(totals.receivable)}</div></div>
         <div className="ui-stat-card"><div className="ui-stat-label">Gecikmiş</div><div className={`ui-stat-value ${Number(totals.overdue) > 0 ? "amount-due" : ""}`}>{azn(totals.overdue)}</div></div>
       </div>
 

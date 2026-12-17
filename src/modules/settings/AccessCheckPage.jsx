@@ -23,7 +23,12 @@ function Row({ label, value }) {
 }
 
 export default function AccessCheckPage() {
-  const { user } = useAuth();
+  const { user, activeTenantId, memberships } = useAuth();
+  const company = memberships?.find(member => member.tenant_id === activeTenantId)?.tenants?.name;
+  return <CompanyAccess key={`${user?.id}:${activeTenantId}`} user={user} tenantId={activeTenantId} company={company} />;
+}
+
+function CompanyAccess({ user, tenantId, company }) {
   const [access, setAccess] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -35,22 +40,26 @@ export default function AccessCheckPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setAccess(null);
     setError(null);
     const { data, error } = await supabase.rpc("check_my_access");
     if (error) setError(error.message);
+    else if (!tenantId || data?.active_tenant_id !== tenantId) setError("Aktiv şirkət təsdiqlənmədi. Şirkəti yenidən seçin.");
     else setAccess(data);
     setLoading(false);
-  }, []);
+  }, [tenantId]);
 
   const loadProjects = useCallback(async () => {
+    if (!tenantId) return;
     const { data, error: projectsError } = await supabase
       .from("projects")
       .select("id, name, user_id, status")
+      .eq("tenant_id", tenantId)
       .order("created_at", { ascending: false })
       .limit(10);
     if (projectsError) setError(projectsError.message);
     setMyProjects(data || []);
-  }, []);
+  }, [tenantId]);
 
   useEffect(() => {
     load();
@@ -64,9 +73,9 @@ export default function AccessCheckPage() {
     setProjectCheck(null);
     const { data, error } = await supabase.rpc("check_project_access", { _project: id });
     if (error) setProjectError(error.message);
-    else setProjectCheck(data);
+    else setProjectCheck(tenantId && data?.tenant_id === tenantId && data.can_view ? data : { found: false });
     setProjectLoading(false);
-  }, []);
+  }, [tenantId]);
 
   return (
     <div className="u-padding-24px u-max-width-960px u-margin-0_auto">
@@ -89,12 +98,12 @@ export default function AccessCheckPage() {
           <>
             <div className="u-display-flex u-gap-8px u-flex-wrap-wrap u-margin-bottom-14px">
               <Pill ok={!!access.authenticated} label="Autentifikasiya" />
-              <Pill ok={!!access.is_tenant_member} label="Tenant üzvü" />
-              <Pill ok={!!access.is_tenant_admin} label="Tenant admin" />
+              <Pill ok={!!access.is_tenant_member} label="Şirkət üzvü" />
+              <Pill ok={!!access.is_tenant_admin} label="Şirkət administratoru" />
               <Pill ok={!!access.is_platform_admin} label="Platform admin" />
             </div>
             <Row label="User ID" value={access.user_id} />
-            <Row label="Aktiv tenant" value={access.active_tenant_id} />
+            <Row label="Aktiv şirkət" value={company || tenantId} />
             <Row label="Rol" value={access.role} />
             <Row label="Aktiv modullar" value={(access.enabled_modules || []).join(", ") || "(hamısı)"} />
 
@@ -173,15 +182,15 @@ export default function AccessCheckPage() {
           <>
             <div className="u-display-flex u-gap-8px u-flex-wrap-wrap u-margin-bottom-12px">
               <Pill ok={!!projectCheck.is_owner} label="Sahib" />
-              <Pill ok={!!projectCheck.is_tenant_member} label="Tenant üzvü" />
-              <Pill ok={!!projectCheck.is_tenant_admin} label="Tenant admin" />
+              <Pill ok={!!projectCheck.is_tenant_member} label="Şirkət üzvü" />
+              <Pill ok={!!projectCheck.is_tenant_admin} label="Şirkət administratoru" />
               <Pill ok={!!projectCheck.can_view} label="Baxa bilər" />
               <Pill ok={!!projectCheck.can_edit} label="Redaktə edə bilər" />
             </div>
             <Row label="Layihə" value={projectCheck.name} />
             <Row label="Status" value={projectCheck.status} />
-            <Row label="Tenant" value={projectCheck.tenant_id} />
-            <Row label="Sahib user_id" value={projectCheck.owner_user_id} />
+            <Row label="Şirkət kodu" value={projectCheck.tenant_id} />
+            <Row label="Sahibin istifadəçi kodu" value={projectCheck.owner_user_id} />
           </>
         )}
       </section>

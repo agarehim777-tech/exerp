@@ -338,6 +338,10 @@ function CreditsPage({
                   <div className="credit-customer-copy">
                     <strong>{credit.customer}</strong>
                     <ModuleLink className="record-link credit-mobile-contract" to={pathForRecord('credits', credit.id)} onSelect={() => setDetailCreditId(credit.id)}>{credit.contractId || 'Kreditə bax'}</ModuleLink>
+                    <div className="credit-mobile-summary">
+                      <StatusBadge status={getCreditManagementStatus(item)} />
+                      {isCreditStarted(credit) && (paymentState.nextInstallment?.due || credit.next)}
+                    </div>
                     <span>
                       <b>#{compactCode}</b>
                       {customerMeta ? ` · ${customerMeta}` : ""}

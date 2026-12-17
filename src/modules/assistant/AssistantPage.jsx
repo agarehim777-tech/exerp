@@ -69,7 +69,6 @@ export default function AssistantPage() {
         <div className="assistant-page-styles-header-icon"><Bot size={20} aria-hidden="true" /></div>
         <div>
           <div className="assistant-page-styles-header-title">ExERP AI köməkçisi</div>
-          <div className="assistant-page-styles-header-sub">Şirkət datası ilə birbaşa danışın — müştəri, məhsul, satış, statistika.</div>
         </div>
       </div>
 

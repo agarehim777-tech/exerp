@@ -28,7 +28,7 @@ export function ContractsPage({ contracts = [], orders = [], customers = [], onE
     <div className="stack">
       <section className="metric-grid three">
         <MetricCard label="Qüvvədə olan müqavilə" value={activeCount} trend={`${rows.length} müqavilədən`} icon={FileText} tone="primary" />
-        <MetricCard label="Bu ay bağlanan" value={thisMonth} trend="Ləğv edilənlərsiz" icon={Check} tone="success" />
+        <MetricCard label="Bu ayın müqavilələri" value={thisMonth} trend="Ləğv edilənlərsiz" icon={Check} tone="success" />
         <MetricCard label="Şablon sayı" value={contractTemplates.length} icon={SlidersHorizontal} tone="info" />
       </section>
       <section className="template-grid">
@@ -50,7 +50,7 @@ export function ContractsPage({ contracts = [], orders = [], customers = [], onE
             {STATUS_FILTERS.map((item) => <option key={item}>{item}</option>)}
           </Select>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["№", "Növ", "Tarix", "Müştəri", "Məhsul", "Məbləğ", "Status", "Əməliyyat"]}
           rows={visible.map((row) => [
             <strong>{row.number}</strong>,

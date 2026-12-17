@@ -56,7 +56,7 @@ export const navItems = [
   { id: "roles", label: "İstifadəçilər və rollar", group: "system" },
   { id: "access-check", label: "İcazə yoxlaması", group: "system" },
   { id: "audit", label: "Audit izi", group: "system" },
-  { id: "data-reconciliation", label: "Data barışdırması", group: "system" },
+  { id: "data-reconciliation", label: "Məlumatların tutuşdurulması", group: "system" },
 
   { id: "api", label: "API və inteqrasiya", group: "system" },
   { id: "messages", label: "Mesajlar", group: "system" },

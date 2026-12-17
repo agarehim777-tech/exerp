@@ -21,7 +21,7 @@ const TABS = [
 
 const KIND_LABELS = {
   missing_in_db: "Bazada yoxdur",
-  missing_in_blob: "Blob-da yoxdur",
+  missing_in_blob: "Saxlanmış məlumatlarda yoxdur",
   status_mismatch: "Status uyğunsuzluğu",
 };
 
@@ -104,7 +104,7 @@ export default function DataReconciliationPage() {
 
       {error && <div className={"ui-notice ui-notice-warning"}>Xəta: {error}</div>}
       {operations.error && <div className={"ui-notice ui-notice-warning"}>Əməliyyat yoxlaması: {operations.error}</div>}
-      {serverError && <div className={"ui-notice ui-notice-warning"}>Server reconciliation: {serverError}</div>}
+      {serverError && <div className={"ui-notice ui-notice-warning"}>Server yoxlaması: {serverError}</div>}
 
       {report && (
         <div className="u-display-flex u-gap-12px u-flex-wrap-wrap">
@@ -117,7 +117,7 @@ export default function DataReconciliationPage() {
             <div className={["ui-stat-value",(s.warnCount ? 'amount-due' : 'amount-positive')].filter(Boolean).join(' ')}>{s.warnCount}</div>
           </div>
           <div className={"ui-stat-card"}>
-            <div className={"ui-stat-label"}>Serial (blob / baza)</div>
+            <div className={"ui-stat-label"}>Serial (saxlanmış / cari)</div>
             <div className={"ui-stat-value"}>{report.serials.blobCount} / {report.serials.dbCount}</div>
           </div>
           <div className={"ui-stat-card"}>
@@ -129,7 +129,7 @@ export default function DataReconciliationPage() {
 
       <div className={"ui-tabs"}>
         {TABS.map(([key, label]) => (
-          <Button key={key} type="button" onClick={() => setTab(key)} className={tab === key ? 'ui-button ui-button-tab active' : 'ui-button ui-button-tab'}>{label}</Button>
+          <Button key={key} type="button" onClick={() => setTab(key)} className={tab === key ? 'ui-button ui-button-tab active' : 'ui-button ui-button-tab'}>{label}{key === "notifications" && report && ` (${report.notifications.rows.filter(row => row.severity === "warn").length} xəbərdarlıq)`}</Button>
         ))}
       </div>
 
@@ -138,7 +138,7 @@ export default function DataReconciliationPage() {
       {tab === "operations" && operations.report && (
         <div className="u-display-grid u-gap-16px">
           <div className="u-display-flex u-gap-12px u-flex-wrap-wrap">
-            <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Sistem statusu</div><div className={["ui-stat-value",(operations.report.summary.healthy ? 'amount-positive' : 'amount-due')].filter(Boolean).join(' ')}>{operations.report.summary.healthy ? "Sağlam" : "Diqqət"}</div></div>
+            <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Əməliyyat əlaqələri</div><div className={["ui-stat-value",(operations.report.summary.healthy ? 'amount-positive' : 'amount-due')].filter(Boolean).join(' ')}>{operations.report.summary.healthy ? "Sağlam" : "Diqqət"}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Kritik</div><div className={"ui-stat-value"}>{operations.report.summary.critical}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Xəbərdarlıq</div><div className={"ui-stat-value"}>{operations.report.summary.warnings}</div></div>
             <div className={"ui-stat-card"}><div className={"ui-stat-label"}>Yoxlama vaxtı</div><div className={["ui-stat-value",'ui-small-value'].filter(Boolean).join(' ')}>{formatDateTime(operations.report.checkedAt)}</div></div>
@@ -177,7 +177,7 @@ export default function DataReconciliationPage() {
               <tr>
                 <th className={""}>IMEI / Serial</th>
                 <th className={""}>Problem</th>
-                <th className={""}>Blob statusu</th>
+                <th className={""}>Əvvəlki status</th>
                 <th className={""}>Baza statusu</th>
                 <th className={""}>Ciddilik</th>
               </tr>
@@ -220,7 +220,7 @@ export default function DataReconciliationPage() {
                   <td className={""}>{r.balanceReserved}</td>
                   <td className={""}>{r.orderNos.length ? r.orderNos.join(', ') : '—'}</td>
                   <td className={["",(r.diff ? 'amount-due' : 'amount-positive')].filter(Boolean).join(' ')}>{r.diff}</td>
-                  <td className={""}><SevBadge severity={r.severity} /></td>
+                  <td className={""}><SevBadge severity={r.severity} />{r.severity === "warn" && !r.dbDeliveries && !r.blobSends && <div>Göndəriş qeydə alınmayıb</div>}</td>
                 </tr>
               ))}
             </tbody>
@@ -235,7 +235,7 @@ export default function DataReconciliationPage() {
               <tr>
                 <th className={""}>Plan</th>
                 <th className={""}>Problem</th>
-                <th className={""}>Blob statusu</th>
+                <th className={""}>Əvvəlki status</th>
                 <th className={""}>Baza statusu</th>
                 <th className={""}>Ciddilik</th>
               </tr>
@@ -265,7 +265,7 @@ export default function DataReconciliationPage() {
                   <th className={""}>Qayda</th>
                   <th className={""}>Kanal</th>
                   <th className={""}>Status</th>
-                  <th className={""}>Blob göndərişləri</th>
+                  <th className={""}>Saxlanmış göndərişlər</th>
                   <th className={""}>Bazada göndəriş</th>
                   <th className={""}>Uğursuz</th>
                   <th className={""}>Ciddilik</th>
@@ -281,7 +281,7 @@ export default function DataReconciliationPage() {
                     <td className={""}>{r.blobSends}</td>
                     <td className={""}>{r.dbDeliveries}</td>
                     <td className={""}>{r.dbFailed}</td>
-                    <td className={""}><SevBadge severity={r.severity} /></td>
+                    <td className={""}><SevBadge severity={r.severity} />{r.severity === "warn" && !r.dbDeliveries && !r.blobSends && <div>Göndəriş qeydə alınmayıb</div>}</td>
                   </tr>
                 ))}
               </tbody>

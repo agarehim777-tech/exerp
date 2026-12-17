@@ -116,7 +116,7 @@ function MessagesPageV2({
       <div className="messages-summary-grid">
         <MetricCard label="Aktiv söhbət" value={counts.active} trend={`${counts.unread} oxunmamış`} icon={MessageSquare} tone="primary" />
         <MetricCard label="Qrup" value={counts.groups} trend="Daxili komanda kanalları" icon={Users} tone="success" />
-        <MetricCard label="Bağlı thread" value={counts.linked} trend="Sifariş/kredit/tapşırıq" icon={GitBranch} tone="info" />
+        <MetricCard label="Sənədə bağlı söhbət" value={counts.linked} trend="Sifariş/kredit/tapşırıq" icon={GitBranch} tone="info" />
         <MetricCard label="Arxiv" value={counts.archived} trend="Bağlanmış yazışmalar" icon={FileText} tone="warning" />
       </div>
 

@@ -453,7 +453,7 @@ export function ReportsPage({
 
       <Panel className="report-module-panel" data-testid="report-module-panel">
         <PanelHeader title="Modullar üzrə analitika" subtitle="Əsas metrik, həcm və nəzarət siqnalları" icon={Boxes} />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Modul", "Əsas metrik", "Həcm", "Siqnal", "Status"]}
           rows={moduleRows.map((row) => [
             <strong>{row.module}</strong>, row.metric, row.count, row.signal, <StatusBadge status={row.status} />,
@@ -472,7 +472,7 @@ export function ReportsPage({
           <span>{visibleRiskRows.length}/{allRiskRows.length} siqnal</span>
         </div>
         {visibleRiskRows.length ? (
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             columns={["Sahə", "Mövzu", "Məbləğ", "Məsul/Mənbə", "Növbəti addım", "Prioritet", "Status"]}
             rows={visibleRiskRows.map((row) => [
               row.area,
@@ -516,7 +516,7 @@ export function ReportsPage({
 
       <Panel>
         <PanelHeader title="Son yükləmələr" subtitle="Kim, nə vaxt, hansı hesabatı yüklədi" icon={Download} />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Hesabat", "Format", "Dövr", "Vaxt", "İcraçı", "Status"]}
           rows={exports.map((row) => [
             <strong>{row.title}</strong>, row.format || "PDF", row.period || row.snapshot?.period || "—",

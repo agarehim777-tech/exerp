@@ -47,7 +47,7 @@ export const pageMeta = {
   credits: {
     title: "Kredit İdarəetməsi",
     subtitle: "Avtomatik kredit cədvəli və SMS xatırlatma sistemi.",
-    action: "Yeni kredit satış",
+    action: "Yeni kreditli satış",
   },
   receivables: {
     title: "Debitor & Kreditor",

@@ -52,7 +52,7 @@ export default function DataTable<Row extends object>({ columns = [], rows = [],
             event.preventDefault(); onRowClick(row, index);
           }
         } : undefined} className={onRowClick ? 'ui-table-row-action' : undefined}>
-          {columns.map(column => <td key={column.key} className={cellClass(column)}>{renderCell ? renderCell(row, column, index) : cellValue(row, column.key)}</td>)}
+          {columns.map(column => <td data-label={typeof column.label === 'string' ? column.label : undefined} key={column.key} className={cellClass(column)}>{renderCell ? renderCell(row, column, index) : cellValue(row, column.key)}</td>)}
         </tr>;
       })}{!rows.length && <tr><td colSpan={Math.max(1, columns.length)} className="ui-table-empty">{emptyText}</td></tr>}</tbody>
       {footer}
