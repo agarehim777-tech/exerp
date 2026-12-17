@@ -29,9 +29,17 @@ describe("warehouse components", () => {
     }
   });
 
-  it("keeps the totals cell spanning four columns", () => {
+  it("keeps quantity totals aligned with their headers when columns are toggled", () => {
     const { container } = render(<WarehouseBalanceTable rows={[{ key: "1", product: "Kabel", total: 3, status: "Normal" }]} view="warehouses" onEditProduct={vi.fn()} onCreateProduct={vi.fn()} />);
-    expect(container.querySelector("tfoot td")?.getAttribute("colspan")).toBe("4");
+    const headings = Array.from(container.querySelectorAll("thead th"), cell => cell.textContent);
+    const totals = container.querySelectorAll("tfoot td");
+    expect(totals).toHaveLength(headings.length);
+    expect(totals[headings.indexOf("Məhsul")].textContent).toBe("Cəmi");
+    expect(totals[headings.indexOf("Qalıq")].textContent).toBe("3");
+    for (const cell of totals) {
+      const label = cell.getAttribute("data-label");
+      if (label) expect(headings[(cell as HTMLTableCellElement).cellIndex]).toBe(label);
+    }
   });
 
   it("filters the balance workspace and runs its menu actions", () => {

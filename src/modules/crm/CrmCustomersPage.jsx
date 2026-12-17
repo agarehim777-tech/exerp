@@ -194,7 +194,7 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
         </Card>
       ) : (
         <div className="ui-detail-stack">
-          <DataTable label="Müştəri siyahısı" rows={filtered} onRowClick={customer => setOpenId(customer.id)}
+          <DataTable tableClassName="adaptive-table" label="Müştəri siyahısı" rows={filtered} onRowClick={customer => setOpenId(customer.id)}
             columns={[
               { key: 'customer', label: 'Müştəri' }, { key: 'contact', label: 'Əlaqə' },
               { key: 'identity', label: 'FİN / VÖEN' }, { key: 'activity', label: 'Son aktivlik' },

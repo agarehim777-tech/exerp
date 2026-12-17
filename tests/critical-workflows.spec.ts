@@ -73,7 +73,7 @@ test.describe("Kritik ERP axınları", () => {
   test("ağıllı tövsiyələr Edge Function vasitəsilə yaradılır", async ({ page }) => {
     await page.goto("/ai-tovsiyeler", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/ai-tovsiyeler(?:[/?#]|$)/);
-    await expect(page.getByText("Ağıllı tövsiyələr", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("Risklər və tövsiyələr", { exact: false }).first()).toBeVisible();
 
     const analyzeButton = page.getByRole("button", { name: "Təhlil et", exact: true });
     await expect(analyzeButton).toBeVisible();

@@ -432,7 +432,7 @@ export default function RolesPermissionsPage({
               <tbody>
                 {MODULES.map((mod) => (
                   <tr key={mod.id}>
-                    <td className={["",'ui-emphasis'].filter(Boolean).join(' ')}>{mod.label}<div className="u-font-size-12px u-color-8a9a92">{mod.id}</div></td>
+                    <td className={["",'ui-emphasis'].filter(Boolean).join(' ')}>{mod.label}</td>
                     {ROLES.map((r) => {
                       const cell = matrix[r.key]?.[mod.id] || { view: r.key === "owner", edit: r.key === "owner" };
                       const locked = r.locked;

@@ -16,8 +16,8 @@ export function HelpCenterPage({ articles, guides = [], onboardingRows = { steps
       </section>
       <Panel className="help-module-guide-panel" data-testid="help-module-guide-panel">
         <PanelHeader title="Modul təlimatları" subtitle="Hər modulun məqsədi, əsas əməliyyatı, icazəsi və növbəti addımı" icon={SlidersHorizontal} />
-        <DataTable
-          columns={["Modul", "Məqsəd", "Əsas əməliyyat", "Permission", "Hazırlıq", "Növbəti addım", "Aç"]}
+        <DataTable tableClassName="adaptive-table"
+          columns={["Modul", "Məqsəd", "Əsas əməliyyat", "İcazə", "Hazırlıq", "Növbəti addım", "Aç"]}
           rows={guides.map((guide) => [
             <TwoLine title={guide.module} subtitle={guide.title} />,
             guide.purpose,

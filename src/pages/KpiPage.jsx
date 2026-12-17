@@ -76,8 +76,8 @@ export default function KpiPage({
       <section className="kpi-control-grid">
         <Panel className="kpi-target-plan-panel" data-testid="kpi-target-plan-panel">
           <PanelHeader title="KPI hədəf planı" subtitle="Çəkili hədəflər və cari faktiki nəticələr" icon={SlidersHorizontal} />
-          <DataTable
-            columns={["Hədəf", "Məsul", "Çəki", "Faktiki / Hədəf", "Progress", "Status"]}
+          <DataTable tableClassName="adaptive-table"
+            columns={["Hədəf", "Məsul", "Çəki", "Faktiki / Hədəf", "İcra faizi", "Status"]}
             rows={displayedTargets.map((row) => [
               <TwoLine title={row.name} subtitle={row.owner} />,
               row.owner,
@@ -151,7 +151,7 @@ export default function KpiPage({
 
       <Panel className="kpi-payout-plan-panel" data-testid="kpi-payout-plan-panel">
         <PanelHeader title="Əməkdaş ödəniş planı" subtitle="HR performans bonusu və satış bonuslarının yekun ödəniş siyahısı" icon={Wallet} />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Əməkdaş", "KPI", "Satış", "Performans bonusu", "Satış bonusu", "Ödəniş", "Status"]}
           rows={rankingSource.map((row) => [
             <AvatarLine initials={row.initials} title={row.name} subtitle={`${row.department} · ${row.position}`} />,
@@ -165,7 +165,7 @@ export default function KpiPage({
         />
       </Panel>
 
-      <section className="dashboard-grid">
+      <section className="dashboard-grid kpi-history-grid">
         <Panel>
           <PanelHeader title="Əməkdaş reytinqi" subtitle="KPI nəticələrinə görə" />
           <div className="rank-list">
@@ -181,7 +181,7 @@ export default function KpiPage({
         </Panel>
         <Panel className="kpi-period-history-panel">
           <PanelHeader title="Dövr tarixçəsi" subtitle="Bağlanmış KPI dövrləri və ödəniş statusu" icon={CalendarClock} />
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             columns={["Dövr", "Bal", "Ödəniş məbləği", "Təsdiq", "Ödəniş"]}
             rows={periodHistory.map((period) => [
               <TwoLine title={period.period} subtitle={period.closedAt || "Açıq"} />,
@@ -217,7 +217,7 @@ export default function KpiPage({
             <strong>{money(visibleBonusTotal)}</strong>
           </div>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Sifariş", "Satıcı", "Müştəri", "Məhsul", "Ödəniş", "% bonus", "Bonus", "Status"]}
           rows={visibleBonuses.map((row) => [
             <TwoLine title={row.orderId} subtitle={row.date} />,

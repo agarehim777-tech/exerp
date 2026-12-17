@@ -49,7 +49,7 @@ export default function SupportPage({
       <section className="support-workspace">
         <Panel className="support-panel support-queue-panel" data-testid="support-task-panel">
           <PanelHeader title="Dəstək və tapşırıq növbəsi" subtitle="Sifariş, kredit və müştəriyə bağlı operativ tapşırıqlar" icon={MessageSquare} />
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             emptyText={loading ? "Sorğular yüklənir…" : undefined}
             columns={["Sorğu", "Bağlantı", "Prioritet", "Şərh", "Məsul", "SLA", "Status", "Aç"]}
             rows={enrichedTickets.map((ticket) => [

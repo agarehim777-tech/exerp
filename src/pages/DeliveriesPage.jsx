@@ -179,7 +179,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
       <section className="delivery-queue-layout">
         <Panel className="delivery-registry-panel delivery-registry-main">
           <PanelHeader title="Təhvil reyestri" subtitle="Sifarişi seçin, sonra təhvil kartında məlumatları yoxlayıb aktı tamamlayın" />
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             columns={["Sifariş və müştəri", "Məhsullar", "Anbar və stok", "Ödəniş", "Əməliyyat"]}
             rows={visibleOrders.map((order) => [
               <button
@@ -310,7 +310,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
 
       <Panel className="delivery-history-panel">
         <PanelHeader title="Son təhvil tarixçəsi" subtitle="Tamamlanan sifarişlər yalnız izləmə üçün göstərilir" />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Sifariş", "Müştəri", "Cihaz", "Anbar", "Təhvil əməkdaşı", "Təhvil tarixi"]}
           rows={completedOrders.map((order) => [
             <strong>{getSalesDocumentNumber(order)}</strong>,

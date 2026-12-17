@@ -79,7 +79,7 @@ export function ProjectsPage({ projects, snapshot = null, report = /** @type {{ 
         {actions}
         {form}
         {unlinked}
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Layihə", "Gəlir", "Xərc", "Mənfəət", "ROI", "Status"]}
           rows={projects.map((project) => [
             <TwoLine title={project.name} subtitle={`${project.owner || "—"} · ${project.start || "—"} → ${project.end || "—"}`} />,
@@ -94,7 +94,7 @@ export function ProjectsPage({ projects, snapshot = null, report = /** @type {{ 
       <section className="dashboard-grid">
         <Panel className="project-roi-breakdown-panel span-2">
           <PanelHeader title="Xərc bölgüsü" subtitle="Məhsul mayası, təsdiqli və gözləyən xərclər, büdcə istifadəsi" icon={Wallet} />
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             columns={["Layihə", "Uçota alınmış maya", "Təxmini maya", "Təsdiqli xərc", "Gözləyən xərc", "Büdcə istifadəsi"]}
             rows={projects.map((project) => [
               <TwoLine title={project.name} subtitle={project.unallocated

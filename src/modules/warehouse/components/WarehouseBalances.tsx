@@ -274,10 +274,14 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
     salesValue: summary.salesValue + Number(row.salesValue || 0),
   }), { total: 0, reserved: 0, problem: 0, available: 0, orderedQty: 0, recommendedQty: 0, stockValue: 0, salesValue: 0 }), [rows]);
   const locationHeading = view === "products" ? "Anbarlar" : "Anbar";
+  const [detailed, setDetailed] = useState(false);
 
   return (
     <div className="warehouse-balance-table-wrap">
-      <table className="warehouse-balance-table">
+      <button type="button" className="secondary-btn stock-columns" aria-pressed={detailed} onClick={() => setDetailed(!detailed)}>
+        {detailed ? "Əsas sütunlar" : "Bütün sütunlar"}
+      </button>
+      <table className={`warehouse-balance-table adaptive-table ${detailed ? "" : "stock-summary"}`}>
         <thead>
           <tr>
             <th>Kateqoriya</th><th>Məhsul</th><th>Kod</th><th>{locationHeading}</th><th>Qalıq</th><th>Minimum</th><th>Rezerv</th><th>Problemli</th><th>Satışa uyğun</th><th>Sifarişdə</th><th>Tövsiyə</th><th>Vahid</th><th>Maya</th><th>Stok dəyəri</th><th>Satış</th><th>Status</th>{view === "products" && <th>Əməliyyat</th>}
@@ -286,8 +290,8 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
         <tbody>
           {pageRows.map((row) => (
             <tr key={row.key}>
-              <td>{row.category}</td>
-              <td>
+              <td data-label="Kateqoriya">{row.category}</td>
+              <td data-label="Məhsul">
                 <div className="warehouse-product-cell">
                   <span className="warehouse-product-thumb">{row.imageUrl ? <img src={row.imageUrl} alt="" /> : <Package size={16} />}</span>
                   {row.productId && onOpenProduct ? (
@@ -297,22 +301,22 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
                   ) : <strong>{row.product}</strong>}
                 </div>
               </td>
-              <td className="warehouse-sku">{row.sku}</td>
-              <td>{view === "products" ? <WarehouseDistribution distribution={row.warehouseDistribution} /> : row.warehouseName}</td>
-              <td>{row.total}</td>
-              <td>{row.reorderLevel || "—"}</td>
-              <td>{row.reserved}</td>
-              <td className={row.problem > 0 ? "balance-qty risk" : ""}>{row.problem || 0}</td>
-              <td className={row.shortage > 0 || row.status !== "Normal" ? "balance-qty risk" : "balance-qty good"}>
+              <td data-label="Kod" className="warehouse-sku">{row.sku}</td>
+              <td data-label={locationHeading}>{view === "products" ? <WarehouseDistribution distribution={row.warehouseDistribution} /> : row.warehouseName}</td>
+              <td data-label="Qalıq">{row.total}</td>
+              <td data-label="Minimum">{row.reorderLevel || "—"}</td>
+              <td data-label="Rezerv">{row.reserved}</td>
+              <td data-label="Problemli" className={row.problem > 0 ? "balance-qty risk" : ""}>{row.problem || 0}</td>
+              <td data-label="Satışa uyğun" className={row.shortage > 0 || row.status !== "Normal" ? "balance-qty risk" : "balance-qty good"}>
                 {row.shortage > 0 ? `-${row.shortage}` : row.available}
                 {row.shortage > 0 && <small className="u-display-block u-opacity-0_75">sifariş gözləyir</small>}
               </td>
-              <td>{row.orderedQty > 0 ? <TwoLine title={`${row.orderedQty} ədəd`} subtitle={row.latestPoId || `${row.openPoCount} PO`} /> : "—"}</td>
-              <td>{row.recommendedQty > 0 ? <TwoLine title={`${row.recommendedQty} ədəd`} subtitle={row.additionalQty > 0 ? `əlavə ${row.additionalQty} alınmalı` : "açıq alış sifarişi qarşılayır"} /> : "—"}</td>
-              <td>{row.unit}</td>
-              <td>{money(row.costPrice)}</td>
-              <td>{money(row.stockValue)}</td>
-              <td>
+              <td data-label="Sifarişdə">{row.orderedQty > 0 ? <TwoLine title={`${row.orderedQty} ədəd`} subtitle={row.latestPoId || `${row.openPoCount} PO`} /> : "—"}</td>
+              <td data-label="Tövsiyə">{row.recommendedQty > 0 ? <TwoLine title={`${row.recommendedQty} ədəd`} subtitle={row.additionalQty > 0 ? `əlavə ${row.additionalQty} alınmalı` : "açıq alış sifarişi qarşılayır"} /> : "—"}</td>
+              <td data-label="Vahid">{row.unit}</td>
+              <td data-label="Maya">{money(row.costPrice)}</td>
+              <td data-label="Stok dəyəri">{money(row.stockValue)}</td>
+              <td data-label="Satış">
                 {money(row.salePrice)}
                 {isLossPrice(row.salePrice, row.costPrice) && (
                   <small className="loss-price-note" title="Satış qiyməti orta maya dəyərindən aşağıdır">
@@ -320,8 +324,8 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
                   </small>
                 )}
               </td>
-              <td><StatusBadge status={row.status} /></td>
-              {view === "products" && <td>
+              <td data-label="Status"><StatusBadge status={row.status} /></td>
+              {view === "products" && <td data-label="Əməliyyat">
                 {row.productId ? (
                   <span className="u-display-inline_flex u-gap-10px u-align-items-center">
                     {onOpenProduct && <button className="text-btn" onClick={() => onOpenProduct(row.productId)}>360 baxış</button>}
@@ -338,7 +342,17 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
         {rows.length > 0 && (
           <tfoot>
             <tr>
-              <td colSpan={4}>Cəmi</td><td>{totals.total}</td><td>—</td><td>{totals.reserved}</td><td>{totals.problem}</td><td className="balance-qty good">{totals.available}</td><td>{totals.orderedQty || "—"}</td><td>{totals.recommendedQty || "—"}</td><td>—</td><td>—</td><td>{money(totals.stockValue)}</td><td>{money(totals.salesValue)}</td><td>—</td>{view === "products" && <td>—</td>}
+              <td /><td>Cəmi</td><td /><td />
+              <td data-label="Qalıq">{totals.total}</td><td />
+              <td data-label="Rezerv">{totals.reserved}</td>
+              <td data-label="Problemli">{totals.problem}</td>
+              <td data-label="Satışa uyğun" className="balance-qty good">{totals.available}</td>
+              <td data-label="Sifarişdə">{totals.orderedQty || "—"}</td>
+              <td data-label="Tövsiyə">{totals.recommendedQty || "—"}</td>
+              <td /><td />
+              <td data-label="Stok dəyəri">{money(totals.stockValue)}</td>
+              <td data-label="Satış">{money(totals.salesValue)}</td>
+              <td />{view === "products" && <td />}
             </tr>
           </tfoot>
         )}

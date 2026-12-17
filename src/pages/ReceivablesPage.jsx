@@ -152,9 +152,9 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
           </Select>
           <span>{visibleRows.length}/{effectiveRows.length} sətir</span>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           onRowClick={(index) => setSelectedDebt(visibleRows[index])}
-          columns={["Tip", "Tərəf", "Mənbə", "Məbləğ", "Yaşlanma", "Risk", "Kolleksiya", "Növbəti addım", "Məsul", "Bağlanış"]}
+          columns={["Tip", "Tərəf", "Mənbə", "Məbləğ", "Yaşlanma", "Risk", "Yığım", "Növbəti addım", "Məsul", "Bağlanış"]}
           rows={visibleRows.map((row) => [
             <StatusBadge status={row.type} />,
             <TwoLine title={row.party} subtitle={row.detail} />,
@@ -180,7 +180,7 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
         {closures.length === 0 ? (
           <EmptyState title="Borc bağlanışı hələ yoxdur" />
         ) : (
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             columns={["Mənbə", "Məbləğ", "Tarix", "Status"]}
             rows={closures.filter(row => row.currency === currency).slice(0, 8).map((row) => [
               <TwoLine title={row.source_type} subtitle={row.source_id} />,
@@ -219,7 +219,7 @@ function DebtDetail({ row, onClose, onOpenSalesOrder }) {
     ["Sifariş qalığı", money(row.orderBalance || 0)], ["Kredit qalığı", money(row.creditBalance || 0)],
     ["Manual borc", money(row.customerDebt || 0)], ["Yaşlanma", row.agingBucket],
     ["Gecikmə", Number(row.overdueDays || 0) > 0 ? `${row.overdueDays} gün` : "Gecikmə yoxdur"],
-    ["Risk", row.riskCategory], ["Kolleksiya", row.collectionStatus],
+    ["Risk", row.riskCategory], ["Yığım", row.collectionStatus],
     ["Məsul", row.owner], ["Növbəti addım", row.nextAction], ["Ətraflı", row.detail],
   ];
   return <div onClick={onClose} className="u-position-fixed u-inset-0 u-z-index-120 u-background-rgba_15_23_42_45 u-display-flex u-justify-content-flex_end">

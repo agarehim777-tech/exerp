@@ -140,7 +140,7 @@ function AccountsPanel({ book }) {
         <Input aria-label="Qeyd" placeholder="Qeyd" value={transfer.description} onChange={event => setTransfer({ ...transfer, description: event.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Göndərilir…" : "Transfer et"}</Button>
       </form>}
-      <DataTable label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
+      <DataTable tableClassName="adaptive-table" label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
         // The main cash account cannot be deleted; with no other account the actions column stays out.
         columns={[{key:'name',label:'Ad',sticky:true},{key:'type',label:'Növ',mobileHidden:true},{key:'currency',label:'Valyuta',mobileHidden:true},{key:'balance',label:'Cari qalıq',align:'right'},
           ...(book.accounts.some(account => account.name?.trim().toLocaleLowerCase("az") !== "əsas kassa") ? [{key:'action',label:'Əməl.'}] : [])]}
@@ -297,7 +297,7 @@ function TransactionsPanel({ book, tenantId }) {
           <Input aria-label="Kassa əməliyyatlarında axtarış" placeholder="Ad, sənəd, kateqoriya və ya qeyd üzrə axtar…" value={search} onChange={event => setSearch(event.target.value)}  />
         </div>
       </div>
-      <DataTable label="Kassa əməliyyatları" rows={visibleTransactions}
+      <DataTable tableClassName="adaptive-table" label="Kassa əməliyyatları" rows={visibleTransactions}
         emptyText={book.transactions.length ? "Axtarışa uyğun əməliyyat yoxdur." : "Əməliyyat yoxdur."}
         columns={[
           { key: 'date', label: 'Tarix', nowrap: true }, { key: 'number', label: 'Əməliyyat №', sticky: true },
@@ -440,7 +440,7 @@ function ExpensesPanel({ book, canApprove, projectTenant }) {
         <label className="ui-field"><span>Bitmə tarixi</span><Input type="date" value={filters.dateTo} min={filters.dateFrom || undefined} onChange={event => setFilters({ ...filters, dateTo: event.target.value })}  /></label>
         <Button type="button" variant="secondary" onClick={() => setFilters({ search: "", category: "", status: "", dateFrom: "", dateTo: "" })}>Təmizlə</Button>
       </div>
-      <DataTable label="Xərclər" rows={visibleExpenses} emptyText="Filtrə uyğun xərc yoxdur."
+      <DataTable tableClassName="adaptive-table" label="Xərclər" rows={visibleExpenses} emptyText="Filtrə uyğun xərc yoxdur."
         columns={[
           { key: 'date', label: 'Tarix', nowrap: true }, { key: 'category', label: 'Kateqoriya' },
           { key: 'description', label: 'Təsvir', sticky: true }, { key: 'amount', label: 'Məbləğ', align: 'right' },
