@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, History, Plus, Save, Trash2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider.jsx";
-import { Panel, PanelHeader, StatusBadge } from "../shared/ui/primitives.tsx";
+import { Input, Panel, PanelHeader, StatusBadge } from "../shared/ui/primitives.tsx";
 import { useOrders } from "../shared/hooks/useOrders.js";
 import { useSalesBonusLedger } from "../shared/hooks/useSalesBonusLedger.js";
 import { toLocalIsoDate } from "../services/date.js";
@@ -57,7 +57,7 @@ export default function BonusAssignmentsPanel({ onRowsChange }) {
       <form className="bonus-assignment-form" onSubmit={save}>
         <div className="bonus-assignment-head">
           <label><span>Sifariş</span><select value={orderId} onChange={(event) => setOrderId(event.target.value)}><option value="">Sifariş seçin</option>{orders.map((order) => <option key={order.id} value={order.id}>{order.order_no} · {order.customer?.name || "Müştəri yoxdur"}</option>)}</select></label>
-          <label><span>Qüvvəyə minmə tarixi</span><input type="date" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} required /></label>
+          <label><span>Qüvvəyə minmə tarixi</span><Input type="date" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} required /></label>
           <label><span>Dəyişiklik səbəbi</span><input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Məsələn: satıcı dəyişikliyi" /></label>
         </div>
         <div className="bonus-assignment-lines">

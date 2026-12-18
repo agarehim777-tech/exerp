@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Plus, Trash2, X } from "lucide-react";
-import { ProgressRow, TwoLine } from "../../../shared/ui/primitives.tsx";
+import { Input, ProgressRow, TwoLine } from "../../../shared/ui/primitives.tsx";
 import { formatDateInput } from "../../../services/date.js";
 import { money } from "../../../services/format.js";
 import { addDays } from "../../../shared/lib/credit.js";
@@ -81,7 +81,7 @@ export function FactoryPurchaseOrderModal({ vendors = [], warehouses = [], produ
         <label><span>Miqdar</span><input type="number" min="1" value={values.qty} required onChange={(event) => updateValue("qty", event.target.value)} /></label>
         <label><span>Alış qiyməti</span><input type="number" min="0" step="0.01" value={values.unitCost} required onChange={(event) => updateValue("unitCost", event.target.value)} /></label>
         <label><span>Stok/satış qiyməti</span><input type="number" min="0" step="0.01" value={values.salePrice} required onChange={(event) => updateValue("salePrice", event.target.value)} /></label>
-        <label><span>Gözlənən tarix</span><input type="date" value={values.expectedAt} onChange={(event) => updateValue("expectedAt", event.target.value)} /></label>
+        <label><span>Gözlənən tarix</span><Input type="date" value={values.expectedAt} onChange={(event) => updateValue("expectedAt", event.target.value)} /></label>
         <label className="full"><span>Qeyd</span><input value={values.note} placeholder="Zavod partiyası, faktura və ya çatdırılma qeydi" onChange={(event) => updateValue("note", event.target.value)} /></label>
         <div className="factory-order-total full"><span>Toplam alış məbləği</span><strong>{money(amount)}</strong></div>
         <div className="modal-actions"><button type="button" className="secondary-btn" onClick={onClose}>Ləğv et</button><button type="submit" className="primary-btn"><Plus size={16} /> Alış sifarişi yarat</button></div>

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ChangeEventHandler, CSSProperties, FormEventHandler, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SelectHTMLAttributes } from 'react';
+import { useState } from 'react';
 export { default as DataTable } from './DataTable.tsx';
 
 const join = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ');
@@ -21,7 +22,42 @@ export function Card({ title, subtitle, actions, children, className, as: Tag = 
     {children}
   </Tag>;
 }
-export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) { return <input className={join('ui-input', className)} {...rest} />; }
+export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  if (rest.type === 'date') return <DateInput className={className} {...rest} />;
+  return <input className={join('ui-input', className)} {...rest} />;
+}
+
+/** ISO yyyy-mm-dd → dd.mm.yyyy; anything else stays empty. */
+export function formatDateAz(value: unknown): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ''));
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : '';
+}
+
+/**
+ * Native date field that reads dd.mm.yyyy whatever the browser language is.
+ * The real <input type="date"> keeps value, onChange, min/max and validation; a text layer on top
+ * shows the Azerbaijani format, and a click opens the browser calendar.
+ */
+function DateInput({ className, value, defaultValue, onChange, onClick, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  const [uncontrolled, setUncontrolled] = useState(String(defaultValue ?? ''));
+  const shown = formatDateAz(value !== undefined ? value : uncontrolled);
+  return <span className="ui-date">
+    <input
+      className={join('ui-input', 'ui-date-native', className)}
+      value={value}
+      defaultValue={defaultValue}
+      onChange={(event) => { if (value === undefined) setUncontrolled(event.target.value); onChange?.(event); }}
+      onClick={(event) => {
+        onClick?.(event);
+        const input = event.currentTarget as HTMLInputElement & { showPicker?: () => void };
+        if (!event.defaultPrevented && !input.disabled && !input.readOnly) { try { input.showPicker?.(); } catch { /* picker not allowed here */ } }
+      }}
+      {...rest}
+    />
+    {/* Text comes from CSS attr(), so it never joins a wrapping label's name. */}
+    <span className={join('ui-date-text', !shown && 'is-empty')} data-date={shown || 'gg.aa.iiii'} aria-hidden="true" />
+  </span>;
+}
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) { return <select className={join('ui-input', className)} {...rest}>{children}</select>; }
 export function Field({ label, children, className }: ContainerProps & { label: ReactNode }) { return <label className={join('ui-field', className)}><span>{label}</span>{children}</label>; }
 export function PageStack({ children, className }: ContainerProps) { return <div className={join('ui-page-stack', className)}>{children}</div>; }

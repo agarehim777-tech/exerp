@@ -1,7 +1,7 @@
 import { lazy, useState } from "react";
 import { resolveModalKind } from "../../config/modal-registry.js";
 import { Download, FileText, Plus, X } from "lucide-react";
-import { TwoLine } from "../../shared/ui/primitives.tsx";
+import { Input, TwoLine } from "../../shared/ui/primitives.tsx";
 import { money, normalize } from "../../services/format.js";
 import { getEmployeeKey, isPurchaseOrderOpen, getVendorKey } from "../../shared/lib/appDomain.jsx";
 import { WarehouseImportModal } from "../../modules/warehouse/components/WarehouseImportModal.jsx";
@@ -296,7 +296,8 @@ function GenericCreateModal({ type, config, onClose, onCreate }) {
                   ))}
                 </select>
               ) : (
-                <input
+                <FieldInput
+                  as={field.type === "date" ? Input : "input"}
                   type={field.type || "text"}
                   value={values[field.name]}
                   required={field.required}
@@ -321,3 +322,8 @@ function GenericCreateModal({ type, config, onClose, onCreate }) {
 }
 
 export { ContractPrintModal, CreateModal, GenericCreateModal };
+
+/** Date fields use the shared Input so they read dd.mm.yyyy; other fields stay plain inputs. */
+function FieldInput({ as: Tag, ...rest }) {
+  return <Tag {...rest} />;
+}

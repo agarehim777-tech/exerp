@@ -2235,3 +2235,19 @@
   .main .procurement-page-styles-metric-icon { display: none; }
   .main .procurement-page-styles-metric-value { font-size: 18px; overflow-wrap: anywhere; }
 }
+
+/* Date fields read dd.mm.yyyy: the native field keeps the value and calendar, a text layer shows the date. */
+.ui-date { position: relative; display: flex; width: 100%; min-width: 0; }
+.ui-date > .ui-date-native { width: 100%; min-width: 0; }
+.ui-date-text { display: none; }
+@supports selector(::-webkit-datetime-edit) {
+  .ui-date > .ui-date-native::-webkit-datetime-edit { opacity: 0; }
+  .ui-date-text {
+    position: absolute; inset: 0 36px 0 0; display: flex; align-items: center;
+    padding-left: 11px; pointer-events: none; overflow: hidden; white-space: nowrap;
+    color: var(--text-primary, var(--text)); font-size: var(--font-size-md); font-variant-numeric: tabular-nums;
+  }
+  .ui-date-text::before { content: attr(data-date); }
+  .ui-date-text.is-empty { color: var(--text-muted); }
+  .ui-date > .ui-date-native:disabled + .ui-date-text { color: var(--text-muted); }
+}

@@ -11,7 +11,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { EmptyState, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
+import { EmptyState, Input, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { money, normalize, percent } from "../../services/format.js";
 import { total } from "../../shared/utils/aggregate.js";
 import { defaultWarehouseId, selectableWarehouses } from "../../shared/lib/warehouseDomain.ts";
@@ -114,7 +114,7 @@ function ProductionPlanModal({ plan, warehouses, stockOptions, onClose, onSubmit
           </label>
           <label>
             <span>Plan bitmə tarixi</span>
-            <input type="date" value={values.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
+            <Input type="date" value={values.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
           </label>
           <label>
             <span>Satış qiyməti / vahid</span>
