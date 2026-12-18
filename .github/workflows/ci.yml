@@ -15,6 +15,26 @@ concurrency:
 # offline: database behaviour is covered by the PGlite SQL tests in `npm test`, which replay
 # supabase/migrations.
 jobs:
+  recovery-load:
+    name: Isolated PostgreSQL recovery and reporting load
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Storage round trip and corruption detection
+        run: node --test scripts/drill/storage.test.mjs
+      - name: Exercise snapshot, restore, load and cross-company checks
+        run: |
+          set -euo pipefail
+          db=$(docker run -d --network none -e POSTGRES_DB=drill -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)
+          trap 'docker rm -f "$db" >/dev/null' EXIT
+          for i in {1..60}; do
+            docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d drill && break
+            sleep 1
+          done
+          docker cp scripts "$db:/tmp/scripts"
+          docker exec -w /tmp -u postgres -e PGHOST=/var/run/postgresql -e PGDATABASE=drill "$db" bash scripts/drill/run.sh
+
   verify:
     name: Test & build
     runs-on: ubuntu-latest

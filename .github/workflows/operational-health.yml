@@ -1,6 +1,11 @@
 name: Operational Health
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-all-companies.sql'
+      - '.github/workflows/operational-health.yml'
   schedule:
     - cron: "43 2 * * *"
   workflow_dispatch:
@@ -17,13 +22,20 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Audit sales, credit, cash and stock links
-        run: node scripts/verify-operational-health.mjs
+      - name: Build the pooler connection string
         env:
-          VITE_SUPABASE_URL: https://tcqdhwtnjrwpfdxoijmv.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_USER: ${{ secrets.E2E_TEST_USER }}
-          E2E_TEST_PASS: ${{ secrets.E2E_TEST_PASS }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: node scripts/production-db-url.mjs
+      - name: Audit every company without a REST row cap
+        run: |
+          result=$(psql "$PRODUCTION_DB_URL" -XqAt -v ON_ERROR_STOP=1 \
+            -c 'BEGIN READ ONLY' -f scripts/check-all-companies.sql -c 'COMMIT')
+          if [ -n "$result" ]; then
+            echo "::error::Uyğunsuzluq | şirkət sayı | qeyd sayı"
+            printf '%s\n' "$result"
+            exit 1
+          fi
+          echo "Bütün şirkətlər üzrə satış əlaqələri yoxlanıldı."
 
   # Production drifted from supabase/migrations twice (missing functions, stale bodies) and nobody
   # noticed until a deploy gate failed. This job only reads: it fails when a production function no
