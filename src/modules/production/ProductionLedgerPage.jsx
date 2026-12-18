@@ -111,7 +111,7 @@ export default function ProductionLedgerPage() {
     } catch (failure) { if (tenantId === currentTenant.current) setError(reversalMessage(failure)); }
     finally { inFlight.current = false; setPending(false); }
   }
-  const selectProduct = (value, change, material = false) => <select aria-label={material ? 'Xammal' : 'Hazır məhsul'} required
+  const selectProduct = (value, change, material = false) => <select className="ui-input" aria-label={material ? 'Xammal' : 'Hazır məhsul'} required
     value={value} disabled={pending || !editable} onChange={event => change(event.target.value)}>
     <option value="">Məhsul seçin</option>
     {products.filter(product => !material || product.id !== draft.product_id).map(product =>
@@ -122,17 +122,17 @@ export default function ProductionLedgerPage() {
     <form onSubmit={post} className="production-command" data-testid="production-command">
       <div className="production-fields">
         <label>Hazır məhsul{selectProduct(draft.product_id, product_id => setDraft({ ...draft, product_id }))}</label>
-        <label>Anbar<select aria-label="Anbar" required value={draft.warehouse_id} disabled={pending || !editable}
+        <label>Anbar<select className="ui-input" aria-label="Anbar" required value={draft.warehouse_id} disabled={pending || !editable}
           onChange={event => setDraft({ ...draft, warehouse_id: event.target.value })}>
           <option value="">Anbar seçin</option>{warehouses.map(warehouse => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}
         </select></label>
-        <label>Hazır məhsul miqdarı<input aria-label="Hazır məhsul miqdarı" required type="number" step="0.001" min="0.001"
+        <label>Hazır məhsul miqdarı<input className="ui-input" aria-label="Hazır məhsul miqdarı" required type="number" step="0.001" min="0.001"
           value={draft.quantity} disabled={pending || !editable} onChange={event => setDraft({ ...draft, quantity: event.target.value })} /></label>
       </div>
       <h3>BOM / Xammal sərfi</h3>
       {materials.map((row, index) => <div className="production-material" key={index}>
         {selectProduct(row.product_id, product_id => setMaterials(materials.map((item, i) => i === index ? { ...item, product_id } : item)), true)}
-        <input aria-label="Xammal miqdarı" required type="number" min="0.001" step="0.001" value={row.quantity}
+        <input className="ui-input" aria-label="Xammal miqdarı" required type="number" min="0.001" step="0.001" value={row.quantity}
           disabled={pending || !editable} onChange={event => setMaterials(materials.map((item, i) => i === index ? { ...item, quantity: event.target.value } : item))} />
         <button type="button" className="icon-btn" title="Xammalı çıxar" aria-label="Xammalı çıxar" disabled={pending || !editable || materials.length === 1}
           onClick={() => setMaterials(materials.filter((_, i) => i !== index))}><Trash2 size={16} /></button>

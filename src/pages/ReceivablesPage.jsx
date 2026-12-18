@@ -73,7 +73,7 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
   return (
     <div className="stack">
       <div className="filter-bar">
-        <Select aria-label="Borc valyutası" value={currency} onChange={event => setCurrency(event.target.value)}>
+        <Select className="currency-picker" aria-label="Borc valyutası" value={currency} onChange={event => setCurrency(event.target.value)}>
           {[...new Set(['AZN', ...rows.map(row => row.currency)])].map(value => <option key={value}>{value}</option>)}
         </Select>
         <Button type="button" className="icon-button" aria-label="Balansı yenilə" disabled={ledger.busy} onClick={() => ledger.refresh().catch(() => {})}><RefreshCw size={18}/></Button>
@@ -98,24 +98,12 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
       {ledger.ready && (
         <Panel className="module-action-panel">
           <PanelHeader title="Canlı balans" subtitle="Satış, kredit və təchizatçı məlumatlarından real vaxtda hesablanır" icon={RefreshCw} />
-          <div className="db-status-grid">
-            <div>
-              <span>Vaxt</span>
-              <strong>{lastLiveUpdate}</strong>
-            </div>
-            <div>
-              <span>Debitor</span>
-              <strong>{money(totalDebitor)}</strong>
-            </div>
-            <div>
-              <span>Kreditor</span>
-              <strong>{money(totalCreditor)}</strong>
-            </div>
-            <div>
-              <span>Gecikmə</span>
-              <strong>{overdueRows.length}</strong>
-            </div>
-          </div>
+          <dl className="fact-line">
+            <div><dt>Son yenilənmə</dt><dd>{lastLiveUpdate}</dd></div>
+            <div><dt>Debitor</dt><dd>{money(totalDebitor)}</dd></div>
+            <div><dt>Kreditor</dt><dd>{money(totalCreditor)}</dd></div>
+            <div><dt>Gecikmiş sətir</dt><dd>{overdueRows.length}</dd></div>
+          </dl>
         </Panel>
       )}
       <Panel className="receivable-control-panel" data-testid="receivable-control-panel">

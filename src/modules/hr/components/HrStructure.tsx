@@ -109,7 +109,7 @@ export function HrStructureBuilder({ employees, departments: departmentRecords =
         <StatusBadge status={draft.level} />
         <small>{draft.managerName ? `${draft.managerName} rəhbərliyində` : "Birbaşa rəhbərlik xətti"} · {draft.departmentParent || "Əsas şöbə"}</small>
       </div>
-      <button className="primary-btn" type="submit">
+      <button className="primary-btn hr-builder-submit" type="submit">
         Strukturda yadda saxla
       </button>
     </form>
