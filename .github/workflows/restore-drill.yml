@@ -106,7 +106,7 @@ jobs:
         # Application tables reference auth.users (audit_events.actor_id, ...). They live outside the
         # application archive, so restore their rows from the full data dump first.
         run: |
-          pg_restore --data-only --schema=auth --table=users --single-transaction --exit-on-error --no-owner --no-privileges --dbname="$PGDATABASE" backup/data.dump
+          pg_restore --data-only --schema=auth --table=users --table=identities --single-transaction --exit-on-error --no-owner --no-privileges --dbname="$PGDATABASE" backup/data.dump
           psql -v ON_ERROR_STOP=1 -c "select count(*) as restored_users from auth.users;"
       - name: Restore into isolated target
         run: |
@@ -117,6 +117,12 @@ jobs:
           pg_restore --use-list=backup/restore.toc --single-transaction --exit-on-error --no-owner --no-privileges --dbname="$PGDATABASE" backup/application.dump
       - name: Validate restored database
         run: |
-          psql -v ON_ERROR_STOP=1 -c "select count(*) from public.tenants;"
+          test -s backup/fingerprint.txt || { echo "::error::Legacy backup: no snapshot fingerprint, recovery not certified"; exit 1; }
+          psql -XqAt -v ON_ERROR_STOP=1 -c "SET TIME ZONE 'UTC'" -f scripts/recovery-fingerprint.sql > "$RUNNER_TEMP/restored.txt"
+          cmp -s backup/fingerprint.txt "$RUNNER_TEMP/restored.txt" || { echo "::error::Restored data differs from backup snapshot"; exit 1; }
+          issues=$(psql -XqAt -v ON_ERROR_STOP=1 -f scripts/check-all-companies.sql)
+          test -z "$issues" || { echo "::error::Restored lifecycle links inconsistent"; exit 1; }
+          bad=$(psql -XqAt -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM public.tenants t CROSS JOIN LATERAL jsonb_array_elements(private.ledger_reconciliation(t.id)) c WHERE (c->>'ok')::boolean IS NOT TRUE")
+          test "$bad" = 0 || { echo "::error::Restored ledger inconsistent"; exit 1; }
           psql -v ON_ERROR_STOP=1 -c "select 'RESTORE_OK' as status;"
 

@@ -1,0 +1,8 @@
+\set customer random(1,10000)
+\set company 1+(:customer-1)%10
+SELECT o.order_no,c.status,sum(x.amount)
+FROM orders o
+JOIN cash_transactions x ON x.tenant_id=o.tenant_id AND x.reference_id=o.id
+LEFT JOIN credit_contracts c ON c.tenant_id=o.tenant_id AND c.order_id=o.id
+WHERE o.tenant_id=:company AND o.customer_id=:customer
+GROUP BY o.order_no,c.status;

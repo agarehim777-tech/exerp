@@ -1,0 +1,16 @@
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET LOCAL TIME ZONE 'UTC';
+SELECT pg_export_snapshot() AS snapshot_id \gset
+\setenv ERP_SNAPSHOT :snapshot_id
+\! pg_dump --snapshot="$ERP_SNAPSHOT" --data-only --format=custom --no-owner --no-privileges --file=backup/data.dump
+\if :SHELL_ERROR
+  \quit
+\endif
+\! pg_dump --snapshot="$ERP_SNAPSHOT" --format=custom --schema=public --schema=private --no-owner --no-privileges --file=backup/application.dump
+\if :SHELL_ERROR
+  \quit
+\endif
+\o backup/fingerprint.txt
+\ir recovery-fingerprint.sql
+\o
+COMMIT;
