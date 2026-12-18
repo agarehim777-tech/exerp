@@ -1,5 +1,5 @@
 import { Building2, CalendarClock, Pencil, Play, ShieldCheck, Snowflake, Trash2, Users } from "lucide-react";
-import { MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
+import { Input, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
 import { supabase } from "../integrations/supabase/client";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useCallback, useEffect, useState } from "react";
@@ -229,7 +229,7 @@ export default function PlatformAdminPage() {
             </label>
             <label className="field">
               <span>Bitmə tarixi</span>
-              <input type="date" value={form.expires_at || ""}
+              <Input type="date" value={form.expires_at || ""}
                 onChange={(e) => setForm({ ...form, expires_at: e.target.value })} />
             </label>
             <label className="field">
