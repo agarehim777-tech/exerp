@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   BarChart3, Bell, Check, ChevronDown, ChevronRight, LogOut, Menu,
   MessageSquare, Package, Plus, Search, Settings, ShoppingCart, UserCog, Users,
-  Wallet, Warehouse, X, Rows3, Rows4 } from "lucide-react";
+  Wallet, Warehouse, X, ChevronsDownUp } from "lucide-react";
 import { navItems } from "../data.js";
 import { navIcons } from "../config/navigation-icons.js";
 import { useDensity } from "../shared/hooks/useDensity.js";
@@ -142,13 +142,12 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
         <div className="session-pill"><span>{currentUser?.name}</span><strong>{activeRole?.name}</strong></div>
         <button
           type="button"
-          className="icon-btn density-toggle"
+          className="density-toggle"
           onClick={toggleDensity}
           aria-pressed={compact}
-          aria-label="Sıx görünüş"
           title={compact ? "Sıx görünüş: açıq. Rahat görünüşə qayıt" : "Sıx görünüş: cədvəllərdə daha çox sətir"}
         >
-          {compact ? <Rows4 size={20} aria-hidden="true" /> : <Rows3 size={20} aria-hidden="true" />}
+          <ChevronsDownUp size={16} aria-hidden="true" /><span>Sıx</span>
         </button>
         <button className="icon-btn badge-host" onClick={onMessages} aria-label="Mesajlar"><MessageSquare size={20} aria-hidden="true" />{messages > 0 && <span className="counter">{messages}</span>}</button>
         <button className="icon-btn badge-host" onClick={onNotifications} aria-label="Bildirişlər"><Bell size={20} aria-hidden="true" />{unread > 0 && <span className="counter danger">{unread}</span>}</button>
