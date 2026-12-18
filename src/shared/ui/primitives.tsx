@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ChangeEventHandler, CSSProperties, FormEventHandler, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SelectHTMLAttributes } from 'react';
 import { useState } from 'react';
+import { formatDateFieldValue } from '../../services/date.js';
 export { default as DataTable } from './DataTable.tsx';
 
 const join = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ');
@@ -27,26 +28,26 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
   return <input className={join('ui-input', className)} {...rest} />;
 }
 
-/** ISO yyyy-mm-dd → dd.mm.yyyy; anything else stays empty. */
-export function formatDateAz(value: unknown): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ''));
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : '';
-}
-
 /**
  * Native date field that reads dd.mm.yyyy whatever the browser language is.
  * The real <input type="date"> keeps value, onChange, min/max and validation; a text layer on top
  * shows the Azerbaijani format, and a click opens the browser calendar.
  */
-function DateInput({ className, value, defaultValue, onChange, onClick, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+function DateInput({ className, value, defaultValue, onChange, onClick, onKeyDown, onBlur, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   const [uncontrolled, setUncontrolled] = useState(String(defaultValue ?? ''));
-  const shown = formatDateAz(value !== undefined ? value : uncontrolled);
+  const [pointer, setPointer] = useState(false);
+  const shown = formatDateFieldValue(value !== undefined ? value : uncontrolled);
   return <span className="ui-date">
     <input
       className={join('ui-input', 'ui-date-native', className)}
       value={value}
       defaultValue={defaultValue}
       onChange={(event) => { if (value === undefined) setUncontrolled(event.target.value); onChange?.(event); }}
+      // Keyboard editing shows the native segments (see CSS); a mouse click keeps dd.mm.yyyy and opens the calendar.
+      data-pointer={pointer ? '' : undefined}
+      onPointerDown={() => setPointer(true)}
+      onKeyDown={(event) => { setPointer(false); onKeyDown?.(event); }}
+      onBlur={(event) => { setPointer(false); onBlur?.(event); }}
       onClick={(event) => {
         onClick?.(event);
         const input = event.currentTarget as HTMLInputElement & { showPicker?: () => void };

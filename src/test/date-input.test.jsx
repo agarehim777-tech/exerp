@@ -1,12 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { formatDateAz, Input } from "../shared/ui/primitives.tsx";
+import { Input } from "../shared/ui/primitives.tsx";
+import { formatDateFieldValue } from "../services/date.js";
 
 describe("date fields read dd.mm.yyyy", () => {
   it("formats ISO dates and leaves anything else empty", () => {
-    expect(formatDateAz("2026-12-18")).toBe("18.12.2026");
-    expect(formatDateAz("")).toBe("");
-    expect(formatDateAz("18/12/2026")).toBe("");
+    expect(formatDateFieldValue("2026-12-18")).toBe("18.12.2026");
+    expect(formatDateFieldValue("")).toBe("");
+    expect(formatDateFieldValue("2026-12")).toBe("");
+    expect(formatDateFieldValue(undefined)).toBe("");
   });
 
   it("keeps the native date field and shows the Azerbaijani format", () => {
@@ -33,6 +35,15 @@ describe("date fields read dd.mm.yyyy", () => {
   it("keeps a wrapping label's name to the label text", () => {
     render(<label><span>Başlanma tarixi</span><Input type="date" value="2026-01-05" onChange={() => {}} /></label>);
     expect(screen.getByLabelText("Başlanma tarixi")).toHaveAttribute("type", "date");
+  });
+
+  it("shows the native segments while typing and the formatted text after a click", () => {
+    render(<Input type="date" aria-label="Tarix" value="2026-01-05" onChange={() => {}} />);
+    const input = screen.getByLabelText("Tarix");
+    fireEvent.pointerDown(input);
+    expect(input).toHaveAttribute("data-pointer");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(input).not.toHaveAttribute("data-pointer");
   });
 
   it("leaves other input types untouched", () => {

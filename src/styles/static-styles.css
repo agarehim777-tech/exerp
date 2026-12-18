@@ -2248,6 +2248,9 @@
     color: var(--text-primary, var(--text)); font-size: var(--font-size-md); font-variant-numeric: tabular-nums;
   }
   .ui-date-text::before { content: attr(data-date); }
+  /* Typing with the keyboard: show the native segments so partial input and the selected part stay visible. */
+  .ui-date > .ui-date-native:focus:not([data-pointer])::-webkit-datetime-edit { opacity: 1; }
+  .ui-date > .ui-date-native:focus:not([data-pointer]) + .ui-date-text { visibility: hidden; }
   .ui-date-text.is-empty { color: var(--text-muted); }
   .ui-date > .ui-date-native:disabled + .ui-date-text { color: var(--text-muted); }
 }

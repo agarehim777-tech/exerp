@@ -25,6 +25,15 @@ export function formatDate(value) {
 }
 
 /**
+ * A date field's ISO value (2026-11-21) as 21.11.2026; "" for an empty or partial value.
+ * Reads the string as written, so the day never shifts with the time zone.
+ */
+export function formatDateFieldValue(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ""));
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
+}
+
+/**
  * 21.11.2026, 14:05:09 (seconds: false drops ":09"; shortYear: true prints 21.11.26). "—" when it is not a date.
  * Matches Node's Intl "az-AZ" text, which Chromium cannot produce.
  * @param {Date | string | number} value
