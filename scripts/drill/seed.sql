@@ -1,6 +1,9 @@
 -- Reduced relational fixture for the backup pipeline and reporting workload only.
 CREATE SCHEMA auth;
 CREATE SCHEMA private;
+CREATE SCHEMA storage;
+CREATE TABLE storage.buckets(id text, public boolean);
+CREATE TABLE storage.objects(bucket_id text,name text,metadata jsonb);
 CREATE TABLE auth.users(id int PRIMARY KEY);
 CREATE TABLE auth.identities(user_id int REFERENCES auth.users,provider text,provider_id text);
 CREATE TABLE tenants(id int PRIMARY KEY);

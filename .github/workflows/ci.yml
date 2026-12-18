@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: Storage round trip and corruption detection
+        run: node --test scripts/drill/storage.test.mjs
       - name: Exercise snapshot, restore, load and cross-company checks
         run: |
           set -euo pipefail

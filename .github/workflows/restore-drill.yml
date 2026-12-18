@@ -78,6 +78,10 @@ jobs:
           fi
       - name: Verify checksum
         run: (cd backup && sha256sum --check SHA256SUMS)
+      - name: Verify extracted storage bytes before database writes
+        run: |
+          test -s backup/fingerprint.txt
+          node scripts/storage-archive.mjs verify
       - name: Wait for disposable database
         run: |
           for attempt in $(seq 1 15); do

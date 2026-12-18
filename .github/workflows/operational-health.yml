@@ -1,6 +1,11 @@
 name: Operational Health
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/check-all-companies.sql'
+      - '.github/workflows/operational-health.yml'
   schedule:
     - cron: "43 2 * * *"
   workflow_dispatch:
