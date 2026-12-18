@@ -307,7 +307,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
           {submitError && <p role="alert">{submitError}</p>}
           <section className="order-section">
             <label className="order-label" htmlFor="order-customer">
-              MÜŞTƏRİ
+              Müştəri
             </label>
             <div className="order-two-col">
               <SearchableOrderSelect value={customerFin} options={customerSearchOptions(customers)} onChange={setCustomerFin} placeholder="Ad, telefon, FİN və ya VÖEN ilə axtarın…" ariaLabel="Müştəri axtar və seç" />
@@ -328,7 +328,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
               )}
             </div>
             <label className="order-sub-field">
-              <span>ANBAR</span>
+              <span>Anbar</span>
               <Select
                 aria-label="Rezerv anbarı"
                 value={warehouseId}
@@ -346,7 +346,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
           <section className="order-section">
             <div className="section-title-row">
               <div>
-                <span className="order-label">DAXİLİ QEYDLƏR</span>
+                <span className="order-label">Daxili qeydlər</span>
                 <small className="u-display-block u-margin-top-4px u-color-muted">Qeydin kim üçün olduğunu seçin. Bu məlumat sifariş kartında saxlanacaq.</small>
               </div>
               <Button variant="secondary" type="button"  onClick={() => setInternalNotes((rows) => [...rows, { id: createClientId(), recipient: "Maliyyə", text: "" }])}>
@@ -373,7 +373,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
 
           <section className="order-section">
             <div className="section-title-row">
-              <span className="order-label">MƏHSULLAR</span>
+              <span className="order-label">Məhsullar</span>
               <Button variant="secondary" type="button"  onClick={addProductRow}>
                 <Plus size={16} />
                 Sətr əlavə et
@@ -574,7 +574,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
             <div className="section-title-row">
               <span className="order-label seller-title">
                 <Users size={16} />
-                SATICILAR (MAX. 3 NƏFƏR) — TOPLAM BONUS MAX. 3%
+                Satıcılar · ən çox 3 nəfər, ümumi bonus ən çox 3%
               </span>
               <Button variant="secondary"
                 type="button"
@@ -622,7 +622,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
 
           <section className="order-section">
             <label className="order-label" htmlFor="order-note">
-              QEYD
+              Qeyd
             </label>
             <textarea
               id="order-note"
