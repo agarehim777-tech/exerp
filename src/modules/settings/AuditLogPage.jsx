@@ -5,6 +5,8 @@ import { AUDIT_PAGE_SIZE, useAuditLogs } from "../../shared/hooks/useAuditLogs.j
 import { badgeClass } from "../../shared/ui/tokens.js";
 import { Button, Input, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
+import AuditDiff from "./AuditDiff.jsx";
+import { auditFieldLabel, TIMESTAMP_FIELDS } from "./auditFormat.js";
 
 const TABLE_LABEL = {
   journal_entries: "Jurnal yazılışları",
@@ -114,7 +116,7 @@ export default function AuditLogPage() {
 
 function AuditRow({ log }) {
   const [open, setOpen] = useState(false);
-  const changed = (log.changed_fields || []).filter((f) => !["updated_at", "created_at"].includes(f));
+  const changed = (log.changed_fields || []).filter((f) => !TIMESTAMP_FIELDS.has(f)).map(auditFieldLabel);
 
   return (
     <>
@@ -128,10 +130,7 @@ function AuditRow({ log }) {
       {open && (
         <tr>
           <td className="ui-tok-td" colSpan={5}>
-            <div className="u-display-flex u-gap-16px u-flex-wrap-wrap">
-              <pre className="audit-log-page-pre-style">{JSON.stringify(log.old_data, null, 2) || "—"}</pre>
-              <pre className="audit-log-page-pre-style">{JSON.stringify(log.new_data, null, 2) || "—"}</pre>
-            </div>
+            <AuditDiff log={log} />
           </td>
         </tr>
       )}
