@@ -54,6 +54,8 @@ describe("warehouse components", () => {
     );
     const body = container.querySelector(".warehouse-balance-table tbody") as HTMLElement;
     expect(within(body).getAllByRole("row")).toHaveLength(2);
+    expect(container.querySelector(".warehouse-balance-filters")).toBeNull();
+    fireEvent.click(getByText("Əməliyyatlar"));
     fireEvent.click(getByText("Ehtiyatı tamamla"));
     expect(within(body).getAllByRole("row")).toHaveLength(1);
     expect(within(body).getByText("Adapter")).toBeTruthy();

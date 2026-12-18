@@ -1,6 +1,6 @@
 // Anbar qalıqları: qalıq iş sahəsi (filtr, CSV ixrac, çap, ehtiyat tamamlama), filtr paneli, səhifələnən qalıq cədvəli
 // və anbarlar üzrə paylanma. Məntiq shared/lib/warehouseDomain.ts-dədir; appDomainWarehouse.jsx bunları yenidən ixrac edir.
-import { ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, TrendingDown, Upload, Warehouse } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, TrendingDown, Upload, Warehouse } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, TwoLine } from "../../../shared/ui/primitives.tsx";
 import { money } from "../../../services/format.js";
@@ -39,7 +39,7 @@ export function WarehouseBalancesWorkspace({
   onTrackAction?: (title: string, detail: string) => void;
 }) {
   const view = "warehouses";
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftFilters, setDraftFilters] = useState<Row>(() => ({ ...warehouseBalanceFilterDefaults }));
   const [activeFilters, setActiveFilters] = useState<Row>(() => ({ ...warehouseBalanceFilterDefaults }));
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
@@ -110,21 +110,12 @@ export function WarehouseBalancesWorkspace({
         {onQueryChange && (
           <label className="warehouse-balance-quick-search" aria-label="Məhsul axtarışı">
             <Search size={16} />
-            <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Məhsul, məhsul kodu və ya kateqoriya axtar..." />
+            <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Məhsul və ya kod axtar…" />
           </label>
         )}
         <div className="warehouse-balance-actions">
           <button type="button" className="secondary-btn" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>
             <Filter size={16} /> Filtr
-          </button>
-          <button type="button" className="secondary-btn" onClick={handlePrint}>
-            <FileText size={16} /> Çap
-          </button>
-          <button type="button" className="secondary-btn" onClick={handleExport}>
-            <Download size={16} /> İxrac CSV
-          </button>
-          <button type="button" className="secondary-btn" onClick={showReplenishmentRows}>
-            <RefreshCw size={16} /> Ehtiyatı tamamla
           </button>
           {lossRowCount > 0 && (
             <button type="button" className="secondary-btn loss-price-button" onClick={showLossPriceRows}>
@@ -133,7 +124,7 @@ export function WarehouseBalancesWorkspace({
           )}
           <div className="warehouse-action-menu">
             <button type="button" className="primary-btn" aria-expanded={actionMenuOpen} onClick={() => setActionMenuOpen((open) => !open)}>
-              <ShoppingCart size={16} /> Əməliyyatlar <ChevronRight size={16} />
+              <ShoppingCart size={16} /> Əməliyyatlar <ChevronDown size={16} />
             </button>
             {actionMenuOpen && (
               <div className="warehouse-action-menu-popover">
@@ -141,6 +132,10 @@ export function WarehouseBalancesWorkspace({
                 <button type="button" onClick={() => { setActionMenuOpen(false); onOpenImport(); }}><Upload size={16} /> Toplu idxal</button>
                 <button type="button" onClick={() => { setActionMenuOpen(false); onCreateProduct(); }}><Package size={16} /> Məhsul yarat</button>
                 <button type="button" onClick={() => { setActionMenuOpen(false); onOpenOperations(); }}><Warehouse size={16} /> Anbar idarəetməsi</button>
+                <hr className="warehouse-action-menu-divider" />
+                <button type="button" onClick={() => { setActionMenuOpen(false); showReplenishmentRows(); }}><RefreshCw size={16} /> Ehtiyatı tamamla</button>
+                <button type="button" onClick={() => { setActionMenuOpen(false); handleExport(); }}><Download size={16} /> İxrac CSV</button>
+                <button type="button" onClick={() => { setActionMenuOpen(false); handlePrint(); }}><FileText size={16} /> Çap</button>
               </div>
             )}
           </div>
@@ -151,6 +146,7 @@ export function WarehouseBalancesWorkspace({
         warehouses={warehouses}
         categories={categories}
         open={filtersOpen}
+        showProductQuery={!onQueryChange}
         onChange={changeDraftFilter}
         onApply={applyFilters}
         onClear={clearFilters}
@@ -170,11 +166,12 @@ export function WarehouseBalancesWorkspace({
   );
 }
 
-export function WarehouseBalanceFilters({ filters, warehouses, categories, open, onChange, onApply, onClear }: {
+export function WarehouseBalanceFilters({ filters, warehouses, categories, open, showProductQuery = true, onChange, onApply, onClear }: {
   filters: Row;
   warehouses: Row[];
   categories: string[];
   open: boolean;
+  showProductQuery?: boolean;
   onChange: (key: string, value: unknown) => void;
   onApply: () => void;
   onClear: () => void;
@@ -183,13 +180,15 @@ export function WarehouseBalanceFilters({ filters, warehouses, categories, open,
 
   return (
     <section className="warehouse-balance-filters">
-      <label>
-        <span>Məhsul / qrup</span>
-        <div className="warehouse-filter-search">
-          <Search size={16} />
-          <input value={filters.productQuery} placeholder="Məhsul adı, məhsul kodu və ya qrup" onChange={(event) => onChange("productQuery", event.target.value)} />
-        </div>
-      </label>
+      {showProductQuery && (
+        <label>
+          <span>Məhsul / qrup</span>
+          <div className="warehouse-filter-search">
+            <Search size={16} />
+            <input value={filters.productQuery} placeholder="Məhsul, kod və ya qrup" onChange={(event) => onChange("productQuery", event.target.value)} />
+          </div>
+        </label>
+      )}
       <label>
         <span>Anbar</span>
         <select value={filters.warehouseId} onChange={(event) => onChange("warehouseId", event.target.value)}>

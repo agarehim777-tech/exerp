@@ -1,7 +1,7 @@
 import {
   BarChart3, Bell, Boxes, Building2, CalendarClock, CreditCard, FileText,
   LayoutDashboard, MessageSquare, Package, Settings, ShieldCheck, ShoppingCart,
-  Award, Bot, Lightbulb, TrendingUp, Truck, UserCog, Users, Wallet, Warehouse,
+  Award, Bot, ClipboardCheck, FolderKanban, Landmark, Lightbulb, Tag, TrendingUp, Truck, UserCog, Users, Wallet, Warehouse,
 } from "lucide-react";
 
 export const navIcons = {
@@ -18,20 +18,21 @@ export const navIcons = {
   "sales-shipments": Truck,
   warehouse: Warehouse,
   stock: Boxes,
-  "stock-counts": Boxes,
+  "stock-counts": ClipboardCheck,
+  products: Tag,
   deliveries: Truck,
   finance: Wallet,
   cashbook: Wallet,
   "ar-invoices": FileText,
   invoices: FileText,
   accounting: BarChart3,
-  "fixed-assets": BarChart3,
+  "fixed-assets": Landmark,
   tax: CalendarClock,
   credits: CreditCard,
   receivables: Wallet,
   vendors: Building2,
   procurement: ShoppingCart,
-  projects: BarChart3,
+  projects: FolderKanban,
   production: Package,
   hr: UserCog,
   kpi: TrendingUp,

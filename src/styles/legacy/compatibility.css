@@ -145,7 +145,7 @@ body { background: var(--bg); }
 /* Unified application typography — keep every module on the same compact scale. */
 :root {
   --type-page-title: 22px;
-  --type-modal-title: 19px;
+  --type-modal-title: 20px;
   --type-section-title: 16px;
   --type-body: 13px;
   --type-small: 12px;

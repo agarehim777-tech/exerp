@@ -133,7 +133,7 @@ function SettingsPage({
   return (
     <div className="settings-grid">
       <Panel>
-        <PanelHeader title="Şirkət Məlumatları" subtitle="Əsas hüquqi və əlaqə məlumatları" />
+        <PanelHeader title="Şirkət məlumatları" subtitle="Əsas hüquqi və əlaqə məlumatları" />
         <div className="form-grid">
           <Field label="Şirkət adı" value={settings.company} onChange={(value) => updateCompany("company", value)} disabled={!canManageSettings} />
           <Field label="VÖEN" value={settings.voen} onChange={(value) => updateCompany("voen", value)} disabled={!canManageSettings} />
@@ -157,7 +157,7 @@ function SettingsPage({
       </Panel>
 
       <Panel>
-        <PanelHeader title="Bildiriş Tənzimləmələri" subtitle="SMS və e-poçt göndərişi hələ qoşulmayıb; bildirişlər sistemin daxilində göstərilir" />
+        <PanelHeader title="Bildiriş tənzimləmələri" subtitle="SMS və e-poçt göndərişi hələ qoşulmayıb; bildirişlər sistemin daxilində göstərilir" />
         <div className="toggle-list">
           <Toggle label="Push bildirişlər" checked={settings.toggles.push} disabled={!canManageSettings} onChange={() => toggleSetting("push")} />
           <Toggle label="SMS bildirişlər" checked={settings.toggles.sms} disabled={!canManageSettings} onChange={() => toggleSetting("sms")} />
