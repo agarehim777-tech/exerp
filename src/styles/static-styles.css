@@ -2198,3 +2198,40 @@
 .hr-org-card[class*="tone-"] { background: var(--surface); }
 .hr-org-card[class*="tone-"]:not(.active) { border-color: var(--border); }
 .hr-builder-form .hr-builder-submit { justify-self: end; width: auto; }
+
+/* Sales order modal: controls match the rest of the app (38px), white fields, anbar not full width. */
+.order-modal-form select,
+.order-modal-form input { height: 38px; background: var(--surface); }
+.order-modal-form textarea { background: var(--surface); }
+.order-modal-form .order-sub-field { max-width: 420px; }
+.order-modal-form .order-label { text-transform: none; letter-spacing: 0; }
+
+/* Stock count form: one column on phones so nothing runs off screen. */
+@media (max-width: 640px) {
+  .stock-page-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones: stat cards two per row instead of one, so pages are not a long column of boxes. */
+@media (max-width: 640px) {
+  .main .metric-grid,
+  .main .metric-grid.three,
+  .main .metric-grid.four,
+  .main .receivable-aging-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .main .metric-card { padding: 12px; min-width: 0; }
+  .main .metric-card strong { font-size: 18px; overflow-wrap: anywhere; }
+  .main .metric-card svg { display: none; }
+  .main .ui-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  /* Square icon buttons stay square next to a full-width picker. */
+  .main .filter-bar > .icon-button { width: 44px; flex: 0 0 44px; }
+}
+@media (max-width: 640px) {
+  .order-modal-form select,
+  .order-modal-form input { height: 44px; }
+  .order-modal-form .order-sub-field { max-width: none; }
+}
+@media (max-width: 640px) {
+  .main .procurement-page-styles-metric-grid { gap: 8px; }
+  .main .procurement-page-styles-metric-card { padding: 12px; min-width: 0; }
+  .main .procurement-page-styles-metric-icon { display: none; }
+  .main .procurement-page-styles-metric-value { font-size: 18px; overflow-wrap: anywhere; }
+}
