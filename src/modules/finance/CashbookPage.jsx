@@ -53,7 +53,7 @@ export default function CashbookPage() {
 
   return (
     <div className="ui-page-stack">
-      <Select aria-label="Hesabat valyutası" value={selectedCurrency} onChange={event => setCurrency(event.target.value)}  disabled={!book.ledgerReady}>
+      <Select className="currency-picker" aria-label="Hesabat valyutası" value={selectedCurrency} onChange={event => setCurrency(event.target.value)}  disabled={!book.ledgerReady}>
         {(currencies.length ? currencies : [{ currency: "AZN" }]).map(item => <option key={item.currency}>{item.currency}</option>)}
       </Select>
       <div className="ui-stat-grid cashbook-summary ui-spacer-bottom">
