@@ -1,6 +1,6 @@
 // Anbar qalıqları: qalıq iş sahəsi (filtr, CSV ixrac, çap, ehtiyat tamamlama), filtr paneli, səhifələnən qalıq cədvəli
 // və anbarlar üzrə paylanma. Məntiq shared/lib/warehouseDomain.ts-dədir; appDomainWarehouse.jsx bunları yenidən ixrac edir.
-import { ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, TrendingDown, Upload, Warehouse } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, FileText, Filter, Package, Plus, RefreshCw, Search, ShoppingCart, TrendingDown, Upload, Warehouse } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { StatusBadge, TwoLine } from "../../../shared/ui/primitives.tsx";
 import { money } from "../../../services/format.js";
@@ -124,7 +124,7 @@ export function WarehouseBalancesWorkspace({
           )}
           <div className="warehouse-action-menu">
             <button type="button" className="primary-btn" aria-expanded={actionMenuOpen} onClick={() => setActionMenuOpen((open) => !open)}>
-              <ShoppingCart size={16} /> Əməliyyatlar <ChevronDown size={16} />
+              <ShoppingCart size={16} /> Əməliyyatlar <ChevronRight size={16} />
             </button>
             {actionMenuOpen && (
               <div className="warehouse-action-menu-popover">
