@@ -203,6 +203,7 @@ import {
   hasPageAction,
 } from "./shared/lib/appHelpers.jsx";
 import { dbRoleInfo } from "./shared/lib/dbRole.ts";
+import { useAssistantAccess } from "./modules/assistant/useAssistantAccess";
 
 import { SystemPages } from "./pages/groups/SystemPages.jsx";
 import { SalesPages } from "./pages/groups/SalesPages.jsx";
@@ -315,7 +316,8 @@ function App() {
       });
     return [...byName.values()];
   }, [state.employees, state.settings?.users]);
-  const { can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
+  const { matrix: dbMatrix, can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
+  const assistant = useAssistantAccess(activeTenantId, authUser?.id, dbRole, !dbPermissionsLoading && !!dbMatrix?.assistant?.view);
   // The signed-in user and their database role are the identity; the legacy snapshot user/role is only used
   // in the demo/self-hosted mode without Supabase auth.
   const activeRoleInfo = useMemo(() => (dbRole ? dbRoleInfo(dbRole) : getActiveRole(state.settings)), [dbRole, state.settings]);
@@ -337,12 +339,13 @@ function App() {
       if (item.id === "roles") return dbRole === "owner" || dbRole === "admin";
       // A menu shortcut opens a tab of another screen, so it follows that screen's access.
       const screen = item.shortcutOf || item.id;
+      if (screen === "assistant") return assistant.allowed;
       // The database role decides what a signed-in member sees; legacy settings only without one.
       if (dbRole) return dbCan(screen, "view");
       if (isPlatformAdmin) return true;
       return canAccessNavItem(state.settings, screen);
     }),
-    [state.settings, dbRole, dbCan, isPlatformAdmin],
+    [assistant.allowed, state.settings, dbRole, dbCan, isPlatformAdmin],
   );
 
   const { receivableRows, invoiceRows, accountingData, taxCalendarRows, currencyExposureRows, todayActionRows } = useFinanceViews({ state, creditRecords });
@@ -379,10 +382,10 @@ function App() {
 
   useEffect(() => {
     if (!currentUser) return;
-    if (dbPermissionsLoading || !tenantStateReady) return;
+    if (dbPermissionsLoading || !tenantStateReady || (active === "assistant" && assistant.pending)) return;
     if (visibleNavItems.some((item) => item.id === active)) return;
     setActive(visibleNavItems[0]?.id || "dashboard");
-  }, [active, currentUser, dbPermissionsLoading, tenantStateReady, visibleNavItems, setActive]);
+  }, [active, assistant.pending, currentUser, dbPermissionsLoading, tenantStateReady, visibleNavItems, setActive]);
 
   const filtered = useFilteredRows({
     accountingData, apiWebhookRows, creditRecords, currencyExposureRows, invoiceRows, messageConversations, productionRows, projectRoiRows, query, receivableRows, state, taxCalendarRows,
@@ -624,6 +627,7 @@ function App() {
               <button type="button" className="secondary-btn" onClick={collectionSync.retry}>Yenidən cəhd et</button>
             </div>
           )}
+          {(active !== "assistant" || assistant.allowed) && <>
           <PageHeader
             meta={meta}
             module={navItems.find((item) => item.id === active)?.group}
@@ -634,7 +638,7 @@ function App() {
           />
 
           <Suspense fallback={<div className="page-suspense-loader u-padding-32px u-opacity-0_6" >Yüklənir…</div>}>
-          <SystemPages {...{
+          <SystemPages key={active === "assistant" ? assistant.scope : "system"} {...{
             collectionsLoading: !collectionSync.ready,
             activeTenantId, onOpeningImported,
             active, activeRoleInfo, addSupportTicketComment, apiSecretRows, applyDefaultUserPermissions, archiveMessageConversation, can, changeCurrentRole,
@@ -676,11 +680,12 @@ function App() {
             setModal, setSelectedKpiPeriod, startCredit, state, updateCreditPaymentDate, updateEmployeeDocuments, updateEmployeeStructure, updateLeaveRequestStatus,
           }} />
           </Suspense>
+          </>}
         </main>
       </div>
 
       <Suspense fallback={null}>
-        {active !== "assistant" && <FloatingAssistant />}
+        {assistant.allowed && active !== "assistant" && <FloatingAssistant key={assistant.scope} />}
       </Suspense>
 
       {modal && (

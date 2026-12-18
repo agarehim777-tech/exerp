@@ -1,3 +1,4 @@
+import { assistantErrorMessage } from "./assistantError";
 import React, { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -12,19 +13,6 @@ const SUGGESTIONS = [
   "Top 5 müştəri",
 ];
 
-function assistantErrorMessage(error) {
-  const message = String(error?.message || error || "");
-  if (/failed to fetch/i.test(message)) {
-    return "AI xidməti ilə əlaqə qurulmadı. Bir qədər sonra yenidən cəhd edin.";
-  }
-  if (/AI_PROVIDER_NOT_CONFIGURED|LOVABLE_API_KEY|konfiqurasiya edilməyib/i.test(message)) {
-    return "AI xidməti administrator tərəfindən konfiqurasiya edilməlidir.";
-  }
-  if (/401|sessiya/i.test(message)) {
-    return "Sessiya bitib. Yenidən daxil olun.";
-  }
-  return message || "AI sorğusu tamamlanmadı.";
-}
 
 /** @param {{ defaultOpen?: boolean }} [props] */
 export default function FloatingAssistant({ defaultOpen = false } = {}) {
@@ -113,7 +101,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
             )}
 
             {error && (
-              <div className="floating-assistant-error">Xəta: {assistantErrorMessage(error)}</div>
+              <div role="alert" className="floating-assistant-error">{assistantErrorMessage(error)}</div>
             )}
           </div>
 

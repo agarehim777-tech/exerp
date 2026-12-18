@@ -1,3 +1,4 @@
+import { assistantErrorMessage } from "./assistantError";
 import React, { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -13,19 +14,6 @@ const SUGGESTIONS = [
   "Cəmi neçə müştərimiz var?",
 ];
 
-function assistantErrorMessage(error) {
-  const message = String(error?.message || error || "");
-  if (/failed to fetch/i.test(message)) {
-    return "AI xidməti ilə əlaqə qurulmadı. Bir qədər sonra yenidən cəhd edin.";
-  }
-  if (/AI_PROVIDER_NOT_CONFIGURED|LOVABLE_API_KEY|konfiqurasiya edilməyib/i.test(message)) {
-    return "AI xidməti administrator tərəfindən konfiqurasiya edilməlidir.";
-  }
-  if (/401|sessiya/i.test(message)) {
-    return "Sessiya bitib. Yenidən daxil olun.";
-  }
-  return message || "AI sorğusu tamamlanmadı.";
-}
 
 export default function AssistantPage() {
   const { session, activeTenantId } = useAuth();
@@ -98,7 +86,7 @@ export default function AssistantPage() {
         )}
 
         {error && (
-          <div className="assistant-page-styles-error-box">Xəta: {assistantErrorMessage(error)}</div>
+          <div role="alert" className="assistant-page-styles-error-box">{assistantErrorMessage(error)}</div>
         )}
       </div>
 
