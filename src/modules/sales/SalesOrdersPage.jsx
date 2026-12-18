@@ -276,7 +276,7 @@ function ReversalPreview({ state, reason, setReason, deleting, onClose, onConfir
           <Impact icon={PackageCheck} label="Anbara qaytarılacaq" value={p.stock_return_count || 0} />
         </div>
         {p.warning && <div className="reversal-note">{p.warning}</div>}
-        <label className="reversal-reason"><span>Ləğv səbəbi</span><textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} /></label>
+        <label className="reversal-reason"><span>Ləğv səbəbi</span><Input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
         <footer><Button variant="secondary" type="button"  onClick={onClose}>İmtina</Button><Button variant="danger" type="button"  onClick={onConfirm} disabled={deleting}>{deleting ? 'Ləğv edilir…' : 'Satışı ləğv et'}</Button></footer>
       </>}
     </section>

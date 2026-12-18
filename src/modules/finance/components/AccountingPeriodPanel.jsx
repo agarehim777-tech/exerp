@@ -106,7 +106,7 @@ export function AccountingPeriodPanel({ tenantId, canManage = false, expenses = 
           </label>
           <label className="field full">
             <span>Bağlanış səbəbi</span>
-            <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Məsələn: Bu tarixədək kassa və maliyyə bağlanışı" />
+            <Input value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Məsələn: Bu tarixədək kassa və maliyyə bağlanışı" />
           </label>
           <div className={`period-readiness ${pendingExpenses ? "warning" : "ready"}`}>
             {pendingExpenses ? <TriangleAlert size={18} /> : <CheckCircle2 size={18} />}
