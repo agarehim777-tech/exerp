@@ -626,6 +626,7 @@ export function SalesOrderModal({ type, onClose, onCreate, orderOptions, default
             </label>
             <textarea
               id="order-note"
+              rows={2}
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="Çatdırılma şərtləri, xüsusi istəklər…"

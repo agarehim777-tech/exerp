@@ -2259,3 +2259,6 @@
 .audit-diff-unchanged dd { margin: 0; overflow-wrap: anywhere; }
 .audit-diff-raw { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 12px; }
 .audit-diff-raw pre { flex: 1 1 280px; min-width: 0; max-height: 240px; overflow: auto; margin: 0; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-subtle); font-size: 12px; }
+
+/* Order notes: two lines to start, the user can drag for more. */
+.order-modal-form textarea { min-height: 60px; }

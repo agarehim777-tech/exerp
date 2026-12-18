@@ -1662,7 +1662,7 @@ async function auditHrStructure(browser) {
     await page.locator('.hr-structure-actions').getByRole('button', { name: 'Şöbə əlavə et', exact: true }).click();
     const departmentModal = page.locator('[role="dialog"]');
     await departmentModal.locator("input").nth(0).fill(departmentName);
-    await departmentModal.locator("textarea").fill("QA department for hierarchy validation");
+    await departmentModal.getByLabel("Qısa izah").fill("QA department for hierarchy validation");
     await departmentModal.locator('button[type="submit"]').click();
     await departmentModal.waitFor({ state: "hidden" });
     const departmentState = await waitForHrState(s => s.departments?.some(d => d.name === departmentName),

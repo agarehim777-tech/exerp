@@ -120,7 +120,7 @@ export function HrDepartmentModal({ employees = [], departments = [], onClose, o
         <form className="modal-form" onSubmit={(event) => { event.preventDefault(); onSubmit(values); }}>
           <label><span>Şöbə adı</span><Input value={values.name} required autoFocus onChange={(event) => updateValue("name", event.target.value)} /></label>
           <label><span>Üst şöbə</span><Input value={values.parentDepartment} list="new-department-parents" onChange={(event) => updateValue("parentDepartment", event.target.value)} /><datalist id="new-department-parents"><option value="" />{parentDepartments.map((department) => <option key={department} value={department} />)}</datalist></label>
-          <label className="full"><span>Qısa izah</span><textarea value={values.description} onChange={(event) => updateValue("description", event.target.value)} /></label>
+          <label className="full"><span>Qısa izah</span><Input value={values.description} onChange={(event) => updateValue("description", event.target.value)} placeholder="İstəyə bağlı" /></label>
           <label><span>Status</span><Select value={values.status} onChange={(event) => updateValue("status", event.target.value)}><option>Aktiv</option><option>Planlanır</option><option>Passiv</option></Select></label>
           <div className="modal-actions"><Button variant="secondary" type="button"  onClick={onClose}>Ləğv et</Button><Button variant="primary" type="submit" ><Plus size={16} /> Şöbə əlavə et</Button></div>
         </form>
