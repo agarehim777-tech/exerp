@@ -2254,3 +2254,6 @@
   .ui-date-text.is-empty { color: var(--text-muted); }
   .ui-date > .ui-date-native:disabled + .ui-date-text { color: var(--text-muted); }
 }
+
+/* Order notes: two lines to start, the user can drag for more. */
+.order-modal-form textarea { min-height: 60px; }

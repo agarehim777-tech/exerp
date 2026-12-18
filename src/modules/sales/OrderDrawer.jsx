@@ -144,7 +144,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
             </div> : <Totals order={order} />}
           </Section>
 
-          {editing && <Section title="Qeyd"><textarea value={draft.notes} onChange={e => setDraft(current => ({ ...current, notes: e.target.value }))} rows={3} className="ui-input ui-textarea" /><Button onClick={saveChanges} disabled={busy}>{busy ? 'Yadda saxlanılır…' : 'Dəyişiklikləri yadda saxla'}</Button></Section>}
+          {editing && <Section title="Qeyd"><textarea value={draft.notes} onChange={e => setDraft(current => ({ ...current, notes: e.target.value }))} rows={2} className="ui-input ui-textarea" /><Button onClick={saveChanges} disabled={busy}>{busy ? 'Yadda saxlanılır…' : 'Dəyişiklikləri yadda saxla'}</Button></Section>}
 
           {!editing && (parsedOrderNotes.general || parsedOrderNotes.internalNotes.length > 0) && <Section title="Sifariş qeydləri">
             {parsedOrderNotes.general && <div className="ui-notice ui-spacer-bottom"><strong className="u-display-block u-margin-bottom-4px u-font-size-11px u-color-text_secondary">ÜMUMİ QEYD</strong>{parsedOrderNotes.general}</div>}

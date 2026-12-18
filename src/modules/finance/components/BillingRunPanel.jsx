@@ -364,7 +364,7 @@ function InvoicePreviewModal({ initialDraft, customers = [], products = [], busy
 
         <label className="ui-field ui-spacer-top">
           <span className="ui-stat-label">Qeyd</span>
-          <textarea  value={draft.notes || ""} onChange={(e) => patch({ notes: e.target.value })} />
+          <Input value={draft.notes || ""} onChange={(e) => patch({ notes: e.target.value })} placeholder="İstəyə bağlı" />
         </label>
 
         {(validation.docIssues.length > 0 || validation.errorCount > 0 || validation.warningCount > 0) && (
