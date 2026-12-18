@@ -21,7 +21,7 @@ export const pageMeta = {
   },
   deliveries: {
     title: "Təhvil İdarəetməsi",
-    subtitle: "Zavoddan müştəriyə qədər 6 mərhələli workflow tracker.",
+    subtitle: "Anbardan çıxış və müştəriyə təhvil aktı.",
     action: "Yeni təhvil",
   },
   finance: {

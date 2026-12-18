@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useActivities } from '../../shared/hooks/useActivities.js';
 import { useCustomers } from '../../shared/hooks/useCustomers.js';
-import { Button, Input, Select } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Select } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 import { Mail, MessageSquare, Phone, StickyNote, Users } from "lucide-react";
 
@@ -36,19 +36,19 @@ export default function CrmActivitiesPage() {
 
   return (
     <div className="u-padding-24px u-display-flex u-flex-direction-column u-gap-16px">
-      <div className="u-display-flex u-gap-8px u-background-surface u-padding-12px u-border-radius-12px u-border-1px_solid_border">
-        <Select value={type} onChange={e => setType(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
+      <div className="activity-quick-add u-display-flex u-gap-8px u-background-surface u-padding-12px u-border-radius-12px u-border-1px_solid_border">
+        <Select aria-label="Aktivliyin növü" value={type} onChange={e => setType(e.target.value)} className="activity-quick-add-type u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
           <option value="note">Qeyd</option><option value="call">Zəng</option><option value="meeting">Görüş</option>
           <option value="email">E-poçt</option><option value="sms">SMS</option>
         </Select>
-        <Select aria-label="Aktivliyin müştərisi" value={customerId} onChange={e => setCustomerId(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
+        <Select aria-label="Aktivliyin müştərisi" value={customerId} onChange={e => setCustomerId(e.target.value)} className="activity-quick-add-customer u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
           <option value="">Müştərisiz</option>
           {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </Select>
         <Input value={subject} onChange={e => setSubject(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()}
-          placeholder="Sürətli aktivlik əlavə et…"
- className="u-flex-1 u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px u-font-size-14px" />
-        <Button variant="ghost" onClick={add} className="u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-600">Əlavə et</Button>
+          aria-label="Aktivliyin mövzusu" placeholder="Sürətli aktivlik əlavə et…"
+ className="activity-quick-add-subject u-flex-1 u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px u-font-size-14px" />
+        <Button variant="ghost" onClick={add} className="activity-quick-add-button u-background-action u-color-surface u-border-0 u-padding-8px_18px u-border-radius-8px u-cursor-pointer u-font-weight-600">Əlavə et</Button>
       </div>
 
       <div className="u-display-flex u-gap-6px u-flex-wrap-wrap">
@@ -66,7 +66,7 @@ export default function CrmActivitiesPage() {
 
       <div className="u-background-surface u-border-1px_solid_border u-border-radius-14px u-padding-16px u-display-flex u-flex-direction-column u-gap-8px">
         {filtered.length === 0 ? (
-          <div className="u-padding-40px u-text-align-center u-color-text_secondary">Aktivlik yoxdur</div>
+          <EmptyState kind={filter === 'all' ? 'empty' : 'filtered'} title={filter === 'all' ? "Hələ aktivlik yoxdur" : "Bu növdə aktivlik yoxdur"} description={filter === 'all' ? "Zəng, görüş və ya qeydi yuxarıdakı sətirdən əlavə edin." : "Başqa növ seçin və ya Hamısı-na qayıdın."} />
         ) : filtered.map(a => (
           <div key={a.id} className="u-display-flex u-gap-12px u-padding-12px u-background-surface_subtle u-border-radius-10px">
             <span className="u-font-size-20px">{(() => { const Icon = icon[a.type]; return Icon ? <Icon size={20} aria-hidden="true" /> : '•'; })()}</span>

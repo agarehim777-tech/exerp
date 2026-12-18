@@ -7,6 +7,9 @@ import { currentBusinessDate } from "../shared/lib/appDomain.jsx";
 import { OrderProductLines, enrichDeliveryOrder, exportDeliveryQueueCsv, getDeliveryDisplayStage, getDeliveryStockCheck, getDeliveryTotalQuantity, getOrderPaymentMethod, isDeliveryQueueOrder, summarizeOrderProducts } from "../modules/warehouse/deliveryDomain.jsx";
 import { foldSearchText } from "../shared/lib/searchText.ts";
 
+const PAYMENT_STATUS_LABELS = { unpaid: "Ödənilməyib", partial: "Qismən ödənilib", paid: "Ödənilib" };
+const paymentLabel = (order) => PAYMENT_STATUS_LABELS[order.paymentStatus] || order.paymentStatus || getOrderPaymentMethod(order);
+
 function getSalesDocumentNumber(order) {
   return order?.orderNo || order?.order_no || order?.id || "—";
 }
@@ -197,7 +200,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
                 subtitle={<StatusBadge status={order.stockCheck.status} />}
               />,
               <TwoLine
-                title={order.paymentStatus || getOrderPaymentMethod(order)}
+                title={paymentLabel(order)}
                 subtitle={order.balance > 0 ? `${money(order.balance)} qalıq` : "Qalıq yoxdur"}
               />,
               <Button variant="ghost"
@@ -223,29 +226,12 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
                 </div>
                 <StatusBadge status={selectedOrder.stockCheck.status} />
               </div>
-              <div className="delivery-detail-grid">
-                <div>
-                  <span>Müqavilə</span>
-                  <strong>{selectedOrder.contractId || "—"}</strong>
-                  <small>Satış sənədi: {getSalesDocumentNumber(selectedOrder)}</small>
-                </div>
-                <div>
-                  <span>Anbar</span>
-                  <strong>{selectedOrder.warehouseName || "Anbar yoxdur"}</strong>
-                  <small>{selectedOrder.displayStage}</small>
-                </div>
-                <div>
-                  <span>Ödəniş</span>
-                  <strong>{selectedOrder.paymentStatus || getOrderPaymentMethod(selectedOrder)}</strong>
-                  <small>{selectedOrder.balance > 0 ? `${money(selectedOrder.balance)} qalıq` : "Qalıq yoxdur"}</small>
-                </div>
-                <div>
-                  <span>Gözləmə</span>
-                  <strong>{selectedOrder.ageDays} gün</strong>
-                  <small>{selectedOrder.date || currentBusinessDate}</small>
-                </div>
-              </div>
-              <OrderProductLines lines={selectedOrder.productLines} />
+              <dl className="delivery-detail-facts">
+                <div><dt>Müqavilə</dt><dd>{selectedOrder.contractId || "—"}</dd></div>
+                <div><dt>Anbar</dt><dd>{selectedOrder.warehouseName || "Anbar yoxdur"}</dd></div>
+                <div><dt>Ödəniş</dt><dd>{paymentLabel(selectedOrder)}{selectedOrder.balance > 0 ? ` · ${money(selectedOrder.balance)} qalıq` : ""}</dd></div>
+                <div><dt>Gözləmə</dt><dd>{selectedOrder.ageDays} gün · {selectedOrder.date || currentBusinessDate}</dd></div>
+              </dl>
               {selectedOrder.stockCheck.plan?.lines?.length ? (
                 <div className="delivery-plan-lines">
                   {selectedOrder.stockCheck.plan.lines.map((line) => (
@@ -253,19 +239,16 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
                       <span>{line.product}</span>
                       <small>
                         Sifariş {line.ordered} · Təhvil verilib {line.delivered} · İndi {line.deliverable}
-                        {line.shortage > 0 ? ` · Backorder ${line.shortage}` : ""}
+                        {line.shortage > 0 ? ` · çatışmır ${line.shortage}` : ""}
                       </small>
                     </div>
                   ))}
                 </div>
-              ) : null}
-              <div className={`delivery-stock-check ${selectedOrder.stockCheck.ok ? "ok" : "danger"}`}>
-                <div>
-                  <strong>{selectedOrder.stockCheck.status}</strong>
-                  <span>{selectedOrder.stockCheck.reason}</span>
-                </div>
-                <b>{selectedOrder.stockCheck.plan?.remainingTotal ?? selectedOrder.deliveryQty} ədəd</b>
-              </div>
+              ) : <OrderProductLines lines={selectedOrder.productLines} />}
+              <p className={`delivery-stock-check ${selectedOrder.stockCheck.ok ? "ok" : "danger"}`}>
+                <strong>{selectedOrder.stockCheck.status} · {selectedOrder.stockCheck.plan?.remainingTotal ?? selectedOrder.deliveryQty} ədəd</strong>
+                <span>{selectedOrder.stockCheck.reason}</span>
+              </p>
               <div className="delivery-acceptance-form">
                 <strong>Təhvil aktı</strong>
                 <label>
@@ -282,7 +265,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
                 </label>
                 <label className="delivery-acceptance-note">
                   Qeyd
-                  <textarea value={acceptance.note} onChange={(event) => setAcceptance({ ...acceptance, note: event.target.value })} />
+                  <Input value={acceptance.note} onChange={(event) => setAcceptance({ ...acceptance, note: event.target.value })} placeholder="İstəyə bağlı" />
                 </label>
                 <label className="delivery-signature-check">
                   <input type="checkbox" checked={acceptance.signatureConfirmed} onChange={(event) => setAcceptance({ ...acceptance, signatureConfirmed: event.target.checked })} />
@@ -290,7 +273,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
                 </label>
               </div>
               <Button variant="primary"
-                className="full"
+                className="delivery-submit"
                 disabled={!selectedOrder.stockCheck.ok || !acceptance.recipientName.trim() || !acceptance.documentNo.trim() || !acceptance.warehouseEmployeeName.trim() || !acceptance.signatureConfirmed}
                 title={selectedOrder.stockCheck.reason}
                 onClick={() => completeSelected(selectedOrder)}
@@ -310,7 +293,7 @@ export default function DeliveriesPage({ orders, warehouseStock = {}, warehouses
 
       <Panel className="delivery-history-panel">
         <PanelHeader title="Son təhvil tarixçəsi" subtitle="Tamamlanan sifarişlər yalnız izləmə üçün göstərilir" />
-        <DataTable tableClassName="adaptive-table"
+        <DataTable tableClassName="adaptive-table" emptyText="Hələ təhvil verilmiş sifariş yoxdur"
           columns={["Sifariş", "Müştəri", "Cihaz", "Anbar", "Təhvil əməkdaşı", "Təhvil tarixi"]}
           rows={completedOrders.map((order) => [
             <strong>{getSalesDocumentNumber(order)}</strong>,

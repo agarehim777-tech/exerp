@@ -602,8 +602,8 @@
   white-space: normal;
 }
 
-.warehouse-balance-table th:nth-child(n + 5):nth-child(-n + 12),
-.warehouse-balance-table td:nth-child(n + 5):nth-child(-n + 12) {
+.warehouse-balance-table th:nth-child(n + 5):nth-child(-n + 15),
+.warehouse-balance-table td:nth-child(n + 5):nth-child(-n + 15) {
   text-align: right;
 }
 

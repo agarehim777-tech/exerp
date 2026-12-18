@@ -2101,3 +2101,68 @@
 .empty-state-action { margin-top: 12px; }
 .empty-state--compact { min-height: 0; padding: 16px 12px; }
 .empty-state--compact .empty-state-icon { width: 36px; height: 36px; margin-bottom: 4px; border-radius: 10px; }
+
+/* Weights: browsers draw headings, strong, b and th at 700; the scale stops at 600. */
+:where(h1, h2, h3, h4, h5, h6, strong, b, th, dt) { font-weight: 600; }
+
+/* CRM activities: the subject field takes the room, the two pickers stay narrow. */
+.activity-quick-add { align-items: center; }
+.activity-quick-add .activity-quick-add-type { flex: 0 0 140px; width: 140px; }
+.activity-quick-add .activity-quick-add-customer { flex: 0 1 240px; width: 240px; min-width: 160px; }
+.activity-quick-add .activity-quick-add-subject { flex: 1 1 auto; min-width: 0; width: auto; }
+.activity-quick-add .activity-quick-add-button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 640px) {
+  .activity-quick-add { flex-wrap: wrap; }
+  .activity-quick-add .activity-quick-add-type,
+  .activity-quick-add .activity-quick-add-customer { flex: 1 1 calc(50% - 4px); width: auto; min-width: 0; }
+  .activity-quick-add .activity-quick-add-subject { flex: 1 1 100%; }
+  .activity-quick-add .activity-quick-add-button { flex: 1 1 100%; }
+}
+
+/* Products: the secondary actions now live in the Əməliyyatlar menu. */
+.warehouse-action-menu-divider { margin: 4px 0; border: 0; border-top: 1px solid var(--border); }
+
+/* Credits: the two follow-up cards share one full row and look like the cards above. */
+.credit-workspace .credit-handover-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.credit-workspace .credit-handover-item { padding: 16px; gap: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.credit-workspace .credit-handover-item span { font-size: 12px; }
+.credit-workspace .credit-handover-item strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.credit-workspace .credit-handover-item.warning strong { color: #b45309; }
+.credit-workspace .credit-handover-item.danger strong { color: var(--danger, #b91c1c); }
+@media (max-width: 640px) { .credit-workspace .credit-handover-strip { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sales dashboard: plain icons and fixed figure sizes, like the other dashboards. */
+.sales-analytics-kpi { box-shadow: none; border-color: var(--border); }
+.sales-analytics-kpi strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.sales-analytics-kpi i,
+.sales-analytics-kpi[class*="tone-"] i { width: 20px; height: 20px; flex: 0 0 20px; background: none; color: var(--text-muted, #71717a); }
+@media (max-width: 640px) { .sales-analytics-kpi strong { font-size: 22px; } }
+
+/* Reports: the filter title sits on the same line as the pickers; summary cards stay neutral, two per row. */
+.reports-filter-bar > div { align-self: end; min-height: 38px; }
+.reports-module .reports-insights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reports-module .executive-insight-card { background: var(--surface-subtle, #fafafa); border-color: var(--border); }
+.reports-module .executive-insight-card.danger strong { color: var(--danger, #b91c1c); }
+.reports-module .executive-insight-card.warning strong { color: #b45309; }
+
+/* Təhvil-təslim: one fact line, one status line, and the act fields in one compact row. */
+.delivery-detail-panel .delivery-detail-card { gap: 12px; }
+.delivery-detail-facts { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; }
+.delivery-detail-facts > div { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.delivery-detail-facts dt { color: var(--text-muted); font-weight: 500; }
+.delivery-detail-facts dt::after { content: ":"; }
+.delivery-detail-facts dd { margin: 0; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.delivery-detail-panel .delivery-stock-check { margin: 0; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px 12px; padding: 8px 12px; border: 0; border-radius: 8px; font-size: 13px; }
+.delivery-detail-panel .delivery-stock-check strong,
+.delivery-detail-panel .delivery-stock-check span { white-space: normal; }
+.delivery-detail-panel .delivery-stock-check span { font-weight: 500; }
+.delivery-detail-panel .delivery-acceptance-form { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 0; border: 0; background: none; }
+.delivery-detail-panel .delivery-acceptance-form > strong { font-size: 14px; }
+.delivery-detail-panel .delivery-acceptance-form label { font-size: 12px; font-weight: 500; color: var(--text-secondary, #52525b); }
+.delivery-detail-panel .delivery-acceptance-form input:not([type=checkbox]) { min-height: 36px; padding: 6px 10px; border-color: var(--border); }
+.delivery-detail-panel .delivery-signature-check { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 13px; }
+.delivery-detail-panel .delivery-submit { justify-self: end; width: auto; min-width: 180px; }
+@media (max-width: 900px) {
+  .delivery-detail-panel .delivery-acceptance-form { grid-template-columns: minmax(0, 1fr); }
+  .delivery-detail-panel .delivery-submit { justify-self: stretch; width: 100%; }
+}
