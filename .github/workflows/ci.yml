@@ -139,6 +139,9 @@ jobs:
       - name: Seed E2E users and tenants, then check tenant isolation
         run: node scripts/local-e2e-seed.mjs
 
+      - name: Capture seeded accounts before any lifecycle mutations
+        run: bash scripts/drill/local-supabase.sh capture
+
       - name: E2E target guard accepts only this local database
         run: node scripts/verify-e2e-target.mjs
 
@@ -214,6 +217,9 @@ jobs:
           path: test-results
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Restore the CI database into a fresh Supabase and sign in
+        run: bash scripts/drill/local-supabase.sh fixture
 
       - name: Stop local Supabase
         if: always()
