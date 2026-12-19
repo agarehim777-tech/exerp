@@ -12,6 +12,8 @@ SELECT pg_export_snapshot() AS snapshot_id \gset
 \endif
 \o backup/fingerprint.txt
 \ir recovery-fingerprint.sql
+\o backup/restore-layout.sql
+\ir drill/restore-layout.sql
 \o
 \o backup/privileges.sql
 \ir privileges-export.sql

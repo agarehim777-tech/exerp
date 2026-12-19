@@ -9,6 +9,8 @@ psql -Xq -v ON_ERROR_STOP=1 -f scripts/drill/seed.sql
 psql -XqAt -v ON_ERROR_STOP=1 -f scripts/export-snapshot.psql
 test "$(wc -l < backup/fingerprint.txt)" = 15
 grep -q '^GRANT SELECT ON TABLE public.orders TO authenticated;$' backup/privileges.sql
+(cd backup && sha256sum data.dump application.dump fingerprint.txt privileges.sql restore-layout.sql > SHA256SUMS)
+tar -C backup -czf - . | bash scripts/drill/replay.sh
 (cd backup && sha256sum data.dump application.dump fingerprint.txt privileges.sql > SHA256SUMS && sha256sum --check SHA256SUMS)
 createdb recovered
 export PGDATABASE=recovered
