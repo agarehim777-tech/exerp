@@ -12,6 +12,8 @@ SELECT pg_export_snapshot() AS snapshot_id \gset
 \endif
 \o backup/fingerprint.txt
 \ir recovery-fingerprint.sql
+\o backup/restore-layout.sql
+\ir drill/restore-layout.sql
 \o
 \o backup/storage-source.json
 SELECT coalesce(json_agg(json_build_object('bucket',o.bucket_id,'name',o.name,
