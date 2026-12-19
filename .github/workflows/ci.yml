@@ -26,7 +26,7 @@ jobs:
       - name: Exercise snapshot, restore, load and cross-company checks
         run: |
           set -euo pipefail
-          db=$(docker run -d --network none -e POSTGRES_DB=drill -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)
+          db=$(bash scripts/drill/start.sh)
           trap 'docker rm -f "$db" >/dev/null' EXIT
           for i in {1..60}; do
             docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d drill && break

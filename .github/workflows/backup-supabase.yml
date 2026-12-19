@@ -11,6 +11,7 @@ on:
       - 'scripts/storage-archive.mjs'
       - 'scripts/recovery-fingerprint.sql'
       - 'scripts/drill/replay.sh'
+      - 'scripts/drill/start.sh'
       - 'scripts/drill/restore-layout.sql'
   workflow_dispatch:
 
@@ -95,7 +96,7 @@ jobs:
       - name: Restore exact archive input on a disposable offline PostgreSQL instance
         run: |
           set -euo pipefail
-          db=$(docker run -d --network none --log-driver none --tmpfs /var/lib/postgresql/data:rw,size=2g --tmpfs /tmp:rw,size=1g -e POSTGRES_DB=drill -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)
+          db=$(bash scripts/drill/start.sh)
           trap 'docker rm -f "$db" >/dev/null' EXIT
           for i in {1..60}; do
             docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d drill && break
