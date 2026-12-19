@@ -58,6 +58,7 @@ jobs:
         run: |
           psql -XqAt -v ON_ERROR_STOP=1 -f scripts/export-snapshot.psql
           test -s backup/fingerprint.txt
+          grep -q '^GRANT ' backup/privileges.sql
           pg_restore --list backup/data.dump > /dev/null
           pg_restore --list backup/application.dump > /dev/null
       - name: Export storage object bytes into the encrypted archive
@@ -68,7 +69,7 @@ jobs:
       - name: Create integrity manifest
         working-directory: backup
         run: |
-          sha256sum roles.sql schema.sql data.dump application.dump fingerprint.txt storage-source.json > SHA256SUMS
+          sha256sum roles.sql schema.sql data.dump application.dump fingerprint.txt privileges.sql storage-source.json > SHA256SUMS
           if test -s storage.json; then sha256sum storage.json >> SHA256SUMS; fi
       - name: Encrypt backup (AES-256-GCM, CMS)
         run: |

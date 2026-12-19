@@ -64,6 +64,9 @@ npx playwright install chromium
   database: no workflow other than the manual restore drill writes to it.
 - Run `Supabase restore drill` at least monthly, enter `RESTORE`, and retain the
   successful workflow result as recovery evidence.
+- The dumps carry no privileges. Each backup also saves `privileges.sql`, the API roles'
+  grants on `public` and `private`; the drill applies it after the restore and fails
+  if the restored grants differ from production's.
 - Target **RPO: 24 hours** for scheduled logical backup and **RTO: 4 hours** for
   a verified restore. Enable Supabase PITR to reduce production RPO further.
 - Take a verified backup before destructive migrations.
