@@ -8,9 +8,10 @@ mkdir backup
 psql -Xq -v ON_ERROR_STOP=1 -f scripts/drill/seed.sql
 psql -XqAt -v ON_ERROR_STOP=1 -f scripts/export-snapshot.psql
 test "$(wc -l < backup/fingerprint.txt)" = 15
-(cd backup && sha256sum data.dump application.dump fingerprint.txt restore-layout.sql > SHA256SUMS)
+grep -q '^GRANT SELECT ON TABLE public.orders TO authenticated;$' backup/privileges.sql
+(cd backup && sha256sum data.dump application.dump fingerprint.txt privileges.sql restore-layout.sql > SHA256SUMS)
 tar -C backup -czf - . | bash scripts/drill/replay.sh
-(cd backup && sha256sum data.dump application.dump fingerprint.txt > SHA256SUMS && sha256sum --check SHA256SUMS)
+(cd backup && sha256sum data.dump application.dump fingerprint.txt privileges.sql > SHA256SUMS && sha256sum --check SHA256SUMS)
 createdb recovered
 export PGDATABASE=recovered
 psql -Xq -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA auth; CREATE TABLE auth.users(id int PRIMARY KEY); CREATE TABLE auth.identities(user_id int REFERENCES auth.users, provider text, provider_id text);'
@@ -20,6 +21,17 @@ grep -v -E '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public ' backup/list > backup/toc
 pg_restore --use-list=backup/toc --single-transaction --exit-on-error --dbname=recovered backup/application.dump
 psql -XqAt -v ON_ERROR_STOP=1 -c "SET TIME ZONE 'UTC'" -f scripts/recovery-fingerprint.sql > restored.txt
 diff -u backup/fingerprint.txt restored.txt
+# A dump without privileges leaves the app role locked out and a revoked function open to everyone.
+test "$(psql -XqAt -c "SELECT has_table_privilege('authenticated','public.orders','SELECT')")" = f
+test "$(psql -XqAt -c "SELECT has_function_privilege('anon','private.drill_secret()','EXECUTE')")" = t
+psql -Xq -v ON_ERROR_STOP=1 --single-transaction -f backup/privileges.sql
+psql -XqAt -v ON_ERROR_STOP=1 -f scripts/privileges-export.sql > restored-privileges.sql
+diff -u <(grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' backup/privileges.sql | sort) <(grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' restored-privileges.sql | sort)
+test "$(psql -XqAt -c "SELECT has_table_privilege('authenticated','public.orders','SELECT')")" = t
+test "$(psql -XqAt -c "SELECT has_function_privilege('anon','private.drill_secret()','EXECUTE')")" = f
+test "$(psql -XqAt -c "SELECT has_column_privilege('anon','public.customers','tenant_id','SELECT')")" = t
+test "$(psql -XqAt -c "SELECT has_table_privilege('anon','public.customers','SELECT')")" = f
+echo 'API role privileges restored and matched.'
 audit() { psql -XqAt -v ON_ERROR_STOP=1 -f scripts/check-all-companies.sql; }
 issues=$(audit)
 test -z "$issues"

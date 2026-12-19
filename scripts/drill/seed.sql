@@ -35,4 +35,17 @@ INSERT INTO stock_reservations SELECT tenant_id,1,id,id,1,'active' FROM products
 CREATE INDEX ON orders(tenant_id,customer_id);
 CREATE INDEX ON cash_transactions(tenant_id,reference_id);
 CREATE INDEX ON credit_contracts(tenant_id,order_id);
+-- API roles and privileges as production has them, so the drill proves they survive a restore.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN CREATE ROLE service_role NOLOGIN; END IF;
+END $$;
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT ON orders TO authenticated;
+GRANT SELECT (id, tenant_id) ON customers TO anon;
+CREATE FUNCTION private.drill_secret() RETURNS int LANGUAGE sql AS 'SELECT 1';
+REVOKE EXECUTE ON FUNCTION private.drill_secret() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION private.drill_secret() TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO service_role;
 ANALYZE;

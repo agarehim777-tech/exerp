@@ -15,6 +15,9 @@ SELECT pg_export_snapshot() AS snapshot_id \gset
 \o backup/restore-layout.sql
 \ir drill/restore-layout.sql
 \o
+\o backup/privileges.sql
+\ir privileges-export.sql
+\o
 \o backup/storage-source.json
 SELECT coalesce(json_agg(json_build_object('bucket',o.bucket_id,'name',o.name,
   'size',o.metadata->>'size','etag',o.metadata->>'eTag','isPublic',b.public)), '[]')

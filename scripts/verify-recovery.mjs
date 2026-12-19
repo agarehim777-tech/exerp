@@ -30,6 +30,8 @@ const checks = [
   [backup, "backup/application.dump"],
   [restore, "postgresql-client-17"],
   [restore, "RESTORE_OK"],
+  [restore, "backup/privileges.sql"],
+  [backup, "privileges.sql"],
   [deployment, "RPO"],
   [deployment, "RTO"],
 ];
