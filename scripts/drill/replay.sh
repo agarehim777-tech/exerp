@@ -8,8 +8,9 @@ umask 077
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 tar -xzf - -C "$work"
-trap 'echo "Archive replay failed; private details withheld." >&2' ERR
+exec 3>&2
 (
+  trap 'echo "Archive replay failed at line $LINENO; private details withheld." >&3' ERR
   cd "$work"
   sha256sum --check --status SHA256SUMS
   test "$(wc -l < fingerprint.txt)" = 15
