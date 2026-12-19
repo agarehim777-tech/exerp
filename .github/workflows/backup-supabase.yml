@@ -10,6 +10,8 @@ on:
       - 'scripts/export-snapshot.psql'
       - 'scripts/storage-archive.mjs'
       - 'scripts/recovery-fingerprint.sql'
+      - 'scripts/drill/replay.sh'
+      - 'scripts/drill/restore-layout.sql'
   workflow_dispatch:
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
       - name: Create integrity manifest
         working-directory: backup
         run: |
-          sha256sum roles.sql schema.sql data.dump application.dump fingerprint.txt storage-source.json > SHA256SUMS
+          sha256sum roles.sql schema.sql data.dump application.dump fingerprint.txt storage-source.json restore-layout.sql > SHA256SUMS
           if test -s storage.json; then sha256sum storage.json >> SHA256SUMS; fi
       - name: Encrypt backup (AES-256-GCM, CMS)
         run: |
@@ -76,7 +78,7 @@ jobs:
           tar -C backup -czf backup.tgz .
           openssl cms -encrypt -binary -aes-256-gcm -outform DER -in backup.tgz -out encrypted/backup.tgz.cms .github/backup-recipient.pem
           (cd encrypted && sha256sum backup.tgz.cms > SHA256SUMS)
-          rm -rf backup backup.tgz
+          rm -rf backup
       - name: Upload encrypted artifact
         uses: actions/upload-artifact@v6
         with:
@@ -90,4 +92,18 @@ jobs:
       - name: Reject incomplete backups after preserving the encrypted database
         if: steps.storage.outcome != 'success'
         run: exit 1
+      - name: Restore exact archive input on a disposable offline PostgreSQL instance
+        run: |
+          set -euo pipefail
+          db=$(docker run -d --network none --log-driver none --tmpfs /var/lib/postgresql/data:rw,size=2g --tmpfs /tmp:rw,size=1g -e POSTGRES_DB=drill -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17)
+          trap 'docker rm -f "$db" >/dev/null' EXIT
+          for i in {1..60}; do
+            docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d drill && break
+            sleep 1
+          done
+          docker cp scripts "$db:/tmp/scripts"
+          docker exec -i -w /tmp -u postgres -e PGHOST=/var/run/postgresql -e PGDATABASE=drill "$db" bash scripts/drill/replay.sh < backup.tgz
+      - name: Remove plaintext archive
+        if: always()
+        run: rm -rf backup backup.tgz
 
