@@ -13,7 +13,7 @@ WITH roles AS (
 ), objects AS (
   SELECT CASE WHEN c.relkind = 'S' THEN 'SEQUENCE' ELSE 'TABLE' END AS kind,
          format('%I.%I', n.nspname, c.relname) AS name,
-         coalesce(c.relacl, acldefault(CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END, c.relowner)) AS acl,
+         coalesce(c.relacl, acldefault((CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END)::"char", c.relowner)) AS acl,
          c.oid AS relid
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -22,14 +22,14 @@ WITH roles AS (
   UNION ALL
   SELECT CASE p.prokind WHEN 'p' THEN 'PROCEDURE' ELSE 'FUNCTION' END,
          format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)),
-         coalesce(p.proacl, acldefault('f', p.proowner)),
+         coalesce(p.proacl, acldefault('f'::"char", p.proowner)),
          NULL::oid
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname IN ('public', 'private') AND p.prokind IN ('f', 'p', 'a', 'w')
     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
   UNION ALL
-  SELECT 'SCHEMA', quote_ident(n.nspname), coalesce(n.nspacl, acldefault('n', n.nspowner)), NULL::oid
+  SELECT 'SCHEMA', quote_ident(n.nspname), coalesce(n.nspacl, acldefault('n'::"char", n.nspowner)), NULL::oid
   FROM pg_namespace n
   WHERE n.nspname IN ('public', 'private')
 ), default_kinds(kind, code) AS (
