@@ -24,7 +24,7 @@ diff -u backup/fingerprint.txt restored.txt
 # A dump without privileges leaves the app role locked out and a revoked function open to everyone.
 test "$(psql -XqAt -c "SELECT has_table_privilege('authenticated','public.orders','SELECT')")" = f
 test "$(psql -XqAt -c "SELECT has_function_privilege('anon','private.drill_secret()','EXECUTE')")" = t
-psql -Xq -v ON_ERROR_STOP=1 --single-transaction -f backup/privileges.sql
+bash scripts/privileges-apply.sh backup/privileges.sql
 psql -XqAt -v ON_ERROR_STOP=1 -f scripts/privileges-export.sql > restored-privileges.sql
 diff -u <(grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' backup/privileges.sql | sort) <(grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' restored-privileges.sql | sort)
 test "$(psql -XqAt -c "SELECT has_table_privilege('authenticated','public.orders','SELECT')")" = t
