@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { reportIntent, runReport } from './report.mjs';
+import { REPORT_EXAMPLES, reportIntent, runReport } from './report.mjs';
 
 const message = text => [{ role: 'user', parts: [{ type: 'text', text }] }];
 
@@ -38,7 +38,11 @@ test('recognizes both assistant surfaces and rejects unrelated or historical req
     ['Top 5 müştəri', 'topCustomers'], ['Ən çox alıb-verən 5 müştəri kimdir?', 'topCustomers'],
     ['Az qalan məhsulları göstər', 'lowStock'], ['Cəmi neçə müştərimiz var?', 'customers'],
     ['SON SİFARİŞLƏR', 'orders'],
-    ['Keçən ay dövriyyə nə qədərdir?', null], ['Bütün müştəriləri sil', null],
+    ['Ən çox hansı məhsul satılıb?', 'topProducts'], ['Ən populyar mallar', 'topProducts'],
+    ['Neçə müştəri var', 'customers'], ['Kim bizə borcludur?', 'receivables'], ['Hansı müştərilər ödəməyib', 'receivables'],
+    ['Təchizatçılara nə qədər borcumuz var?', 'payables'], ['Bu gün nə qədər satış olub?', 'todaySales'],
+    ['Gözləyən sifarişlər neçədir', 'openOrders'], ['Stokda az qalan məhsullar', 'lowStock'], ['Bu ay nə qədər satmışıq', 'turnover'],
+    ['Keçən ay dövriyyə nə qədərdir?', null], ['Bütün müştəriləri sil', null], ['Sifarişi ləğv et', null], ['Salam', null],
   ]) assert.equal(reportIntent(message(input)), expected, input);
   assert.equal(reportIntent([...message('Son sifarişlər'), { role: 'assistant', parts: [] }]), null);
 });
@@ -96,7 +100,7 @@ test('filters cancelled orders and scopes all stock relations to the selected te
 test('unknown questions do not fetch business rows and backend errors are not reported as zero', async () => {
   const { client, reads } = fixture({ rows: { customers: { error: new Error('backend failed') } } });
   const help = await runReport(client, 'tenant-a', 'viewer-a', message('Salam'));
-  assert.match(help.text, /OpenAI tələb olunmur/u);
+  assert.match(help.text, /hələ başa düşmürəm/u);
   assert.equal(reads.length, 3);
   await assert.rejects(runReport(client, 'tenant-a', 'viewer-a', message('Müştəri sayı')), /backend failed/u);
 });
@@ -110,4 +114,48 @@ test('never displays names of ranking rows outside the requested tenant', async 
   assert.match(result.text, /Local tenant · 100,00 ₼/u);
   assert.doesNotMatch(result.text, /Other tenant|RPC name|500/u);
   assert.equal(reads.at(-1).filters.tenant_id, 'tenant-a');
+});
+
+test('every suggested example maps to a report', () => {
+  for (const example of REPORT_EXAMPLES) assert.notEqual(reportIntent(message(example)), null, example);
+});
+
+test('ranks products by tenant-checked names and requires warehouse access', async () => {
+  const { client, reads } = fixture({ rows: {
+    sales_dashboard: { data: { top_products: [{ id: 'foreign', name: 'Other', qty: 9, amount: 900 }, { id: 'p1', name: 'RPC', qty: 3, amount: 300 }] } },
+    products: { data: [{ id: 'p1', name: 'Soyuducu' }] },
+  } });
+  const result = await runReport(client, 'tenant-a', 'viewer-a', message('Ən çox hansı məhsul satılıb?'), new Date('2026-12-19T08:00:00Z'));
+  assert.match(result.text, /Soyuducu · 3 ədəd · 300,00 ₼/u);
+  assert.doesNotMatch(result.text, /Other|RPC|900/u);
+  assert.equal(reads.find(row => row.table === 'products').filters.tenant_id, 'tenant-a');
+  const denied = fixture({ allowed: ['assistant', 'sales'] });
+  assert.equal((await runReport(denied.client, 'tenant-a', 'viewer-a', message('Ən çox satılan məhsullar'))).code, 'REPORT_FORBIDDEN');
+});
+
+test('reports today, open orders and both sides of the receivable ledger', async () => {
+  const now = new Date('2026-12-19T08:00:00Z');
+  const sales = fixture({ rows: { sales_dashboard: { data: { revenue_by_currency: [{ currency: 'AZN', amount: 450, count: 2 }], open_orders: 7 } } } });
+  const today = await runReport(sales.client, 'tenant-a', 'viewer-a', message('Bu gün nə qədər satış olub?'), now);
+  assert.deepEqual(sales.reads.at(-1).params, { _tenant: 'tenant-a', _from: '2026-12-19', _to: '2026-12-19' });
+  assert.match(today.text, /2 sifariş[\s\S]*450,00 ₼/u);
+  assert.match((await runReport(sales.client, 'tenant-a', 'viewer-a', message('Açıq sifarişlər'), now)).text, /: 7\./u);
+
+  const items = [
+    { type: 'Debitor', party: 'Əli', amount: 100, currency: 'AZN', due_date: '2026-12-01' },
+    { type: 'Debitor', party: 'Əli', amount: 50, currency: 'AZN', due_date: '2026-12-30' },
+    { type: 'Debitor', party: 'Vüsal', amount: 20, currency: 'USD', due_date: '2026-12-30' },
+    { type: 'Kreditor', party: 'Təchizatçı MMC', amount: 700, currency: 'AZN', due_date: '2026-12-10' },
+  ];
+  const ledger = fixture({ allowed: ['assistant', 'finance'], rows: { receivable_ledger_snapshot: { data: { items } } } });
+  const owed = await runReport(ledger.client, 'tenant-a', 'viewer-a', message('Kim bizə borcludur?'), now);
+  assert.equal(ledger.reads.at(-1).name, 'receivable_ledger_snapshot');
+  assert.deepEqual(ledger.reads.at(-1).params, { _tenant_id: 'tenant-a' });
+  assert.match(owed.text, /150,00 ₼, 20,00 USD \(3 sənəd, 1 vaxtı keçmiş\)/u);
+  assert.match(owed.text, /Əli · 150,00 ₼/u);
+  assert.doesNotMatch(owed.text, /Təchizatçı/u);
+  const due = await runReport(ledger.client, 'tenant-a', 'viewer-a', message('Təchizatçılara nə qədər borcumuz var?'), now);
+  assert.match(due.text, /Təchizatçı MMC · 700,00 ₼/u);
+  const noFinance = fixture();
+  assert.equal((await runReport(noFinance.client, 'tenant-a', 'viewer-a', message('Kim bizə borcludur?'))).code, 'REPORT_FORBIDDEN');
 });

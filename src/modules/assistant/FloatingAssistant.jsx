@@ -6,12 +6,7 @@ import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { Send, Wrench, Loader2, Bot, User as UserIcon, X, MessageCircle } from "lucide-react";
 
-const SUGGESTIONS = [
-  "Dövriyyə?",
-  "Az qalan məhsullar",
-  "Son sifarişlər",
-  "Top 5 müştəri",
-];
+import { FLOATING_SUGGESTIONS } from "./suggestions.js";
 
 
 /** @param {{ defaultOpen?: boolean }} [props] */
@@ -78,8 +73,8 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
               <div className="floating-assistant-empty">
                 <div className="floating-assistant-empty-title">Nə soruşmaq istərdiniz?</div>
                 <div className="floating-assistant-suggestions">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} onClick={() => submit(s)} className="floating-assistant-chip">
+                  {FLOATING_SUGGESTIONS.map((s) => (
+                    <button key={s} type="button" onClick={() => submit(s)} className="floating-assistant-chip">
                       {s}
                     </button>
                   ))}
@@ -104,6 +99,16 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
               <div role="alert" className="floating-assistant-error">{assistantErrorMessage(error)}</div>
             )}
           </div>
+
+          {messages.length > 0 && (
+            <div className="floating-assistant-suggestions floating-assistant-quick" aria-label="Hazır suallar">
+              {FLOATING_SUGGESTIONS.map((s) => (
+                <button key={s} type="button" disabled={busy} onClick={() => submit(s)} className="floating-assistant-chip">
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
 
           <form
             onSubmit={(e) => { e.preventDefault(); submit(); }}
@@ -255,6 +260,14 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           flex-wrap: wrap;
           gap: 6px;
           justify-content: center;
+        }
+        .floating-assistant-quick {
+          justify-content: flex-start;
+          padding: 8px 12px 0;
+        }
+        .floating-assistant-chip:disabled {
+          opacity: 0.5;
+          cursor: default;
         }
         .floating-assistant-chip {
           padding: 6px 10px;
