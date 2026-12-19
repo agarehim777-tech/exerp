@@ -124,7 +124,7 @@ jobs:
         # functions revoked from PUBLIC would be callable again.
         run: |
           test -s backup/privileges.sql || { echo "::error::Backup has no privileges.sql (taken before privileges were exported); run a new backup"; exit 1; }
-          psql -Xq -v ON_ERROR_STOP=1 --single-transaction -f backup/privileges.sql
+          bash scripts/privileges-apply.sh backup/privileges.sql
           psql -XqAt -v ON_ERROR_STOP=1 -f scripts/privileges-export.sql > "$RUNNER_TEMP/restored-privileges.sql"
           grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' backup/privileges.sql | sort > "$RUNNER_TEMP/expected.txt"
           grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' "$RUNNER_TEMP/restored-privileges.sql" | sort > "$RUNNER_TEMP/actual.txt"
