@@ -947,6 +947,41 @@
   transition: background-color .15s, border-color .15s, color .15s;
 }
 
+/* Quick questions stay under the thread once a conversation has started. */
+.assistant-page-styles-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+
+.assistant-page-styles-quick-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: #fff;
+  color: var(--text-muted, #475569);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+
+.assistant-page-styles-quick-chip:hover:not(:disabled) {
+  background: var(--surface-subtle, #f8fafc);
+  color: #0f172a;
+}
+
+.assistant-page-styles-quick-chip:focus-visible {
+  outline: 2px solid var(--accent, #0f766e);
+  outline-offset: 2px;
+}
+
+.assistant-page-styles-quick-chip:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
 .assistant-page-styles-thinking {
   padding: 10px 14px;
   background: #fff;

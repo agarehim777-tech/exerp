@@ -6,13 +6,7 @@ import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { Send, Wrench, Loader2, Bot, User as UserIcon } from "lucide-react";
 
-const SUGGESTIONS = [
-  "Bu ay dövriyyə nə qədərdir?",
-  "Az qalan məhsulları göstər",
-  "Son 10 sifarişi ver",
-  "Ən çox alıb-verən 5 müştəri kimdir?",
-  "Cəmi neçə müştərimiz var?",
-];
+import { ASSISTANT_SUGGESTIONS } from "./suggestions.js";
 
 
 export default function AssistantPage() {
@@ -65,8 +59,8 @@ export default function AssistantPage() {
           <div className="assistant-page-styles-empty">
             <div className="assistant-page-styles-empty-title">Nə soruşmaq istərdiniz?</div>
             <div className="assistant-page-styles-suggest-grid">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} onClick={() => submit(s)} className="assistant-page-styles-suggestion">
+              {ASSISTANT_SUGGESTIONS.map((s) => (
+                <button key={s} type="button" onClick={() => submit(s)} className="assistant-page-styles-suggestion">
                   {s}
                 </button>
               ))}
@@ -89,6 +83,16 @@ export default function AssistantPage() {
           <div role="alert" className="assistant-page-styles-error-box">{assistantErrorMessage(error)}</div>
         )}
       </div>
+
+      {messages.length > 0 && (
+        <div className="assistant-page-styles-quick" aria-label="Hazır suallar">
+          {ASSISTANT_SUGGESTIONS.map((s) => (
+            <button key={s} type="button" disabled={busy} onClick={() => submit(s)} className="assistant-page-styles-quick-chip">
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form
         onSubmit={(e) => { e.preventDefault(); submit(); }}
