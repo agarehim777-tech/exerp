@@ -13,6 +13,9 @@ on:
       - 'scripts/drill/replay.sh'
       - 'scripts/drill/start.sh'
       - 'scripts/drill/restore-layout.sql'
+      - 'scripts/drill/local-supabase.sh'
+      - 'scripts/drill/restore-supabase.sh'
+      - 'scripts/drill/verify-login.mjs'
   workflow_dispatch:
 
 permissions:
@@ -105,6 +108,31 @@ jobs:
           done
           docker cp scripts "$db:/tmp/scripts"
           docker exec -i -w /tmp -u postgres -e PGHOST=/var/run/postgresql -e PGDATABASE=drill "$db" bash scripts/drill/replay.sh < backup.tgz
+      - name: Verify encrypted archive with recovery key when available
+        if: github.ref == 'refs/heads/main'
+        env:
+          BACKUP_DECRYPTION_KEY: ${{ secrets.BACKUP_DECRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BACKUP_DECRYPTION_KEY" ]; then
+            echo "::warning::BACKUP_DECRYPTION_KEY missing; testing the original archive input only."
+            exit 0
+          fi
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key" recovered.tgz' EXIT
+          printf '%s\n' "$BACKUP_DECRYPTION_KEY" > "$key"
+          openssl cms -decrypt -binary -inform DER -in encrypted/backup.tgz.cms -inkey "$key" -recip .github/backup-recipient.pem -out recovered.tgz
+          cmp -s recovered.tgz backup.tgz
+          mv recovered.tgz backup.tgz
+          echo 'Decrypted backup exactly matches snapshot archive.'
+      - uses: supabase/setup-cli@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          version: 3.1.0
+      - name: Restore and sign in on disposable Supabase
+        if: github.ref == 'refs/heads/main'
+        run: bash scripts/drill/local-supabase.sh archive
       - name: Remove plaintext archive
         if: always()
         run: rm -rf backup backup.tgz
