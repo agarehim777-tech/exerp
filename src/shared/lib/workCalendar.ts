@@ -34,6 +34,14 @@ export const HOLIDAY_DECREES: Record<number, DecreeYear> = {
     qurban: ['2026-05-27', '2026-05-28'],
     source: 'Nazirlər Kabinetinin 2 dekabr 2025-ci il tarixli 362 nömrəli qərarı',
   },
+  2027: {
+    novruz: ['2027-03-20', '2027-03-21', '2027-03-22', '2027-03-23', '2027-03-24'],
+    ramazan: ['2027-03-09', '2027-03-10'],
+    qurban: ['2027-05-16', '2027-05-17'],
+    // Dates as published on 16.12.2026 (the decision number was not in the published reports).
+    // No separate 105.7 transfer decision for 2027 had been published by 21.12.2026.
+    source: 'Nazirlər Kabinetinin 16 dekabr 2026-cı il tarixli qərarı (2027-ci il üçün Ramazan, Novruz və Qurban bayramları)',
+  },
 };
 
 const FIXED_HOLIDAYS = ['01-01', '01-02', '03-08', '05-09', '05-28', '06-15', '06-26', '11-08', '11-09', '12-31'];

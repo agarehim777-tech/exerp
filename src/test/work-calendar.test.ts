@@ -58,8 +58,34 @@ describe('rules for other years', () => {
 
   it('warns when the year has no Cabinet decision yet', () => {
     expect(workCalendarNotice(2026)).toBe('');
-    expect(workCalendarNotice(2027)).toMatch(/2027-ci il üçün Ramazan və Qurban/);
+    expect(workCalendarNotice(2027)).toBe('');
+    expect(workCalendarNotice(2028)).toMatch(/2028-ci il üçün Ramazan və Qurban/);
     // Novruz 20–24 mart is still assumed for an undecided year
-    expect(nonWorkingWeekdays(2027).has('2027-03-22')).toBe(true);
+    expect(nonWorkingWeekdays(2028).has('2028-03-22')).toBe(true);
+  });
+});
+
+describe('2027 working-day calendar (Nazirlər Kabinetinin 16.12.2026 qərarı + Əmək Məcəlləsi 105)', () => {
+  it('lists every weekday off, including days moved off weekend holidays', () => {
+    expect(weekdayOff(2027)).toEqual([
+      // 2 yanvar Saturday -> 4 yanvar
+      '2027-01-01', '2027-01-04', '2027-01-20',
+      // Ramazan 9–10 mart right after 8 mart; Novruz 20–21 mart on the weekend -> 25, 26 mart
+      '2027-03-08', '2027-03-09', '2027-03-10',
+      '2027-03-22', '2027-03-23', '2027-03-24', '2027-03-25', '2027-03-26',
+      // 9 may Sunday -> 10 may; Qurban 16 may Sunday -> 18 may (17 may is the second Qurban day)
+      '2027-05-10', '2027-05-17', '2027-05-18', '2027-05-28',
+      // 26 iyun Saturday -> 28 iyun
+      '2027-06-15', '2027-06-28',
+      '2027-11-08', '2027-11-09',
+      '2027-12-31',
+    ]);
+  });
+
+  it('gives the monthly norms payroll uses', () => {
+    expect(workingDaysInMonth(2027, 1)).toBe(18);
+    expect(workingDaysInMonth(2027, 3)).toBe(15);
+    expect(workingDaysInMonth(2027, 5)).toBe(17);
+    expect(workingDaysInMonth(2027, 6)).toBe(20);
   });
 });
