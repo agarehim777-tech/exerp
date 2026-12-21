@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticatedApi, hasLifecycleEnvironment, runId } from './supabase-lifecycle';
+import { authenticatedApi, concurrentOperators, hasLifecycleEnvironment, runId } from './supabase-lifecycle';
 
 test.skip(!hasLifecycleEnvironment, 'Authenticated lifecycle environment is required');
 test.describe.configure({ mode: 'serial' });
@@ -37,7 +37,7 @@ test('@lifecycle stale credit numbers remain unique across concurrent sales and 
 });
 
 test('@lifecycle concurrent sale requests create one order and one payment', async ({ request }) => {
-  const { call, tenantId } = await authenticatedApi(request);
+  const { call, peerCall, tenantId } = await concurrentOperators(request);
   const marker = runId('E2E-CONCURRENT-SALE');
   const customers = await call('get', `customers?tenant_id=eq.${tenantId}&select=id&limit=1`);
   expect(customers[0]?.id).toBeTruthy();
@@ -51,7 +51,7 @@ test('@lifecycle concurrent sale requests create one order and one payment', asy
   try {
     const results = await Promise.allSettled([
       call('post', 'rpc/create_sales_order_complete', payload),
-      call('post', 'rpc/create_sales_order_complete', payload),
+      peerCall('post', 'rpc/create_sales_order_complete', payload),
     ]);
     expect(results.every((result) => result.status === 'fulfilled')).toBe(true);
     if (results[0].status !== 'fulfilled' || results[1].status !== 'fulfilled') throw new Error('Concurrent create failed');
@@ -71,7 +71,7 @@ test('@lifecycle concurrent sale requests create one order and one payment', asy
 });
 
 test('@lifecycle concurrent reservations cannot oversell the same balance', async ({ request }) => {
-  const { call, tenantId } = await authenticatedApi(request);
+  const { call, peerCall, tenantId } = await concurrentOperators(request);
   const marker = runId('E2E-CONCURRENT-STOCK');
   const orders: string[] = [];
   let productId = '';
@@ -93,7 +93,7 @@ test('@lifecycle concurrent reservations cannot oversell the same balance', asyn
       });
       orders.push(order.order_id);
     }
-    const results = await Promise.allSettled(orders.map((orderId) => call('post', 'rpc/reserve_stock', {
+    const results = await Promise.allSettled(orders.map((orderId, index) => (index ? peerCall : call)('post', 'rpc/reserve_stock', {
       _tenant_id: tenantId, _warehouse_id: warehouseId, _product_id: productId,
       _order_id: orderId, _order_item_id: null, _quantity: 6,
     })));

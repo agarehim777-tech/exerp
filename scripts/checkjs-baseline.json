@@ -1,7 +1,6 @@
 {
   "scripts/audit-flow-runner.mjs": 1,
   "scripts/core-backend-contract.mjs": 3,
-  "scripts/local-e2e-seed.mjs": 10,
   "scripts/provision-readonly-audit.mjs": 4,
   "scripts/rotate-audit-tenant.mjs": 9,
   "scripts/staging-admin-key.mjs": 2,

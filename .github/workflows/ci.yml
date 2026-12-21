@@ -81,7 +81,7 @@ jobs:
           retention-days: 14
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/install-ci-chromium.sh
 
       - name: Responsive module layout regression tests
         run: npx playwright test --config tests/layout.playwright.config.ts
@@ -160,7 +160,7 @@ jobs:
 
       - name: Install Playwright Chromium
         if: ${{ !cancelled() }}
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/install-ci-chromium.sh
 
       - name: Provision restricted audit identity (local)
         id: readonly_identity
