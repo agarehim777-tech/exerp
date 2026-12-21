@@ -12,8 +12,7 @@ sql() { psql -XqAt -v ON_ERROR_STOP=1 "$@"; }
 stage=manifest
 exec 3>&2
 (
-  trap 'echo "Supabase restore failed: $stage at line $LINENO" >&3' ERR
-  sha256sum --check --status SHA256SUMS
+  trap 'echo "Supabase restore failed: $stage at line $LINENO" >&3; if [[ "$1" == fixture ]]; then grep -Ei "error|fatal|not found|denied|unrecognized" diagnostics | head -8 >&3; fi' ERR
   test -s privileges.sql
   test "$(wc -l < fingerprint.txt)" = 15
   stage=empty-target
@@ -31,10 +30,10 @@ exec 3>&2
   for f in privileges.sql observed.sql; do
     grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' "$f" | LC_ALL=C sort > "$f.sorted"
   done
-  cmp -s privileges.sql.sorted observed.sql.sorted
+  test "$(cat privileges.sql.sorted)" = "$(cat observed.sql.sorted)"
   stage=fingerprints
   sql -c "SET TIME ZONE 'UTC'" -f /tmp/scripts/recovery-fingerprint.sql > observed
-  cmp -s fingerprint.txt observed
+  test "$(cat fingerprint.txt)" = "$(cat observed)"
   stage=integrity
   issues=$(sql -f /tmp/scripts/check-all-companies.sql)
   test -z "$issues"

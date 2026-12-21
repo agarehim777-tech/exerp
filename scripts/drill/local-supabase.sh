@@ -40,6 +40,9 @@ else
   exit 1
 fi
 cd "$work"
+mkdir backup
+tar -xzf input.tgz -C backup
+(cd backup && sha256sum --check --status SHA256SUMS)
 mkdir supabase
 echo 'project_id = "exerp_recovery_check"' > supabase/config.toml
 supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,edge-runtime > startup.log 2>&1 || {
@@ -48,7 +51,7 @@ supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,edge-r
 supabase status -o json > local.json 2>/dev/null
 db=supabase_db_exerp_recovery_check
 docker cp "$root/scripts" "$db:/tmp/scripts"
-docker exec -i -u postgres "$db" bash /tmp/scripts/drill/restore-supabase.sh < input.tgz
+docker exec -i -u postgres "$db" bash /tmp/scripts/drill/restore-supabase.sh "$mode" < input.tgz
 docker exec -u postgres -e PGPASSWORD=postgres "$db" psql -h 127.0.0.1 -U postgres -d postgres -XqAt -v ON_ERROR_STOP=1 -c "
   SELECT json_agg(q) FROM (
     SELECT u.id,u.email,json_agg(m.tenant_id::text||':'||m.role::text) AS roles
@@ -57,6 +60,4 @@ docker exec -u postgres -e PGPASSWORD=postgres "$db" psql -h 127.0.0.1 -U postgr
       AND EXISTS (SELECT FROM auth.identities i WHERE i.user_id=u.id AND i.provider='email')
     GROUP BY u.id,u.email ORDER BY u.id LIMIT 2
   ) q" > members.json
-mkdir backup
-tar -xzf input.tgz -C backup
 node "$root/scripts/drill/verify-login.mjs" "$mode"
