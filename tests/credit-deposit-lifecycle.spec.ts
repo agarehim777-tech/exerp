@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { authenticatedApi, hasLifecycleEnvironment, runId } from "./supabase-lifecycle";
+import { concurrentOperators, hasLifecycleEnvironment, runId } from "./supabase-lifecycle";
 
 test.skip(!hasLifecycleEnvironment, "Authenticated Supabase lifecycle environment is not configured");
 
 test("@lifecycle credit deposit → cash once → shortfall guard → activation → cancellation", async ({ request }) => {
-  const { call, tenantId } = await authenticatedApi(request);
+  const { call, peerCall, tenantId } = await concurrentOperators(request);
   const marker = runId("E2E-DEPOSIT");
   const date = new Date().toISOString().slice(0, 10);
   let orderId = "";
@@ -44,8 +44,18 @@ test("@lifecycle credit deposit → cash once → shortfall guard → activation
     };
     // A deposit without a request key is refused (the unkeyed command is server-internal only).
     await expect(call("post", "rpc/post_credit_initial_payment", deposit)).rejects.toThrow();
-    const keyed = { ...deposit, _request_key: `${marker}:deposit` };
-    expect(await call("post", "rpc/post_credit_initial_payment", keyed)).toBe(0);
+    // Different request keys: locking the credit itself must prevent a second receipt.
+    const commands = [call, peerCall].map((send, index) => ({
+      send, body: { ...deposit, _request_key: `${marker}:deposit:${index}` },
+    }));
+    const results = await Promise.allSettled(commands.map(({ send, body }) =>
+      send("post", "rpc/post_credit_initial_payment", body)));
+    const winner = results.findIndex(result => result.status === "fulfilled");
+    expect(winner).toBeGreaterThanOrEqual(0);
+    expect(results[winner]).toMatchObject({ status: "fulfilled", value: 0 });
+    const loser = results[1 - winner];
+    expect(loser.status === "rejected" && String(loser.reason)).toContain("initial_payment_already_complete");
+    const keyed = commands[winner].body;
     // A retry with the same key replays the first result instead of posting the deposit twice.
     expect(await call("post", "rpc/post_credit_initial_payment", keyed)).toBe(0);
     await expect(call("post", "rpc/post_credit_initial_payment", { ...keyed, _amount: 10 })).rejects.toThrow("idempotency_key_payload_mismatch");

@@ -29,6 +29,7 @@ export async function seedLocal({ apiUrl, anonKey, serviceKey, fetcher = fetch, 
 
   const owner = await createUser('e2e-owner@example.test');
   const tester = await createUser('e2e-admin@example.test');
+  const peer = await createUser('e2e-peer@example.test');
   const other = await createUser('e2e-other@example.test');
 
   // First tenant creator becomes platform admin (create_tenant); that is the app's real bootstrap path.
@@ -39,6 +40,7 @@ export async function seedLocal({ apiUrl, anonKey, serviceKey, fetcher = fetch, 
   // The E2E user must not be an owner or platform admin (tests/supabase-lifecycle.ts and
   // supabase-audit-backend.mjs refuse those), so it joins tenant A as admin.
   await call('/rest/v1/tenant_members', { method: 'POST', body: { tenant_id: tenantId, user_id: tester.id, role: 'admin' } });
+  await call('/rest/v1/tenant_members', { method: 'POST', body: { tenant_id: tenantId, user_id: peer.id, role: 'admin' } });
   await call(`/rest/v1/profiles?id=eq.${tester.id}`, { method: 'PATCH', body: { active_tenant_id: tenantId } });
 
   // Tenant B belongs only to the other user. Created with the service role so the E2E user never joins it.
