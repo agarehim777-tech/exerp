@@ -1,6 +1,6 @@
 // Seeds a fresh local Supabase (started by `supabase start` in CI) for database-backed E2E:
-// - the E2E user, who creates tenant A through the app's own create_tenant RPC (owner);
-// - a second user who owns tenant B, so tenant-isolation tests have a tenant the E2E user cannot see.
+// - an owner and two independent test operators in tenant A;
+// - another owner in tenant B, which the test operators cannot see.
 // Refuses any URL that is not a local Supabase, so it can never touch a hosted project.
 import { appendFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -14,6 +14,10 @@ export function assertLocalSupabase(url) {
 
 export async function seedLocal({ apiUrl, anonKey, serviceKey, fetcher = fetch, password = randomBytes(12).toString('hex') }) {
   assertLocalSupabase(apiUrl);
+  /**
+   * @param {string} path
+   * @param {{ method?: string, key?: string, token?: string, body?: unknown, prefer?: string }} [options]
+   */
   const call = async (path, { method = 'GET', key = serviceKey, token = key, body, prefer } = {}) => {
     const response = await fetcher(`${apiUrl}${path}`, {
       method,
