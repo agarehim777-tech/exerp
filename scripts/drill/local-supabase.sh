@@ -45,7 +45,7 @@ tar -xzf input.tgz -C backup
 (cd backup && sha256sum --check --status SHA256SUMS)
 mkdir supabase
 echo 'project_id = "exerp_recovery_check"' > supabase/config.toml
-supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,edge-runtime > startup.log 2>&1 || {
+supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,edge-runtime,inbucket > startup.log 2>&1 || {
   echo 'Local Supabase startup failed (before archive extraction)'; exit 1;
 }
 supabase status -o json > local.json 2>/dev/null

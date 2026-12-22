@@ -130,7 +130,8 @@ jobs:
       # networking"); that is not a migration error, so stop everything and try once more.
       - name: Start local Supabase and apply every migration
         run: |
-          start() { supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor; }
+          # The seeded users are confirmed; no mail inbox or host port 54324 is needed.
+          start() { supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,inbucket; }
           start || { echo "::warning::supabase start failed, retrying once"; supabase stop --no-backup || true; start; }
 
       - name: Export local Supabase endpoints
