@@ -27,6 +27,24 @@ const finish = (uid) => mocks.pending.filter((row) => row.uid === uid).forEach((
 }));
 beforeEach(() => { mocks.pending = []; mocks.getSession.mockReset(); });
 afterEach(cleanup);
+it('rechecks membership on focus and removes a suspended company without signing out', async () => {
+  mocks.getSession.mockResolvedValue({ data: { session: { user: { id: 'A' } } } });
+  render(<AuthProvider><Probe /></AuthProvider>);
+  await waitFor(() => expect(mocks.pending).toHaveLength(3));
+  await act(async () => finish('A'));
+  expect(state().tenant).toBe('tenant-A');
+  mocks.pending = [];
+  act(() => {
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  expect(mocks.pending).toHaveLength(3);
+  await act(async () => {
+    mocks.pending.find(row => row.table === 'tenant_members').resolve({ data: [], error: null });
+    finish('A');
+  });
+  expect(state()).toEqual({ uid: 'A', tenant: null, loading: false });
+});
 it('an old profile response cannot replace the current user tenant', async () => {
   mocks.getSession.mockResolvedValue({ data: { session: null } });
   render(<AuthProvider><Probe /></AuthProvider>);

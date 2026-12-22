@@ -213,7 +213,7 @@ function App() {
 
   const [state, setState] = useState(() => hydrateState(withoutDbBackedData(initialState)));
   const [authError, setAuthError] = useState("");
-  const { activeTenantId, isPlatformAdmin, user: authUser, signOut } = useAuth();
+  const { activeTenantId, isPlatformAdmin, user: authUser, signOut, accessRevision } = useAuth();
   const { begin: beginTenantRequest } = useTenantRequestScope(activeTenantId);
   const { customers: dbCustomers, loaded: dbCustomersLoaded, refresh: refreshDbCustomers, create: createDbCustomer } = useCustomers(activeTenantId);
   const { products: dbProducts, loaded: dbProductsLoaded, refresh: refreshDbProducts, create: createDbProduct, update: updateDbProduct, remove: deleteDbProduct, uploadImage: uploadDbProductImage, removeImage: removeDbProductImage } = useProducts(activeTenantId);
@@ -317,7 +317,7 @@ function App() {
     return [...byName.values()];
   }, [state.employees, state.settings?.users]);
   const { matrix: dbMatrix, can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
-  const assistant = useAssistantAccess(activeTenantId, authUser?.id, dbRole, !dbPermissionsLoading && !!dbMatrix?.assistant?.view);
+  const assistant = useAssistantAccess(activeTenantId, authUser?.id, dbRole, !dbPermissionsLoading && !!dbMatrix?.assistant?.view, accessRevision);
   // The signed-in user and their database role are the identity; the legacy snapshot user/role is only used
   // in the demo/self-hosted mode without Supabase auth.
   const activeRoleInfo = useMemo(() => (dbRole ? dbRoleInfo(dbRole) : getActiveRole(state.settings)), [dbRole, state.settings]);

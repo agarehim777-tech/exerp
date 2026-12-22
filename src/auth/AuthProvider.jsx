@@ -13,6 +13,7 @@ export function AuthProvider({ children }) {
   const [memberships, setMemberships] = useState([]);
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [accessRevision, setAccessRevision] = useState(0);
   const requestScope = useRef({ uid: undefined, version: 0 });
   const loadedUid = useRef(null);
 
@@ -96,6 +97,32 @@ export function AuthProvider({ children }) {
     };
   }, [refresh]);
 
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let disposed = false;
+    let checking = false;
+    const revalidate = async () => {
+      if (checking || document.hidden || loadedUid.current !== userId) return;
+      checking = true;
+      try {
+        await refresh(userId);
+        if (!disposed && requestScope.current.uid === userId) setAccessRevision(n => n + 1);
+      } finally {
+        checking = false;
+      }
+    };
+    const timer = window.setInterval(revalidate, 60_000);
+    window.addEventListener("focus", revalidate);
+    document.addEventListener("visibilitychange", revalidate);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", revalidate);
+      document.removeEventListener("visibilitychange", revalidate);
+    };
+  }, [userId, refresh]);
+
   const setActiveTenant = useCallback(
     async (tenantId) => {
       if (!session?.user?.id) return;
@@ -133,6 +160,7 @@ export function AuthProvider({ children }) {
       user: session?.user ?? null,
       profile,
       memberships,
+      accessRevision,
       isPlatformAdmin,
       ...resolveTenantSelection(profile, memberships, isPlatformAdmin),
       loading,
@@ -140,7 +168,7 @@ export function AuthProvider({ children }) {
       setActiveTenant,
       signOut,
     }),
-    [session, profile, memberships, isPlatformAdmin, loading, refresh, setActiveTenant, signOut],
+    [session, profile, memberships, accessRevision, isPlatformAdmin, loading, refresh, setActiveTenant, signOut],
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

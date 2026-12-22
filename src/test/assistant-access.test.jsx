@@ -32,6 +32,15 @@ it("keeps the assistant closed without a role grant and while switching companie
   expect(result.current.allowed).toBe(false);
 });
 
+it("closes the assistant on a tenant module change without a role change", async () => {
+  eq.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [{ module: "crm" }] });
+  const { result, rerender } = renderHook(revision => useAssistantAccess("a", "u", "admin", true, revision),
+    { initialProps: 0 });
+  await waitFor(() => expect(result.current.allowed).toBe(true));
+  rerender(1);
+  await waitFor(() => expect(result.current.allowed).toBe(false));
+});
+
 it.each([
   ['{"error":"internal","code":"REPORT_FORBIDDEN"}', "Bu hesabata baxmaq icazəniz yoxdur."],
   ['{"code":"TENANT_FORBIDDEN"}', "Bu şirkətə giriş"],
