@@ -6,7 +6,7 @@
 }
 .session-panel::backdrop { background:rgb(10 30 26 / 50%); }
 .session-panel header { display:flex; align-items:center; justify-content:space-between; }
-.session-panel h2 { font-size:19px; margin:0; }
+.session-panel h2 { font-size:18px; margin:0; }
 .session-panel h3 { font-size:16px; margin:16px 0 4px; }
 .session-panel p { margin:5px 0; color:#435e58; }
 .session-panel [role=alert] { color:#b42318; }
