@@ -8,6 +8,7 @@ import { navIcons } from "../config/navigation-icons.js";
 import { useDensity } from "../shared/hooks/useDensity.js";
 import { pathForModule } from '../config/routes.js';
 import ModuleLink from '../shared/ui/ModuleLink.jsx';
+import { SecurityButton } from "../auth/DeviceSessions.jsx";
 
 const GROUP_LABELS = {
   crm: "CRM",
@@ -108,6 +109,7 @@ export function Sidebar({ active, items = navItems, currentUser, activeRole, mob
           <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Menyunu bağla"><X size={18} /></button>
         </div>
         <SidebarNav items={items} active={active} onSelect={onSelect} />
+        <SecurityButton />
         <button type="button" className="sidebar-logout" onClick={onLogout}><LogOut size={16} aria-hidden="true" /><span>Sistemdən çıx</span></button>
         <div className="admin-card">
           <div className="avatar">{initials}</div>

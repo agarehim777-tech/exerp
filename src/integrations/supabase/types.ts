@@ -3541,6 +3541,12 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "list_my_sessions":
+{ Args: never; Returns: { "id": string; "device": string | null; "signed_in": string; "refreshed": string; "is_current": boolean }[] },
+            "revoke_my_session":
+{ Args: { "_session_id": string }; Returns: boolean },
+            "erp_pre_request":
+{ Args: never; Returns: undefined },
             "accept_expense":
 { Args: { "_expense_id": string,"_tenant_id": string }; Returns: Json
                            },
