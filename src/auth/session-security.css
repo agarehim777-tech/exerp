@@ -1,0 +1,15 @@
+.session-gate { display:grid; place-items:center; min-height:100dvh; background:#f4f7f6; }
+.session-panel {
+  box-sizing:border-box; width:min(460px,94vw); max-height:90dvh; overflow:auto;
+  background:white; color:#172e2a; border:1px solid #d4e2df; border-radius:8px;
+  padding:20px; font-size:14px; line-height:1.5; overflow-wrap:anywhere;
+}
+.session-panel::backdrop { background:rgb(10 30 26 / 50%); }
+.session-panel header { display:flex; align-items:center; justify-content:space-between; }
+.session-panel h2 { font-size:18px; margin:0; }
+.session-panel h3 { font-size:16px; margin:16px 0 4px; }
+.session-panel p { margin:5px 0; color:#435e58; }
+.session-panel [role=alert] { color:#b42318; }
+.session-panel section { border-top:1px solid #d4e2df; margin-top:12px; padding-top:12px; }
+.session-panel button { margin:8px 6px 0 0; }
+.session-panel footer { position:sticky; bottom:0; padding:12px; background:#eff7f5; }
