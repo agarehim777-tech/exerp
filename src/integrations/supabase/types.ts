@@ -3541,6 +3541,16 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "my_session_security": {
+              Args: never
+              Returns: { enrolled: boolean; elevated: boolean; blocked: boolean; policies: Record<string, boolean> }
+            }
+            "list_my_sessions": {
+              Args: never
+              Returns: { id: string; device: string | null; signed_in: string; refreshed: string; is_current: boolean }[]
+            }
+            "revoke_my_session": { Args: { _session_id: string }; Returns: boolean }
+            "set_admin_mfa": { Args: { _tenant_id: string; _required: boolean }; Returns: undefined }
             "accept_expense":
 { Args: { "_expense_id": string,"_tenant_id": string }; Returns: Json
                            },

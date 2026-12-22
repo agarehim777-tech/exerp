@@ -1,5 +1,9 @@
 project_id = "tcqdhwtnjrwpfdxoijmv"
 
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 [functions.platform-provision-admin]
 verify_jwt = true
 
