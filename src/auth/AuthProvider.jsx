@@ -143,7 +143,7 @@ export function AuthProvider({ children }) {
   );
 
   const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) {
       logger.error("signOut failed", { error: error.message });
       throw error;

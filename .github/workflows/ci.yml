@@ -146,6 +146,9 @@ jobs:
       - name: E2E target guard accepts only this local database
         run: node scripts/verify-e2e-target.mjs
 
+      - name: Verify MFA and remote revocation against disposable Auth accounts
+        run: node scripts/check-session-security.mjs
+
       - name: Core backend contract (tables and RPCs the app needs)
         run: npm run verify:core-backend
 

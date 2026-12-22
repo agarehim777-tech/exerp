@@ -26,6 +26,9 @@ exec 3>&2
   pg_restore -d postgres --use-list=toc --single-transaction --exit-on-error --no-owner --no-privileges application.dump
   stage=grants
   sql --single-transaction -f privileges.sql
+  if test "$(sql -c "select to_regprocedure('public.erp_pre_request()') is not null")" = t; then
+    sql -c "alter role authenticator set pgrst.db_pre_request = 'public.erp_pre_request'; notify pgrst, 'reload config'"
+  fi
   sql -f /tmp/scripts/privileges-export.sql > observed.sql
   for f in privileges.sql observed.sql; do
     grep -E '^(GRANT|ALTER DEFAULT PRIVILEGES .* GRANT )' "$f" | LC_ALL=C sort > "$f.sorted"
