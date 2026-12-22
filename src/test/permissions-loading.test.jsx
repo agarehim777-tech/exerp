@@ -19,6 +19,26 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+test("the same role cannot carry grants to another company or keep a revoked grant", async () => {
+  mocks.auth.activeMembership = { tenant_id: "A", role: "admin" };
+  mocks.auth.user = { id: "user" };
+  const { result, rerender } = renderHook(() => usePermissions());
+  const respond = async (view) => act(async () => mocks.pending.shift()({
+    data: [{ module: "assistant", can_view: view, can_edit: false }], error: null,
+  }));
+  await respond(true);
+  expect(result.current.can("assistant")).toBe(true);
+  mocks.auth.activeMembership = { tenant_id: "B", role: "admin" };
+  rerender();
+  expect(result.current.can("assistant")).toBe(false);
+  await respond(true);
+  mocks.auth.accessRevision = 1;
+  rerender();
+  expect(result.current.loading).toBe(false);
+  await respond(false);
+  expect(result.current.can("assistant")).toBe(false);
+});
+
 test("a failed permission read stays closed and retries instead of hiding navigation for good", async () => {
   vi.useFakeTimers();
   mocks.auth.activeMembership = { role: "admin" };

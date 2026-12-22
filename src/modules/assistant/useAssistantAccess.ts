@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 
-export function useAssistantAccess(tenantId: string | null, userId: string | undefined, role: string | null, canView: boolean) {
+export function useAssistantAccess(tenantId: string | null, userId: string | undefined, role: string | null, canView: boolean, accessRevision = 0) {
   const scope = tenantId && userId && role && canView ? JSON.stringify([tenantId, userId, role]) : null;
   const [result, setResult] = useState<{ scope: string; allowed: boolean } | null>(null);
 
   useEffect(() => {
-    setResult(null);
-    if (!scope || !tenantId) return;
+    if (!scope || !tenantId) { setResult(null); return; }
+    setResult(previous => previous?.scope === scope ? previous : null);
     let cancelled = false;
     async function checkModules(id: string, key: string) {
       let allowed = false;
@@ -22,7 +22,7 @@ export function useAssistantAccess(tenantId: string | null, userId: string | und
     }
     void checkModules(tenantId, scope);
     return () => { cancelled = true; };
-  }, [scope, tenantId]);
+  }, [scope, tenantId, accessRevision]);
 
   return {
     pending: !!scope && result?.scope !== scope,

@@ -13,7 +13,7 @@ export const PERMISSION_RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];
  * Fails closed while permissions are loading or unavailable.
  */
 export function usePermissions() {
-  const { activeMembership, isPlatformAdmin, loading: authLoading, user } = useAuth();
+  const { activeMembership, isPlatformAdmin, loading: authLoading, user, accessRevision } = useAuth();
   const role = activeMembership?.role || null;
   const tenantId = activeMembership?.tenant_id;
   const userId = user?.id;
@@ -22,14 +22,14 @@ export function usePermissions() {
   const [supportAccess, setSupportAccess] = useState({ scope: '', level: 'denied' });
   const [matrix, setMatrix] = useState(null); // { [module]: { can_view, can_edit } }
   const [loading, setLoading] = useState(true);
-  const [loadedRole, setLoadedRole] = useState(null);
-  const permissionsLoading = loading || authLoading || loadedRole !== role;
+  const scope = role ? JSON.stringify([tenantId, userId, role]) : null;
+  const [loadedScope, setLoadedScope] = useState(null);
+  const permissionsLoading = loading || authLoading || loadedScope !== scope;
 
   useEffect(() => {
     let cancelled = false;
     let retryTimer;
-    if (!role) { setMatrix(null); setLoadedRole(null); setLoading(false); return; }
-    setLoading(true);
+    if (!role) { setMatrix(null); setLoadedScope(null); setLoading(false); return; }
     const load = async (attempt) => {
       let result;
       try {
@@ -43,21 +43,23 @@ export function usePermissions() {
       if (cancelled) return;
       const { data, error } = result;
       if (error || !data) {
+        setMatrix(null);
+        setLoading(true);
         if (attempt < PERMISSION_RETRY_DELAYS_MS.length) {
           retryTimer = setTimeout(() => load(attempt + 1), PERMISSION_RETRY_DELAYS_MS[attempt]);
           return;
         }
-        setMatrix(null); setLoadedRole(role); setLoading(false); return;
+        setLoadedScope(scope); setLoading(false); return;
       }
       const m = {};
       for (const r of data) m[r.module] = { view: r.can_view, edit: r.can_edit };
       setMatrix(m);
-      setLoadedRole(role);
+      setLoadedScope(scope);
       setLoading(false);
     };
     load(0);
     return () => { cancelled = true; clearTimeout(retryTimer); };
-  }, [role]);
+  }, [role, scope, accessRevision]);
 
   useEffect(() => {
     if (!supportScope) return;
@@ -75,7 +77,7 @@ export function usePermissions() {
     void loadSupport();
     window.addEventListener('focus', loadSupport);
     return () => { version++; window.removeEventListener('focus', loadSupport); };
-  }, [supportScope, tenantId, userId]);
+  }, [supportScope, tenantId, userId, accessRevision]);
 
   const can = useCallback((module, action = "view") => {
     if (isPlatformAdmin) return true;
