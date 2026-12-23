@@ -3,6 +3,7 @@
    where the top bar hides them (documents-responsive.css, max-width 900px), and comes back below. */
 .sidebar-logout,
 .sidebar .admin-card { display: none; }
+.sidebar .device-sessions-trigger { display: flex; min-height: 44px; flex-shrink: 0; }
 /* The dashboard's quick buttons (Satış, Ödəniş, Stok, Nəzarət) are for phones and tablets; on a desktop the
    header's "Yeni sifariş" and the menu already do this. */
 .dashboard-page .mobile-operations { display: none; }
@@ -55,12 +56,16 @@
   .credit-directory-panel .credit-customer-copy > span { display: none; }
   .credit-directory-panel .credit-mobile-contract { display: inline; font-size: var(--font-size-sm); }
   .credit-mobile-initial { display: block; color: var(--text-primary); margin-top: 4px; }
-  .credit-directory-panel .credit-table-actions { display: grid; gap: 6px; }
-  .credit-directory-panel .credit-table-actions .primary-btn { width: 44px; padding: 0; gap: 0; justify-content: center; }
+  .credit-directory-panel .ui-table :is(thead, tbody) { display: block; }
+  .credit-directory-panel .ui-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 124px; }
+  .credit-directory-panel .ui-table :is(td, th) { height: auto; min-width: 0; position: static; }
+  .credit-directory-panel .ui-table th:last-child { display: none; }
+  .credit-directory-panel .ui-table td:last-child { grid-column: 1 / -1; }
+  .credit-directory-panel .credit-table-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .credit-directory-panel .credit-table-actions .primary-btn.compact { min-width: 44px; min-height: 44px; padding: 0; gap: 0; justify-content: center; }
   .credit-directory-panel .credit-table-actions .primary-btn:disabled { display: none; }
   .credit-directory-panel .credit-action-label { display: none; }
   .credit-directory-panel .ui-table { table-layout: fixed; }
-  .credit-directory-panel .ui-table th:last-child { width: 60px; }
   .credit-directory-panel .ui-table th.is-numeric:not(.mobile-hidden) { width: 124px; }
   .credit-directory-panel .two-line { min-width: 0; }
   .sales-registry-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -68,9 +73,12 @@
   .sales-registry-toolbar > input { width: 100%; min-width: 0 !important; }
   .sales-registry .ui-table td { overflow-wrap: anywhere; }
   .credit-workspace .metric-grid.four, .credit-workspace .credit-handover-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .credit-workspace .metric-grid.four[data-wide-values="true"],
+  .credit-workspace .credit-handover-strip[data-wide-values="true"] { grid-template-columns: 1fr; }
+  .credit-workspace .metric-grid.four[data-wide-values="true"] .metric-card { min-height: 0; padding: 10px 12px; }
   .credit-workspace .metric-card { min-height: 90px; padding: 12px; }
   .credit-workspace .metric-card strong { font-size: 18px; overflow-wrap: anywhere; }
-  .credit-workspace .metric-card > div > strong { font-size: 16px; }
+  .credit-workspace .metric-card > div > strong { font-size: 16px; white-space: normal; }
   .credit-workspace .metric-icon { display: none; }
   .credit-workspace .credit-handover-item { padding: 10px; }
   /* Dashboard KPIs: two per row like the credit page, so the four cards fit on one screen. */
@@ -80,12 +88,19 @@
   .dashboard-page .metric-icon { display: none; }
   .today-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .today-action strong { font-size: 18px; }
-  .credit-workspace .credit-handover-item strong { font-size: 14px; overflow-wrap: anywhere; }
+  .credit-workspace .credit-handover-item strong { font-size: 16px; overflow-wrap: anywhere; }
   .credit-directory-head { flex-direction: row; align-items: center; }
-  .credit-directory-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; }
+  .credit-management-shell .credit-status-strip { display: none; }
+  .credit-management-shell .credit-mobile-status { display: block; width: 100%; }
+  .credit-directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 8px; padding: 8px; }
+  .credit-directory-filters .credit-mobile-filters { display: inline-flex; grid-column: 3; grid-row: 1; padding: 0 12px; min-width: 44px; }
+  .credit-directory-filters[data-expanded="false"] > :not(.credit-search-field, .credit-mobile-filters) { display: none; }
   .credit-directory-filters > label { width: 100%; min-width: 0; }
   .credit-directory-filters select { width: 100%; min-width: 0; }
-  .credit-directory-filters .credit-search-field, .credit-directory-filters > label:nth-of-type(5) { grid-column: 1 / -1; }
+  .credit-directory-filters .credit-search-field { grid-row: 1; grid-column: 1 / 3; }
+  .credit-directory-filters > label:nth-of-type(2),
+  .credit-directory-filters > label:nth-of-type(5) { grid-column: 2 / -1; }
+  .credit-directory-filters .credit-excel-btn { grid-column: 2 / -1; }
   .credit-directory-filters > button { width: 100%; min-width: 0; }
   .credit-directory-filters .credit-search-field > div { width: 100%; }
 }

@@ -8,7 +8,7 @@
   height: var(--control-height);
   border-radius: var(--radius-control);
   padding-inline: 14px;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   font-weight: 600;
 }
 
@@ -31,6 +31,8 @@
 
 .main .table-wrap table {
   font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
 }
 
 .main .table-wrap :where(th, td) {
@@ -40,6 +42,8 @@
 }
 
 .main .table-wrap th {
+  background-color: var(--table-head);
+  color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 600;
   line-height: 1.25;

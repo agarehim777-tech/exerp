@@ -8,10 +8,17 @@
   min-width: 0;
 }
 .credit-workspace > *, .credit-management-shell { min-width: 0; }
-.credit-workspace .metric-grid.four,
-.credit-workspace .credit-handover-strip {
+.credit-workspace .metric-grid.four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.credit-workspace .credit-handover-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.credit-workspace .credit-handover-item strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.credit-workspace .credit-directory-filters > .credit-search-field { flex: 1 1 210px; }
+.credit-directory-panel time { display: inline-block; white-space: nowrap; }
+.credit-management-shell .credit-mobile-status,
+.credit-directory-filters .credit-mobile-filters { display: none; }
+.credit-workspace .credit-directory-filters label select { font-size: var(--font-size-md); }
+.credit-workspace .credit-handover-item :is(span, small) { color: var(--text-secondary); font-size: var(--font-size-sm); }
 .credit-workspace .metric-card > div:first-child { min-width: 0; }
 .credit-workspace .metric-card > div > strong { font-size: 22px; white-space: nowrap; }
 .credit-workspace .credit-handover-item :is(span, small, strong) {
@@ -45,7 +52,7 @@
 .main .credit-search-field input:focus-visible { outline: none; box-shadow: none; }
 .credit-directory-panel :is(.credit-customer-copy strong, .credit-contract-cell strong, .two-line strong) { font-size: var(--font-size-md); }
 .credit-directory-panel :is(.credit-customer-copy span, .credit-contract-cell span, .credit-contract-cell em, .two-line span, .status) { font-size: var(--font-size-sm); line-height: 1.45; }
-.credit-directory-panel .credit-deposit-target { color: var(--text-primary); font-weight: 600; }
+.credit-directory-panel .credit-deposit-target { color: var(--text-primary); font-weight: 700; }
 .credit-customer-cell { min-width: 180px; }
 .credit-contract-cell { min-width: 150px; }
 .credit-table-actions { flex-wrap: nowrap; }
