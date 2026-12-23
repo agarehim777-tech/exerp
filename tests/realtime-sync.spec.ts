@@ -49,6 +49,8 @@ test('a warehouse created in one session reaches another session live', async ()
   } finally {
     if (createdId) await writer.from('warehouses').delete().eq('id', createdId);
     await listener.removeAllChannels();
-    await Promise.all([listener.auth.signOut(), writer.auth.signOut()]);
+    // Other Playwright workers use the same account with independent sessions.
+    const results = await Promise.all([listener, writer].map(client => client.auth.signOut({ scope: 'local' })));
+    for (const result of results) expect(result.error).toBeNull();
   }
 });

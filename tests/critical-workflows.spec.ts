@@ -33,7 +33,7 @@ test.describe("Kritik ERP axınları", () => {
       await expect(page).toHaveURL(new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
       await expect(page.locator("main.main")).toBeVisible();
       if (route === '/maliyye/kassa') {
-        await expect(page.getByText('Kassa məlumatları yüklənir…', { exact: true })).toBeHidden({ timeout: 15_000 });
+        await expect(page.getByText('Kassa məlumatları yüklənir…', { exact: true })).toBeHidden();
         await expect(page.locator('main.main .ui-notice-danger[role="alert"]')).toHaveCount(0);
         await expect(page.getByRole('heading', { name: /^Kassa və bank hesabları/ })).toBeVisible();
       } else if (route === '/satinalma') {
