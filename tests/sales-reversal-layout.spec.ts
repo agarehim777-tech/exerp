@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
-for (const width of [1440, 375]) {
+for (const width of [1440, 375, 320, 305]) {
   test(`reversal dialog remains above the order drawer at ${width}px`, async ({ page }) => {
     const css = await readFile(new URL('../src/modules/sales/sales-reversal.css', import.meta.url), 'utf8');
     await page.setViewportSize({ width, height: 800 });
@@ -20,6 +20,7 @@ for (const width of [1440, 375]) {
     expect(bounds).not.toBeNull();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.screenshot({ path: `test-results/reversal-preview-${width}.png` });
   });
 }

@@ -24,7 +24,7 @@ test('registers preserve amounts, status, actions and stock totals on narrow scr
   await page.addStyleTag({content:css.outputFiles[0].text});
   await page.addScriptTag({content:app.outputFiles[0].text});
   const stock = page.locator('.warehouse-balance-table');
-  for (const width of [390, 768, 1280, 1440]) {
+  for (const width of [305, 320, 375, 390, 768, 1280, 1440]) {
     await page.setViewportSize({width,height:900});
     await expect(page.getByText('Təsdiqlənib')).toBeVisible();
     await expect(page.getByText('123 456,00 ₼')).toBeVisible();
@@ -36,6 +36,7 @@ test('registers preserve amounts, status, actions and stock totals on narrow scr
     await page.getByRole('button',{name:'Bütün sütunlar'}).click();
     await expect(stock.locator('tbody [data-label="Maya"]')).toBeVisible();
     if(width < 900) expect(await stock.evaluate(el=>el.scrollWidth-el.parentElement!.clientWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.getByRole('button',{name:'Əsas sütunlar'}).click();
   }
 });
