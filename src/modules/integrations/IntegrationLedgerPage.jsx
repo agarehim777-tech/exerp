@@ -49,7 +49,7 @@ export default function IntegrationLedgerPage() {
     } catch (failure) { if (tenantId === currentTenant.current) setError(failure.message); }
     finally { inFlight.current = false; setPending(false); }
   }
-  return <div className="stack">
+  return <div className="stack integration-ledger">
     {error && <p className="inline-alert danger" role="alert">{error}</p>}
     <div className="toolbar">
       <button className="primary-btn" disabled={pending || !canEdit('api')} onClick={dispatch} data-testid="webhook-http-test">

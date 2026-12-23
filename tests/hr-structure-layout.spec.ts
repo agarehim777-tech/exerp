@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-for (const width of [1440, 375]) {
+for (const width of [1440, 375, 320, 305]) {
   test(`wide HR structure scrolls without hiding department actions at ${width}px`, async ({ page }) => {
     const bundle = await build({ stdin: { contents: '@import "./src/styles.css"; @import "./src/styles/index.css";', loader: 'css', resolveDir: fileURLToPath(new URL('../', import.meta.url)) }, bundle: true, write: false, loader: { '.ttf': 'dataurl' } });
     const css = bundle.outputFiles[0].text;
@@ -29,7 +29,7 @@ for (const width of [1440, 375]) {
       expect(bounds!.x).toBeGreaterThanOrEqual(width > 760 ? 240 : 0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     await page.screenshot({ path: `test-results/hr-structure-${width}.png` });
   });
 }

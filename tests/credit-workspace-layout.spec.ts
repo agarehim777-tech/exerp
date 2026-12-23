@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-for (const width of [1920, 1440, 1180, 900, 640, 375, 320]) {
+for (const width of [1920, 1440, 1180, 900, 640, 375, 320, 305]) {
   test(`credit portfolio fills its workspace without clipped summaries at ${width}px`, async ({ page }) => {
     page.on('pageerror', error => { throw error; });
     await page.route('http://credit-layout.test/**', route => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }));
@@ -49,7 +49,7 @@ for (const width of [1920, 1440, 1180, 900, 640, 375, 320]) {
       await filters.click();
       await expect(month).toBeVisible();
       await expect(page.locator('.credit-directory-filters select').first()).toBeFocused();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
       await month.selectOption({index: 1});
       await filters.click();
       await expect(filters).toHaveText('1');
@@ -61,7 +61,7 @@ for (const width of [1920, 1440, 1180, 900, 640, 375, 320]) {
       await expect(filters).toBeHidden();
     }
     expect(directory!.y).toBeGreaterThanOrEqual(status!.y + status!.height);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     const clipped = await page.locator('.metric-card strong, .credit-handover-item strong').evaluateAll(nodes =>
       nodes.some(node => node.scrollWidth > node.clientWidth + 1));
     expect(clipped).toBe(false);

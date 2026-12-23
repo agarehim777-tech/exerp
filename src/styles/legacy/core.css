@@ -56,7 +56,6 @@ h1, h2, h3, h4, .brand-title, .kpi-value, .stat-value {
 
 body {
   margin: 0;
-  min-width: 320px;
   background: var(--bg);
 }
 

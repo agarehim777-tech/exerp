@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-for (const width of [1440, 375]) {
+for (const width of [1440, 375, 320, 305]) {
   test(`cashbook summaries and navigation remain readable at ${width}px`, async ({ page }) => {
     const resolveDir = fileURLToPath(new URL('../', import.meta.url));
     await page.setViewportSize({ width, height: 1000 });
@@ -38,7 +38,7 @@ for (const width of [1440, 375]) {
     await expect(page.locator('tbody tr')).toHaveCount(1);
     await expect(page.getByText('Kassa 194')).toBeVisible();
     await page.getByRole('searchbox').clear();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     expect(await page.locator('.ui-stat-value').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
     await page.getByRole('tab', { name: 'Hesablar', exact: true }).focus();
     await page.keyboard.press('ArrowRight');

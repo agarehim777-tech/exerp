@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 // The credit contract modal is narrower than the screen, so screen-width breakpoints never stacked it: at a
 // ~900 px modal the left column (history + schedule with 260 + 360 px minimums, four-column tiles) spilled
 // under the payment panel. The layout now follows the modal's own width (container queries).
-for (const width of [1440, 1180, 980, 900, 768, 375]) {
+for (const width of [1440, 1180, 980, 900, 768, 375, 320, 305]) {
   test(`credit detail modal keeps its columns apart at ${width}px`, async ({ page }) => {
     page.on('pageerror', error => { throw error; });
     await page.route('http://credit-detail.test/**', route => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }));
@@ -52,6 +52,7 @@ for (const width of [1440, 1180, 980, 900, 768, 375]) {
       };
     });
     expect(geometry.spill).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     expect(geometry.clipped).toEqual([]);
     expect(geometry.overlap).toBe(false);
     await page.screenshot({ path: `test-results/credit-detail-${width}.png`, fullPage: true });
