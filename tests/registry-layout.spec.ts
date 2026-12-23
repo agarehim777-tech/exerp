@@ -2,6 +2,31 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
+test('header actions, assistant and integration register fit the available mobile width', async ({ page }) => {
+  const resolveDir = fileURLToPath(new URL('../', import.meta.url));
+  const css = await build({stdin:{contents:'@import "./src/styles.css"; @import "./src/styles/index.css";',loader:'css',resolveDir},
+    bundle:true,write:false,loader:{'.ttf':'dataurl'}});
+  await page.setContent(`<!doctype html><main class="main">
+    <div class="page-header"><div><h1>Sövdələşmələr</h1></div>
+      <div class="page-header-actions"><button class="primary-btn">Yeni sövdələşmə</button></div>
+    </div>
+    <form class="assistant-page-styles-composer"><input class="assistant-page-styles-input">
+      <button class="assistant-page-styles-send">Göndər</button>
+    </form>
+    <div class="stack integration-ledger"><section><div class="table-scroll">
+      <table style="min-width: 600px"><tbody><tr><td>HTTP</td></tr></tbody></table>
+    </div></section></div>
+  </main>`);
+  await page.addStyleTag({content:css.outputFiles[0].text});
+  for (const width of [305, 320, 375]) {
+    await page.setViewportSize({width, height: 640});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    for (const control of await page.locator('button, input, .table-scroll').all()) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
 test('registers preserve amounts, status, actions and stock totals on narrow screens', async ({page}) => {
   const resolveDir = fileURLToPath(new URL('../', import.meta.url));
   const css = await build({stdin:{contents:'@import "./src/styles.css"; @import "./src/styles/index.css";',loader:'css',resolveDir},

@@ -38,7 +38,14 @@
 
   .main { padding: 12px 10px 24px; }
   .main .page-header h1 { font-size: 20px; }
-  .main .page-header { flex-direction: row; text-align: left; align-items: center; gap: 12px; }
+  .main .page-header { flex-flow: row wrap; text-align: left; align-items: center; gap: 12px; }
+  .main .page-header-actions { max-width: 100%; }
+  .main .assistant-page-styles-composer { flex-wrap: wrap; }
+  .main .assistant-page-styles-input { min-width: 0; flex: 1 1 150px; }
+  .main .assistant-page-styles-send { margin-left: auto; min-height: 44px; }
+  .main .integration-ledger { grid-template-columns: minmax(0, 1fr); }
+  .main .integration-ledger > section { min-width: 0; overflow-wrap: anywhere; }
+  .main .integration-ledger .table-scroll { overflow-x: auto; }
   .main .page-header > button, .main .page-header-actions > button { width: auto; flex: 0 0 auto; }
   .metric-grid,
   .metric-grid.three,
