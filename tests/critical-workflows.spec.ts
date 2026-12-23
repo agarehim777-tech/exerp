@@ -22,11 +22,19 @@ test.describe("Kritik ERP axınları", () => {
     test(`${route} runtime xətası olmadan açılır`, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(route, { waitUntil: "domcontentloaded" });
+      const ledger = route === '/maliyye/kassa' ? page.waitForResponse(response =>
+        response.request().method() === 'POST'
+        && new URL(response.url()).pathname.endsWith('/rpc/cashbook_ledger_summary')
+        && (!process.env.E2E_TENANT_ID || response.request().postDataJSON()?._tenant_id === process.env.E2E_TENANT_ID),
+      { timeout: 20_000 }) : null;
+      const [summary] = await Promise.all([ledger, page.goto(route, { waitUntil: "domcontentloaded" })]);
+      if (summary) expect(summary.ok(), `CASHBOOK_LEDGER_FAILED: ${summary.status()}`).toBe(true);
       await expect(page).not.toHaveURL(/\/login/);
       await expect(page).toHaveURL(new RegExp(`${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[/?#]|$)`));
       await expect(page.locator("main.main")).toBeVisible();
       if (route === '/maliyye/kassa') {
+        await expect(page.getByText('Kassa məlumatları yüklənir…', { exact: true })).toBeHidden({ timeout: 15_000 });
+        await expect(page.locator('main.main .ui-notice-danger[role="alert"]')).toHaveCount(0);
         await expect(page.getByRole('heading', { name: /^Kassa və bank hesabları/ })).toBeVisible();
       } else if (route === '/satinalma') {
         await expect(page.getByRole('heading', { name: 'Satınalma', exact: true })).toBeVisible();
