@@ -55,7 +55,8 @@ export function useCashbook(tenantId) {
     const isCurrent = begin();
     setLoading(true);
     const [acc, tx, exp, categoryResult, customerResult, employeeResult, ledgerResult] = await Promise.all([
-      supabase.from('cash_accounts').select('*').eq('tenant_id', tenantId).eq('is_active', true).order('created_at'),
+      readAllRows(() => supabase.from('cash_accounts').select('*').eq('tenant_id', tenantId)
+        .eq('is_active', true).order('created_at').order('id')),
       readAllRows(() => supabase
         .from('cash_transactions')
         .select('*, account:cash_accounts(id,name,currency), customer:customers(id,name,fin,phone), vendor:vendors(id,name)')

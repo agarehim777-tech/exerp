@@ -113,7 +113,7 @@ function SecurityDialog({ close }) {
 export function SecurityButton() {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" className="sidebar-logout" onClick={() => setOpen(true)}><MonitorSmartphone size={16} /><span>Aktiv cihazlar</span></button>
+    <button type="button" className="nav-item device-sessions-trigger" onClick={() => setOpen(true)}><MonitorSmartphone size={16} /><span>Aktiv cihazlar</span></button>
     {open && <SecurityDialog close={() => setOpen(false)} />}
   </>;
 }

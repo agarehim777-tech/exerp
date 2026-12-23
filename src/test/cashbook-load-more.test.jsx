@@ -33,6 +33,13 @@ beforeEach(() => {
 
 const lastLimit = (table) => db.ranges.filter(([name]) => name === table).at(-1)?.[2] + 1;
 
+it('loads searchable accounts beyond the first API page', async () => {
+  db.rows = { cash_accounts: 1205, cash_transactions: 0, expenses: 0 };
+  const { result } = renderHook(() => useCashbook('tenant-a'));
+  await waitFor(() => expect(result.current.accounts).toHaveLength(1205));
+  expect(result.current.accounts.at(-1).id).toBe('cash_accounts-1204');
+});
+
 it('offers more only when there is another row beyond the displayed page', async () => {
   db.rows = { cash_transactions: CASH_PAGE + 20, expenses: CASH_PAGE };
   const { result } = renderHook(() => useCashbook('tenant-a'));

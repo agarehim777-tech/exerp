@@ -29,6 +29,8 @@ it('draws the bars once there is a sale', () => {
     customers={[]} onOpenPendingExpenses={() => {}} />);
   expect(view.queryByTestId('sales-chart-empty')).toBeNull();
   expect(view.getByLabelText('Aylıq satış qrafiki')).toBeTruthy();
+  expect(view.container.querySelectorAll('.bar-visual rect[height="0"]')).toHaveLength(4);
+  expect(view.container.querySelectorAll('.trend-values tbody tr')).toHaveLength(5);
 });
 
 it('uses one product name and keeps the assistant button off the side menu', () => {

@@ -1,12 +1,12 @@
 import ModuleLink from "../shared/ui/ModuleLink.jsx";
 import { csvCell } from "../shared/lib/csvCell.js";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, CreditCard, Download, Eye, Play, RefreshCw, Search, Wallet } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, CreditCard, Download, Eye, Play, RefreshCw, Search, SlidersHorizontal, Wallet } from "lucide-react";
 import { Button, Input, MetricCard, Panel, Select, SimpleTable as DataTable, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
 import { cashAmount as money } from "../services/format.js";
 import { usePageQuery } from "../shared/hooks/usePageQuery.jsx";
 import { pathForRecord } from "../config/routes.js";
-import { formatPaymentDate, parsePaymentDate, toLocalIsoDate } from "../services/date.js";
+import { formatDateFieldValue, formatPaymentDate, parsePaymentDate, toLocalIsoDate } from "../services/date.js";
 import { baseCreditDate, currentBusinessYear, CreditDetailModal, getCreditDebtFormula, getCreditDisplayPlan, getCreditInitials, getCreditManagementStatus, getCreditPaidTotal, getCreditPaymentState, getCreditRowDate, getCreditSourceLabel, isCreditClosed, isCreditStarted, matchesCreditManagementFilter, matchesCreditSearch, matchesCreditSourceFilter, monthNamesAz } from "../shared/lib/appDomain.jsx";
 import { QuickCollectModal, StartCreditModal } from "../modules/credits/components/CreditActionModals.jsx";
 
@@ -44,6 +44,12 @@ function CreditsPage({
   const setPageSize = size => setPageQuery({ size: String(size), page: '1' }, { replace: true });
   const setDetailCreditId = useCallback(credit => setPageQuery({ credit }), [setPageQuery]);
   const [quickCreditId, setQuickCreditId] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterBar = useRef(null);
+  useEffect(() => {
+    if (filtersOpen) filterBar.current?.querySelector("select")?.focus();
+  }, [filtersOpen]);
+  const filterCount = ["month", "year", "source"].filter(key => pageQuery[key] !== defaults[key]).length;
   const [startCreditId, setStartCreditId] = useState("");
 
   const enrichedCredits = useMemo(
@@ -207,14 +213,14 @@ function CreditsPage({
         Kredit tapılmadı və ya bu şirkətdə əlçatan deyil.
         <Button variant="ghost" type="button" className="text-btn" onClick={closeDetail}>Bağla</Button>
       </div>}
-      <section className="metric-grid four">
+      <section className="metric-grid four" data-wide-values={[portfolioBalance, monthlyDue, paidTotal, overdueAmount].some(amount => money(amount).length > 11)}>
         <MetricCard label="Aktiv kreditlər" value={activeCredits.length} icon={CreditCard} tone="primary" />
         <MetricCard label="Portfel qalığı" value={money(portfolioBalance)} trend={`${money(paidTotal)} ödənilib`} icon={Wallet} tone="success" />
         <MetricCard label="Bu ay yığım" value={money(monthlyDue)} trend={`${monthlyDueCredits} kredit üzrə`} icon={CalendarClock} tone="info" />
         <MetricCard label="Gecikmiş" value={overdueCredits.length} trend={money(overdueAmount)} icon={CircleAlert} tone="danger" />
       </section>
 
-      <section className="credit-handover-strip" aria-label="Kredit modulunun təhvil statusu">
+      <section className="credit-handover-strip" data-wide-values={money(initialPendingTotal).length > 11} aria-label="Kredit modulunun təhvil statusu">
         {handoverItems.map((item) => (
           <div className={`credit-handover-item ${item.tone}`} key={item.label}>
             <span>{item.label}</span>
@@ -228,14 +234,17 @@ function CreditsPage({
         <div className="credit-management-topline">
           <div>
             <h2>Portfel siyahısı</h2>
-            <p>Kreditləri prioritet, tarix və mənbə üzrə idarə edin.</p>
           </div>
         </div>
 
+        <Select className="credit-mobile-status" aria-label="Kredit statusu" value={creditFilter} onChange={e => setCreditFilter(e.target.value)}>
+          {filterItems.map(item => <option key={item.label} value={item.label}>{item.title} ({item.count})</option>)}
+        </Select>
         <div className="credit-status-strip">
           {filterItems.map((item) => (
             <button
               key={item.label}
+              aria-pressed={creditFilter === item.label}
               className={`credit-status-chip ${item.tone} ${creditFilter === item.label ? "active" : ""}`}
               onClick={() => setCreditFilter(item.label)}
             >
@@ -257,7 +266,7 @@ function CreditsPage({
             <strong>{visibleCredits.length} kredit</strong>
           </div>
 
-          <div className="credit-directory-filters">
+          <div className="credit-directory-filters" data-expanded={filtersOpen} ref={filterBar}>
             <label>
               <span>Göstər</span>
               <Select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
@@ -309,6 +318,11 @@ function CreditsPage({
             <Button variant="secondary" className="credit-excel-btn" type="button" onClick={exportVisibleCredits}>
               <Download size={16} />
               Excel
+            </Button>
+            <Button variant="secondary" className="credit-mobile-filters" type="button"
+              aria-label={`Filtrlər (${filterCount})`} aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(open => !open)}>
+              <SlidersHorizontal size={16} />{filterCount || null}
             </Button>
           </div>
 
@@ -367,7 +381,7 @@ function CreditsPage({
                     · {debt.remainingMonths} ay qalıb
                   </em>
                 </div>,
-                <TwoLine title={money(debt.total)} subtitle={`${plan.months} ay · ${credit.date || "tarixsiz"}`} />,
+                <TwoLine title={money(debt.total)} subtitle={<>{plan.months} ay <time>{formatDateFieldValue(credit.date) || credit.date || "tarixsiz"}</time></>} />,
                 <TwoLine
                   title={money(debt.paid)}
                   subtitle={debt.phase === "initial"

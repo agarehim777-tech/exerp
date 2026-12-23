@@ -11,7 +11,7 @@ import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { toLocalIsoDate, formatDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import LoadMoreBar from "../../components/LoadMoreBar.jsx";
-import { ArrowLeftRight, Link2, RefreshCw } from "lucide-react";
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Link2, RefreshCw } from "lucide-react";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { CASH_CATEGORY_LABELS } from "../../shared/lib/cashCategories.ts";
 import { describeFinanceError } from "../../shared/lib/financeErrors.js";
@@ -86,7 +86,21 @@ export default function CashbookPage() {
   );
 }
 
+const ACCOUNT_PAGE_SIZE = 20;
+
 function AccountsPanel({ book }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const matches = useMemo(() => {
+    const needle = foldSearchText(search.trim());
+    if (!needle) return book.accounts;
+    return book.accounts.filter(account =>
+      [account.name, account.account_no, account.currency, ACCOUNT_TYPE[account.type]]
+        .some(value => foldSearchText(value || "").includes(needle)));
+  }, [book.accounts, search]);
+  const pages = Math.max(1, Math.ceil(matches.length / ACCOUNT_PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const visible = matches.slice((current - 1) * ACCOUNT_PAGE_SIZE, current * ACCOUNT_PAGE_SIZE);
   const [form, setForm] = useState({ name: "", type: "bank", currency: "AZN", account_no: "", opening_balance: "" });
   const [transfer, setTransfer] = useState({ fromAccountId: "", toAccountId: "", amount: "", occurredAt: toLocalIsoDate(), description: "" });
   const [openForm, setOpenForm] = useState("");
@@ -99,6 +113,8 @@ function AccountsPanel({ book }) {
       setMsg("");
       try {
         await book.createAccount(form);
+        setSearch("");
+        setPage(1);
         setForm({ name: "", type: "bank", currency: "AZN", account_no: "", opening_balance: "" });
         setOpenForm("");
         setMsg("Hesab yaradıldı.");
@@ -140,7 +156,17 @@ function AccountsPanel({ book }) {
         <Input aria-label="Qeyd" placeholder="Qeyd" value={transfer.description} onChange={event => setTransfer({ ...transfer, description: event.target.value })}  />
         <Button type="submit" disabled={busy}>{busy ? "Göndərilir…" : "Transfer et"}</Button>
       </form>}
-      <DataTable tableClassName="adaptive-table" label="Kassa və bank hesabları" rows={book.accounts} emptyText="Hesab yoxdur."
+      {(book.accounts.length > 1 || search) && <div className="account-directory-tools">
+        <Input type="search" aria-label="Hesablarda axtar" placeholder="Ad, hesab nömrəsi, növ və ya valyuta" value={search}
+          onChange={event => { setSearch(event.target.value); setPage(1); }} />
+        <span role="status">{matches.length} hesab</span>
+        {pages > 1 && <nav aria-label="Hesab səhifələri">
+          <Button type="button" variant="secondary" aria-label="Əvvəlki səhifə" disabled={current === 1} onClick={() => setPage(current - 1)}><ChevronLeft size={16} /></Button>
+          <span>{current} / {pages}</span>
+          <Button type="button" variant="secondary" aria-label="Növbəti səhifə" disabled={current === pages} onClick={() => setPage(current + 1)}><ChevronRight size={16} /></Button>
+        </nav>}
+      </div>}
+      <DataTable tableClassName="adaptive-table" label="Kassa və bank hesabları" rows={visible} emptyText={search ? "Uyğun hesab tapılmadı." : "Hesab yoxdur."}
         // The main cash account cannot be deleted; with no other account the actions column stays out.
         columns={[{key:'name',label:'Ad',sticky:true},{key:'type',label:'Növ',mobileHidden:true},{key:'currency',label:'Valyuta',mobileHidden:true},{key:'balance',label:'Cari qalıq',align:'right'},
           ...(book.accounts.some(account => account.name?.trim().toLocaleLowerCase("az") !== "əsas kassa") ? [{key:'action',label:'Əməl.'}] : [])]}

@@ -257,7 +257,7 @@ export function ReportsPage({
     () => serverSeries?.trend || buildMonthlyTrend(orders, reportExpenses, snapshotDate),
     [serverSeries, orders, reportExpenses, snapshotDate],
   );
-  const maxTrendValue = Math.max(1, ...trendRows.flatMap((row) => [row.revenue, row.expense]));
+  const maxTrendValue = Math.max(0, ...trendRows.flatMap((row) => [row.revenue, row.expense]));
 
   const serverModules = useMemo(
     () => (warehouseFilter === "all" && serverModulesRaw ? mapModuleSummary(serverModulesRaw, money) : null),
@@ -428,15 +428,16 @@ export function ReportsPage({
             {trendRows.map((row) => (
               <div className="reports-trend-column" key={row.label}>
                 <div className="reports-trend-bars">
-                  {/* A month without revenue or expense draws no bar; the 4% floor only keeps small amounts visible. */}
-                  {row.revenue > 0 && <span className="revenue" style={{ height: `${Math.max(4, (row.revenue / maxTrendValue) * 100)}%` }} title={money(row.revenue)} />}
-                  {row.expense > 0 && <span className="expense" style={{ height: `${Math.max(4, (row.expense / maxTrendValue) * 100)}%` }} title={money(row.expense)} />}
+                  {row.revenue > 0 && <span className="revenue" style={{ height: `${(row.revenue / maxTrendValue) * 100}%` }} title={money(row.revenue)} />}
+                  {row.expense > 0 && <span className="expense" style={{ height: `${(row.expense / maxTrendValue) * 100}%` }} title={money(row.expense)} />}
                 </div>
                 <strong>{row.label}</strong>
               </div>
             ))}
           </div>
           <div className="reports-chart-legend"><span className="revenue">Gəlir</span><span className="expense">Xərc</span></div>
+          {maxTrendValue > 0 && <TrendValues columns={["Gəlir", "Xərc"]}
+            rows={trendRows.map(row => ({month: row.label, values: [money(row.revenue), money(row.expense)]}))} />}
         </Panel>
 
         <Panel>
@@ -528,3 +529,4 @@ export function ReportsPage({
     </div>
   );
 }
+import TrendValues from "../../shared/ui/TrendValues";

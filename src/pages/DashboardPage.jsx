@@ -171,7 +171,7 @@ export default function DashboardPage({
     : currencies.includes("AZN") ? "AZN" : currencies[0] || "AZN";
   const dashboard = buildRealtimeDashboard(orders, customers, new Date(), currency);
   const chart = dashboard.chart;
-  const chartMax = Math.max(1, ...chart.map((item) => item.value));
+  const chartMax = Math.max(0, ...chart.map((item) => item.amount));
   const today = buildTodayActions({ credits, expenses: cashbook.expenses, cashAccounts: cashbook.accounts,
     ledgerAccounts: cashbook.ledgerReady ? cashbook.summary?.accounts || [] : null });
   const activeOrders = validOrders.filter((order) => orderCurrency(order) === currency);
@@ -293,12 +293,12 @@ export default function DashboardPage({
             </div>
           ) : <div className="bar-chart" aria-label="Aylıq satış qrafiki">
             {chart.map((item, index) => {
-              const height = item.value > 0 ? Math.max(9, (item.value / chartMax) * 100) : 2;
+              const height = item.amount > 0 ? (item.amount / chartMax) * 100 : 0;
               const isCurrent = index === chart.length - 1;
               return (
                 <div className={`bar-item${isCurrent ? " is-current" : ""}`} key={item.month} aria-current={isCurrent ? "date" : undefined}>
                   <span>{item.value >= 1 ? `${formatNumber(item.value, { maximumFractionDigits: item.value >= 100 ? 0 : 1 })} min` : cashAmount(item.amount, currency)}</span>
-                  <svg className="bar-visual" viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true">
+                  <svg className="bar-visual" viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
                     <rect x="0" y={100 - height} width="58" height={height} rx="6" />
                   </svg>
                   <small>{item.month}</small>
@@ -306,6 +306,8 @@ export default function DashboardPage({
               );
             })}
           </div>}
+          {ordersLoaded && chartMax > 0 && <TrendValues columns={["Satış məbləği"]}
+            rows={chart.map(item => ({month: item.month, values: [cashAmount(item.amount, currency)]}))} />}
         </Panel>
 
       </section>
@@ -340,3 +342,4 @@ export default function DashboardPage({
 }
 
 
+import TrendValues from "../shared/ui/TrendValues";

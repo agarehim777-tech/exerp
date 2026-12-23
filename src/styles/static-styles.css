@@ -2166,13 +2166,13 @@
 .warehouse-action-menu-divider { margin: 4px 0; border: 0; border-top: 1px solid var(--border); }
 
 /* Credits: the two follow-up cards share one full row and look like the cards above. */
-.credit-workspace .credit-handover-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.credit-workspace .credit-handover-item { padding: 16px; gap: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.credit-workspace .credit-handover-item span { font-size: 12px; }
-.credit-workspace .credit-handover-item strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.credit-workspace .credit-handover-strip { gap: 12px; }
+.credit-workspace .credit-handover-item { padding: var(--panel-padding); gap: 4px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
 .credit-workspace .credit-handover-item.warning strong { color: #b45309; }
 .credit-workspace .credit-handover-item.danger strong { color: var(--danger, #b91c1c); }
-@media (max-width: 640px) { .credit-workspace .credit-handover-strip { grid-template-columns: minmax(0, 1fr); } }
+.account-directory-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block: 12px; }
+.account-directory-tools input { flex: 1 1 210px; max-width: 400px; min-width: 0; }
+.account-directory-tools nav { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 
 /* Sales dashboard: plain icons and fixed figure sizes, like the other dashboards. */
 .sales-analytics-kpi { box-shadow: none; border-color: var(--border); }
@@ -2318,3 +2318,7 @@
 
 /* Order notes: two lines to start, the user can drag for more. */
 .order-modal-form textarea { min-height: 60px; }
+.trend-values { min-width: 0; margin-top: 12px; border-top: 1px solid var(--border); }
+.trend-values summary { cursor: pointer; padding: 12px 0; min-height: 44px; font-size: var(--font-size-md); font-weight: 600; color: var(--action); }
+.trend-values .table-wrap { overflow-x: auto; }
+.trend-values td { white-space: nowrap; }
