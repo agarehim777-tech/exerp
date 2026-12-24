@@ -1,4 +1,5 @@
 import { Eye, PackageCheck, Pencil, Save, Trash2, Truck, X } from "lucide-react";
+import { showDate } from "../../../services/date.js";
 import { DataTable, Field, IconButton, Panel, ReceiptLineTable, TwoLine, qty, toNumber } from "../procurementShared.jsx";
 
 export function ReceiptsTab({
@@ -81,7 +82,7 @@ export function ReceiptsTab({
                 <TwoLine title={receipt.grn_number} subtitle={receipt.notes || "Qeyd yoxdur"} />
               </button>,
               receipt.purchase_orders?.po_number || "Alış sifarişi yoxdur",
-              receipt.receipt_date,
+              showDate(receipt.receipt_date),
               lines.length,
               <div key="actions" className="procurement-page-styles-row-actions">
                 <IconButton icon={Eye} label={isExpanded ? "Bağla" : "Bax"} onClick={() => setExpandedReceipt(isExpanded ? null : receipt.id)} />

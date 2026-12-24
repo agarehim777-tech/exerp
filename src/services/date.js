@@ -33,6 +33,11 @@ export function formatDateFieldValue(value) {
   return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
 }
 
+/** The same for display: anything that is not an ISO date ("—", a phrase) is shown as written. */
+export function showDate(value) {
+  return formatDateFieldValue(value) || String(value ?? "");
+}
+
 /**
  * 21.11.2026, 14:05:09 (seconds: false drops ":09"; shortYear: true prints 21.11.26). "—" when it is not a date.
  * Matches Node's Intl "az-AZ" text, which Chromium cannot produce.

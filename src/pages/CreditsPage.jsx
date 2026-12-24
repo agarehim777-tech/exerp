@@ -6,7 +6,7 @@ import { Button, Input, MetricCard, Panel, Select, SimpleTable as DataTable, Sta
 import { cashAmount as money } from "../services/format.js";
 import { usePageQuery } from "../shared/hooks/usePageQuery.jsx";
 import { pathForRecord } from "../config/routes.js";
-import { formatDateFieldValue, formatPaymentDate, parsePaymentDate, toLocalIsoDate } from "../services/date.js";
+import { formatDateFieldValue, formatPaymentDate, parsePaymentDate, showDate, toLocalIsoDate } from "../services/date.js";
 import { baseCreditDate, currentBusinessYear, CreditDetailModal, getCreditDebtFormula, getCreditDisplayPlan, getCreditInitials, getCreditManagementStatus, getCreditPaidTotal, getCreditPaymentState, getCreditRowDate, getCreditSourceLabel, isCreditClosed, isCreditStarted, matchesCreditManagementFilter, matchesCreditSearch, matchesCreditSourceFilter, monthNamesAz } from "../shared/lib/appDomain.jsx";
 import { QuickCollectModal, StartCreditModal } from "../modules/credits/components/CreditActionModals.jsx";
 
@@ -354,7 +354,7 @@ function CreditsPage({
                     <ModuleLink className="record-link credit-mobile-contract" to={pathForRecord('credits', credit.id)} onSelect={() => setDetailCreditId(credit.id)}>{credit.contractId || 'Kreditə bax'}</ModuleLink>
                     <div className="credit-mobile-summary">
                       <StatusBadge status={getCreditManagementStatus(item)} />
-                      {isCreditStarted(credit) && (paymentState.nextInstallment?.due || credit.next)}
+                      {isCreditStarted(credit) && showDate(paymentState.nextInstallment?.due || credit.next)}
                     </div>
                     <span>
                       <b>#{compactCode}</b>
@@ -392,7 +392,7 @@ function CreditsPage({
                   title={money(debt.balance)}
                   subtitle={debt.phase === "initial" ? <>Qalıq ümumi borc<b className="credit-mobile-initial">İlkin qalıq: {money(Math.max(0, debt.requiredInitial - debt.paid))}</b></> : `Növbəti ${money(debt.nextAmount)}`}
                 />,
-                <TwoLine title={isCreditStarted(credit) ? paymentState.nextInstallment?.due || credit.next || "—" : "Tarix təyin edilməyib"} subtitle={!isCreditStarted(credit) ? "Başlatma gözləyir" : nextAmount > 0 ? `${money(nextAmount)} aylıq` : "Plan tamamlanıb"} />,
+                <TwoLine title={isCreditStarted(credit) ? showDate(paymentState.nextInstallment?.due || credit.next) || "—" : "Tarix təyin edilməyib"} subtitle={!isCreditStarted(credit) ? "Başlatma gözləyir" : nextAmount > 0 ? `${money(nextAmount)} aylıq` : "Plan tamamlanıb"} />,
                 <div className="credit-status-stack">
                   <StatusBadge status={getCreditManagementStatus(item)} />
                   {paymentState.isOverdue && <strong className="credit-overdue-days">{paymentState.daysOverdue} gün gecikmə</strong>}

@@ -1,4 +1,5 @@
 import { CheckCircle2, Eye, FileText, Pencil, Receipt, RefreshCw, Save, Trash2, WalletCards, X, XCircle } from "lucide-react";
+import { showDate } from "../../../services/date.js";
 import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
 import { DataTable, Field, IconButton, InvoiceDetailTable, Panel, StatusPill, TwoLine, money, qty } from "../procurementShared.jsx";
 
@@ -82,7 +83,7 @@ export function InvoicesTab({
             const isExpanded = expandedInvoice === invoice.id;
             return [
               <button key="invoice" type="button" className="procurement-page-styles-link-cell" onClick={() => setExpandedInvoice(isExpanded ? null : invoice.id)}>
-                <TwoLine title={invoice.invoice_number} subtitle={`${invoice.invoice_date || "tarixsiz"} · son ödəniş ${invoice.due_date || "qeyd yoxdur"}`} />
+                <TwoLine title={invoice.invoice_number} subtitle={`${showDate(invoice.invoice_date) || "tarixsiz"} · son ödəniş ${showDate(invoice.due_date) || "qeyd yoxdur"}`} />
               </button>,
               <TwoLine key="vendor" title={invoice.vendors?.name || "Təchizatçı yoxdur"} subtitle={`PO ${invoice.purchase_orders?.po_number || "yoxdur"}`} />,
               money(invoiceTotals.get(invoice.id) || 0, invoice.currency),

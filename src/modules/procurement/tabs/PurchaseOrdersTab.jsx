@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { showDate } from "../../../services/date.js";
 import { currencyChoices } from "../../../shared/lib/cashCurrencies.js";
 import { CheckCircle2, ClipboardCheck, CreditCard, Eye, PackageCheck, Pencil, Plus, Save, ShoppingCart, Trash2, X, XCircle } from "lucide-react";
 import { DataTable, Field, IconButton, LineDetailTable, Panel, ProductAutocomplete, Progress, StatusPill, TwoLine, emptyPoLine, emptyPoPayment, money, qty, today } from "../procurementShared.jsx";
@@ -134,7 +135,7 @@ export function PurchaseOrdersTab({
             const isExpanded = expandedPo === po.id;
             return [
               <button key="po" type="button" className="procurement-page-styles-link-cell" onClick={() => setExpandedPo(isExpanded ? null : po.id)}>
-                <TwoLine title={po.po_number} subtitle={`${po.order_date || "tarixsiz"} → ${po.expected_date || "plan yoxdur"}`} />
+                <TwoLine title={po.po_number} subtitle={`${showDate(po.order_date) || "tarixsiz"} → ${showDate(po.expected_date) || "plan yoxdur"}`.replaceAll(" ", "\u00a0")} />
               </button>,
               po.vendors?.name || "Təchizatçı yoxdur",
               <TwoLine key="amount" title={money(total, po.currency)} subtitle={`${metrics.lineCount || 0} sətir`} />,
@@ -219,7 +220,7 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
           <tbody>
             {payments.map((payment) => (
               <tr key={payment.id} className="u-border-top-1px_solid_border">
-                <td className="u-padding-8px_10px">{payment.payment_date}</td>
+                <td className="u-padding-8px_10px">{showDate(payment.payment_date)}</td>
                 <td className="u-padding-8px_10px u-font-weight-600">{money(payment.amount, po.currency)}</td>
                 <td className="u-padding-8px_10px">{payment.payment_method || "bank"}</td>
                 <td className="u-padding-8px_10px">{payment.reference_no || "—"}</td>

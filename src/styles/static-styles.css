@@ -1990,6 +1990,9 @@
 .main td.is-plain, .main td.is-plain :is(strong, b) { font-weight: 500; }
 .main td.is-quiet { color: var(--text-secondary); font-weight: 400; }
 .main td.is-quiet :is(strong, b):not([class]) { color: inherit; font-weight: 400; }
+.main .procurement-page-styles-table .procurement-page-styles-link-cell strong { white-space: nowrap; }
+.main .procurement-page-styles-table .procurement-page-styles-row-actions { min-width: 160px; }
+.main .ui-tok-table .is-numeric { text-align: right; }
 .main .procurement-page-styles-table .is-numeric { text-align: right; white-space: nowrap; }
 
 .main .ui-table td.is-numeric,

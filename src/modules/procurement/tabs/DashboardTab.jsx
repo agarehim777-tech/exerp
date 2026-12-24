@@ -1,4 +1,5 @@
 import { AlertTriangle, PackageCheck, Truck } from "lucide-react";
+import { showDate } from "../../../services/date.js";
 import { Empty, IconButton, Panel, money, today } from "../procurementShared.jsx";
 
 export function DashboardTab({ purchaseOrders, poMetrics, onCreatePo, onReceive }) {
@@ -35,7 +36,7 @@ export function DashboardTab({ purchaseOrders, poMetrics, onCreatePo, onReceive 
                 <AlertTriangle size={16} />
                 <div>
                   <strong>{po.po_number}</strong>
-                  <small>Gözlənilən tarix keçib: {po.expected_date}</small>
+                  <small>Gözlənilən tarix keçib: {showDate(po.expected_date)}</small>
                 </div>
               </div>
             ))}
