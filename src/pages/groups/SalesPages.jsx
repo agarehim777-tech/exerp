@@ -24,6 +24,7 @@ export function SalesPages({ active, auditOperation, choosePage, completeWarehou
             <DashboardPage
               orders={dbOrders.map(dbOrderToLegacy)}
               ordersLoaded={dbSales?.loaded !== false}
+              hasMoreOrders={Boolean(dbSales?.hasMore)}
               credits={creditRecords || []}
               customers={dbCustomers.map(dbCustomerToLegacy)}
               onOpenPendingExpenses={() => {

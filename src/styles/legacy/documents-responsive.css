@@ -942,10 +942,6 @@
     font-size: 22px;
   }
 
-  .bar-chart {
-    gap: 10px;
-  }
-
   .workflow-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

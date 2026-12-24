@@ -57,7 +57,7 @@ it('switches the sales card and chart together without filtering order counts', 
   expect(revenue.textContent).toContain(cashAmount(120, 'AZN'));
   fireEvent.change(view.getByRole('combobox', { name: 'Satış valyutası' }), { target: { value: 'USD' } });
   expect(revenue.textContent).toContain(cashAmount(50, 'USD'));
-  expect(view.getByLabelText('Aylıq satış qrafiki').textContent).toContain(cashAmount(50, 'USD'));
+  expect(view.getByTestId('sales-trend-amount').textContent).toContain(cashAmount(50, 'USD'));
   expect(view.getByText('Açıq sifariş').closest('.metric-card')).toHaveTextContent('2');
 });
 
