@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-test('header actions, assistant and integration register fit the available mobile width', async ({ page }) => {
+test('header actions, assistant, report chart and integration register fit the available mobile width', async ({ page }) => {
   const resolveDir = fileURLToPath(new URL('../', import.meta.url));
   const css = await build({stdin:{contents:'@import "./src/styles.css"; @import "./src/styles/index.css";',loader:'css',resolveDir},
     bundle:true,write:false,loader:{'.ttf':'dataurl'}});
@@ -13,6 +13,11 @@ test('header actions, assistant and integration register fit the available mobil
     <form class="assistant-page-styles-composer"><input class="assistant-page-styles-input">
       <button class="assistant-page-styles-send">Göndər</button>
     </form>
+    <section class="panel"><div class="reports-trend-chart">
+      ${['İyl','Avq','Sen','Okt','Noy','Dek'].map(month => `<div class="reports-trend-column">
+        <div class="reports-trend-bars"><span class="revenue"></span><span class="expense"></span></div>
+        <strong>${month}</strong></div>`).join('')}
+    </div></section>
     <div class="stack integration-ledger"><section><div class="table-scroll">
       <table style="min-width: 600px"><tbody><tr><td>HTTP</td></tr></tbody></table>
     </div></section></div>
@@ -21,6 +26,7 @@ test('header actions, assistant and integration register fit the available mobil
   for (const width of [305, 320, 375]) {
     await page.setViewportSize({width, height: 640});
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect(await page.locator('.reports-trend-chart').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
     for (const control of await page.locator('button, input, .table-scroll').all()) {
       await expect(control).toBeInViewport({ ratio: 1 });
     }
