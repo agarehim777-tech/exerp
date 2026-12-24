@@ -13,14 +13,17 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Button, MetricCard, Panel, PanelHeader, Select, Skeleton } from "../shared/ui/primitives.tsx";
-import { cashAmount, formatNumber, money, percent } from "../services/format.js";
+import { cashAmount, money, percent } from "../services/format.js";
 import { formatCurrencyTotals, sumByCurrency } from "../shared/lib/currencyTotals.ts";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useCashbook } from "../shared/hooks/useCashbook.js";
+import { useSalesHistory } from "../shared/hooks/useSalesHistory.ts";
+import { buildMonthlySales } from "../shared/lib/monthlySales.ts";
+import MonthlySalesChart from "../shared/ui/MonthlySalesChart.tsx";
+import TrendValues from "../shared/ui/TrendValues";
 import { getCreditDisplayPlan, getCreditPaymentState, getOrderSellerBonuses, normalizeOrderProductLines } from "../shared/lib/appDomain.jsx";
 import { pathForModule } from "../config/routes.js";
 
-const monthLabels = ["Yan", "Fev", "Mar", "Apr", "May", "İyn", "İyl", "Avq", "Sen", "Okt", "Noy", "Dek"];
 const closedOrderStatuses = new Set(["delivered", "cancelled", "təhvil verilib", "ləğv edilib"]);
 
 function orderDate(order) {
@@ -43,13 +46,14 @@ function monthStart(date, offset = 0) {
   return new Date(date.getFullYear(), date.getMonth() + offset, 1);
 }
 
-export function buildRealtimeDashboard(orders = [], customers = [], now = new Date(), currency = "AZN") {
+/** `sales` are the rows revenue is summed from: the loaded orders, or the full recent history when those are not all of them. */
+export function buildRealtimeDashboard(orders = [], customers = [], now = new Date(), currency = "AZN", sales = orders) {
   const currentStart = monthStart(now);
   const nextStart = monthStart(now, 1);
   const previousStart = monthStart(now, -1);
   const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
   const validOrders = orders.filter((order) => !isCancelled(order));
-  const revenueFor = (from, to) => validOrders.reduce((sum, order) => {
+  const revenueFor = (from, to) => sales.filter((order) => !isCancelled(order)).reduce((sum, order) => {
     const date = orderDate(order);
     return date && date >= from && date < to && orderCurrency(order) === currency ? sum + orderAmount(order) : sum;
   }, 0);
@@ -73,13 +77,6 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
     const date = orderDate(order);
     return date && date >= previousWeekStart && date <= previousWeekNow;
   }).length;
-  const chart = Array.from({ length: 5 }, (_, index) => {
-    const start = monthStart(now, index - 4);
-    const end = monthStart(now, index - 3);
-    const amount = revenueFor(start, end);
-    return { month: monthLabels[start.getMonth()], amount, value: amount / 1000 };
-  });
-
   // "Aktiv müştəri" = customers with a (not cancelled) sale this month, as Hesabatlar counts active customers for
   // a period; it was the size of the whole customer list.
   const buyersBetween = (from, to) => new Set(validOrders.filter((order) => {
@@ -90,7 +87,7 @@ export function buildRealtimeDashboard(orders = [], customers = [], now = new Da
   const previousActiveCustomers = buyersBetween(previousStart, currentStart);
   return {
     revenue, previousRevenue, revenueChange, activeCustomers, previousActiveCustomers, totalCustomers: customers.length,
-    newCustomers, openOrders, weeklyOrders, previousWeeklyOrders, chart,
+    newCustomers, openOrders, weeklyOrders, previousWeeklyOrders,
   };
 }
 
@@ -159,6 +156,7 @@ export default function DashboardPage({
   customers,
   onOpenPendingExpenses,
   ordersLoaded = true,
+  hasMoreOrders = false,
   credits = [],
 }) {
   const navigate = useNavigate();
@@ -169,9 +167,12 @@ export default function DashboardPage({
   const currencies = [...new Set(validOrders.map(orderCurrency))].sort();
   const currency = currencies.includes(preferredCurrency) ? preferredCurrency
     : currencies.includes("AZN") ? "AZN" : currencies[0] || "AZN";
-  const dashboard = buildRealtimeDashboard(orders, customers, new Date(), currency);
-  const chart = dashboard.chart;
-  const chartMax = Math.max(0, ...chart.map((item) => item.amount));
+  // Only the newest sales are in memory; with more in the database the chart's months are read on their own.
+  const history = useSalesHistory(activeMembership?.tenant_id, ordersLoaded && hasMoreOrders,
+    `${orders.length}:${orders[0]?.id || ""}:${orders.reduce((sum, order) => sum + orderAmount(order), 0)}`);
+  const sales = hasMoreOrders ? history.rows : orders;
+  const chart = sales ? buildMonthlySales(sales, new Date(), currency) : null;
+  const dashboard = buildRealtimeDashboard(orders, customers, new Date(), currency, sales || orders);
   const today = buildTodayActions({ credits, expenses: cashbook.expenses, cashAccounts: cashbook.accounts,
     ledgerAccounts: cashbook.ledgerReady ? cashbook.summary?.accounts || [] : null });
   const activeOrders = validOrders.filter((order) => orderCurrency(order) === currency);
@@ -278,36 +279,26 @@ export default function DashboardPage({
 
       <section className="dashboard-grid">
         <Panel className="ui-grid-full">
-          <PanelHeader
-            title="Aylıq satış dinamikası"
-            subtitle={`Son 5 ay üzrə dövriyyə · ${currency}`}
-            icon={TrendingUp}
-          />
-          {!ordersLoaded ? (
+          <PanelHeader title="Aylıq satış" subtitle={`Son 12 ay · ${currency}`} icon={TrendingUp} />
+          {ordersLoaded && history.failed && hasMoreOrders ? (
+            <div className="seller-performance-empty" role="alert" data-testid="sales-chart-error">
+              <CircleAlert size={24} />
+              <strong>Aylıq satışlar yüklənmədi</strong>
+              <span>Səhifəni yeniləyin.</span>
+            </div>
+          ) : !ordersLoaded || !chart ? (
             <div data-testid="sales-chart-loading"><Skeleton label="Satış məlumatları yüklənir…" rows={5} /></div>
-          ) : chart.every((item) => !(Number(item.amount) > 0)) ? (
+          ) : chart.every((item) => !(item.amount > 0)) ? (
             <div className="seller-performance-empty" data-testid="sales-chart-empty">
               <TrendingUp size={24} />
-              <strong>Son 5 ayda satış yoxdur</strong>
+              <strong>Son 12 ayda satış yoxdur</strong>
               <span>Ləğv edilməmiş satış sifarişləri burada aylar üzrə görünəcək.</span>
             </div>
-          ) : <div className="bar-chart" aria-label="Aylıq satış qrafiki">
-            {chart.map((item, index) => {
-              const height = item.amount > 0 ? (item.amount / chartMax) * 100 : 0;
-              const isCurrent = index === chart.length - 1;
-              return (
-                <div className={`bar-item${isCurrent ? " is-current" : ""}`} key={item.month} aria-current={isCurrent ? "date" : undefined}>
-                  <span>{item.value >= 1 ? `${formatNumber(item.value, { maximumFractionDigits: item.value >= 100 ? 0 : 1 })} min` : cashAmount(item.amount, currency)}</span>
-                  <svg className="bar-visual" viewBox="0 0 58 100" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
-                    <rect x="0" y={100 - height} width="58" height={height} rx="6" />
-                  </svg>
-                  <small>{item.month}</small>
-                </div>
-              );
-            })}
-          </div>}
-          {ordersLoaded && chartMax > 0 && <TrendValues columns={["Satış məbləği"]}
-            rows={chart.map(item => ({month: item.month, values: [cashAmount(item.amount, currency)]}))} />}
+          ) : <>
+            <MonthlySalesChart months={chart} currency={currency} />
+            <TrendValues columns={["Satış məbləği", "Sifariş"]}
+              rows={chart.map((item) => ({ month: item.title, values: [cashAmount(item.amount, currency), String(item.orders)] }))} />
+          </>}
         </Panel>
 
       </section>
@@ -340,6 +331,3 @@ export default function DashboardPage({
     </div>
   );
 }
-
-
-import TrendValues from "../shared/ui/TrendValues";

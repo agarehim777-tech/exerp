@@ -2285,6 +2285,31 @@
 
 /* Order notes: two lines to start, the user can drag for more. */
 .order-modal-form textarea { min-height: 60px; }
+/* Dashboard main chart. Only the current month carries the accent; the figures above follow the pointer. */
+.sales-trend { min-width: 0; }
+.sales-trend-figures { display: grid; gap: 2px; margin-bottom: 20px; }
+.sales-trend-figures > :is(span, small) { color: var(--text-secondary); font-size: var(--font-size-md); }
+.sales-trend-figures > strong { color: var(--text-primary); font-size: 28px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.sales-trend-plot { position: relative; height: 280px; margin: 0 0 40px 56px; }
+.sales-trend-grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--border); pointer-events: none; }
+.sales-trend-grid > span { position: absolute; right: 100%; padding-right: 12px; transform: translateY(-50%); white-space: nowrap; color: var(--text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sales-trend-bars { position: absolute; inset: 0; display: flex; }
+.main .sales-trend-month { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; padding: 0; border: 0; border-radius: 4px 4px 0 0; background: none; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+.main .sales-trend-month.is-picked { background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.main .sales-trend-month:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.sales-trend-bar { width: min(24px, 60%); border-radius: 4px 4px 0 0; background: #8d9199; }
+.sales-trend-month.is-current .sales-trend-bar { background: var(--action); }
+.main .sales-trend-month > small { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.main .sales-trend-month:is(.is-current, .is-picked) > small { color: var(--text-primary); font-weight: 600; }
+.sales-trend-average { position: absolute; inset-inline: 0; border-top: 1.5px dashed var(--text-secondary); pointer-events: none; }
+.main .sales-trend-note { margin: 0; color: var(--text-secondary); font-size: var(--font-size-md); }
+.sales-trend-note::before { content: ""; display: inline-block; width: 20px; margin-right: 8px; border-top: 1.5px dashed var(--text-secondary); vertical-align: middle; }
+.sales-trend-note b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .sales-trend-plot { height: 200px; margin-left: 44px; }
+  .sales-trend-grid > span { padding-right: 8px; }
+  .main .sales-trend-month:nth-child(odd) > small { visibility: hidden; }
+}
 .trend-values { min-width: 0; margin-top: 12px; border-top: 1px solid var(--border); }
 .trend-values summary { cursor: pointer; padding: 12px 0; min-height: 44px; font-size: var(--font-size-md); font-weight: 600; color: var(--action); }
 .trend-values .table-wrap { overflow-x: auto; }

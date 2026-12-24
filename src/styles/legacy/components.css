@@ -371,50 +371,6 @@
   line-height: 1.45;
 }
 
-.bar-chart {
-  height: 260px;
-  display: flex;
-  align-items: end;
-  gap: 20px;
-  padding: 16px 8px 0;
-}
-
-.bar-item {
-  min-width: 0;
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.bar-item span,
-.bar-item small {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.bar-visual {
-  width: 100%;
-  max-width: 56px;
-  min-height: 20px;
-  flex: 1;
-  color: #d4d4d8;
-}
-
-/* The current month carries the accent; earlier months stay neutral. */
-.bar-item.is-current .bar-visual { color: var(--accent); }
-.bar-item.is-current span,
-.bar-item.is-current small { color: var(--text); font-weight: 600; }
-
-.bar-visual rect {
-  fill: currentColor;
-}
-
 .mini-list,
 .task-list,
 .progress-list,
