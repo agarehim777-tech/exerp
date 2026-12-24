@@ -1982,6 +1982,16 @@
   overflow-wrap: anywhere;
   overflow: visible;
 }
+/* What to read first in a row: its name and one amount. Dates, codes and other details step back.
+   Status badges, links and buttons keep their own look. Shared rule: src/shared/ui/columnEmphasis.ts. */
+.main td.is-key { color: var(--text-primary); font-weight: 600; }
+.main td:is(.is-key, .is-plain) :is(.two-line, .procurement-page-styles-two-line, .credit-customer-copy) > span,
+.main td:is(.is-key, .is-plain) :is(small, .muted) { color: var(--text-secondary); font-weight: 400; }
+.main td.is-plain, .main td.is-plain :is(strong, b) { font-weight: 500; }
+.main td.is-quiet { color: var(--text-secondary); font-weight: 400; }
+.main td.is-quiet :is(strong, b):not([class]) { color: inherit; font-weight: 400; }
+.main .procurement-page-styles-table .is-numeric { text-align: right; white-space: nowrap; }
+
 .main .ui-table td.is-numeric,
 .main .warehouse-balance-table td:nth-child(n+5):nth-child(-n+15) {
   text-align: right;
@@ -2051,6 +2061,9 @@
       text-align: left;
       box-shadow: none;
     }
+    /* Cards read from the left; right alignment only helps in a column of figures. */
+    .main table.adaptive-table tr > td.is-numeric,
+    .main table.adaptive-table td.is-numeric > .two-line { text-align: left; }
     .main table.adaptive-table td[data-label]::before {
       content: attr(data-label);
       display: block;

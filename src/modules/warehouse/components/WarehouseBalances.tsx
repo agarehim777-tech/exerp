@@ -289,8 +289,8 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
         <tbody>
           {pageRows.map((row) => (
             <tr key={row.key}>
-              <td data-label="Kateqoriya">{row.category}</td>
-              <td data-label="Məhsul">
+              <td data-label="Kateqoriya" className="is-quiet">{row.category}</td>
+              <td data-label="Məhsul" className="is-key">
                 <div className="warehouse-product-cell">
                   <span className="warehouse-product-thumb">{row.imageUrl ? <img src={row.imageUrl} alt="" /> : <Package size={16} />}</span>
                   {row.productId && onOpenProduct ? (
@@ -300,7 +300,7 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
                   ) : <strong>{row.product}</strong>}
                 </div>
               </td>
-              <td data-label="Kod" className="warehouse-sku">{row.sku}</td>
+              <td data-label="Kod" className="warehouse-sku is-quiet">{row.sku}</td>
               <td data-label={locationHeading}>{view === "products" ? <WarehouseDistribution distribution={row.warehouseDistribution} /> : row.warehouseName}</td>
               <td data-label="Qalıq">{row.total}</td>
               <td data-label="Minimum">{row.reorderLevel || "—"}</td>
@@ -312,7 +312,7 @@ export function WarehouseBalanceTable({ rows, view, onEditProduct, onOpenProduct
               </td>
               <td data-label="Sifarişdə">{row.orderedQty > 0 ? <TwoLine title={`${row.orderedQty} ədəd`} subtitle={row.latestPoId || `${row.openPoCount} PO`} /> : "—"}</td>
               <td data-label="Tövsiyə">{row.recommendedQty > 0 ? <TwoLine title={`${row.recommendedQty} ədəd`} subtitle={row.additionalQty > 0 ? `əlavə ${row.additionalQty} alınmalı` : "açıq alış sifarişi qarşılayır"} /> : "—"}</td>
-              <td data-label="Vahid">{row.unit}</td>
+              <td data-label="Vahid" className="is-quiet">{row.unit}</td>
               <td data-label="Maya">{money(row.costPrice)}</td>
               <td data-label="Stok dəyəri">{money(row.stockValue)}</td>
               <td data-label="Satış">

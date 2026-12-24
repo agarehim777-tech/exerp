@@ -1,5 +1,6 @@
 import { isValidElement } from 'react';
 import type { CSSProperties, Key, MouseEvent, ReactNode } from 'react';
+import { columnEmphasis, type ColumnEmphasis } from './columnEmphasis.ts';
 import { SkeletonRows } from './Skeleton.tsx';
 
 export interface TableColumn {
@@ -10,6 +11,8 @@ export interface TableColumn {
   mobileHidden?: boolean;
   sticky?: boolean;
   minWidth?: CSSProperties['minWidth'];
+  /** Set only where the label does not say enough; see columnEmphasis. */
+  emphasis?: ColumnEmphasis;
 }
 
 export interface DataTableProps<Row extends object> {
@@ -46,6 +49,7 @@ export default function DataTable<Row extends object>({ columns = [], rows = [],
     if (event.target instanceof Element && event.target.closest('a,button,input,select,textarea')) return;
     onRowClick?.(row, index);
   };
+  const emphasis = columnEmphasis(columns);
   return <div className={`table-wrap ui-table-wrap ${className}`} role="region" aria-label={label} tabIndex={0}>
     <table className={`ui-table ${tableClassName}`}>
       <thead><tr>{columns.map(column => <th key={column.key} scope="col" className={cellClass(column)} style={column.minWidth ? { minWidth: column.minWidth } : undefined}>{column.label}</th>)}</tr></thead>
@@ -57,7 +61,7 @@ export default function DataTable<Row extends object>({ columns = [], rows = [],
             event.preventDefault(); onRowClick(row, index);
           }
         } : undefined} className={onRowClick ? 'ui-table-row-action' : undefined}>
-          {columns.map(column => <td data-label={typeof column.label === 'string' ? column.label : undefined} key={column.key} className={cellClass(column)}>{renderCell ? renderCell(row, column, index) : cellValue(row, column.key)}</td>)}
+          {columns.map((column, columnIndex) => <td data-label={typeof column.label === 'string' ? column.label : undefined} key={column.key} className={[cellClass(column), emphasis[columnIndex] && `is-${emphasis[columnIndex]}`].filter(Boolean).join(' ')}>{renderCell ? renderCell(row, column, index) : cellValue(row, column.key)}</td>)}
         </tr>;
       })}{!rows.length && loading && <SkeletonRows columns={columns.length} label={loadingLabel} />}{!rows.length && !loading && <tr><td colSpan={Math.max(1, columns.length)} className="ui-table-empty">{emptyText}</td></tr>}</tbody>
       {footer}

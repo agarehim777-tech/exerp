@@ -330,11 +330,11 @@ function CreditsPage({
             label="Kredit siyahısı" loading={loading} loadingLabel=""
             columns={[
               { label: '#', mobileHidden: true },
-              { label: 'Müştəri', sticky: true },
+              { label: 'Müştəri', sticky: true, emphasis: 'key' },
               { label: 'Müqavilə / cihaz', mobileHidden: true },
               { label: 'Müqavilə məbləği', align: 'right', mobileHidden: true },
               { label: 'Ödənilib / beh', align: 'right', mobileHidden: true },
-              { label: 'Qalıq', align: 'right' },
+              { label: 'Qalıq', align: 'right', emphasis: 'key' },
               { label: 'Növbəti', mobileHidden: true },
               { label: 'Status', mobileHidden: true },
               { label: 'Əməl.' },

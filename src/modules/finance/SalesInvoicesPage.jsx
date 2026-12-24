@@ -249,7 +249,7 @@ export default function SalesInvoicesPage({ onOpenSalesOrder }) {
           <thead>
             <tr>
               <th >№</th><th >Tarix</th><th >Müştəri</th>
-              <th >Məbləğ</th><th >Ödənilib</th><th >Status</th>
+              <th className="is-numeric">Məbləğ</th><th className="is-numeric">Ödənilib</th><th >Status</th>
               <th >Mühasibat</th><th  />
             </tr>
           </thead>
@@ -287,11 +287,11 @@ export function InvoiceRow({ invoice, accounts, onPost, onPay, onCancel, company
   return (
     <>
       <tr>
-        <td ><b>{invoice.invoice_no}</b></td>
-        <td >{formatDate(invoice.invoice_date)}</td>
-        <td >{invoice.customer?.name || "—"}</td>
-        <td className="ui-emphasis is-numeric">{azn(invoice.total)}</td>
-        <td >{azn(invoice.paid_amount)}</td>
+        <td className="is-quiet"><b>{invoice.invoice_no}</b></td>
+        <td className="is-quiet">{formatDate(invoice.invoice_date)}</td>
+        <td className="is-key">{invoice.customer?.name || "—"}</td>
+        <td className="is-key is-numeric">{azn(invoice.total)}</td>
+        <td className="is-numeric">{azn(invoice.paid_amount)}</td>
         <td ><span className={`ui-badge ui-badge-${STATUS_TONE[invoice.status]}`}>{STATUS_LABEL[invoice.status]}</span></td>
         <td >
           {invoice.posted

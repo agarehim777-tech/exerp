@@ -5,6 +5,7 @@ import { vendorInvoiceLineGross } from "./procurementMath.js";
 import { toLocalIsoDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { Badge } from "../../shared/ui/primitives.tsx";
+import { columnEmphasis } from "../../shared/ui/columnEmphasis.ts";
 
 // AZN shows as ₼, other currencies by their Azerbaijani symbol or ISO code (US$, €, TRY).
 export const money = (value, currency = "AZN") => cashAmount(Number(value) || 0, currency || "AZN");
@@ -336,19 +337,24 @@ export function Empty({ title }) {
   );
 }
 
+const AMOUNT_LABEL = /^(məbləğ|dəyər|ödənilib|qalıq ödəniş|qiymət|cəm|faktura qiyməti|ədv daxil cəm)$/;
+
 /**
  * @param {{ columns: any[], rows: any[], empty: any, detail?: any, sourceRows?: any[] }} props
  */
 export function DataTable({ columns, rows, empty, detail, sourceRows }) {
   const detailSource = sourceRows || rows;
   if (!rows.length) return <Empty title={empty} />;
+  const labelled = columns.map((label) => ({ label, align: AMOUNT_LABEL.test(String(label).toLocaleLowerCase("az")) ? "right" : "left" }));
+  const emphasis = columnEmphasis(labelled);
+  const cellClass = (index) => `${labelled[index]?.align === "right" ? " is-numeric" : ""}`;
   return (
     <div className="procurement-page-styles-table-wrap">
       <table className="procurement-page-styles-table">
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th key={column} className="procurement-page-styles-th">{column}</th>
+            {columns.map((column, index) => (
+              <th key={column} className={`procurement-page-styles-th${cellClass(index)}`}>{column}</th>
             ))}
           </tr>
         </thead>
@@ -359,7 +365,7 @@ export function DataTable({ columns, rows, empty, detail, sourceRows }) {
               <Fragment key={detailSource[rowIndex]?.id || `row-${rowIndex}`}>
                 <tr>
                   {row.map((cell, cellIndex) => (
-                    <td key={`${rowIndex}-${cellIndex}`} className="procurement-page-styles-td">{cell}</td>
+                    <td key={`${rowIndex}-${cellIndex}`} className={`procurement-page-styles-td${cellClass(cellIndex)}${emphasis[cellIndex] ? ` is-${emphasis[cellIndex]}` : ""}`}>{cell}</td>
                   ))}
                 </tr>
                 {detailContent && (
