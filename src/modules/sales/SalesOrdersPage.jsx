@@ -143,7 +143,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
       {view === 'table' ? (
         <div>
           <DataTable tableClassName="adaptive-table" label="Satış reyestri" rows={pageRows} onRowClick={openOrder}
-            emptyText={ordersLoading ? 'Yüklənir…' : ordersError ? 'Məlumat alınmadı' : 'Sifariş yoxdur'}
+            loading={ordersLoading} emptyText={ordersError ? 'Məlumat alınmadı' : 'Sifariş yoxdur'}
             columns={[
               { key: 'order_no', label: '№', sticky: true, nowrap: true },
               { key: 'customer', label: 'Müştəri' },

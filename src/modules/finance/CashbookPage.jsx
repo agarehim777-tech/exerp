@@ -6,7 +6,7 @@ import { ProjectAssignment } from "../projects/ProjectAssignment";
 import { newTransactionNo, useCashbook } from "../../shared/hooks/useCashbook.js";
 import { appConfirm, appPrompt } from "../../shared/ui/dialogService.js";
 import { cashAmount } from "../../services/format.js";
-import { Button, DataTable, Input, Select, Tabs } from '../../shared/ui/primitives.tsx';
+import { Button, DataTable, Input, Select, Skeleton, Tabs } from '../../shared/ui/primitives.tsx';
 import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { toLocalIsoDate, formatDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
@@ -66,7 +66,7 @@ export default function CashbookPage() {
 
       <Tabs items={[["accounts", "Hesablar"], ["transactions", "Əməliyyatlar"], ["expenses", "Xərclər"]]} value={tab} onChange={setTab} />
 
-      {book.loading && <div className="ui-notice" role="status">Kassa məlumatları yüklənir…</div>}
+      {book.loading && <Skeleton label="Kassa məlumatları yüklənir…" rows={6} className="ui-card" />}
       {book.error && <div className="ui-notice ui-notice-danger ui-toolbar" role="alert">
         <span>Xəta: {describeFinanceError(book.error)}</span>
         <Button variant="secondary" disabled={book.loading} onClick={() => book.refresh()}><RefreshCw size={16} /> Yenidən yüklə</Button>

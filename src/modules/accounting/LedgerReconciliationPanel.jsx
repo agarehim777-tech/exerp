@@ -71,7 +71,7 @@ export function LedgerReconciliationPanel({ tenantId }) {
           { key: "ok", label: "Status" },
         ]}
         rows={loading ? [] : checks.map((check) => ({ ...check, id: check.key }))}
-        emptyText={loading ? "Yüklənir…" : "Hələ yoxlama aparılmayıb. \"İndi yoxla\" düyməsini basın."}
+        loading={loading} emptyText={"Hələ yoxlama aparılmayıb. \"İndi yoxla\" düyməsini basın."}
         renderCell={(/** @type {any} */ check, column) => {
           if (column.key === "label") return check.label;
           if (column.key === "ok") {

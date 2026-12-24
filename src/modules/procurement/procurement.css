@@ -117,9 +117,7 @@
 .landed-card { background:#fff; border:1px solid #ded8c4; border-radius:var(--radius-dashboard); padding:14px; overflow-x:auto; }
 .landed-card h3 { display:flex; gap:7px; align-items:center; margin:0 0 12px; font-size:16px; }
 .landed-shipment-heading h3 { margin-bottom:0; }
-.landed-status-badge { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 9px; color:#806000; background:#fff4c7; font-size:11px; font-weight: 600; }
 .landed-shipment-head.is-complete { border-color:#94d3bd; background:#f7fcfa; }
-.landed-shipment-head.is-complete .landed-status-badge { color:#08745a; background:#dff4eb; }
 .landed-complete-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
 .landed-complete-summary div { display:grid; gap:3px; border:1px solid #d9ebe4; border-radius:var(--radius); padding:9px 11px; background:#fff; }
 .landed-complete-summary span { color:#71867f; font-size:11px; }

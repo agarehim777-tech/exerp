@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useTenantRequestScope } from "../../shared/hooks/useTenantRequestScope.js";
 import { useRealtimeResync } from "../../shared/hooks/useRealtimeResync.js";
 import { formatCurrencyTotals } from "../../shared/lib/currencyTotals.ts";
+import { Skeleton } from "../../shared/ui/Skeleton.tsx";
 import "./procurement.css";
 import { IconButton, PO_STATUS, emptyPo, emptyPoLine, emptyVendor, groupBy, matchesQuery, money, nextNumber } from "./procurementShared.jsx";
 import {
@@ -210,11 +211,7 @@ function ProcurementWorkspace({ tenantId, user }) {
       </nav>
 
       {loading && !registryLoaded ? (
-        <section className="procurement-page-styles-empty-panel">
-          <RefreshCw size={24} />
-          <h2>Məlumatlar yüklənir</h2>
-          <p>Satınalma reyestri serverdən oxunur.</p>
-        </section>
+        <Skeleton page rows={6} label="Məlumatlar yüklənir" />
       ) : (
         <>
           {tab === "dashboard" && (

@@ -724,43 +724,6 @@ tr:hover td {
   background: #fafcfe;
 }
 
-.status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  max-width: 100%;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.status.ok {
-  color: #0f6d4e;
-  background: #e7f6ef;
-}
-
-.status.info {
-  color: #075985;
-  background: #e0f2fe;
-}
-
-.status.warning {
-  color: #8a4b00;
-  background: #fff3d6;
-}
-
-.status.danger {
-  color: #a91515;
-  background: #fee2e2;
-}
-
-.status.neutral {
-  color: #4b5563;
-  background: #eef2f6;
-}
-
 .two-line {
   display: grid;
   gap: 4px;

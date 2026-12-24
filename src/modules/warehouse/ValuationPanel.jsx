@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { valuateByProduct, summarizeValuation } from "../../shared/utils/inventoryValuation";
 import { azn, badgeClass } from "../../shared/ui/tokens.js";
-import { Select, Table } from "../../shared/ui/primitives.tsx";
+import { Select, Skeleton, Table } from "../../shared/ui/primitives.tsx";
 import { formatNumber } from "../../services/format.js";
 
 /**
@@ -90,7 +90,7 @@ export default function ValuationPanel({ loadMovements, loadBookValuation = unde
   const hasBookMismatch = bookTotal !== null && method === book.method && Math.abs(totals.inventoryValue - bookTotal) > 0.01;
 
   if (loadError) return <div role="alert" className="ui-tok-card">{loadError}</div>;
-  if (loading) return <div role="status" className="ui-tok-card">Tarixçə yüklənir…</div>;
+  if (loading) return <div className="ui-tok-card"><Skeleton label="Tarixçə yüklənir…" rows={6} /></div>;
 
   return (
     <div className="ui-tok-card">
@@ -185,7 +185,7 @@ export default function ValuationPanel({ loadMovements, loadBookValuation = unde
             );
           })}
           {!rows.length && (
-            <tr><td className="ui-tok-td" colSpan={bookByProduct ? 8 : 7}>{loading ? "Yüklənir…" : "Hərəkət yoxdur — dəyərləmə üçün mədaxil/məxaric qeyd edin."}</td></tr>
+            <tr><td className="ui-tok-td" colSpan={bookByProduct ? 8 : 7}>Hərəkət yoxdur — dəyərləmə üçün mədaxil/məxaric qeyd edin.</td></tr>
           )}
         </tbody>
       </Table>

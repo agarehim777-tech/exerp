@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, ChangeEventHandler, CSSProperties, FormEvent
 import { useState } from 'react';
 import { formatDateFieldValue } from '../../services/date.js';
 export { default as DataTable } from './DataTable.tsx';
+export { Skeleton, SkeletonRows } from './Skeleton.tsx';
 
 const join = (...values: Array<string | false | undefined>) => values.filter(Boolean).join(' ');
 type ContainerProps = HTMLAttributes<HTMLElement> & { children?: ReactNode };

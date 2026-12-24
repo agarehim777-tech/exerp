@@ -4,6 +4,7 @@ import { PackagePlus, Search } from "lucide-react";
 import { vendorInvoiceLineGross } from "./procurementMath.js";
 import { toLocalIsoDate } from "../../services/date.js";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
+import { Badge } from "../../shared/ui/primitives.tsx";
 
 // AZN shows as ₼, other currencies by their Azerbaijani symbol or ISO code (US$, €, TRY).
 export const money = (value, currency = "AZN") => cashAmount(Number(value) || 0, currency || "AZN");
@@ -24,7 +25,7 @@ export const PO_STATUS = {
   approved: { label: "Təsdiqli", tone: "info" },
   partial: { label: "Qismən mədaxil", tone: "warning" },
   received: { label: "Mədaxil tamam", tone: "success" },
-  closed: { label: "Bağlandı", tone: "dark" },
+  closed: { label: "Bağlandı", tone: "neutral" },
   cancelled: { label: "Ləğv edildi", tone: "danger" },
 };
 
@@ -125,7 +126,7 @@ export function groupBy(rows, key) {
 export function StatusPill({ status, type = "po" }) {
   const meta = type === "invoice" ? INVOICE_STATUS[status] : PO_STATUS[status];
   const label = meta?.label || status || "Naməlum";
-  return <span className={`procurement-page-styles-badge procurement-page-styles-badge-${meta?.tone || "neutral"}`}>{label}</span>;
+  return <Badge tone={meta?.tone || "neutral"}>{label}</Badge>;
 }
 
 /**
@@ -269,9 +270,9 @@ export function InvoiceDetailTable({ lines, poLines, matchRows, currency }) {
             qty(row.qty_accepted),
             qty(row.qty_invoiced),
             row.price_ok ? "Uyğun" : "Fərq var",
-            <span key="match" className={`procurement-page-styles-badge ${row.status === "matched" ? "procurement-page-styles-badge-success" : "procurement-page-styles-badge-warning"}`}>
+            <Badge key="match" tone={row.status === "matched" ? "success" : "warning"}>
               {row.status === "matched" ? "Uyğundur" : row.status}
-            </span>,
+            </Badge>,
           ])}
  />
       )}

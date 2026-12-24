@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BarChart3, Download, Plus, RefreshCw, SlidersHorizontal, TrendingUp, Wallet } from "lucide-react";
-import { Button, Input, MetricCard, Panel, PanelHeader, ProgressRow, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
+import { Button, Input, MetricCard, Panel, PanelHeader, ProgressRow, SimpleTable as DataTable, Skeleton, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { money, percent } from "../../services/format.js";
 import { total } from "../../shared/utils/aggregate.js";
 import { buildProjectRoiSummary } from "../../shared/analytics/projects.js";
@@ -46,7 +46,7 @@ export function ProjectsPage({ projects, snapshot = null, report = /** @type {{ 
       <PanelHeader title="Layihə və kampaniya gəlirliliyi" icon={BarChart3} />
       {report.error
         ? <div role="alert">Layihə məlumatları yüklənmədi. <Button variant="secondary" onClick={report.refresh}><RefreshCw size={16} /> Yenilə</Button></div>
-        : <p role="status">Layihə məlumatları yüklənir…</p>}
+        : <Skeleton label="Layihə məlumatları yüklənir…" />}
     </Panel>;
   }
 

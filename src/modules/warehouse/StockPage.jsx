@@ -8,7 +8,7 @@ import StockCountsPanel from "./StockCountsPanel.jsx";
 import ProductSearchSelect from "../../components/ProductSearchSelect.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { azn, badgeClass, tabClass } from "../../shared/ui/tokens.js";
-import { Button, EmptyState, Input, Select, Table } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Select, SkeletonRows, Table } from "../../shared/ui/primitives.tsx";
 import { PageAction } from "../../shared/ui/PageAction.jsx";
 import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
@@ -179,7 +179,6 @@ function BalancesPanel({ stock, onOpenMovements }) {
         </Select>
       </div>
       {editError && <div className="ui-tok-msg-box sx-fa3e1c7">{editError}</div>}
-      {stock.loading && <div>Yüklənir…</div>}
       <div className="u-overflow-x-auto">
       <Table className="ui-tok-table">
         <thead>
@@ -189,6 +188,7 @@ function BalancesPanel({ stock, onOpenMovements }) {
           </tr>
         </thead>
         <tbody>
+          {stock.loading && !balancePage.rows.length && <SkeletonRows columns={9} />}
           {balancePage.rows.map((b) => {
             const saleable = sellableQty(b);
             const low = Number(b.reorder_point) > 0 && saleable <= Number(b.reorder_point);
@@ -314,8 +314,9 @@ function MovementsPanel({ stock, products }) {
               <td className="ui-tok-td">{m.doc_no || "—"}</td>
             </tr>
           ))}
-          {!stock.movements.length && (
-            <tr><td className="ui-tok-td" colSpan={6}>{stock.movementsLoading ? "Yüklənir…" : "Hərəkət yoxdur."}</td></tr>
+          {!stock.movements.length && stock.movementsLoading && <SkeletonRows columns={6} />}
+          {!stock.movements.length && !stock.movementsLoading && (
+            <tr><td className="ui-tok-td" colSpan={6}>Hərəkət yoxdur.</td></tr>
           )}
         </tbody>
       </Table>

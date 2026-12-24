@@ -3,7 +3,7 @@ import { supabase } from "../../integrations/supabase/client";
 import { readAllRows } from "../../services/readAllRows.js";
 import { azn, badgeClass } from "../../shared/ui/tokens.js";
 import { buildAgingRows, isMissingAgingView } from "./stockAging.js";
-import { Select, Table } from "../../shared/ui/primitives.tsx";
+import { Select, SkeletonRows, Table } from "../../shared/ui/primitives.tsx";
 import { formatNumber } from "../../services/format.js";
 
 export default function StockAgingPanel({ tenantId }) {
@@ -94,7 +94,7 @@ export default function StockAgingPanel({ tenantId }) {
       </div>
 
       <div className="u-display-flex u-gap-10px u-margin-14px_0 u-flex-wrap-wrap">
-        <span className={`${badgeClass(slow.length ? "red" : "green")}`}>{slow.length} yavaş məhsul</span>
+        <span className={`ui-badge-plain ${badgeClass(slow.length ? "red" : "green")}`}>{slow.length} yavaş məhsul</span>
         <b>{azn(slowValue)} riskli stok dəyəri</b>
       </div>
 
@@ -129,8 +129,9 @@ export default function StockAgingPanel({ tenantId }) {
                 </td>
               </tr>
             ))}
-            {!visible.length && (
-              <tr><td className="ui-tok-td" colSpan={7}>{loading ? "Yüklənir…" : "Yaşlandırma məlumatı yoxdur."}</td></tr>
+            {!visible.length && loading && <SkeletonRows columns={7} />}
+            {!visible.length && !loading && (
+              <tr><td className="ui-tok-td" colSpan={7}>Yaşlandırma məlumatı yoxdur.</td></tr>
             )}
           </tbody>
         </Table>

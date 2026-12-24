@@ -3,7 +3,7 @@ import React, { Suspense, lazy } from 'react';
 import { BarChart3, CircleDollarSign, ReceiptText, ShoppingCart, TrendingUp } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { useSalesDashboard } from '../../shared/hooks/useSalesDashboard.js';
-import { Table } from "../../shared/ui/primitives.tsx";
+import { Skeleton, Table } from "../../shared/ui/primitives.tsx";
 
 const money = (value) => formatAmount(value);
 // Charts (recharts, ~400 KB) load separately so the figures and rankings show without waiting for them.
@@ -28,7 +28,7 @@ export default function SalesDashboardPage() {
   const { activeTenantId } = useAuth();
   const { data, loading } = useSalesDashboard(activeTenantId, 30);
 
-  if (loading && !data) return <DashboardState text="Satış göstəriciləri yüklənir…" />;
+  if (loading && !data) return <Skeleton page rows={6} label="Satış göstəriciləri yüklənir…" />;
   if (!data) return <DashboardState text="Göstəriləcək satış məlumatı yoxdur." />;
 
   const statusData = Object.entries(data.status_breakdown || {}).map(([key, value]) => ({

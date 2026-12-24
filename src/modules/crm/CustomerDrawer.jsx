@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import Avatar from './Avatar.jsx';
 import BirthDateInput from './BirthDateInput.jsx';
 import { appConfirm } from '../../shared/ui/dialogService.js';
-import { Badge, Button, Card, DataTable, Input, Select, Tabs } from '../../shared/ui/primitives.tsx';
+import { Badge, Button, Card, DataTable, Input, Select, Skeleton, Tabs } from '../../shared/ui/primitives.tsx';
 import { formatDate, formatDateTime } from '../../services/date.js';
 import { formatAmount, cashAmount, formatNumber } from '../../services/format.js';
 import { useCustomerCreditExposure } from '../../shared/hooks/useCustomerCreditExposure.js';
@@ -42,7 +42,7 @@ export default function CustomerDrawer({ customerId, onClose, onUpdate, onOpenSa
         <style>{`@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
 
         {loading ? (
-          <div className="u-padding-40px u-text-align-center">Yüklənir…</div>
+          <div className="u-padding-20px"><Skeleton rows={7} /></div>
         ) : error || !c ? (
           <div className="u-padding-40px u-text-align-center">
             <div className="u-color-danger u-font-weight-600 u-margin-bottom-8px">Müştəri məlumatları yüklənmədi</div>

@@ -7,7 +7,7 @@ import {
   azn,
 } from "../../shared/ui/tokens.js";
 
-import { Button, Card, Input, Notice, PageStack, StatGrid, Table, Tabs, Toolbar } from "../../shared/ui/primitives.tsx";
+import { Button, Card, Input, Notice, PageStack, Skeleton, StatGrid, Table, Tabs, Toolbar } from "../../shared/ui/primitives.tsx";
 
 const TABS = [
   ["pl", "Mənfəət-Zərər"],
@@ -25,9 +25,9 @@ export default function FinancialStatementsPage() {
 
   if (!tenantId) return <Notice>Aktiv şirkət seçilməyib.</Notice>;
   if (!fs.ready) return <PageStack>
-    <Notice tone={fs.error ? "danger" : undefined}>
-      {fs.error ? `Hesabat yüklənmədi: ${fs.error.message || "Naməlum xəta"}` : "Hesabat yüklənir…"}
-    </Notice>
+    {fs.error
+      ? <Notice tone="danger">{`Hesabat yüklənmədi: ${fs.error.message || "Naməlum xəta"}`}</Notice>
+      : <Skeleton page rows={6} label="Hesabat yüklənir…" />}
     {fs.error && <Button onClick={fs.reload}>Yenidən cəhd et</Button>}
   </PageStack>;
 

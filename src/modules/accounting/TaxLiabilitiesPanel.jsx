@@ -137,7 +137,7 @@ export function TaxLiabilitiesPanel({ tenantId }) {
           { key: "status", label: "Status" },
         ]}
         rows={loading ? [] : rows.map((row) => ({ ...row, id: row.key }))}
-        emptyText={loading ? "Yüklənir…" : "Məlumat yoxdur."}
+        loading={loading} emptyText="Məlumat yoxdur."
         renderCell={(/** @type {any} */ row, column) => {
           if (column.key === "title") return <><strong>{row.title}</strong><br /><small className="u-color-7a8782">{row.detail}</small></>;
           if (column.key === "accrued") return money(row.accrued);

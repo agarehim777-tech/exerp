@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Boxes, Pencil, Plus, Save, Trash2, X } from "lucide-react";
-import { Button, EmptyState, Input, Panel, PanelHeader, Select, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Panel, PanelHeader, Select, SimpleTable as DataTable, Skeleton, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { useInventoryUnits } from "../../shared/hooks/useInventoryUnits.js";
 import { formatNumber, money } from "../../services/format.js";
@@ -66,7 +66,7 @@ export function InventoryUnitsPanel({ warehouses = [], products = [], selectedWa
         action={<Button variant="primary"  onClick={openCreate} disabled={!warehouses.length || !products.length}><Plus size={16} /> Stok vahidi</Button>}
       />
       {(notice || error || actionError) && <div role={error || actionError ? "alert" : "status"} className={error || actionError ? "inline-alert danger" : "inline-alert success"}>{actionError || error?.message || notice}</div>}
-      {loading ? <EmptyState title="Stok vahidləri yüklənir" /> : (
+      {loading ? <Skeleton label="Stok vahidləri yüklənir" rows={6} /> : (
         <DataTable
           columns={["Məhsul", "Anbar", "IMEI / Serial", "Partiya", "Lokasiya", "Miqdar", "Maya", "Status", "Əməl"]}
           rows={visibleUnits.map((unit) => [
