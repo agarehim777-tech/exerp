@@ -1,3 +1,4 @@
+import { showDate } from "../../services/date.js";
 import { CreditCard, FileText, Package, Users, Wallet, X } from "lucide-react";
 import { EmptyState, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../../shared/ui/primitives.tsx";
 import { useMemo } from "react";
@@ -209,7 +210,7 @@ export function Customer360Modal({ customer, credits, orders, contracts, onOpenS
                           </div>
                           <div>
                             <span>Növbəti</span>
-                            <strong>{agreement.monthly > 0 ? `${money(agreement.monthly)} · ${agreement.nextDue}` : "—"}</strong>
+                            <strong>{agreement.monthly > 0 ? `${money(agreement.monthly)} · ${showDate(agreement.nextDue)}` : "—"}</strong>
                           </div>
                         </div>
                         {agreement.plan ? (
@@ -220,7 +221,7 @@ export function Customer360Modal({ customer, credits, orders, contracts, onOpenS
                                 <div className="customer-360-schedule-row" key={`${agreement.id}-${installment.month}`}>
                                   <span>{installment.month}. ay</span>
                                   <strong>{money(installment.amount)}</strong>
-                                  <em>{installment.due}</em>
+                                  <em>{showDate(installment.due)}</em>
                                   <StatusBadge status={getInstallmentStatus(installment)} />
                                 </div>
                               ))}
@@ -261,7 +262,7 @@ export function Customer360Modal({ customer, credits, orders, contracts, onOpenS
                 <div className="customer-360-risk-list">
                   <div>
                     <span>Növbəti ödəniş</span>
-                    <strong>{nextPayment ? `${money(nextPayment.monthly)} · ${nextPayment.nextDue}` : "Yoxdur"}</strong>
+                    <strong>{nextPayment ? `${money(nextPayment.monthly)} · ${showDate(nextPayment.nextDue)}` : "Yoxdur"}</strong>
                   </div>
                   <div>
                     <span>Gecikən müqavilə</span>

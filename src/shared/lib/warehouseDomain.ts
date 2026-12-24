@@ -516,3 +516,19 @@ export function warehouseHeldStock(balances: Record<string, any>[] = [], warehou
   return balances.filter((row) => row.warehouse_id === warehouseId
     && (Number(row.on_hand ?? row.qty ?? 0) > 0 || Number(row.reserved || 0) > 0 || Number(row.problem_qty || 0) > 0));
 }
+
+// Movements without a document number carry the kind of their source instead (stock_movements.reference_type).
+const MOVEMENT_SOURCE_LABEL: Record<string, string> = {
+  production_batch: "İstehsal", production_reversal: "İstehsalın ləğvi",
+  stock_reservation: "Rezerv", sales_order: "Satış sifarişi", sales_cancellation: "Satışın ləğvi", delivery: "Təhvil",
+  sales_return: "Satış qaytarması", inventory_return: "Qaytarma", customer_return: "Müştəri qaytarması",
+  vendor_return: "Təchizatçıya qaytarma", return_quarantine: "Qaytarma (karantin)",
+  procurement_receipt: "Alış mədaxili", stock_transfer: "Anbar transferi", csv_import: "Fayldan idxal",
+  manual_receipt: "Əl ilə mədaxil", manual_adjustment: "Əl ilə düzəliş", manual_write_off: "Əl ilə silinmə",
+};
+
+/** Document number as written, or the source kind in words. */
+export function stockDocumentLabel(document: unknown): string {
+  const text = String(document ?? "");
+  return MOVEMENT_SOURCE_LABEL[text] || text;
+}

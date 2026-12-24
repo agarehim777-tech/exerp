@@ -8,7 +8,7 @@ import { CreditInitialPaymentsHistory as CreditInitialPaymentsHistoryJs } from "
 import { money } from "../../../services/format.js";
 import { round2 } from "../../../shared/utils/invoiceMath.js";
 import { createIdempotencyKey } from "../../../services/coreOperations.js";
-import { toDateInputValue } from "../../../services/date.js";
+import { showDate, toDateInputValue } from "../../../services/date.js";
 import { getCreditDebtFormula, getCreditPaidTotal, getCreditRiskLabel, getCreditSourceLabel, isCreditStarted } from "../../../shared/lib/credit.js";
 import { baseCreditDate } from "../../../shared/lib/financeDomain.ts";
 
@@ -146,7 +146,7 @@ export function CreditDetail({ item, sendCreditSms, onUpdatePaymentDate, onRecei
           /> : null}
           <CreditHealthSummary item={item} />
           {started ? <div className="credit-detail-actions">
-            <span>Növbəti: {paymentState.nextInstallment?.due || credit.next}</span>
+            <span>Növbəti: {showDate(paymentState.nextInstallment?.due || credit.next)}</span>
             {/* SMS provider is not connected yet (planned); the button stays visible but cannot send. */}
             <button className="secondary-btn" disabled title="SMS xidməti hələ qoşulmayıb" onClick={() => sendCreditSms(credit.id)}>
               SMS xatırlatma (tezliklə)
@@ -221,7 +221,7 @@ export function CreditContractSnapshot({ item }: { item: Row }) {
       <div className={`credit-contract-tile next ${paymentState.isOverdue ? "danger" : paymentState.isDueToday ? "today" : ""}`}>
         <span>Növbəti yığım</span>
         <strong>{money(debt.nextAmount)}</strong>
-        <small>{paymentState.nextInstallment?.due || credit.next || "Tarix yoxdur"}</small>
+        <small>{showDate(paymentState.nextInstallment?.due || credit.next) || "Tarix yoxdur"}</small>
       </div>
     </div>
   );
@@ -356,7 +356,7 @@ function ScheduleDateInput({ month, due, disabled, onCommit }: { month: number; 
 
 export function CreditPaymentAlert({ paymentState }: { paymentState: Row }) {
   const amount = paymentState.nextInstallment?.amount || 0;
-  const due = paymentState.nextInstallment?.due || "—";
+  const due = showDate(paymentState.nextInstallment?.due) || "—";
   const label = paymentState.isOverdue
     ? `${paymentState.daysOverdue} gün gecikib`
     : paymentState.isDueToday
@@ -495,7 +495,7 @@ export function CreditHealthSummary({ item }: { item: Row }) {
       <div className={paymentState.isOverdue ? "danger" : paymentState.isDueToday ? "info" : ""}>
         <span>Yığım statusu</span>
         <strong>{getCreditRiskLabel(item)}</strong>
-        <small>{paymentState.nextInstallment?.due || credit.next || "Tarix yoxdur"}</small>
+        <small>{showDate(paymentState.nextInstallment?.due || credit.next) || "Tarix yoxdur"}</small>
       </div>
       <div>
         <span>Mənbə</span>

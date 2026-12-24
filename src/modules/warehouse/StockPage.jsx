@@ -14,7 +14,7 @@ import { foldSearchText } from "../../shared/lib/searchText.ts";
 import { formatNumber } from "../../services/format.js";
 import { formatDate } from "../../services/date.js";
 import { sellableQty } from "../../shared/lib/stockMath.js";
-import { isWarehouseActive, selectableWarehouses, stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
+import { isWarehouseActive, selectableWarehouses, stockDocumentLabel, stockMovementSignedQty, stockMovementTone } from "../../shared/lib/warehouseDomain.ts";
 
 const MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş", transfer: "Transfer" };
 const MANUAL_MOVE_LABEL = { in: "Mədaxil", out: "Məxaric", adjust: "Düzəliş" };
@@ -184,7 +184,7 @@ function BalancesPanel({ stock, onOpenMovements }) {
         <thead>
           <tr>
             <th className="ui-tok-th">Anbar</th><th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">Kod</th>
-            <th className="ui-tok-th is-numeric">Fiziki qalıq</th><th className="ui-tok-th is-numeric">Rezerv</th><th className="ui-tok-th is-numeric">Problemli</th><th className="ui-tok-th is-numeric">Satışa uyğun</th><th className="ui-tok-th">Kritik həd</th><th className="ui-tok-th">Status</th>
+            <th className="ui-tok-th is-numeric">Fiziki qalıq</th><th className="ui-tok-th is-numeric">Rezerv</th><th className="ui-tok-th is-numeric">Problemli</th><th className="ui-tok-th is-numeric">Satışa uyğun</th><th className="ui-tok-th is-numeric">Kritik hədd</th><th className="ui-tok-th">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -203,9 +203,9 @@ function BalancesPanel({ stock, onOpenMovements }) {
                 <td className="ui-tok-td is-numeric">{formatNumber(Number(b.reserved || 0))}</td>
                 <td className={`ui-tok-td ${Number(b.problem_qty || 0) > 0 ? "sx-9d7a4ce" : ""} is-numeric`}>{formatNumber(Number(b.problem_qty || 0))}</td>
                 <td className="ui-tok-td is-numeric is-key">{formatNumber(saleable)}</td>
-                <td className="ui-tok-td">
+                <td className="ui-tok-td is-numeric">
                   {isEditing ? (
-                    <div className="u-display-flex u-align-items-center u-gap-6px">
+                    <div className="u-display-flex u-justify-content-flex_end u-align-items-center u-gap-6px">
                       <Input
                         type="number"
                         min="0"
@@ -223,8 +223,8 @@ function BalancesPanel({ stock, onOpenMovements }) {
                       <Button variant="ghost" type="button" disabled={editBusy} onClick={cancelEditing} className="stock-page-secondary-action-btn sx-296600a" aria-label="Redaktəni ləğv et"><X size={16} /></Button>
                     </div>
                   ) : (
-                    <div className="u-display-flex u-align-items-center u-gap-8px">
-                      <span className="u-min-width-28px u-font-weight-600">{formatNumber(Number(b.reorder_point || 0))}</span>
+                    <div className="u-display-flex u-justify-content-flex_end u-align-items-center u-gap-8px">
+                      <span>{formatNumber(Number(b.reorder_point || 0))}</span>
                       <Button variant="ghost" type="button" onClick={() => startEditing(b)} className="stock-page-secondary-action-btn sx-296600a" aria-label="Kritik həddi redaktə et"><Pencil size={16} /></Button>
                     </div>
                   )}
@@ -311,7 +311,7 @@ function MovementsPanel({ stock, products }) {
               <td className="ui-tok-td is-key">{m.product?.name || m.sku || "—"}</td>
               <td className="ui-tok-td"><span className={`${badgeClass(stockMovementTone(m))}`}>{MOVE_LABEL[m.move_type]}</span></td>
               <td className="ui-tok-td is-numeric is-key">{formatSignedQty(stockMovementSignedQty(m))}</td>
-              <td className="ui-tok-td is-quiet">{m.doc_no || "—"}</td>
+              <td className="ui-tok-td is-quiet">{stockDocumentLabel(m.doc_no) || "—"}</td>
             </tr>
           ))}
           {!stock.movements.length && stock.movementsLoading && <SkeletonRows columns={6} />}
@@ -478,8 +478,8 @@ function WarehousesPanel({ stock, isAdmin }) {
         <tbody>
           {warehousePage.rows.map((w) => (
             <tr key={w.id}>
-              <td className="ui-tok-td"><b>{w.code}</b></td>
-              <td className="ui-tok-td">{w.name}</td>
+              <td className="ui-tok-td is-quiet"><b>{w.code}</b></td>
+              <td className="ui-tok-td is-key">{w.name}</td>
               <td className="ui-tok-td">{w.address || "—"}</td>
               <td className="ui-tok-td"><span className={badgeClass(isWarehouseActive(w) ? "green" : "gray")}>{isWarehouseActive(w) ? "Aktiv" : "Passiv"}</span></td>
               {isAdmin && <td className="ui-tok-td sx-4ddbe90"><button className="stock-page-secondary-action-btn" onClick={() => edit(w)}>Redaktə et</button><button className="stock-page-secondary-action-btn" onClick={() => toggleActive(w)}>{isWarehouseActive(w) ? "Deaktiv et" : "Aktiv et"}</button><button className="ui-tok-del-btn" onClick={() => remove(w)}>Sil</button></td>}

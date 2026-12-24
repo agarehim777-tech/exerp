@@ -6,7 +6,7 @@ import { createIdempotencyKey } from "../../../services/coreOperations.js";
 import { Play } from "lucide-react";
 import { CreditInitialPaymentsHistory } from "../CreditInitialPayments.jsx";
 import { cashAmount as money } from "../../../services/format.js";
-import { toLocalIsoDate } from "../../../services/date.js";
+import { showDate, toLocalIsoDate } from "../../../services/date.js";
 import { buildCreditPlan, getCreditDebtFormula } from "../../../shared/lib/appDomain.jsx";
 import { Button, Input, Table } from "../../../shared/ui/primitives.tsx";
 
@@ -176,7 +176,7 @@ export function StartCreditModal({ item, onStartCredit, onPayInitial, onClose })
                   {previewPlan.installments.map((installment) => (
                     <tr key={installment.month}>
                       <td>{installment.month}</td>
-                      <td>{installment.due}</td>
+                      <td>{showDate(installment.due)}</td>
                       <td>{money(installment.amount)}</td>
                     </tr>
                   ))}
