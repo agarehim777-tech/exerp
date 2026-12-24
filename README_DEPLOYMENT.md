@@ -73,6 +73,40 @@ npx playwright install chromium
 - A production restore requires approval by the platform owner and finance/data
   owner. The drill workflow restores only into the backup project.
 
+### Independent encrypted copy
+
+The separate offsite job runs on main after the backup and restore tests pass.
+Until storage is available it reports OFFSITE_NOT_CONFIGURED. A green primary
+backup alone is **not** proof of an independent copy.
+
+1. Provide a private S3 bucket in a separate account, with versioning, an
+   appropriate retention policy and a dedicated read/write identity restricted
+   to the backup prefix. Keep the recovery key separately offline.
+2. Under repository Actions secrets (this job does not use an environment), set
+   `BACKUP_S3_URI` (s3://bucket/prefix), `BACKUP_AWS_REGION`,
+   `BACKUP_AWS_ACCESS_KEY_ID` and `BACKUP_AWS_SECRET_ACCESS_KEY`.
+3. Set the repository Actions variable `REQUIRE_OFFSITE=true` so even removal
+   of all four secrets fails the job. Run Supabase Backup on main and verify
+   OFFSITE_VERIFIED. Both encrypted files are read back from prefix/run_id/attempt/
+   and checked against the original checksum. No database passwords go to this job.
+4. Restore a downloaded copy in isolation before relying on this destination.
+   Do not upload plaintext, recovery keys or screenshots containing secrets.
+
+### Production Watch
+
+Checks the Pages HTML, JavaScript asset and latest completed scheduled backup and
+operational audit every 15 minutes and after successful Pages deployment. A run
+older than 30 hours fails (24 h target plus scheduling tolerance). This does not
+test authenticated operations or detect a GitHub-wide outage. Keep an independent
+external uptime probe as well.
+
+Enable Issues and subscribe the on-call account to Issues and Actions notifications.
+Failed checks, backup, restore drill, operational audit or deployment open a public
+incident with a fixed title and run link only. Verify receipt, investigate in
+Actions, rerun the failing check, then manually close the issue after recovery.
+Never post customer information or raw logs. If the alert job fails, check Issues
+availability and Actions permission to write issues.
+
 ## Hosting
 
 GitHub Pages uses `.github/workflows/deploy-pages.yml`. Render uses

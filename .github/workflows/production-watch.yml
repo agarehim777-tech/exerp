@@ -1,0 +1,55 @@
+name: Production Watch
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Deploy GitHub Pages, Supabase Backup, Operational Health, Supabase Restore Drill]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.name == 'Deploy GitHub Pages' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check site, deployed JS and scheduled operations
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/production-watch.mjs
+
+  alert:
+    needs: watch
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.watch.result == 'failure' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["failure","timed_out","cancelled","action_required"]'), github.event.workflow_run.conclusion)))
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency: production-alert-${{ github.event.workflow_run.name || 'watch' }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Open a redacted GitHub incident
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CHECK_FAILED: ${{ needs.watch.result }}
+          SOURCE_NAME: ${{ github.event.workflow_run.name }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        run: node scripts/production-incident.mjs
