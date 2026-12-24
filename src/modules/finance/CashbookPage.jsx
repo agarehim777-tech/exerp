@@ -469,7 +469,7 @@ function ExpensesPanel({ book, canApprove, projectTenant }) {
       <DataTable tableClassName="adaptive-table" label="Xərclər" rows={visibleExpenses} emptyText="Filtrə uyğun xərc yoxdur."
         columns={[
           { key: 'date', label: 'Tarix', nowrap: true }, { key: 'category', label: 'Kateqoriya' },
-          { key: 'description', label: 'Təsvir', sticky: true }, { key: 'amount', label: 'Məbləğ', align: 'right' },
+          { key: 'description', label: 'Təsvir', sticky: true, emphasis: 'key' }, { key: 'amount', label: 'Məbləğ', align: 'right' },
           { key: 'status', label: 'Status' }, { key: 'approved', label: 'Təsdiq' },
           { key: 'accepted', label: 'Qəbul' }, { key: 'cancelled', label: 'Ləğv' },
           { key: 'impact', label: 'Kassa təsiri', align: 'right' }, { key: 'actions', label: 'Əməl.', minWidth: 200 },

@@ -184,7 +184,7 @@ function BalancesPanel({ stock, onOpenMovements }) {
         <thead>
           <tr>
             <th className="ui-tok-th">Anbar</th><th className="ui-tok-th">Məhsul</th><th className="ui-tok-th">Kod</th>
-            <th className="ui-tok-th">Fiziki qalıq</th><th className="ui-tok-th">Rezerv</th><th className="ui-tok-th">Problemli</th><th className="ui-tok-th">Satışa uyğun</th><th className="ui-tok-th">Kritik həd</th><th className="ui-tok-th">Status</th>
+            <th className="ui-tok-th is-numeric">Fiziki qalıq</th><th className="ui-tok-th is-numeric">Rezerv</th><th className="ui-tok-th is-numeric">Problemli</th><th className="ui-tok-th is-numeric">Satışa uyğun</th><th className="ui-tok-th">Kritik həd</th><th className="ui-tok-th">Status</th>
           </tr>
         </thead>
         <tbody>
@@ -196,13 +196,13 @@ function BalancesPanel({ stock, onOpenMovements }) {
             const isEditing = editingKey === key;
             return (
               <tr key={key}>
-                <td className="ui-tok-td">{b.warehouse?.name || "—"}</td>
-                <td className="ui-tok-td">{b.product?.name || b.sku || "—"}</td>
-                <td className="ui-tok-td">{b.product?.sku || b.sku || "—"}</td>
-                <td className="ui-tok-td sx-e634e6d">{formatNumber(Number(b.qty || 0))}</td>
-                <td className="ui-tok-td">{formatNumber(Number(b.reserved || 0))}</td>
-                <td className={`ui-tok-td ${Number(b.problem_qty || 0) > 0 ? "sx-9d7a4ce" : ""} sx-4777d93`}>{formatNumber(Number(b.problem_qty || 0))}</td>
-                <td className="ui-tok-td sx-4777d93">{formatNumber(saleable)}</td>
+                <td className="ui-tok-td is-quiet">{b.warehouse?.name || "—"}</td>
+                <td className="ui-tok-td is-key">{b.product?.name || b.sku || "—"}</td>
+                <td className="ui-tok-td is-quiet">{b.product?.sku || b.sku || "—"}</td>
+                <td className="ui-tok-td is-numeric">{formatNumber(Number(b.qty || 0))}</td>
+                <td className="ui-tok-td is-numeric">{formatNumber(Number(b.reserved || 0))}</td>
+                <td className={`ui-tok-td ${Number(b.problem_qty || 0) > 0 ? "sx-9d7a4ce" : ""} is-numeric`}>{formatNumber(Number(b.problem_qty || 0))}</td>
+                <td className="ui-tok-td is-numeric is-key">{formatNumber(saleable)}</td>
                 <td className="ui-tok-td">
                   {isEditing ? (
                     <div className="u-display-flex u-align-items-center u-gap-6px">
@@ -300,18 +300,18 @@ function MovementsPanel({ stock, products }) {
         <thead>
           <tr>
             <th className="ui-tok-th">Tarix</th><th className="ui-tok-th">Anbar</th><th className="ui-tok-th">Məhsul</th>
-            <th className="ui-tok-th">Növ</th><th className="ui-tok-th">Say</th><th className="ui-tok-th">Sənəd</th>
+            <th className="ui-tok-th">Növ</th><th className="ui-tok-th is-numeric">Say</th><th className="ui-tok-th">Sənəd</th>
           </tr>
         </thead>
         <tbody>
           {stock.movements.map((m) => (
             <tr key={m.id}>
-              <td className="ui-tok-td">{formatDate(m.moved_at)}</td>
-              <td className="ui-tok-td">{m.warehouse?.name || "—"}</td>
-              <td className="ui-tok-td">{m.product?.name || m.sku || "—"}</td>
+              <td className="ui-tok-td is-quiet">{formatDate(m.moved_at)}</td>
+              <td className="ui-tok-td is-quiet">{m.warehouse?.name || "—"}</td>
+              <td className="ui-tok-td is-key">{m.product?.name || m.sku || "—"}</td>
               <td className="ui-tok-td"><span className={`${badgeClass(stockMovementTone(m))}`}>{MOVE_LABEL[m.move_type]}</span></td>
-              <td className="ui-tok-td">{formatSignedQty(stockMovementSignedQty(m))}</td>
-              <td className="ui-tok-td">{m.doc_no || "—"}</td>
+              <td className="ui-tok-td is-numeric is-key">{formatSignedQty(stockMovementSignedQty(m))}</td>
+              <td className="ui-tok-td is-quiet">{m.doc_no || "—"}</td>
             </tr>
           ))}
           {!stock.movements.length && stock.movementsLoading && <SkeletonRows columns={6} />}

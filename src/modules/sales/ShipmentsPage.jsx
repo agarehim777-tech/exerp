@@ -25,13 +25,13 @@ export default function ShipmentsPage() {
           <tbody>
             {shipments.map(s => (
               <tr key={s.id} className="u-border-top-1px_solid_surface_subtle">
-                <Td><b>{s.shipment_no}</b></Td>
+                <Td className="is-quiet"><b>{s.shipment_no}</b></Td>
                 <Td>{s.order?.order_no || '—'}</Td>
-                <Td>{s.order?.customer?.name || '—'}</Td>
+                <Td className="is-key">{s.order?.customer?.name || '—'}</Td>
                 <Td>{s.carrier || '—'}</Td>
                 <Td className="u-font-family-monospace u-font-size-12px">{s.tracking_no || '—'}</Td>
                 <Td><StatusBadge status={s.status} /></Td>
-                <Td>{s.shipped_at ? formatDate(s.shipped_at) : '—'}</Td>
+                <Td className="is-quiet">{s.shipped_at ? formatDate(s.shipped_at) : '—'}</Td>
                 <Td align="right">
                   <div className="u-display-inline_flex u-gap-6px">
                     {NEXT[s.status] && (
