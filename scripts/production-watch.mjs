@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 
 const site = 'https://agarehim777-tech.github.io/exerp/';
+/** @returns {RequestInit} */
 const options = () => ({ redirect: 'error', signal: AbortSignal.timeout(15000) });
 
 export async function checkSite(request = fetch) {
@@ -30,11 +31,12 @@ export async function checkWorkflow(file, env = process.env, request = fetch) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const [name, check] of [
-    ['Pages', checkSite],
-    ['Backup', () => checkWorkflow('backup-supabase.yml')],
-    ['Health', () => checkWorkflow('operational-health.yml')]
-  ]) {
+  const checks = {
+    Pages: checkSite,
+    Backup: () => checkWorkflow('backup-supabase.yml'),
+    Health: () => checkWorkflow('operational-health.yml')
+  };
+  for (const [name, check] of Object.entries(checks)) {
     try {
       await check();
       console.log(name + ': OK');

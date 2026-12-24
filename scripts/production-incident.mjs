@@ -11,6 +11,7 @@ export async function incident(env, request = fetch) {
   const title = '[ExERP] ' + source + ': yoxlama uğursuz oldu';
   const url = 'https://api.github.com/repos/' + repo + '/issues';
   const headers = { authorization: 'Bearer ' + env.GITHUB_TOKEN, 'content-type': 'application/json' };
+  /** @returns {RequestInit} */
   const options = () => ({ headers, redirect: 'error', signal: AbortSignal.timeout(15000) });
   for (let page = 1; ; page++) {
     const response = await request(url + '?state=open&creator=github-actions%5Bbot%5D&per_page=100&page=' + page, options());
