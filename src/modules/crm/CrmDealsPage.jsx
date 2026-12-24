@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthProvider.jsx';
 import { usePipelines } from '../../shared/hooks/usePipelines.js';
 import { useDeals } from '../../shared/hooks/useDeals.js';
 import { useCustomers } from '../../shared/hooks/useCustomers.js';
-import { Button, EmptyState, Input, Select, Table, Tabs } from "../../shared/ui/primitives.tsx";
+import { Button, EmptyState, Input, Select, Skeleton, Table, Tabs } from "../../shared/ui/primitives.tsx";
 import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { formatDate } from "../../services/date.js";
 import { cashAmount } from '../../services/format.js';
@@ -34,7 +34,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
   // No stages are created just by opening the page (a viewer's silent failed write left "hazırlanır…" forever):
   // an editor creates them with the button, anyone else is told to ask one.
   if (!activePipeline && !pipelinesLoaded) {
-    return <div className="u-padding-40px u-text-align-center" role="status">Yüklənir…</div>;
+    return <Skeleton page />;
   }
   if (!activePipeline && pipelinesError) {
     return <div role="alert" className="ui-notice ui-notice-warning">Satış mərhələləri yüklənmədi: {pipelinesError.message}</div>;

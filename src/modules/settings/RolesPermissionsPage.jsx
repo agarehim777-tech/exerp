@@ -1,4 +1,4 @@
-import { Button, Input, Select, Table } from '../../shared/ui/primitives';
+import { Button, Input, Select, Skeleton, Table } from '../../shared/ui/primitives';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
@@ -406,7 +406,7 @@ export default function RolesPermissionsPage({
         )}
         {msg && <div className="u-background-fdecea u-color-8b1e1e u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px">{msg}</div>}
         {!canEditMatrix && <div className="u-font-size-12px u-color-6b7a72 u-margin-bottom-10px">Rol icazələri bütün şirkətlər üçün eynidir və yalnız platforma administratoru tərəfindən dəyişdirilir. İstifadəçinin rolunu aşağıdakı siyahıdan dəyişə bilərsiniz.</div>}
-        {loading ? <div>Yüklənir…</div> : (
+        {loading ? <Skeleton rows={8} /> : (
           <div className="u-overflow-x-auto">
             <Table className={"ui-table"}>
               <thead>
@@ -549,7 +549,7 @@ export default function RolesPermissionsPage({
                 <strong>{selectedUser.name}</strong>
                 <div className="u-color-6b7a72 u-font-size-12px">{selectedUser.email} · {selectedAppUser?.role}</div>
               </div>
-              <span className={"ui-badge ui-badge-info"}>{selectedAccess.length}/{modulePermissionCatalog.length} aktiv modul</span>
+              <span className={"ui-badge ui-badge-info ui-badge-plain"}>{selectedAccess.length}/{modulePermissionCatalog.length} aktiv modul</span>
             </div>
             <div className={"ui-form-grid"}>
               {modulePermissionCatalog.map((module) => {

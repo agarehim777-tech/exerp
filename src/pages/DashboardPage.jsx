@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Button, MetricCard, Panel, PanelHeader, Select } from "../shared/ui/primitives.tsx";
+import { Button, MetricCard, Panel, PanelHeader, Select, Skeleton } from "../shared/ui/primitives.tsx";
 import { cashAmount, formatNumber, money, percent } from "../services/format.js";
 import { formatCurrencyTotals, sumByCurrency } from "../shared/lib/currencyTotals.ts";
 import { useAuth } from "../auth/AuthProvider.jsx";
@@ -284,7 +284,7 @@ export default function DashboardPage({
             icon={TrendingUp}
           />
           {!ordersLoaded ? (
-            <p role="status" className="ui-help-text" data-testid="sales-chart-loading">Satış məlumatları yüklənir…</p>
+            <div data-testid="sales-chart-loading"><Skeleton label="Satış məlumatları yüklənir…" rows={5} /></div>
           ) : chart.every((item) => !(Number(item.amount) > 0)) ? (
             <div className="seller-performance-empty" data-testid="sales-chart-empty">
               <TrendingUp size={24} />

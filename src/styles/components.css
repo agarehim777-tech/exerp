@@ -267,11 +267,16 @@
 .ui-notice { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-subtle); color: var(--text-secondary); font-size: var(--font-size-sm); }
 .ui-notice-danger { border-color: var(--danger-border); background: var(--danger-surface); color: var(--danger); }
 .ui-notice-warning { border-color: var(--warning-border); background: var(--warning-surface); color: var(--warning); }
-.ui-badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: var(--radius-control); background: var(--surface-subtle); color: var(--text-secondary); font-size: var(--font-size-xs); font-weight: 600; }
-.ui-badge-success { background: var(--success-surface); color: var(--action); }
-.ui-badge-warning { background: var(--warning-surface); color: var(--warning); }
-.ui-badge-danger { background: var(--danger-surface); color: var(--danger); }
-.ui-badge-info { background: var(--info-surface); color: var(--info); }
+/* One status mark for every module: a coloured dot and quiet text. Only problems colour the text too.
+   .status is the same mark for statuses read from their label (StatusBadge). */
+.ui-badge, .status { --status-dot: #a1a1aa; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; color: var(--text-secondary); font-size: var(--font-size-xs); font-weight: 500; line-height: 1.4; }
+.status { white-space: nowrap; }
+.ui-badge::before, .status::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--status-dot); }
+.ui-badge-plain::before { content: none; }
+.ui-badge-success, .status.ok { --status-dot: var(--action); }
+.ui-badge-warning, .status.warning { --status-dot: #d08a1d; }
+.ui-badge-danger, .status.danger { --status-dot: var(--danger); color: var(--danger); }
+.ui-badge-info, .status.info { --status-dot: var(--info); }
 .ui-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
 .ui-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: var(--font-size-md); line-height: 1.4; }
 .ui-table th, .ui-table td { height: var(--table-row-height); padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -333,7 +338,19 @@
 .ui-detail-stack { display: grid; gap: var(--space-3); min-width: 0; }
 .ui-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-block: var(--space-3); }
 .ui-empty-box { padding: var(--space-5); text-align: center; color: var(--text-secondary); border: 1px dashed var(--line-strong); border-radius: var(--radius-control); }
-.ui-badge-custom { color: var(--badge-accent); background: color-mix(in srgb, var(--badge-accent) 13%, var(--surface)); }
+/* Customer tags keep their own colour as a chip: they are labels, not statuses. */
+.ui-badge-custom { padding: 4px 8px; border-radius: var(--radius-control); font-weight: 600; color: var(--badge-accent); background: color-mix(in srgb, var(--badge-accent) 13%, var(--surface)); }
+.ui-badge-custom::before { content: none; }
+
+/* First-load placeholders. They wait 150ms, so a fast answer shows no flash. */
+.ui-skeleton, .ui-skeleton-lines { display: grid; gap: var(--space-4); min-width: 0; }
+.ui-skeleton-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); }
+.ui-skeleton-card { display: grid; gap: var(--space-3); padding: var(--panel-padding); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); }
+.ui-skeleton-line { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
+.ui-skeleton-bar { display: block; height: 12px; border-radius: 4px; background: var(--border); animation: ui-skeleton-in 200ms ease 150ms both, ui-skeleton-breathe 1.6s ease-in-out 350ms infinite; }
+.ui-skeleton-row td { height: var(--table-row-height); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+@keyframes ui-skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-skeleton-breathe { 50% { opacity: .5; } }
 .ui-record-action { width: 100%; justify-content: space-between; text-align: left; white-space: normal; gap: var(--space-3); padding-block: var(--space-2); }
 .ui-record-action > * { min-width: 0; overflow-wrap: anywhere; }
 .ui-icon-button { width: var(--control-height); flex: 0 0 var(--control-height); padding: 0; }

@@ -9,7 +9,7 @@ import BirthDateInput from './BirthDateInput.jsx';
 import LoadMoreBar from '../../components/LoadMoreBar.jsx';
 import { PageAction } from '../../shared/ui/PageAction.jsx';
 import { appAlert, appConfirm } from '../../shared/ui/dialogService.js';
-import { Badge, Button, Card, DataTable, EmptyState, Input, Select, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
+import { Badge, Button, Card, DataTable, EmptyState, Input, Select, Skeleton, StatCard, StatGrid, Toolbar } from '../../shared/ui/primitives.tsx';
 import { formatDayMonth, toLocalIsoDate } from '../../services/date.js';
 import { supabase } from '../../integrations/supabase/client';
 import { readAllRows } from '../../services/readAllRows.js';
@@ -180,7 +180,7 @@ export default function CrmCustomersPage({ onOpenSalesOrder, onOpenCredit }) {
       {/* Until the first read answers the list is unknown, not empty ("Hələ müştəri yoxdur" flashed on every visit);
           with customers but none matching the search or type, say so instead of "no customers yet". */}
       {!customersLoaded ? (
-        <Card className="ui-empty-box"><p role="status" className="u-margin-0">Yüklənir…</p></Card>
+        <Card><Skeleton rows={6} /></Card>
       ) : filtered.length === 0 && customers.length > 0 ? (
         <Card className="ui-empty-box">
           <EmptyState kind="filtered" title="Axtarışa uyğun müştəri yoxdur" description="Axtarışı və ya müştəri tipini dəyişin." />

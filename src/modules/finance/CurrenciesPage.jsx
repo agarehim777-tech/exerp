@@ -62,7 +62,7 @@ export default function CurrenciesPage() {
         <DataTable columns={[{ key: "code", label: "Kod" }, { key: "name", label: "Ad" }, { key: "symbol", label: "Simvol" }, { key: "rate", label: "Cari məzənnə", align: "right" }, { key: "status", label: "Status" }, { key: "actions", label: "" }]} rows={fx.currencies} emptyText="Valyuta yoxdur." renderCell={(c, column) => ({
           code: <strong>{c.code}</strong>, name: c.name, symbol: c.symbol || "—",
           rate: c.is_base ? "1.000000 (əsas)" : fx.rateFor(c.code).toFixed(6),
-          status: <><Badge tone={c.is_active ? "success" : "neutral"}>{c.is_active ? "Aktiv" : "Deaktiv"}</Badge>{c.is_base && <Badge tone="warning">Əsas</Badge>}</>,
+          status: <><Badge tone={c.is_active ? "success" : "neutral"}>{c.is_active ? "Aktiv" : "Deaktiv"}</Badge>{c.is_base && <Badge>Əsas</Badge>}</>,
           actions: !c.is_base && <Button variant="secondary" size="compact" disabled={busy} onClick={() => run(() => fx.toggleActive(c.id, !c.is_active), "Yeniləndi.")}>{c.is_active ? "Deaktiv et" : "Aktiv et"}</Button>,
         })[column.key]} />
       </Card>

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { AUDIT_PAGE_SIZE, useAuditLogs } from "../../shared/hooks/useAuditLogs.js";
 import { badgeClass } from "../../shared/ui/tokens.js";
-import { Button, Input, Table } from "../../shared/ui/primitives.tsx";
+import { Button, Input, SkeletonRows, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 import AuditDiff from "./AuditDiff.jsx";
 import { auditFieldLabel, TIMESTAMP_FIELDS } from "./auditFormat.js";
@@ -94,7 +94,7 @@ export default function AuditLogPage() {
             {logs.map((log) => (
               <AuditRow key={log.id} log={log} />
             ))}
-            {loading && <tr><td className="ui-tok-td" colSpan={5}>Audit qeydləri yüklənir…</td></tr>}
+            {loading && <SkeletonRows columns={5} rows={logs.length ? 2 : 6} label="Audit qeydləri yüklənir…" />}
             {!logs.length && !loading && !error && (
               <tr><td className="ui-tok-td" colSpan={5}>Audit qeydi yoxdur.</td></tr>
             )}

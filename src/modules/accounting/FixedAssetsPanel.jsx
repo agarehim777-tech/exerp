@@ -216,7 +216,7 @@ export function FixedAssetsPanel({ tenantId }) {
           ...(canManage ? [{ key: "actions", label: "" }] : []),
         ]}
         rows={loading ? [] : rows}
-        emptyText={loading ? "Yüklənir…" : "Əsas vəsait qeydə alınmayıb."}
+        loading={loading} emptyText="Əsas vəsait qeydə alınmayıb."
         renderCell={(/** @type {any} */ row, column) => {
           if (column.key === "asset_no") return <strong>{row.asset_no}</strong>;
           if (column.key === "name") return <>{row.name}<br /><small className="u-color-7a8782">{FIXED_ASSET_CATEGORIES[row.category] || row.category} · {row.useful_life_months} ay · aylıq {money(Number(row.monthly_amount || 0))}</small></>;

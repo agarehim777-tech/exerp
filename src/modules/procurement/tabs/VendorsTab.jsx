@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Building2, CheckCircle2, Pencil, Plus, Save, Trash2, X, XCircle } from "lucide-react";
 import { DataTable, Field, IconButton, Panel, TwoLine } from "../procurementShared.jsx";
+import { Badge } from "../../../shared/ui/primitives.tsx";
 
 export function VendorsTab({ vendors, form, setForm, editingId, onSubmit, onCancel, onEdit, onToggle, onDelete, purchaseOrders, saving }) {
   const [showForm, setShowForm] = useState(false);
@@ -43,9 +44,7 @@ export function VendorsTab({ vendors, form, setForm, editingId, onSubmit, onCanc
               <TwoLine key="vendor" title={vendor.name} subtitle={vendor.tax_id || vendor.address || "VÖEN/ünvan qeyd edilməyib"} />,
               <TwoLine key="contact" title={vendor.phone || "Telefon yoxdur"} subtitle={vendor.email || "Email yoxdur"} />,
               vendorPo.length,
-              <span key="status" className={`procurement-page-styles-badge ${vendor.is_active ? "procurement-page-styles-badge-success" : "procurement-page-styles-badge-neutral"}`}>
-                {vendor.is_active ? "Aktiv" : "Passiv"}
-              </span>,
+              <Badge key="status" tone={vendor.is_active ? "success" : "neutral"}>{vendor.is_active ? "Aktiv" : "Passiv"}</Badge>,
               <div key="actions" className="procurement-page-styles-row-actions">
                 <IconButton icon={Pencil} label="Düzəliş" onClick={() => { setShowForm(true); onEdit(vendor); }} />
                 <IconButton icon={vendor.is_active ? XCircle : CheckCircle2} label={vendor.is_active ? "Passiv" : "Aktiv"} onClick={() => onToggle(vendor)} />

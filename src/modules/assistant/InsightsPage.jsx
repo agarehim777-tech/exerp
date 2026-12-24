@@ -5,6 +5,7 @@ import { useTenantRequestScope } from '../../shared/hooks/useTenantRequestScope'
 import { AlertTriangle, Brain, Check, Loader2, RefreshCw, ThumbsDown, Zap } from "lucide-react";
 import { formatDate } from "../../services/date.js";
 import { formatAmount } from "../../services/format.js";
+import { Badge } from "../../shared/ui/primitives.tsx";
 import { formatCurrencyTotals } from "../../shared/lib/currencyTotals.ts";
 
 const CATEGORY_LABELS = {
@@ -17,9 +18,9 @@ const CATEGORY_LABELS = {
 };
 
 const PRIORITY_TONE = {
-  high: { bg: "#fef2f2", border: "#fecaca", color: "#b91c1c", label: "Yüksək" },
-  medium: { bg: "#fffbeb", border: "#fde68a", color: "#b45309", label: "Orta" },
-  low: { bg: "#f0fdf4", border: "#bbf7d0", color: "#15803d", label: "Aşağı" },
+  high: { border: "#fecaca", tone: "danger", label: "Yüksək" },
+  medium: { border: "#fde68a", tone: "warning", label: "Orta" },
+  low: { border: "#bbf7d0", tone: "success", label: "Aşağı" },
 };
 
 export default function InsightsPage() {
@@ -147,7 +148,7 @@ export default function InsightsPage() {
         return (
           <div key={insight.key || index} className="insights-page--s-card" style={{ borderColor: tone.border }}>
             <div className="insights-page--s-card-head">
-              <span className="insights-page--s-badge" style={{ background: tone.bg, color: tone.color, borderColor: tone.border }}>{tone.label}</span>
+              <Badge tone={tone.tone}>{tone.label}</Badge>
               <span className="insights-page--s-category">{CATEGORY_LABELS[insight.category] || insight.category || "Ümumi"}</span>
               {insight.impact && <span className="insights-page--s-impact">{insight.impact}</span>}
             </div>

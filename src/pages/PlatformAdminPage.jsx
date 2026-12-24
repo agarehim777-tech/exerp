@@ -1,5 +1,5 @@
 import { Building2, CalendarClock, Pencil, Play, ShieldCheck, Snowflake, Trash2, Users } from "lucide-react";
-import { Input, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
+import { Input, MetricCard, Panel, PanelHeader, SimpleTable as DataTable, Skeleton, StatusBadge, TwoLine } from "../shared/ui/primitives.tsx";
 import { supabase } from "../integrations/supabase/client";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { useCallback, useEffect, useState } from "react";
@@ -288,7 +288,7 @@ export default function PlatformAdminPage() {
           subtitle={`${tenants.length} şirkət`}
           action={<button type="button" className="secondary-btn" onClick={refreshTenants}>Yenilə</button>}
         />
-        {loading ? <p className="muted">Yüklənir…</p> : (
+        {loading ? <Skeleton rows={5} /> : (
           <DataTable
             columns={["Şirkət", "Plan", "Status", "İstifadəçi", "Bitmə", "Modullar", "Əməliyyat"]}
             rows={tenants.map((t) => [

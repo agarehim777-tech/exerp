@@ -8,7 +8,7 @@ import { useAuth } from "../../auth/AuthProvider.jsx";
 import { shortProcurementDocumentNo } from "../procurement/documentNumbers.js";
 import ProductReturnsPanel from "./ProductReturnsPanel.jsx";
 import { buildAverageCostHistory, movementKind } from "./inventory360.js";
-import { Button, Table } from "../../shared/ui/primitives.tsx";
+import { Button, SkeletonRows, Table } from "../../shared/ui/primitives.tsx";
 import { formatDateTime } from "../../services/date.js";
 import { getPriceMargin } from "../../shared/lib/priceMargin.ts";
 import { sellableQty } from "../../shared/lib/stockMath.js";
@@ -169,7 +169,7 @@ function HistoryTable({ title, headers, rows, empty, loading, error = "" }) {
     <h3 className="u-margin-0_0_12px u-color-173a30 u-font-size-16px">{title}</h3>
     <div className="warehouse-balance-table-wrap">
       <Table className="warehouse-balance-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
-        <tbody>{loading ? <tr><td colSpan={headers.length}>Tarixçə yüklənir…</td></tr> : error ? <tr><td colSpan={headers.length} role="alert">{error}</td></tr> : rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>) : <tr><td colSpan={headers.length} className="warehouse-balance-empty">{empty}</td></tr>}</tbody>
+        <tbody>{loading ? <SkeletonRows columns={headers.length} rows={3} label="Tarixçə yüklənir…" /> : error ? <tr><td colSpan={headers.length} role="alert">{error}</td></tr> : rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>) : <tr><td colSpan={headers.length} className="warehouse-balance-empty">{empty}</td></tr>}</tbody>
       </Table>
     </div>
   </section>;

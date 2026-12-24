@@ -105,7 +105,7 @@ export function FxRevaluationPanel({ tenantId }) {
           { key: "status", label: "Status" },
         ]}
         rows={loading ? [] : rows}
-        emptyText={loading ? "Yüklənir…" : "Seçilmiş ayın sonunda xarici valyutalı kassa yoxdur."}
+        loading={loading} emptyText="Seçilmiş ayın sonunda xarici valyutalı kassa yoxdur."
         renderCell={renderCell}
       />
       <strong className="u-font-size-12px">Xarici valyutalı satışlar üzrə debitor borcları</strong>
@@ -121,7 +121,7 @@ export function FxRevaluationPanel({ tenantId }) {
           { key: "status", label: "Status" },
         ]}
         rows={loading ? [] : saleRows}
-        emptyText={loading ? "Yüklənir…" : "Seçilmiş ayın sonunda xarici valyutalı açıq satış borcu yoxdur."}
+        loading={loading} emptyText="Seçilmiş ayın sonunda xarici valyutalı açıq satış borcu yoxdur."
         renderCell={renderCell}
       />
     </Card>

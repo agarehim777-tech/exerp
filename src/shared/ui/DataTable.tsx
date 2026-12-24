@@ -1,5 +1,6 @@
 import { isValidElement } from 'react';
 import type { CSSProperties, Key, MouseEvent, ReactNode } from 'react';
+import { SkeletonRows } from './Skeleton.tsx';
 
 export interface TableColumn {
   key: string | number;
@@ -16,6 +17,10 @@ export interface DataTableProps<Row extends object> {
   rows?: Row[];
   renderCell?: (row: Row, column: TableColumn, index: number) => ReactNode;
   emptyText?: ReactNode;
+  /** First load: with no rows yet, show placeholder rows instead of the empty text. */
+  loading?: boolean;
+  /** Read out while loading; pass '' when the page already announces it. */
+  loadingLabel?: string;
   rowKey?: (row: Row, index: number) => Key;
   footer?: ReactNode;
   className?: string;
@@ -36,7 +41,7 @@ function cellValue(row: object, key: string | number): ReactNode {
   return null;
 }
 
-export default function DataTable<Row extends object>({ columns = [], rows = [], renderCell, emptyText = 'Məlumat tapılmadı', rowKey, footer, className = '', tableClassName = '', onRowClick, label = 'Məlumat cədvəli' }: DataTableProps<Row>) {
+export default function DataTable<Row extends object>({ columns = [], rows = [], renderCell, emptyText = 'Məlumat tapılmadı', loading = false, loadingLabel, rowKey, footer, className = '', tableClassName = '', onRowClick, label = 'Məlumat cədvəli' }: DataTableProps<Row>) {
   const activateRow = (event: MouseEvent<HTMLTableRowElement>, row: Row, index: number) => {
     if (event.target instanceof Element && event.target.closest('a,button,input,select,textarea')) return;
     onRowClick?.(row, index);
@@ -54,7 +59,7 @@ export default function DataTable<Row extends object>({ columns = [], rows = [],
         } : undefined} className={onRowClick ? 'ui-table-row-action' : undefined}>
           {columns.map(column => <td data-label={typeof column.label === 'string' ? column.label : undefined} key={column.key} className={cellClass(column)}>{renderCell ? renderCell(row, column, index) : cellValue(row, column.key)}</td>)}
         </tr>;
-      })}{!rows.length && <tr><td colSpan={Math.max(1, columns.length)} className="ui-table-empty">{emptyText}</td></tr>}</tbody>
+      })}{!rows.length && loading && <SkeletonRows columns={columns.length} label={loadingLabel} />}{!rows.length && !loading && <tr><td colSpan={Math.max(1, columns.length)} className="ui-table-empty">{emptyText}</td></tr>}</tbody>
       {footer}
     </table>
   </div>;

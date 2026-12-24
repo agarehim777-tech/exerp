@@ -99,8 +99,8 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
               <div className="u-font-size-12px u-color-text_secondary u-font-weight-600">SİFARİŞ</div>
               <h2 className="u-margin-4px_0 u-font-size-22px">{order.order_no}</h2>
               <div className="u-display-flex u-gap-6px u-margin-top-6px">
-                <StatusBadge status={order.status} size="md" />
-                <StatusBadge status={order.payment_status} size="md" />
+                <StatusBadge status={order.status} />
+                <StatusBadge status={order.payment_status} />
               </div>
             </div>
             <div className="u-display-flex u-gap-8px">
@@ -155,7 +155,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
             <div className="u-display-flex u-align-items-center u-justify-content-space_between u-gap-14px u-flex-wrap-wrap">
               <div>
                 <span className="u-display-block u-color-text_secondary u-font-size-11px u-margin-bottom-4px">Cari status</span>
-                <StatusBadge status={order.status} size="md" />
+                <StatusBadge status={order.status} />
               </div>
               <div className="u-display-flex u-gap-8px u-flex-wrap-wrap">
                 {salesStatus.next && <Button type="button" onClick={() => changeStatus(salesStatus.next)} disabled={busy}>{busy ? 'Yenilənir…' : salesStatus.nextLabel}</Button>}

@@ -140,7 +140,7 @@ export default function ReceivablesPage({ onOpenSalesOrder }) {
           </Select>
           <span>{visibleRows.length}/{effectiveRows.length} sətir</span>
         </div>
-        <DataTable tableClassName="adaptive-table"
+        <DataTable tableClassName="adaptive-table" loading={!ledger.ready && !ledger.error} loadingLabel=""
           onRowClick={(index) => setSelectedDebt(visibleRows[index])}
           columns={["Tip", "Tərəf", "Mənbə", "Məbləğ", "Yaşlanma", "Risk", "Yığım", "Növbəti addım", "Məsul", "Bağlanış"]}
           rows={visibleRows.map((row) => [

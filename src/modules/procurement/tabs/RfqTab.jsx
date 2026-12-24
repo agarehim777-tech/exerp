@@ -1,6 +1,13 @@
 import { BarChart3, CheckCircle2, ClipboardCheck, Save, ShoppingCart, XCircle } from "lucide-react";
 import { DataTable, Field, IconButton, Panel, TwoLine, qty } from "../procurementShared.jsx";
 import { formatDate } from "../../../services/date.js";
+import { Badge } from "../../../shared/ui/primitives.tsx";
+
+const RFQ_STATUS = {
+  sent: { label: "Göndərilib", tone: "info" },
+  approved: { label: "Təsdiqlənib", tone: "success" },
+  rejected: { label: "Rədd edilib", tone: "danger" },
+};
 
 export function RfqTab({ rfqs, vendors, form, setForm, onSubmit, onApprove, onReject, onConvert, saving }) {
   const vendorName = (id) => vendors.find((vendor) => vendor.id === id)?.name || "Təchizatçı";
@@ -47,7 +54,7 @@ export function RfqTab({ rfqs, vendors, form, setForm, onSubmit, onApprove, onRe
               <TwoLine title={line?.description || "—"} subtitle={`${qty(line?.quantity)} vahid`} />,
               <TwoLine title={`${invited.length} təchizatçı`} subtitle={invited.map(vendorName).join(", ") || "—"} />,
               rfq.due_at ? formatDate(rfq.due_at) : "—",
-              <span className={`procurement-page-styles-badge procurement-page-styles-badge-${rfq.status === "approved" ? "success" : rfq.status === "rejected" ? "danger" : "info"}`}>{rfq.status}</span>,
+              <Badge tone={RFQ_STATUS[rfq.status]?.tone || "info"}>{RFQ_STATUS[rfq.status]?.label || rfq.status}</Badge>,
               <div className="procurement-page-styles-row-actions">
                 {rfq.status === "sent" && <IconButton icon={CheckCircle2} label="Təsdiq" tone="success" onClick={() => onApprove(rfq)} />}
                 {rfq.status === "sent" && <IconButton icon={XCircle} label="Rədd" tone="danger" onClick={() => onReject(rfq)} />}

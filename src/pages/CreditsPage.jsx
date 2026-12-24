@@ -327,7 +327,7 @@ function CreditsPage({
           </div>
 
           <DataTable
-            label="Kredit siyahısı"
+            label="Kredit siyahısı" loading={loading} loadingLabel=""
             columns={[
               { label: '#', mobileHidden: true },
               { label: 'Müştəri', sticky: true },

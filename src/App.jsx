@@ -47,6 +47,7 @@ import { createModuleActions } from "./shared/state/moduleActions.js";
 import { createCreditActions } from "./shared/state/creditActions.js";
 import { createMessagingActions } from "./shared/state/messagingActions.js";
 import { appConfirm } from "./shared/ui/dialogService.js";
+import { Skeleton } from "./shared/ui/Skeleton.tsx";
 const syncedCollections = ["employees", "departments", "leaveRequests", "vacancies", "contracts", "supportTickets", "conversations", "notifications", "notificationSendLog", "productionPlans", "knowledgeBase", "taxCalendar", "currencyRates", "apiWebhookLogs", "reportExports", "receivableClosures"];
 import { useGitHubSync } from "./shared/hooks/useGitHubSync.js";
 import { dbOrderToLegacy, openingCreditToLegacyOrder } from "./shared/adapters/erpShape.js";
@@ -637,7 +638,7 @@ function App() {
             disabledReason={actionDeniedReason}
           />
 
-          <Suspense fallback={<div className="page-suspense-loader u-padding-32px u-opacity-0_6" >Yüklənir…</div>}>
+          <Suspense fallback={<Skeleton page className="page-suspense-loader" />}>
           <SystemPages key={active === "assistant" ? assistant.scope : "system"} {...{
             collectionsLoading: !collectionSync.ready,
             activeTenantId, onOpeningImported,
