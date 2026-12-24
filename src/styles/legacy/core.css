@@ -152,9 +152,12 @@ button {
   background: #fbfcfe;
 }
 
+/* Exactly one screen tall, so it stays put while a long page scrolls and .nav-list scrolls inside it.
+   Stretched to the page height, a sticky box has nowhere to stick. */
 .sidebar {
   width: 268px;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   color: var(--sidebar-text);
   background: var(--sidebar);
   border-right: 1px solid var(--line);
