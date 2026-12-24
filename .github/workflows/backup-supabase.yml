@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/backup-supabase.yml'
+      - 'scripts/backup-offsite.mjs'
       - 'scripts/export-snapshot.psql'
       - 'scripts/storage-archive.mjs'
       - 'scripts/recovery-fingerprint.sql'
@@ -32,10 +33,6 @@ jobs:
       PGUSER: postgres.tcqdhwtnjrwpfdxoijmv
       PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       PGSSLMODE: require
-      BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: ${{ secrets.BACKUP_AWS_REGION }}
     steps:
       - uses: actions/checkout@v5
       - name: Require the backup encryption certificate
@@ -91,9 +88,6 @@ jobs:
           path: encrypted/
           retention-days: 90
           if-no-files-found: error
-      - name: Optional offsite S3 copy
-        if: ${{ env.BACKUP_S3_URI != '' }}
-        run: aws s3 cp encrypted/ "$BACKUP_S3_URI/${{ github.run_id }}/" --recursive --sse AES256
       - name: Reject incomplete backups after preserving the encrypted database
         if: steps.storage.outcome != 'success'
         run: exit 1
@@ -115,8 +109,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$BACKUP_DECRYPTION_KEY" ]; then
-            echo "::warning::BACKUP_DECRYPTION_KEY missing; testing the original archive input only."
-            exit 0
+            echo "::error::BACKUP_DECRYPTION_KEY missing; encrypted recovery not verified."
+            exit 1
           fi
           umask 077
           key=$(mktemp)
@@ -136,4 +130,26 @@ jobs:
       - name: Remove plaintext archive
         if: always()
         run: rm -rf backup backup.tgz
+
+  offsite:
+    needs: backup
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: encrypted
+      - name: Copy and verify encrypted S3 backup
+        env:
+          BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.BACKUP_AWS_REGION }}
+          REQUIRE_OFFSITE: ${{ vars.REQUIRE_OFFSITE }}
+        run: node scripts/backup-offsite.mjs
 
