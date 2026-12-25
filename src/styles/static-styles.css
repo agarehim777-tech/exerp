@@ -2030,10 +2030,13 @@
 
   /* Still a table, but on a 1280px laptop next to the menu: the widest columns give way. */
   @container (max-width: 1080px) {
+    .main .credit-directory-panel table.adaptive-table tr > :is(th, td),
+    .main table.procurement-page-styles-table tr > :is(th, td) { padding-inline: 6px; }
+    .main .credit-directory-panel .credit-avatar { display: none; }
     .main .credit-directory-panel .credit-customer-cell { min-width: 150px; max-width: 190px; }
     .main .credit-directory-panel .credit-contract-cell { min-width: 120px; max-width: 150px; }
     .main .credit-directory-panel td.is-numeric .two-line > span { white-space: normal; }
-    .main .procurement-page-styles-table .procurement-page-styles-progress-wrap { min-width: 104px; }
+    .main .procurement-page-styles-table .procurement-page-styles-progress-wrap { min-width: 80px; }
   }
 
   /* Switch by available panel width, including narrow desktop split views. */
