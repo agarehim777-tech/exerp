@@ -350,7 +350,7 @@ export function DataTable({ columns, rows, empty, detail, sourceRows }) {
   const cellClass = (index) => `${labelled[index]?.align === "right" ? " is-numeric" : ""}`;
   return (
     <div className="procurement-page-styles-table-wrap">
-      <table className="procurement-page-styles-table">
+      <table className="procurement-page-styles-table adaptive-table">
         <thead>
           <tr>
             {columns.map((column, index) => (
@@ -365,7 +365,7 @@ export function DataTable({ columns, rows, empty, detail, sourceRows }) {
               <Fragment key={detailSource[rowIndex]?.id || `row-${rowIndex}`}>
                 <tr>
                   {row.map((cell, cellIndex) => (
-                    <td key={`${rowIndex}-${cellIndex}`} className={`procurement-page-styles-td${cellClass(cellIndex)}${emphasis[cellIndex] ? ` is-${emphasis[cellIndex]}` : ""}`}>{cell}</td>
+                    <td key={`${rowIndex}-${cellIndex}`} data-label={columns[cellIndex]} className={`procurement-page-styles-td${cellClass(cellIndex)}${emphasis[cellIndex] ? ` is-${emphasis[cellIndex]}` : ""}`}>{cell}</td>
                   ))}
                 </tr>
                 {detailContent && (

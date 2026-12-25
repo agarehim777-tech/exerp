@@ -145,12 +145,12 @@ export default function ProductionLedgerPage() {
     </form>
     <section className="production-register">
       <div className="production-actions"><h3>İstehsal reyestri</h3><button className="icon-btn" title="Yenilə" aria-label="Yenilə" onClick={load}><RefreshCw size={16} /></button></div>
-      <div className="table-scroll"><table><thead><tr><th>Partiya</th><th>Məhsul</th><th>Miqdar</th><th>Material mayası</th><th>Vahid maya</th><th>Tarix</th><th>Status</th><th aria-label="Əməliyyat" /></tr></thead>
+      <div className="table-scroll"><table className="adaptive-table"><thead><tr><th>Partiya</th><th>Məhsul</th><th>Miqdar</th><th>Material mayası</th><th>Vahid maya</th><th>Tarix</th><th>Status</th><th aria-label="Əməliyyat" /></tr></thead>
         <tbody>{batches.map(batch => <tr key={batch.id} data-batch-id={batch.id} className={batch.reversed_at ? 'production-reversed' : undefined}>
-          <td title={batch.batch_no}>{shortBatchNo(batch.batch_no)}</td><td>{products.find(product => product.id === batch.product_id)?.name || batch.product_id}</td>
-          <td className="numeric">{formatNumber(batch.quantity, { maximumFractionDigits: 3 })}</td><td className="numeric">{formatAmount(batch.total_cost)}</td>
-          <td className="numeric">{formatAmount(batch.unit_cost)}</td><td>{formatDate(batch.completed_at)}</td>
-          <td title={batch.reversal_reason || undefined}>{batch.reversed_at ? `Ləğv edilib · ${formatDate(batch.reversed_at)}` : 'Tamamlandı'}</td>
+          <td data-label="Partiya" title={batch.batch_no}>{shortBatchNo(batch.batch_no)}</td><td data-label="Məhsul">{products.find(product => product.id === batch.product_id)?.name || batch.product_id}</td>
+          <td data-label="Miqdar" className="numeric">{formatNumber(batch.quantity, { maximumFractionDigits: 3 })}</td><td data-label="Material mayası" className="numeric">{formatAmount(batch.total_cost)}</td>
+          <td data-label="Vahid maya" className="numeric">{formatAmount(batch.unit_cost)}</td><td data-label="Tarix">{formatDate(batch.completed_at)}</td>
+          <td data-label="Status" title={batch.reversal_reason || undefined}>{batch.reversed_at ? `Ləğv edilib · ${formatDate(batch.reversed_at)}` : 'Tamamlandı'}</td>
           <td className="production-row-actions">{!batch.reversed_at && editable && <>
             <button type="button" className="icon-btn" title="Düzəlt (ləğv edib yenidən qeyd et)" aria-label="Partiyanı düzəlt" disabled={pending}
               onClick={() => reverseBatch(batch, { correct: true })}><Pencil size={16} /></button>

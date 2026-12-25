@@ -84,7 +84,7 @@ export default function NotificationsPage({
           subtitle="SMS, email və push kanalları üçün endpoint, secret statusu və göndəriş sağlamlığı"
           icon={ShieldCheck}
         />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Kanal", "Provider", "Endpoint", "Sender", "Rejim", "Secret", "Göndərilib", "Status"]}
           rows={providerRows.map((provider) => [
             <StatusBadge status={provider.channel} />,
@@ -104,7 +104,7 @@ export default function NotificationsPage({
           subtitle="Kredit, anbar, alış sifarişi, əmək haqqı və təhvil SLA siqnalları üçün göndəriş növbəsi"
           icon={Bell}
         />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Qayda", "Kanal", "Provider", "Trigger", "Hazır/Cooldown", "Son hadisə", "Prioritet", "Son run", "Status"]}
           rows={automationRows.map((rule) => [
             <TwoLine title={rule.name} subtitle={rule.id} />,
@@ -121,7 +121,7 @@ export default function NotificationsPage({
       </Panel>
       <Panel className="notification-sendlog-panel" data-testid="notification-sendlog-panel">
         <PanelHeader title="Göndəriş logu" subtitle="Provider cavabı, kanal, alıcı və bağlı modul üzrə son göndərişlər" icon={Send} />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Tarix", "Kanal", "Provider", "Alıcı", "Mənbə", "Son tarix", "Mətn", "Status"]}
           rows={sendLog.slice(0, 12).map((row) => [
             row.sentAt,

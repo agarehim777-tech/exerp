@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-for (const width of [1920, 1440, 1180, 900, 640, 375, 320, 305]) {
+for (const width of [1920, 1440, 1280, 1180, 1024, 900, 640, 375, 320, 305]) {
   test(`credit portfolio fills its workspace without clipped summaries at ${width}px`, async ({ page }) => {
     page.on('pageerror', error => { throw error; });
     await page.route('http://credit-layout.test/**', route => route.fulfill({ contentType: 'text/html', body: '<html><body></body></html>' }));
@@ -42,6 +42,8 @@ for (const width of [1920, 1440, 1180, 900, 640, 375, 320, 305]) {
     const lastSummary = await page.locator('.credit-handover-item').last().boundingBox();
     expect(lastSummary!.y).toBeCloseTo(status!.y, 0);
     expect(Math.abs(lastSummary!.x + lastSummary!.width - status!.x - status!.width)).toBeLessThan(2);
+    // The credit list never scrolls sideways: it is a table where it fits and cards where it does not.
+    expect(await page.locator('.credit-directory-panel .ui-table-wrap').evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
     const filters = page.getByRole('button', {name: /Filtrlər \(/});
     if (width <= 640) {
       const month = page.locator('.credit-directory-filters select').nth(1);

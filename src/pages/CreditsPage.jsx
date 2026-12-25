@@ -326,7 +326,7 @@ function CreditsPage({
             </Button>
           </div>
 
-          <DataTable
+          <DataTable tableClassName="adaptive-table"
             label="Kredit siyahısı" loading={loading} loadingLabel=""
             columns={[
               { label: '#', mobileHidden: true },

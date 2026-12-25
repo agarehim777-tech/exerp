@@ -157,7 +157,7 @@ export function HrLeavePlatform({ rows, onUpdateStatus }: {
       <div className="hr-operation-toolbar">
         <span>Əvvəlki siyahıdakı məzuniyyət sorğuları · {pending.length} təsdiq gözləyir. Yeni sorğunu aşağıdakı “Məzuniyyət” bölməsində yaradın.</span>
       </div>
-      <DataTable
+      <DataTable tableClassName="adaptive-table"
         columns={["Əməkdaş", "Tip", "Başlanğıc", "Bitiş", "Gün", "Təsdiqləyən", "Status", ""]}
         rows={rows.map((row) => [
           <TwoLine title={row.employee} subtitle={row.department} />,
@@ -205,7 +205,7 @@ export function HrRecruitmentPlatform({ rows, onCreate }: { rows: Row[]; onCreat
           </div>
         ))}
       </div>
-      <DataTable
+      <DataTable tableClassName="adaptive-table"
         columns={["Rol", "Şöbə", "Namizəd", "Mərhələ", "Məsul", "Hədəf tarix", "Status"]}
         rows={rows.map((row) => [
           <strong>{row.role}</strong>,

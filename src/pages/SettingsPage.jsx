@@ -279,7 +279,7 @@ function SettingsPage({
             İstifadəçi yarat
           </button>
         </form>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["İstifadəçi", "Rol", "Scope", "Modullar", "Effective permission", "Status", "Əməliyyat"]}
           rows={users.map((user) => {
             const role = roles.find((item) => item.name === user.role);
@@ -352,7 +352,7 @@ function SettingsPage({
             ))}
           </select>
         </label>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Rol", "İstifadəçi", "Scope", "Real permission"]}
           rows={roles.map((role) => [
             <TwoLine title={role.name} subtitle={role.name === currentRole?.name ? "Aktiv rol" : "Passiv"} />,
@@ -412,7 +412,7 @@ function SettingsPage({
             Tətbiq məlumatlarının JSON ixracı
           </button>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Sahə", "Siqnal", "Detal", "Təklif", "Səviyyə"]}
           rows={integrityIssues.slice(0, 8).map((issue) => [
             issue.area,
@@ -452,7 +452,7 @@ function SettingsPage({
             Son yoxlama: {formatAuditDate(shownGoLive.checkedAt)}
           </span>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Qat", "Tələb", "Status", "Risk", "Növbəti addım"]}
           rows={goLiveItems.map((item) => [
             <strong>{item.area}</strong>,
@@ -499,7 +499,7 @@ function SettingsPage({
             Son yoxlama: {formatAuditDate(productionHardeningSnapshot?.checkedAt)}
           </span>
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Qat", "Status", "Bal", "Detal", "Növbəti addım"]}
           rows={hardeningItems.map((item) => [
             <strong>{item.area}</strong>,
