@@ -24,6 +24,14 @@ describe("date fields read dd.mm.yyyy", () => {
     expect(seen).toEqual(["2026-02-03"]);
   });
 
+  it("shows date and time fields the same way", () => {
+    const { rerender } = render(<Input type="datetime-local" aria-label="Vaxt" value="" onChange={() => {}} />);
+    const text = () => screen.getByLabelText("Vaxt").parentElement.querySelector(".ui-date-text");
+    expect(text()).toHaveAttribute("data-date", "gg.aa.iiii, ss:dd");
+    rerender(<Input type="datetime-local" aria-label="Vaxt" value="2026-12-25T09:30" onChange={() => {}} />);
+    expect(text()).toHaveAttribute("data-date", "25.12.2026, 09:30");
+  });
+
   it("follows typing when the field is uncontrolled", () => {
     render(<Input type="date" aria-label="Tarix" defaultValue="" />);
     const text = () => screen.getByLabelText("Tarix").parentElement.querySelector(".ui-date-text");

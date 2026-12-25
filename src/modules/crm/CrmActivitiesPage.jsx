@@ -53,8 +53,8 @@ export default function CrmActivitiesPage() {
 
       <div className="u-display-flex u-gap-6px u-flex-wrap-wrap">
         {['all', 'call', 'meeting', 'email', 'note', 'sms'].map(t => (
-          <button key={t} onClick={() => setFilter(t)}
-            className={`sx-0352431 sx-1eb7905 sx-4fd67c1 sx-b202c6d ${filter === t ? "sx-534bc5a" : "sx-0695ff9"} ${filter === t ? "sx-4eb23a8" : "sx-53deb6e"} sx-e634e6d sx-6b9c179 u-display-inline_flex u-gap-4px u-align-items-center`}>
+          <button key={t} type="button" aria-pressed={filter === t} onClick={() => setFilter(t)}
+            className={`sx-0352431 sx-1eb7905 sx-4fd67c1 sx-b202c6d ${filter === t ? "u-background-action u-color-surface" : "sx-0695ff9 sx-53deb6e"} sx-e634e6d sx-6b9c179 u-display-inline_flex u-gap-4px u-align-items-center`}>
             {t === 'all' ? 'Hamısı' : <>{(() => { const Icon = icon[t]; return <Icon size={14} aria-hidden="true" />; })()} {ACTIVITY_TYPE_LABELS[t]}</>}
           </button>
         ))}

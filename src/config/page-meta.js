@@ -27,17 +27,14 @@ export const pageMeta = {
   "crm-deals": {
     title: "Sövdələşmələr",
     subtitle: "Satış mərhələləri, mərhələ dəyişikliyi və satış proqnozu.",
-    action: "Yeni sövdələşmə",
   },
   "crm-activities": {
     title: "Aktivliklər",
     subtitle: "Zəng, görüş, e-poçt və qeydlər üzrə vahid timeline.",
-    action: "Yeni aktivlik",
   },
   "crm-tasks": {
     title: "Tapşırıqlar",
     subtitle: "Müştəri və sövdələşmələrə bağlı tapşırıqlar, tarix və məsul.",
-    action: "Yeni tapşırıq",
   },
   roles: {
     title: "İstifadəçilər və rollar",
@@ -120,7 +117,6 @@ export const pageMeta = {
   tax: {
     title: "Vergi Təqvimi",
     subtitle: "ƏDV, DSMF, əmək haqqı və rüblük vergi öhdəliklərinin izlənməsi.",
-    action: "Təqvimi yoxla",
   },
   credits: {
     title: "Kreditlər",
