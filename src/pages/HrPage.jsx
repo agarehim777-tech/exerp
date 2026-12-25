@@ -188,7 +188,7 @@ export default function HrPage({
           subtitle="İşçi sayı, rəhbərlər, aylıq maaş fondu və açıq vakansiyalar"
           icon={UserCog}
         />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Şöbə", "İşçi sayı", "Rəhbər", "Orta KPI", "Aylıq maaş fondu", "Açıq vakansiya"]}
           rows={hrPlanningRows.map((row) => [
             <strong>{row.department}</strong>,
@@ -229,7 +229,7 @@ export default function HrPage({
 
       {hrView === "Komanda" && <Panel className="hr-employee-registry-panel">
         <PanelHeader title={`Əməkdaşlar (${visibleRegistryEmployees.length})`} subtitle="Vəzifə, şöbə, maaş və KPI" />
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Əməkdaş", "Vəzifə", "Şöbə", "Rəhbər", "Səviyyə", "Maaş", "KPI", ""]}
           rows={visibleRegistryEmployees.map((employee) => [
             <AvatarLine initials={employee.initials} title={employee.name} />,

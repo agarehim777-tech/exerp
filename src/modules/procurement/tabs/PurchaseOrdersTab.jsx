@@ -139,7 +139,7 @@ export function PurchaseOrdersTab({
               </button>,
               po.vendors?.name || "Təchizatçı yoxdur",
               <TwoLine key="amount" title={money(total, po.currency)} subtitle={`${metrics.lineCount || 0} sətir`} />,
-              <TwoLine key="paid" title={money(paid, po.currency)} subtitle={`Fakturalanıb: ${money(payment.billed || 0, po.currency)}`} />,
+              <TwoLine key="paid" title={money(paid, po.currency)} subtitle={`Fakturalanıb: ${money(payment.billed || 0, po.currency).replaceAll(" ", "\u00a0")}`} />,
               <TwoLine key="due" title={money(due, po.currency)} subtitle={due <= 0 && total > 0 ? "Tam ödənilib" : `${total > 0 ? Math.round((paid / total) * 100) : 0}% ödənilib`} />,
               <StatusPill key="status" status={po.status} />,
 
@@ -206,7 +206,8 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
       </div>
 
       {payments.length > 0 ? (
-        <table className="procurement-page-styles-table sx-0695ff9 sx-a50337b sx-3e3b3e7">
+        <div className="procurement-page-styles-table-wrap">
+        <table className="procurement-page-styles-table adaptive-table sx-0695ff9 sx-a50337b sx-3e3b3e7">
           <thead>
             <tr className="u-background-surface_subtle u-text-align-left">
               <th className="u-padding-8px_10px">Tarix</th>
@@ -220,12 +221,12 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
           <tbody>
             {payments.map((payment) => (
               <tr key={payment.id} className="u-border-top-1px_solid_border">
-                <td className="u-padding-8px_10px">{showDate(payment.payment_date)}</td>
-                <td className="u-padding-8px_10px u-font-weight-600">{money(payment.amount, po.currency)}</td>
-                <td className="u-padding-8px_10px">{payment.payment_method || "bank"}</td>
-                <td className="u-padding-8px_10px">{payment.reference_no || "—"}</td>
-                <td className="u-padding-8px_10px">{payment.notes || "—"}</td>
-                <td className="u-padding-8px_10px u-text-align-right">
+                <td data-label="Tarix" className="u-padding-8px_10px">{showDate(payment.payment_date)}</td>
+                <td data-label="Məbləğ" className="u-padding-8px_10px u-font-weight-600">{money(payment.amount, po.currency)}</td>
+                <td data-label="Üsul" className="u-padding-8px_10px">{payment.payment_method || "bank"}</td>
+                <td data-label="Referans" className="u-padding-8px_10px">{payment.reference_no || "—"}</td>
+                <td data-label="Qeyd" className="u-padding-8px_10px">{payment.notes || "—"}</td>
+                <td data-label="Əməl" className="u-padding-8px_10px u-text-align-right">
                   <div className="procurement-page-styles-row-actions">
                     <IconButton icon={Pencil} label="Düzəliş" onClick={() => onPaymentEdit(payment)} />
                     <IconButton icon={Trash2} label="Sil" onClick={() => onPaymentDelete(payment)} tone="danger" />
@@ -235,6 +236,7 @@ function PoPaymentPanel({ po, poPayments, paymentForm, setPaymentForm, paymentPo
             ))}
           </tbody>
         </table>
+        </div>
       ) : (
         <p className="procurement-page-styles-helper-text">Bu alış sifarişi üzrə hələ ödəniş qeyd edilməyib.</p>
       )}

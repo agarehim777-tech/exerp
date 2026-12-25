@@ -45,7 +45,7 @@ export function OnboardingPage({ onboarding = {}, rows, onOpenModule, tenantId, 
           <ProgressRow value={rows.progress} caption={`${rows.completed}/${rows.steps.length} addım tamamlandı`} />
           {rows.nextStep && <TwoLine title="Növbəti addım" subtitle={`${rows.nextStep.title} · ${rows.nextStep.owner}`} />}
         </div>
-        <DataTable
+        <DataTable tableClassName="adaptive-table"
           columns={["Addım", "Məsul", "Modul", "Detal", "Status", "Aç"]}
           rows={rows.steps.map((step) => [
             <TwoLine title={step.title} subtitle={step.id} />,
