@@ -1781,8 +1781,6 @@
 
 .sx-0352431.sx-0352431 { padding: 6px 12px; }
 
-.sx-534bc5a.sx-534bc5a { background: #10b981; }
-
 .procurement-page-styles-metric-blue {
   background: var(--success-surface);
   color: var(--action);
@@ -2268,6 +2266,7 @@
 .ui-date { position: relative; display: flex; width: 100%; min-width: 0; }
 .ui-date > .ui-date-native { width: 100%; min-width: 0; }
 .ui-date-text { display: none; }
+.task-due { flex: 0 1 210px; min-width: 190px; }
 @supports selector(::-webkit-datetime-edit) {
   .ui-date > .ui-date-native::-webkit-datetime-edit { opacity: 0; }
   .ui-date-text {

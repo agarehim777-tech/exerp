@@ -6,6 +6,7 @@ import { usePipelines } from '../../shared/hooks/usePipelines.js';
 import { useDeals } from '../../shared/hooks/useDeals.js';
 import { useCustomers } from '../../shared/hooks/useCustomers.js';
 import { Button, EmptyState, Input, Select, Skeleton, Table, Tabs } from "../../shared/ui/primitives.tsx";
+import { PageAction } from '../../shared/ui/PageAction.jsx';
 import { usePageQuery } from '../../shared/hooks/usePageQuery.jsx';
 import { formatDate } from "../../services/date.js";
 import { cashAmount } from '../../services/format.js';
@@ -88,8 +89,7 @@ export default function CrmDealsPage({ onCreateSale } = {}) {
           <h2 className="u-margin-0 u-font-size-20px u-font-weight-600">{activePipeline.name}</h2>
           <div className="u-color-text_secondary u-font-size-14px">Açıq: <b className="u-color-action">{formatCurrencyTotals(openDeals)}</b> · {openDeals.length} sövdələşmə</div>
         </div>
-        <Button variant="ghost" onClick={() => { setDefaultStage(stages[0]?.id); setShowNew(true); }}
-          className="sx-ef4ac23 sx-4eb23a8 sx-012333e sx-618e663 sx-3c85720 sx-83e4487 sx-b202c6d">+ Sövdələşmə</Button>
+        <PageAction><Button onClick={() => { setDefaultStage(stages[0]?.id); setShowNew(true); }}>+ Yeni sövdələşmə</Button></PageAction>
       </header>
       <Tabs items={[['kanban', 'Kanban'], ['list', 'Siyahı']]} value={view} onChange={value => setPageQuery({ view: value })} />
 

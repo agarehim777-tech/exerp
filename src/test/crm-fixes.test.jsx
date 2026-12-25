@@ -56,7 +56,7 @@ it("deletes a deal only after confirmation and shows a refused create", async ()
   expect(state.remove).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Bağla" }));
 
-  fireEvent.click(screen.getAllByRole("button", { name: "+ Sövdələşmə" })[0]);
+  fireEvent.click(screen.getByRole("button", { name: "+ Yeni sövdələşmə" }));
   fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "Yeni iş" } });
   state.create.mockRejectedValueOnce(new Error("permission denied"));
   fireEvent.click(screen.getByRole("button", { name: "Yarat" }));

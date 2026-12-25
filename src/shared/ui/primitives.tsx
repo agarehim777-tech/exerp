@@ -25,13 +25,13 @@ export function Card({ title, subtitle, actions, children, className, as: Tag = 
   </Tag>;
 }
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  if (rest.type === 'date') return <DateInput className={className} {...rest} />;
+  if (rest.type === 'date' || rest.type === 'datetime-local') return <DateInput className={className} {...rest} />;
   return <input className={join('ui-input', className)} {...rest} />;
 }
 
 /**
- * Native date field that reads dd.mm.yyyy whatever the browser language is.
- * The real <input type="date"> keeps value, onChange, min/max and validation; a text layer on top
+ * Native date (or date and time) field that reads dd.mm.yyyy whatever the browser language is.
+ * The real <input> keeps value, onChange, min/max and validation; a text layer on top
  * shows the Azerbaijani format, and a click opens the browser calendar.
  */
 function DateInput({ className, value, defaultValue, onChange, onClick, onKeyDown, onBlur, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
@@ -57,7 +57,7 @@ function DateInput({ className, value, defaultValue, onChange, onClick, onKeyDow
       {...rest}
     />
     {/* Text comes from CSS attr(), so it never joins a wrapping label's name. */}
-    <span className={join('ui-date-text', !shown && 'is-empty')} data-date={shown || 'gg.aa.iiii'} aria-hidden="true" />
+    <span className={join('ui-date-text', !shown && 'is-empty')} data-date={shown || (rest.type === 'datetime-local' ? 'gg.aa.iiii, ss:dd' : 'gg.aa.iiii')} aria-hidden="true" />
   </span>;
 }
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) { return <select className={join('ui-input', className)} {...rest}>{children}</select>; }

@@ -66,8 +66,10 @@ export default function CrmTasksPage() {
         <Input value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()}
           placeholder="Nə etmək lazımdır?"
  className="u-flex-1 u-min-width-200px u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px u-font-size-14px" />
-        <Input type="datetime-local" value={due} onChange={e => setDue(e.target.value)}
- className="u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px" />
+        <div className="task-due">
+          <Input type="datetime-local" aria-label="Son tarix və saat" value={due} onChange={e => setDue(e.target.value)}
+            className="u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px" />
+        </div>
         <Select value={pri} onChange={e => setPri(e.target.value)} className="u-padding-8px_10px u-border-1px_solid_border u-border-radius-8px">
           <option value="low">Aşağı</option><option value="medium">Orta</option><option value="high">Yüksək</option>
         </Select>
@@ -113,7 +115,7 @@ function Bucket({ title, color, tasks, onToggle, onRemove }) {
         <span className="u-margin-left-auto u-background-surface_subtle u-padding-2px_8px u-border-radius-999px u-font-size-12px u-font-weight-600 u-color-text_secondary">{tasks.length}</span>
       </div>
       <div className="u-display-flex u-flex-direction-column u-gap-6px">
-        {tasks.length === 0 ? <div className="u-color-line_strong u-font-size-13px u-text-align-center u-padding-12px">Boşdur</div>
+        {tasks.length === 0 ? <div className="u-color-text_secondary u-font-size-13px u-text-align-center u-padding-12px">Boşdur</div>
           : tasks.map(t => <TaskRow key={t.id} t={t} onToggle={onToggle} onRemove={onRemove} />)}
       </div>
     </div>

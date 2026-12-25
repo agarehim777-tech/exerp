@@ -29,8 +29,8 @@ export function formatDate(value) {
  * Reads the string as written, so the day never shifts with the time zone.
  */
 export function formatDateFieldValue(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ""));
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?$/.exec(String(value ?? ""));
+  return match ? `${match[3]}.${match[2]}.${match[1]}${match[4] ? `, ${match[4]}` : ""}` : "";
 }
 
 /** The same for display: anything that is not an ISO date ("—", a phrase) is shown as written. */
