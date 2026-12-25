@@ -48,8 +48,10 @@
   --warning-border: #ead6ae;
   --warning-surface: #fff9eb;
   --success-surface: #e6f5ee;
+  --success-border: #b5dccb;
   --info: #2869a7;
   --info-surface: #e8f1fa;
+  --info-border: #bcd5ee;
   --row-even: #fcfcfc;
   --row-hover: #f4f4f5;
   --panel-shadow: 0 1px 2px rgba(0, 0, 0, .04);

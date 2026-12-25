@@ -74,23 +74,23 @@ export default function OAuthConsent() {
   return (
     <main className="consent-wrap">
       <h1 className="consent-h1">{clientName} hesabınıza qoşulsun?</h1>
-      <p className="u-color-374151">
+      <p className="u-color-text_secondary">
         Bu, <strong>{clientName}</strong>-ə ERPAZ-ı sizin kimi istifadə etməyə imkan verəcək.
       </p>
       {details.client?.redirect_uri && (
-        <p className="u-font-size-13px u-color-6b7280">Redirect URI: {details.client.redirect_uri}</p>
+        <p className="u-font-size-13px u-color-text_muted">Redirect URI: {details.client.redirect_uri}</p>
       )}
       {scopes.length > 0 && (
         <div className="u-margin-12px_0 u-font-size-13px">
           <div className="u-font-weight-600 u-margin-bottom-4px">Tələb olunan icazələr:</div>
-          <ul className="u-margin-0 u-padding-left-18px u-color-374151">
+          <ul className="u-margin-0 u-padding-left-18px u-color-text_secondary">
             {scopes.map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
         </div>
       )}
-      <p className="u-font-size-12px u-color-6b7280">
+      <p className="u-font-size-12px u-color-text_muted">
         Bu icazə tətbiqin öz permissions və backend qaydalarını dəyişmir.
       </p>
       <div className="u-display-flex u-gap-10px u-margin-top-18px">

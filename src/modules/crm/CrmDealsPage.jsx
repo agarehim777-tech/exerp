@@ -167,7 +167,7 @@ function StageColumn({ stage, count, sum, onAdd, children }) {
         <div className="u-display-flex u-align-items-center u-gap-8px">
           <span className="sx-90bc849 sx-c984939 sx-8f633ef" style={{ background: stage.color }} />
           <b className="u-flex-1">{stage.name}</b>
-          <span className="u-background-surface u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-600 u-color-text_secondary">{count}</span>
+          <span className="u-background-surface u-padding-2px_8px u-border-radius-999px u-font-size-12px u-font-weight-600 u-color-text_secondary">{count}</span>
         </div>
         <div className="u-font-size-12px u-color-text_secondary u-margin-top-4px">{sum}</div>
         <Button variant="ghost" onClick={onAdd} className="u-margin-top-6px u-width-100 u-background-transparent u-border-1px_dashed_line_strong u-padding-6px u-border-radius-8px u-cursor-pointer u-color-text_secondary u-font-size-12px">+ əlavə et</Button>
@@ -182,7 +182,7 @@ function StageColumn({ stage, count, sum, onAdd, children }) {
 function DealCard({ deal, onOpen, onMove }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: deal.id });
   const style = {
-    background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12,
+    background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 12,
     cursor: 'grab', transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined,
     opacity: isDragging ? 0.5 : 1, boxShadow: isDragging ? '0 8px 24px rgba(0,0,0,0.15)' : '0 1px 3px rgba(0,0,0,0.05)',
   };
@@ -195,11 +195,11 @@ function DealCard({ deal, onOpen, onMove }) {
         else if (onMove && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); onMove(event.key === 'ArrowRight' ? 1 : -1); }
       }}>
       <div className="u-font-weight-600 u-font-size-14px">{deal.title}</div>
-      {deal.status === 'lost' && deal.lost_reason && <div className="u-font-size-11px u-color-text_secondary">Səbəb: {deal.lost_reason}</div>}
+      {deal.status === 'lost' && deal.lost_reason && <div className="u-font-size-12px u-color-text_secondary">Səbəb: {deal.lost_reason}</div>}
       {deal.customer && <div className="u-font-size-12px u-color-text_secondary u-margin-top-2px">{deal.customer.name}</div>}
       <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-top-8px">
         <span className="u-font-weight-600 u-color-action">{cashAmount(Number(deal.amount), deal.currency || 'AZN')}</span>
-        {deal.expected_close && <span className="u-font-size-11px u-color-text_secondary">{formatDate(deal.expected_close)}</span>}
+        {deal.expected_close && <span className="u-font-size-12px u-color-text_secondary">{formatDate(deal.expected_close)}</span>}
       </div>
     </div>
   );

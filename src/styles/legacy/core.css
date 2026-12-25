@@ -149,7 +149,7 @@ button {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 /* Exactly one screen tall, so it stays put while a long page scrolls and .nav-list scrolls inside it.
@@ -219,7 +219,7 @@ button {
 .nav-item {
   width: 100%;
   border: 0;
-  color: #3f3f46;
+  color: var(--text-secondary);
   background: transparent;
   display: flex;
   align-items: center;
@@ -235,7 +235,7 @@ button {
 .nav-item svg { color: var(--muted); }
 
 .nav-item:hover {
-  background: #f1f1f3;
+  background: var(--surface-subtle);
   color: var(--text);
 }
 
@@ -269,7 +269,7 @@ button {
   border: 1px solid var(--line);
   border-radius: var(--radius-control, 8px);
   color: var(--text);
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -280,7 +280,7 @@ button {
 .sidebar-logout:hover {
   color: var(--text);
   border-color: var(--line-strong);
-  background: #f4f4f5;
+  background: var(--surface-subtle);
 }
 
 .sidebar-logout:focus-visible {
@@ -298,7 +298,7 @@ button {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #e6f4ef;
+  background: var(--success-surface);
   color: var(--accent-strong);
   font-weight: 600;
 }
@@ -344,14 +344,14 @@ button {
   gap: 8px;
   padding: 0 12px;
   color: var(--muted);
-  background: #f1f4f8;
+  background: var(--surface-subtle);
   border: 1px solid transparent;
   border-radius: var(--radius);
 }
 
 .searchbox:focus-within {
   background: white;
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -469,7 +469,7 @@ button {
 
 .session-pill strong {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .logout-btn {
@@ -480,7 +480,7 @@ button {
   width: 38px;
   height: 38px;
   border: 1px solid transparent;
-  color: #526071;
+  color: var(--text-muted);
   background: transparent;
   display: grid;
   place-items: center;
@@ -488,7 +488,7 @@ button {
 }
 
 .icon-btn:hover {
-  background: #f1f4f8;
+  background: var(--surface-subtle);
   color: var(--text);
 }
 
@@ -578,18 +578,18 @@ button {
   display: flex;
   gap: 10px;
   padding: 12px;
-  border: 1px solid #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
+  border: 1px solid var(--success-border);
+  background: var(--success-surface);
+  color: var(--action);
   border-radius: var(--radius);
 }
 
-.period-readiness.warning { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+.period-readiness.warning { border-color: var(--warning-border); background: var(--warning-surface); color: var(--warning); }
 .period-readiness div { display: grid; gap: 4px; }
 .period-readiness span, .period-permission-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .period-confirmation { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; }
 .period-confirmation input { margin-top: 4px; accent-color: var(--accent); }
-.period-error { padding: 10px 12px; border-radius: var(--radius); background: #fff1f2; color: var(--red); font-size: 13px; }
+.period-error { padding: 10px 12px; border-radius: var(--radius); background: var(--danger-surface); color: var(--red); font-size: 13px; }
 .accounting-period-history h3 { margin: 0 0 12px; font-size: 14px; }
 .accounting-period-history .table-wrap { max-height: 310px; overflow: auto; }
 .period-empty { padding: 20px; color: var(--muted); text-align: center; font-size: 13px; }

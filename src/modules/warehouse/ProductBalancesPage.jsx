@@ -109,7 +109,7 @@ export function Product360Modal({ product, warehouses, warehouseStock, inventory
               {product.imageUrl || product.image_url ? <img src={product.imageUrl || product.image_url} alt={`${product.name} şəkli`} /> : <Package size={24} />}
             </div>
             <div>
-              <span className="u-color-0b7a5c u-font-weight-600 u-font-size-13px">MƏHSUL 360</span>
+              <span className="u-color-action u-font-weight-600 u-font-size-13px">MƏHSUL 360</span>
               <h2 id="product-360-title" className="u-margin-4px_0">{product.name}</h2>
               <p className="u-margin-0">{product.sku || "Kod yoxdur"} · {product.category || "Kateqoriyasız"}</p>
             </div>
@@ -166,7 +166,7 @@ export function Product360Modal({ product, warehouses, warehouseStock, inventory
 /** @param {{ title: string, headers: string[], rows: any[][], empty: string, loading?: boolean, error?: string }} props */
 function HistoryTable({ title, headers, rows, empty, loading, error = "" }) {
   return <section>
-    <h3 className="u-margin-0_0_12px u-color-173a30 u-font-size-16px">{title}</h3>
+    <h3 className="u-margin-0_0_12px u-color-text_primary u-font-size-16px">{title}</h3>
     <div className="warehouse-balance-table-wrap">
       <Table className="warehouse-balance-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead>
         <tbody>{loading ? <SkeletonRows columns={headers.length} rows={3} label="Tarixçə yüklənir…" /> : error ? <tr><td colSpan={headers.length} role="alert">{error}</td></tr> : rows.length ? rows.map((row, index) => <tr key={index}>{row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}</tr>) : <tr><td colSpan={headers.length} className="warehouse-balance-empty">{empty}</td></tr>}</tbody>

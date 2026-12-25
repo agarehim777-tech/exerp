@@ -66,9 +66,9 @@
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: #334155;
+  color: var(--text-secondary);
   background: white;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
@@ -88,8 +88,8 @@
   place-items: center;
   padding: 0 4px;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
 
@@ -106,7 +106,7 @@
 }
 
 .credit-status-chip.danger::before {
-  background: #e11d48;
+  background: var(--danger);
 }
 
 .credit-status-chip.info::before {
@@ -114,13 +114,13 @@
 }
 
 .credit-status-chip.active {
-  color: #0f172a;
+  color: var(--text-primary);
   border-color: #0ea5e9;
-  background: #f0f9ff;
+  background: var(--info-surface);
 }
 
 .credit-status-chip.active strong {
-  color: #075985;
+  color: var(--info);
   background: white;
 }
 
@@ -145,7 +145,7 @@
 .credit-handover-item small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -167,7 +167,7 @@
 }
 
 .credit-handover-item.danger {
-  border-left-color: #e11d48;
+  border-left-color: var(--danger);
 }
 
 .credit-handover-item.info {
@@ -177,7 +177,7 @@
 .credit-directory-panel {
   padding: 0;
   overflow: hidden;
-  border-color: #d7e0eb;
+  border-color: var(--border);
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
 }
 
@@ -188,7 +188,7 @@
   gap: 14px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
 }
 
 .credit-directory-head h3 {
@@ -203,17 +203,17 @@
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-directory-head > strong {
   min-width: max-content;
   padding: 4px 8px;
-  border: 1px solid #bae6fd;
+  border: 1px solid var(--info-border);
   border-radius: 999px;
-  color: #0369a1;
-  background: #f0f9ff;
-  font-size: 11px;
+  color: var(--info);
+  background: var(--info-surface);
+  font-size: 12px;
 }
 
 .credit-directory-filters {
@@ -223,7 +223,7 @@
   align-items: end;
   justify-content: flex-start;
   padding: 8px 12px;
-  background: #fbfdff;
+  background: var(--surface);
 }
 
 .credit-directory-filters > label:nth-child(1) { flex: 0 0 76px; }
@@ -252,7 +252,7 @@
   background: white;
   padding: 0 8px;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-search-field div {
@@ -285,9 +285,9 @@
 }
 
 .credit-excel-btn {
-  color: #15803d;
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  color: var(--action);
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .credit-directory-panel .table-wrap {
@@ -307,8 +307,8 @@
 }
 
 .credit-directory-panel thead th {
-  color: #475569;
-  background: #f8fafc;
+  color: var(--text-secondary);
+  background: var(--bg-soft);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   font-size: var(--font-size-xs);
@@ -317,11 +317,11 @@
 }
 
 .credit-directory-panel tbody tr:nth-child(odd) {
-  background: #fcfdff;
+  background: var(--surface);
 }
 
 .credit-directory-panel tbody tr:hover {
-  background: #f0f9ff;
+  background: var(--info-surface);
 }
 
 .credit-customer-cell {
@@ -341,7 +341,7 @@
   border-radius: 50%;
   color: white;
   background: #0ea5e9;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -369,7 +369,7 @@
 }
 
 .credit-customer-copy b {
-  color: #334155;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
@@ -394,7 +394,7 @@
 }
 
 .credit-contract-cell span {
-  color: #334155;
+  color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
 
@@ -406,7 +406,7 @@
 
 .credit-overdue-days {
   color: var(--red);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-table-actions {
@@ -418,14 +418,14 @@
 .credit-table-actions .icon-btn {
   width: 30px;
   height: 30px;
-  color: #2563eb;
-  background: #eff6ff;
-  border-color: #dbeafe;
+  color: var(--info);
+  background: var(--info-surface);
+  border-color: var(--info-border);
 }
 
 .credit-table-actions .icon-btn:last-child {
   color: #4f46e5;
-  background: #eef2ff;
+  background: var(--info-surface);
 }
 
 .credit-status-stack {
@@ -461,7 +461,7 @@
 .modal-card.credit-detail-modal-card {
   width: min(1080px, calc(100vw - 28px));
   max-height: calc(100vh - 32px);
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .modal-head.credit-detail-modal-head {
@@ -488,9 +488,9 @@
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: #334155;
-  background: #f8fafc;
-  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-soft);
+  font-size: 12px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -536,8 +536,8 @@
   place-items: center;
   padding: 0 6px;
   border-radius: 999px;
-  background: #dfe7ef;
-  font-size: 11px;
+  background: var(--info-surface);
+  font-size: 12px;
 }
 
 .credit-filter-tabs .active span {
@@ -569,7 +569,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-control-tile span,
@@ -584,18 +584,18 @@
 }
 
 .credit-control-tile.danger {
-  border-color: #fecaca;
-  background: #fff7f7;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .credit-control-tile.success {
-  border-color: #bbf7d0;
-  background: #f4fff8;
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .credit-control-tile.info {
-  border-color: #bfdbfe;
-  background: #f7fbff;
+  border-color: var(--info-border);
+  background: var(--bg-soft);
 }
 
 .credit-signal-list {
@@ -619,13 +619,13 @@
 }
 
 .credit-signal-row.danger {
-  border-color: #fecaca;
-  background: #fff7f7;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .credit-signal-row.info {
-  border-color: #bfdbfe;
-  background: #f8fbff;
+  border-color: var(--info-border);
+  background: var(--bg-soft);
 }
 
 .credit-signal-row div {
@@ -656,7 +656,7 @@
   padding: 12px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-source-filter {
@@ -709,18 +709,18 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text);
-  background: #fbfcfe;
+  background: var(--bg-soft);
   text-align: left;
 }
 
 .credit-list-row.active {
-  border-color: #88c7b3;
-  background: #f6fffb;
+  border-color: var(--success-border);
+  background: var(--surface);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.09);
 }
 
 .credit-list-row.overdue {
-  border-color: #fecaca;
+  border-color: var(--danger-border);
 }
 
 .credit-list-main,
@@ -812,16 +812,16 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-plan-card {
   display: grid;
   gap: 10px;
   padding: 12px;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--info-border);
   border-radius: var(--radius);
-  background: #f8fbff;
+  background: var(--bg-soft);
 }
 
 .credit-detail-records {
@@ -851,7 +851,7 @@
 .credit-health-grid small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -865,20 +865,20 @@
 }
 
 .credit-health-grid .danger {
-  border-color: #fecaca;
-  background: #fff7f7;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .credit-health-grid .info {
-  border-color: #bfdbfe;
-  background: #f8fbff;
+  border-color: var(--info-border);
+  background: var(--bg-soft);
 }
 
 .credit-payment-form {
   display: grid;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #c7d2fe;
+  border: 1px solid var(--info-border);
   border-radius: var(--radius);
   background: white;
   box-shadow: 0 10px 24px rgba(37, 99, 235, 0.06);
@@ -954,8 +954,8 @@
 
 .credit-payment-preview .success {
   color: var(--accent-strong);
-  background: #ecfdf5;
-  border-color: #bbf7d0;
+  background: var(--success-surface);
+  border-color: var(--success-border);
 }
 
 .credit-detail-actions {
@@ -977,7 +977,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-history-head {
@@ -1057,7 +1057,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-schedule-head {
@@ -1100,7 +1100,7 @@
 
 .credit-context-grid span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-context-grid strong {
@@ -1115,7 +1115,7 @@
 .inline-module-link {
   min-width: 0;
   border: 0;
-  color: #2563eb;
+  color: var(--info);
   background: transparent;
   padding: 0;
   font: inherit;
@@ -1133,12 +1133,12 @@
 
 .inline-module-link {
   display: inline;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .module-link-btn:hover,
 .inline-module-link:hover {
-  color: #1d4ed8;
+  color: var(--info);
   text-decoration: underline;
 }
 
@@ -1156,14 +1156,14 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-contract-tile span,
 .credit-contract-tile small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1178,28 +1178,28 @@
 }
 
 .credit-contract-tile.total {
-  border-color: #bae6fd;
-  background: #f0f9ff;
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 
 .credit-contract-tile.paid {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .credit-contract-tile.balance {
-  border-color: #fed7aa;
-  background: #fff7ed;
+  border-color: var(--warning-border);
+  background: var(--warning-surface);
 }
 
 .credit-contract-tile.next.today {
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 
 .credit-contract-tile.next.danger {
-  border-color: #fecaca;
-  background: #fff1f2;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .credit-debt-formula {
@@ -1208,9 +1208,9 @@
   gap: 8px;
   align-items: center;
   padding: 12px;
-  border: 1px solid #fde68a;
+  border: 1px solid var(--warning-border);
   border-radius: var(--radius);
-  background: #fffbeb;
+  background: var(--warning-surface);
 }
 
 .credit-debt-formula div {
@@ -1226,7 +1226,7 @@
 .credit-debt-formula span,
 .credit-debt-formula small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-debt-formula strong {
@@ -1238,13 +1238,13 @@
 }
 
 .credit-debt-formula b {
-  color: #92400e;
+  color: var(--warning);
   font-size: 18px;
 }
 
 .credit-debt-formula .balance {
   border-color: rgba(225, 29, 72, 0.18);
-  background: #fff7ed;
+  background: var(--warning-surface);
 }
 
 .credit-debt-formula small {
@@ -1256,11 +1256,11 @@
 }
 
 .credit-debt-formula .ok {
-  color: #15803d;
+  color: var(--action);
 }
 
 .credit-debt-formula .warning {
-  color: #b45309;
+  color: var(--warning);
 }
 
 .credit-payment-alert {
@@ -1294,13 +1294,13 @@
 }
 
 .credit-payment-alert.today {
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 
 .credit-payment-alert.overdue {
-  border-color: #fecaca;
-  background: #fff1f2;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .credit-payment-alert.overdue svg,
@@ -1312,7 +1312,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
@@ -1340,7 +1340,7 @@
   gap: 10px;
   padding: 0 10px;
   cursor: pointer;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1348,7 +1348,7 @@
 .credit-schedule-panel summary::after {
   content: "Aç";
   color: var(--accent-strong);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .credit-schedule-panel[open] summary {
@@ -1380,12 +1380,12 @@
 }
 
 .credit-schedule label.current {
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 
 .credit-schedule label.closed {
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .credit-schedule em {
@@ -1406,7 +1406,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   color: var(--text);
-  background: #fbfdff;
+  background: var(--surface);
   padding: 0 8px;
   font-size: 12px;
 }
@@ -1419,7 +1419,7 @@
 
 .credit-schedule small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-align: left;
 }
 
@@ -1463,7 +1463,7 @@
 
 .report-row:hover {
   border-color: #aab5c3;
-  background: #fafcfe;
+  background: var(--bg-soft);
 }
 
 .report-row > div:first-child {
@@ -1499,7 +1499,7 @@
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface, #fff);
+  background: var(--surface);
   color: var(--muted);
   font-size: 13px;
 }
@@ -1522,8 +1522,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fff;
-  box-shadow: var(--shadow-soft);
+  background: var(--surface);
 }
 
 .report-control-card span,
@@ -1539,18 +1538,18 @@
 }
 
 .report-control-card.success {
-  border-color: #b9e4d2;
-  background: #f2fbf7;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .report-control-card.warning {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border-color: var(--warning-border);
+  background: var(--warning-surface);
 }
 
 .report-control-card.info {
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  border-color: var(--info-border);
+  background: var(--info-surface);
 }
 
 .report-risk-toolbar {
@@ -1586,8 +1585,8 @@
 
 .report-risk-tabs button.active {
   color: var(--accent-strong);
-  border-color: #9ac7ba;
-  background: #eefbf5;
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .reports-filter-bar {
@@ -1598,8 +1597,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #ffffff;
-  box-shadow: var(--shadow-soft);
+  background: var(--surface);
 }
 
 .reports-filter-bar > div {
@@ -1618,7 +1616,7 @@
 
 .reports-filter-bar label > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: none;
 }
@@ -1655,7 +1653,7 @@
 
 .reports-trend-column > strong {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: none;
 }
 
@@ -1680,7 +1678,7 @@
 }
 
 .reports-trend-bars .revenue {
-  background: #16836c;
+  background: var(--action);
 }
 
 .reports-trend-bars .expense {
@@ -1710,7 +1708,7 @@
 }
 
 .reports-chart-legend .revenue::before {
-  background: #16836c;
+  background: var(--action);
 }
 
 .reports-chart-legend .expense::before {

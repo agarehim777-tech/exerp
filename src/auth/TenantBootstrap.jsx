@@ -82,7 +82,7 @@ export default function TenantBootstrap() {
               </button>
             ))}
           </div>
-          {error && <p role="alert" className="u-color-b23a3a u-margin-top-12px u-font-size-13px">{error}</p>}
+          {error && <p role="alert" className="u-color-danger u-margin-top-12px u-font-size-13px">{error}</p>}
           <button onClick={signOut} className="tenant-bootstrap-link">Çıxış</button>
         </div>
       </main>
@@ -98,10 +98,10 @@ export default function TenantBootstrap() {
           <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
             Şirkət təyinatı gözlənilir
           </h1>
-          <p className="u-color-5f7a70 u-margin-top-10px u-font-size-14px u-line-height-1_55">
+          <p className="u-color-text_muted u-margin-top-10px u-font-size-14px u-line-height-1_55">
             Salam, <strong>{user?.email}</strong>. Sizin hesabınız hələ heç bir şirkətə təyin edilməyib.
           </p>
-          <p className="u-color-5f7a70 u-margin-top-8px u-font-size-14px u-line-height-1_55">
+          <p className="u-color-text_muted u-margin-top-8px u-font-size-14px u-line-height-1_55">
             Sistemə daxil ola bilmək üçün zəhmət olmasa <strong>ExERP platform administratoru</strong> ilə əlaqə saxlayın — o, sizin şirkətinizi yaradıb hesabınızı əlaqələndirəcək.
           </p>
           <button onClick={signOut} className="tenant-bootstrap-btn sx-4a909ea">Çıxış</button>
@@ -116,7 +116,7 @@ export default function TenantBootstrap() {
         <h1 className="u-margin-0 u-font-size-22px u-color-text_primary">
           İlk şirkətinizi yaradın
         </h1>
-        <p className="u-color-5f7a70 u-margin-top-6px u-font-size-14px">
+        <p className="u-color-text_muted u-margin-top-6px u-font-size-14px">
           Salam, {user?.email}. Platform administratoru kimi ilk şirkətinizi yaradın — sonra əlavə şirkətləri "Şirkətlər" bölməsindən idarə edə bilərsiniz.
         </p>
         <form onSubmit={submit} className="u-display-grid u-gap-10px u-margin-top-16px">
@@ -140,7 +140,7 @@ export default function TenantBootstrap() {
             {busy ? "Yaradılır…" : "Yarat və davam et"}
           </button>
         </form>
-        {error && <p className="u-color-b23a3a u-margin-top-12px u-font-size-13px">{error}</p>}
+        {error && <p className="u-color-danger u-margin-top-12px u-font-size-13px">{error}</p>}
         <button onClick={signOut} className="tenant-bootstrap-link">Çıxış</button>
       </div>
     </main>

@@ -103,7 +103,7 @@ export default function CustomerMessengerPanel({ companyName = "ExERP" }) {
   return (
     <div className="customer-messenger-panel--s-wrap">
       <div className="customer-messenger-panel--s-head">
-        <MessageCircle size={18} color="#0f766e" />
+        <MessageCircle size={18} color="var(--action)" />
         <div>
           <div className="customer-messenger-panel--s-title">Müştəri bildirişləri — WhatsApp / Telegram</div>
           <div className="customer-messenger-panel--s-sub">Sifariş statusu və ödəniş xatırlatmalarını müştəriyə birbaşa göndərin.</div>
@@ -168,20 +168,20 @@ export default function CustomerMessengerPanel({ companyName = "ExERP" }) {
 }
 
 const S = {
-  wrap: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16, display: "grid", gap: 12 },
+  wrap: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 16, display: "grid", gap: 12 },
   head: { display: "flex", gap: 10, alignItems: "center" },
-  title: { fontSize: 15, fontWeight: 600, color: "#0f172a" },
-  sub: { fontSize: 12, color: "#64748b" },
+  title: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)" },
+  sub: { fontSize: 12, color: "var(--text-muted)" },
   row: { display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" },
   tabs: { display: "flex", gap: 6 },
-  tab: { padding: "8px 14px", borderRadius: 9, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 13, fontWeight: 600 },
-  tabOn: { background: "#0f766e", color: "#fff", borderColor: "#0f766e" },
-  input: { padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", fontSize: 13, background: "#fff", minWidth: 170 },
-  textarea: { width: "100%", padding: 12, borderRadius: 10, border: "1px solid #cbd5e1", fontSize: 13, fontFamily: "inherit", resize: "vertical" },
+  tab: { padding: "8px 14px", borderRadius: 9, border: "1px solid var(--border)", background: "var(--surface)", cursor: "pointer", fontSize: 13, fontWeight: 600 },
+  tabOn: { background: "var(--action)", color: "#fff", borderColor: "var(--action)" },
+  input: { padding: "8px 10px", borderRadius: 8, border: "1px solid var(--line-strong)", fontSize: 13, background: "var(--surface)", minWidth: 170 },
+  textarea: { width: "100%", padding: 12, borderRadius: 10, border: "1px solid var(--line-strong)", fontSize: 13, fontFamily: "inherit", resize: "vertical" },
   actions: { display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" },
-  link: { display: "inline-flex", gap: 5, alignItems: "center", fontSize: 13, color: "#0f766e", fontWeight: 600 },
-  primary: { marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center", padding: "9px 16px", borderRadius: 9, border: "none", background: "#0f766e", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 13 },
-  ok: { background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#15803d", padding: 10, borderRadius: 8, fontSize: 13 },
-  err: { background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: 10, borderRadius: 8, fontSize: 13 },
-  logRow: { display: "grid", gridTemplateColumns: "90px 1fr 80px auto", gap: 8, alignItems: "center", fontSize: 13, padding: "5px 0", borderBottom: "1px solid #f1f5f9" },
+  link: { display: "inline-flex", gap: 5, alignItems: "center", fontSize: 13, color: "var(--action)", fontWeight: 600 },
+  primary: { marginLeft: "auto", display: "inline-flex", gap: 6, alignItems: "center", padding: "9px 16px", borderRadius: 9, border: "none", background: "var(--action)", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 13 },
+  ok: { background: "var(--success-surface)", border: "1px solid var(--success-border)", color: "var(--action)", padding: 10, borderRadius: 8, fontSize: 13 },
+  err: { background: "var(--danger-surface)", border: "1px solid var(--danger-border)", color: "var(--danger)", padding: 10, borderRadius: 8, fontSize: 13 },
+  logRow: { display: "grid", gridTemplateColumns: "90px 1fr 80px auto", gap: 8, alignItems: "center", fontSize: 13, padding: "5px 0", borderBottom: "1px solid var(--border)" },
 };

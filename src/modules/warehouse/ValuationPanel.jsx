@@ -138,13 +138,13 @@ export default function ValuationPanel({ loadMovements, loadBookValuation = unde
       )}
 
       {hasBookMismatch && (
-        <div role="alert" className="u-color-danger u-background-fff1f2 u-border-1px_solid_fecdd3 u-border-radius-8px u-padding-8px_12px u-margin-bottom-12px">
+        <div role="alert" className="u-color-danger u-background-danger_surface u-border-1px_solid_danger_border u-border-radius-8px u-padding-8px_12px u-margin-bottom-12px">
           Tarixçədən hesablanan dəyər ({azn(totals.inventoryValue)}) uçot dəyərindən ({azn(bookTotal)}) fərqlənir. Mühasibat üçün uçot dəyəri əsasdır.
         </div>
       )}
 
       {hasQuantityMismatch && !loading && (
-        <div className="u-color-danger u-background-fff1f2 u-border-1px_solid_fecdd3 u-border-radius-8px u-padding-8px_12px u-margin-bottom-12px">
+        <div className="u-color-danger u-background-danger_surface u-border-1px_solid_danger_border u-border-radius-8px u-padding-8px_12px u-margin-bottom-12px">
           Hərəkət tarixçəsi ilə cari stok uyğun deyil: tarixçə {formatNumber(ledgerQty)}, cari qalıq {formatNumber(currentQty)}. Dəyər hesabatı yoxlanmalıdır.
         </div>
       )}

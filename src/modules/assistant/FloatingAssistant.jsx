@@ -159,7 +159,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           height: 52px;
           border-radius: 50%;
           border: none;
-          background: var(--action, #08765d);
+          background: var(--action);
           color: #fff;
           display: grid;
           place-items: center;
@@ -177,8 +177,8 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           max-height: 70vh;
           display: flex;
           flex-direction: column;
-          background: var(--color-surface, #ffffff);
-          border: 1px solid var(--color-border, #e2e8f0);
+          background: var(--surface);
+          border: 1px solid var(--border);
           border-radius: var(--radius-xl);
           box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
           overflow: hidden;
@@ -193,8 +193,8 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           align-items: center;
           justify-content: space-between;
           padding: 14px 16px;
-          border-bottom: 1px solid var(--color-border, #e2e8f0);
-          background: var(--surface-subtle, #f4f4f5);
+          border-bottom: 1px solid var(--border);
+          background: var(--surface-subtle);
         }
         .floating-assistant-title {
           display: flex;
@@ -205,7 +205,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           width: 34px;
           height: 34px;
           border-radius: var(--radius);
-          background: var(--action, #08765d);
+          background: var(--action);
           color: #fff;
           display: grid;
           place-items: center;
@@ -213,11 +213,11 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         .floating-assistant-name {
           font-size: 14px;
           font-weight: 600;
-          color: var(--color-text, #0f172a);
+          color: var(--text-primary);
         }
         .floating-assistant-sub {
-          font-size: 11px;
-          color: var(--color-muted, #64748b);
+          font-size: 12px;
+          color: var(--text-muted);
         }
         .floating-assistant-close {
           width: 28px;
@@ -225,14 +225,14 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           border-radius: var(--radius);
           border: none;
           background: transparent;
-          color: var(--color-muted, #64748b);
+          color: var(--text-muted);
           cursor: pointer;
           display: grid;
           place-items: center;
         }
         .floating-assistant-close:hover {
-          background: var(--color-muted-bg, #f1f5f9);
-          color: var(--color-text, #0f172a);
+          background: var(--surface-subtle);
+          color: var(--text-primary);
         }
         .floating-assistant-thread {
           flex: 1;
@@ -247,13 +247,13 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         .floating-assistant-empty {
           text-align: center;
           padding: 18px 4px;
-          color: var(--color-muted, #64748b);
+          color: var(--text-muted);
         }
         .floating-assistant-empty-title {
           font-size: 13px;
           font-weight: 600;
           margin-bottom: 10px;
-          color: var(--color-text, #334155);
+          color: var(--text-primary);
         }
         .floating-assistant-suggestions {
           display: flex;
@@ -272,16 +272,16 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         .floating-assistant-chip {
           padding: 6px 10px;
           border-radius: 999px;
-          border: 1px solid var(--color-border, #e2e8f0);
+          border: 1px solid var(--border);
           background: var(--color-surface, #fff);
-          color: var(--color-text, #0f172a);
+          color: var(--text-primary);
           font-size: 12px;
           cursor: pointer;
           transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
         .floating-assistant-chip:hover {
-          background: var(--color-primary-soft, #ecfdf5);
-          border-color: var(--color-primary, #10b981);
+          background: var(--success-surface);
+          border-color: var(--action);
         }
         .floating-assistant-row {
           display: flex;
@@ -296,54 +296,54 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           line-height: 1.5;
         }
         .floating-assistant-bubble-user {
-          background: var(--color-text, #0f172a);
+          background: var(--text-primary);
           color: #fff;
           border-top-right-radius: 4px;
         }
         .floating-assistant-bubble-bot {
-          background: var(--color-muted-bg, #f8fafc);
-          color: var(--color-text, #0f172a);
-          border: 1px solid var(--color-border, #e2e8f0);
+          background: var(--surface-subtle);
+          color: var(--text-primary);
+          border: 1px solid var(--border);
           border-top-left-radius: 4px;
         }
         .floating-assistant-thinking {
           padding: 8px 12px;
           background: var(--color-surface, #fff);
-          border: 1px solid var(--color-border, #e2e8f0);
+          border: 1px solid var(--border);
           border-radius: var(--radius-dashboard);
           font-size: 12px;
-          color: var(--color-muted, #64748b);
+          color: var(--text-muted);
           display: flex;
           gap: 6px;
           align-items: center;
         }
         .floating-assistant-error {
           padding: 10px;
-          background: #fef2f2;
-          border: 1px solid #fecaca;
-          color: #b91c1c;
+          background: var(--danger-surface);
+          border: 1px solid var(--danger-border);
+          color: var(--danger);
           border-radius: var(--radius);
           font-size: 12px;
         }
         .floating-assistant-tool {
           margin-top: 6px;
-          background: var(--color-muted-bg, #f1f5f9);
+          background: var(--surface-subtle);
           border-radius: var(--radius);
           padding: 6px 8px;
-          font-size: 11px;
+          font-size: 12px;
         }
         .floating-assistant-tool summary {
           cursor: pointer;
           display: inline-flex;
           gap: 4px;
           align-items: center;
-          color: var(--color-text-secondary, #475569);
+          color: var(--text-secondary);
           font-weight: 600;
         }
         .floating-assistant-pre {
           margin: 6px 0 0;
-          font-size: 11px;
-          color: var(--color-text-secondary, #334155);
+          font-size: 12px;
+          color: var(--text-secondary);
           white-space: pre-wrap;
           word-break: break-word;
           max-height: 160px;
@@ -354,21 +354,21 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           gap: 8px;
           align-items: center;
           padding: 12px;
-          border-top: 1px solid var(--color-border, #e2e8f0);
+          border-top: 1px solid var(--border);
           background: var(--color-surface, #fff);
         }
         .floating-assistant-input {
           flex: 1;
-          border: 1px solid var(--color-border, #e2e8f0);
+          border: 1px solid var(--border);
           border-radius: var(--radius);
           padding: 9px 12px;
           font-size: 13px;
           outline: none;
           background: var(--color-surface, #fff);
-          color: var(--color-text, #0f172a);
+          color: var(--text-primary);
         }
         .floating-assistant-input:focus {
-          border-color: var(--color-primary, #10b981);
+          border-color: var(--action);
         }
         .floating-assistant-send,
         .floating-assistant-stop {
@@ -382,7 +382,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           flex-shrink: 0;
         }
         .floating-assistant-send {
-          background: var(--action, #08765d);
+          background: var(--action);
           color: #fff;
         }
         .floating-assistant-send:disabled {
@@ -390,7 +390,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           cursor: not-allowed;
         }
         .floating-assistant-stop {
-          background: #ef4444;
+          background: var(--danger);
           color: #fff;
         }
         .spin { animation: spin 1s linear infinite; }

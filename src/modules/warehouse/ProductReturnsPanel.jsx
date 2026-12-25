@@ -81,7 +81,7 @@ export default function ProductReturnsPanel({ product, warehouses = [] }) {
 
   return <section className="product-return-workspace">
     <h3><RotateCcw size={16} /> Problemli məhsul və silinmə</h3>
-    <p className="u-margin-4px_0_14px u-color-66756f u-font-size-13px">Anbarda olan məhsulu problemli stoka keçirin və ya fiziki qalıqdan silin.</p>
+    <p className="u-margin-4px_0_14px u-color-text_muted u-font-size-13px">Anbarda olan məhsulu problemli stoka keçirin və ya fiziki qalıqdan silin.</p>
     <form onSubmit={submit} className="product-return-form">
       <label>Anbar<Select required value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })}><option value="">Seçin</option>{selectableWarehouses(warehouses, form.warehouse_id).map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.name}</option>)}</Select></label>
       <label>Miqdar<Input required type="number" min="0.001" step="0.001" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} /></label>

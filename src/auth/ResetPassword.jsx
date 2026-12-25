@@ -40,11 +40,11 @@ export default function ResetPassword() {
           Şifrəni yenilə
         </h1>
         {!ready ? (
-          <p className="u-margin-top-12px u-font-size-14px u-color-5f7a70">
+          <p className="u-margin-top-12px u-font-size-14px u-color-text_muted">
             Emailinizə göndərilən linkə klikləyin. Bu səhifə həmin linkdən açılmalıdır.
           </p>
         ) : ok ? (
-          <p className="u-margin-top-12px u-font-size-14px u-color-0d7a5f">
+          <p className="u-margin-top-12px u-font-size-14px u-color-action">
             Şifrə yeniləndi. Girişə yönləndirilirsiniz…
           </p>
         ) : (
@@ -63,7 +63,7 @@ export default function ResetPassword() {
             </button>
           </form>
         )}
-        {error && <p className="u-color-b23a3a u-margin-top-12px u-font-size-13px">{error}</p>}
+        {error && <p className="u-color-danger u-margin-top-12px u-font-size-13px">{error}</p>}
       </div>
     </main>
   );

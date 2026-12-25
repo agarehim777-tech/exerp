@@ -198,8 +198,8 @@ function HrOperationsBody({ ops, controlledTab = null }) {
           <div className={"ui-stat-grid"}>
             <Total label="Hesabat dövrü" value={periodLabel(period)} />
             <Total label="Əməkdaş sayı" value={`${ops.employees.length} nəfər`} />
-            <Total label="Qeyd olunmuş iş günü" value={`${attendanceTotals.days} gün`} tone="#0f766e" />
-            <Total label="Cəmi iş saatı" value={`${formatNumber(attendanceTotals.hours, { maximumFractionDigits: 1 })} saat`} tone="#2563a9" />
+            <Total label="Qeyd olunmuş iş günü" value={`${attendanceTotals.days} gün`} tone="var(--action)" />
+            <Total label="Cəmi iş saatı" value={`${formatNumber(attendanceTotals.hours, { maximumFractionDigits: 1 })} saat`} tone="var(--info)" />
           </div>
           <SectionTitle title="Aylıq davamiyyət cədvəli" subtitle={`${norm} iş günü norması üzrə əməkdaş nəticələri (bayram və köçürülmüş istirahət günləri çıxılıb)`} />
           <Table
@@ -242,8 +242,8 @@ function HrOperationsBody({ ops, controlledTab = null }) {
           </div>
           <div className={"ui-stat-grid"}>
             <Total label="Bu ay sorğu" value={`${periodLeaveRows.length} sorğu`} />
-            <Total label="Təsdiq gözləyir" value={`${periodLeaveRows.filter((row) => row.status === "draft").length} sorğu`} tone="#b45309" />
-            <Total label="Təsdiqlənib" value={`${periodLeaveRows.filter((row) => row.status === "approved").length} sorğu`} tone="#15803d" />
+            <Total label="Təsdiq gözləyir" value={`${periodLeaveRows.filter((row) => row.status === "draft").length} sorğu`} tone="var(--warning)" />
+            <Total label="Təsdiqlənib" value={`${periodLeaveRows.filter((row) => row.status === "approved").length} sorğu`} tone="var(--action)" />
           </div>
           <SectionTitle title="Məzuniyyət sorğuları" subtitle={`${periodLabel(period)} dövrünə aid müraciətlər`} />
           <Table
@@ -278,9 +278,9 @@ function HrOperationsBody({ ops, controlledTab = null }) {
           <div className={"ui-stat-grid"}>
             <Total label={`Dövr: ${periodLabel(period)}`} value={`${payrollRows.length} əməkdaş`} />
             <Total label="Brutto fond" value={money(payrollTotals.gross)} />
-            <Total label="Netto ödəniş" value={money(payrollTotals.net)} tone="#15803d" />
-            <Total label="Vergi və ayırmalar" value={money(payrollTotals.tax)} tone="#b45309" />
-            <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="#065f4b" />
+            <Total label="Netto ödəniş" value={money(payrollTotals.net)} tone="var(--action)" />
+            <Total label="Vergi və ayırmalar" value={money(payrollTotals.tax)} tone="var(--warning)" />
+            <Total label="İşəgötürən xərci" value={payrollTotals.cost == null ? "Tarixi məlumat natamamdır" : money(payrollTotals.cost)} tone="var(--action-hover)" />
           </div>
           <div className={"ui-toolbar"} data-testid="payroll-payout">
             <span className={"ui-help-text"}>
@@ -319,7 +319,7 @@ function HrOperationsBody({ ops, controlledTab = null }) {
               row.medicalEmployee == null ? "—" : money(row.medicalEmployee),
               <strong key="n">{money(row.net)}</strong>,
               row.posted?.status === "paid"
-                ? <span key="p" className="u-color-15803d u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Ödənilib</span>
+                ? <span key="p" className="u-color-action u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Ödənilib</span>
                 : row.posted
                 ? <span key="p" className="u-display-inline_flex u-gap-4px u-align-items-center"><CheckCircle2 size={14} /> Bağlanıb, ödənilməyib</span>
                 : <Button

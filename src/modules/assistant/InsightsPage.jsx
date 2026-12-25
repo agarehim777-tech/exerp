@@ -18,9 +18,9 @@ const CATEGORY_LABELS = {
 };
 
 const PRIORITY_TONE = {
-  high: { border: "#fecaca", tone: "danger", label: "Yüksək" },
-  medium: { border: "#fde68a", tone: "warning", label: "Orta" },
-  low: { border: "#bbf7d0", tone: "success", label: "Aşağı" },
+  high: { border: "var(--danger-border)", tone: "danger", label: "Yüksək" },
+  medium: { border: "var(--warning-border)", tone: "warning", label: "Orta" },
+  low: { border: "var(--success-border)", tone: "success", label: "Aşağı" },
 };
 
 export default function InsightsPage() {
@@ -122,13 +122,13 @@ export default function InsightsPage() {
 
       {signals && (
         <div className="insights-page--s-signal-grid">
-          <Signal label="Az qalan məhsul" value={signals.lowStockCount} tone="#b45309" />
-          <Signal label="Vaxtı keçmiş kredit" value={`${formatAmount(Number(signals.overdueCreditTotal || 0))}`} tone="#b91c1c" />
+          <Signal label="Az qalan məhsul" value={signals.lowStockCount} tone="var(--warning)" />
+          <Signal label="Vaxtı keçmiş kredit" value={`${formatAmount(Number(signals.overdueCreditTotal || 0))}`} tone="var(--danger)" />
           <Signal label="Vaxtı keçmiş faktura" value={Array.isArray(signals.overdueInvoiceTotals)
             ? formatCurrencyTotals(signals.overdueInvoiceTotals)
-            : formatAmount(Number(signals.overdueInvoiceTotal || 0))} tone="#b91c1c" />
-          <Signal label="Açıq sifariş" value={signals.openOrderCount} tone="#0f766e" />
-          <Signal label="Açıq satınalma" value={signals.openPurchaseOrderCount} tone="#065f4b" />
+            : formatAmount(Number(signals.overdueInvoiceTotal || 0))} tone="var(--danger)" />
+          <Signal label="Açıq sifariş" value={signals.openOrderCount} tone="var(--action)" />
+          <Signal label="Açıq satınalma" value={signals.openPurchaseOrderCount} tone="var(--action-hover)" />
         </div>
       )}
 
@@ -136,7 +136,7 @@ export default function InsightsPage() {
 
       {!data && !loading && (
         <div className="insights-page--s-empty">
-          <Zap size={28} color="#94a3b8" />
+          <Zap size={28} color="var(--text-muted)" />
           <div className="u-font-weight-600 u-color-text_primary u-margin-top-8px">Hələ təhlil aparılmayıb</div>
           <div className="u-font-size-13px u-color-text_secondary">“Təhlil et” düyməsi ilə şirkət datası üzrə tövsiyələr yaradın.</div>
         </div>
@@ -206,26 +206,26 @@ function Signal({ label, value, tone }) {
 }
 
 const S = {
-  header: { display: "flex", gap: 12, alignItems: "center", background: "#fff", padding: 16, borderRadius: 14, border: "1px solid #e2e8f0" },
-  headerIcon: { width: 40, height: 40, borderRadius: 12, background: "#08765d", color: "#fff", display: "grid", placeItems: "center" },
-  title: { fontSize: 16, fontWeight: 600, color: "#0f172a" },
-  sub: { fontSize: 12, color: "#64748b", marginTop: 2 },
-  primaryBtn: { display: "inline-flex", gap: 8, alignItems: "center", padding: "10px 16px", borderRadius: 10, border: "none", background: "#065f4b", color: "#fff", fontWeight: 600, cursor: "pointer" },
+  header: { display: "flex", gap: 12, alignItems: "center", background: "var(--surface)", padding: 16, borderRadius: 14, border: "1px solid var(--border)" },
+  headerIcon: { width: 40, height: 40, borderRadius: 12, background: "var(--action)", color: "#fff", display: "grid", placeItems: "center" },
+  title: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)" },
+  sub: { fontSize: 12, color: "var(--text-muted)", marginTop: 2 },
+  primaryBtn: { display: "inline-flex", gap: 8, alignItems: "center", padding: "10px 16px", borderRadius: 10, border: "none", background: "var(--action-hover)", color: "#fff", fontWeight: 600, cursor: "pointer" },
   signalGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 },
-  signal: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 12, display: "grid", gap: 4 },
-  card: { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, padding: 16 },
+  signal: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: 12, display: "grid", gap: 4 },
+  card: { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 14, padding: 16 },
   cardHead: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" },
-  badge: { fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 999, border: "1px solid" },
-  category: { fontSize: 12, color: "#475569", fontWeight: 600 },
-  impact: { marginLeft: "auto", fontSize: 12, color: "#0f766e", fontWeight: 600 },
-  cardTitle: { fontSize: 15, fontWeight: 600, color: "#0f172a", marginTop: 8 },
-  cardDetail: { fontSize: 13, color: "#475569", marginTop: 4, lineHeight: 1.55 },
-  action: { fontSize: 13, color: "#0f172a", marginTop: 8, background: "#f8fafc", borderRadius: 8, padding: "8px 10px" },
+  badge: { fontSize: 12, fontWeight: 600, padding: "3px 8px", borderRadius: 999, border: "1px solid" },
+  category: { fontSize: 12, color: "var(--text-secondary)", fontWeight: 600 },
+  impact: { marginLeft: "auto", fontSize: 12, color: "var(--action)", fontWeight: 600 },
+  cardTitle: { fontSize: 16, fontWeight: 600, color: "var(--text-primary)", marginTop: 8 },
+  cardDetail: { fontSize: 13, color: "var(--text-secondary)", marginTop: 4, lineHeight: 1.55 },
+  action: { fontSize: 13, color: "var(--text-primary)", marginTop: 8, background: "var(--surface-subtle)", borderRadius: 8, padding: "8px 10px" },
   cardActions: { display: "flex", gap: 8, alignItems: "center", marginTop: 12, flexWrap: "wrap" },
-  smallBtn: { display: "inline-flex", gap: 6, alignItems: "center", padding: "7px 12px", borderRadius: 8, border: "1px solid #e2e8f0", background: "#fff", cursor: "pointer", fontSize: 13 },
-  smallBtnOn: { background: "#dcfce7", borderColor: "#86efac", color: "#166534" },
-  smallBtnOff: { background: "#fee2e2", borderColor: "#fecaca", color: "#b91c1c" },
-  empty: { background: "#fff", border: "1px dashed #cbd5e1", borderRadius: 14, padding: 32, textAlign: "center", color: "#64748b" },
-  error: { display: "flex", gap: 8, alignItems: "center", background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: 12, borderRadius: 10, fontSize: 13 },
-  historyRow: { display: "grid", gridTemplateColumns: "1fr auto auto", gap: 10, alignItems: "center", fontSize: 13, padding: "6px 0", borderBottom: "1px solid #f1f5f9" },
+  smallBtn: { display: "inline-flex", gap: 6, alignItems: "center", padding: "7px 12px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface)", cursor: "pointer", fontSize: 13 },
+  smallBtnOn: { background: "var(--success-surface)", borderColor: "var(--success-border)", color: "var(--action)" },
+  smallBtnOff: { background: "var(--danger-surface)", borderColor: "var(--danger-border)", color: "var(--danger)" },
+  empty: { background: "var(--surface)", border: "1px dashed var(--line-strong)", borderRadius: 14, padding: 32, textAlign: "center", color: "var(--text-muted)" },
+  error: { display: "flex", gap: 8, alignItems: "center", background: "var(--danger-surface)", border: "1px solid var(--danger-border)", color: "var(--danger)", padding: 12, borderRadius: 10, fontSize: 13 },
+  historyRow: { display: "grid", gridTemplateColumns: "1fr auto auto", gap: 10, alignItems: "center", fontSize: 13, padding: "6px 0", borderBottom: "1px solid var(--border)" },
 };

@@ -110,7 +110,7 @@ function Bucket({ title, color, tasks, onToggle, onRemove }) {
       <div className="u-display-flex u-align-items-center u-gap-8px u-margin-bottom-10px">
         <span className="sx-90bc849 sx-c984939 sx-8f633ef" style={{ background: color }} />
         <b>{title}</b>
-        <span className="u-margin-left-auto u-background-surface_subtle u-padding-2px_8px u-border-radius-999px u-font-size-11px u-font-weight-600 u-color-text_secondary">{tasks.length}</span>
+        <span className="u-margin-left-auto u-background-surface_subtle u-padding-2px_8px u-border-radius-999px u-font-size-12px u-font-weight-600 u-color-text_secondary">{tasks.length}</span>
       </div>
       <div className="u-display-flex u-flex-direction-column u-gap-6px">
         {tasks.length === 0 ? <div className="u-color-line_strong u-font-size-13px u-text-align-center u-padding-12px">Boşdur</div>
@@ -127,8 +127,8 @@ function TaskRow({ t, onToggle, onRemove }) {
       <span className="sx-dd518b1 sx-eeb774e sx-0384986" style={{ background: priColor[t.priority] }} />
       <div className={`sx-da5cd67 ${t.done ? "sx-c9b77c9" : "sx-116e33d"} ${t.done ? "sx-8cd4ae7" : "sx-5cfb91b"} sx-3044b60`}>
         <div>{t.title}</div>
-        {t.customer?.name && <div className="u-font-size-11px u-color-action">{t.customer.name}</div>}
-        {t.due_at && <div className="u-font-size-11px u-color-text_secondary">{formatDateTime(t.due_at)}</div>}
+        {t.customer?.name && <div className="u-font-size-12px u-color-action">{t.customer.name}</div>}
+        {t.due_at && <div className="u-font-size-12px u-color-text_secondary">{formatDateTime(t.due_at)}</div>}
       </div>
       <Button variant="ghost" aria-label="Tapşırığı sil" onClick={() => onRemove(t.id)} className="u-background-none u-border-0 u-cursor-pointer u-color-text_secondary u-font-size-16px">×</Button>
     </div>

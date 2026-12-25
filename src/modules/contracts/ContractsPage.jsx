@@ -65,7 +65,7 @@ export function ContractsPage({ contracts = [], orders = [], customers = [], onE
             </button>,
           ])}
         />
-        {!visible.length && <p className="u-margin-0 u-font-size-12px u-color-7a8782">{rows.length ? "Filtrə uyğun müqavilə yoxdur." : "Hələ satış yoxdur; ilk satışdan sonra müqavilə burada görünəcək."}</p>}
+        {!visible.length && <p className="u-margin-0 u-font-size-12px u-color-text_muted">{rows.length ? "Filtrə uyğun müqavilə yoxdur." : "Hələ satış yoxdur; ilk satışdan sonra müqavilə burada görünəcək."}</p>}
       </Panel>
     </div>
   );

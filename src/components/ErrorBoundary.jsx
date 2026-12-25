@@ -44,10 +44,10 @@ export default class ErrorBoundary extends React.Component {
       return (
         <main className="error-boundary-wrap">
           <div className="error-boundary-card">
-            <h1 className="u-color-b23a3a u-margin-0 u-font-size-22px">
+            <h1 className="u-color-danger u-margin-0 u-font-size-22px">
               Bir problem yarandı
             </h1>
-            <p className="u-color-5f7a70 u-margin-top-10px u-font-size-14px">
+            <p className="u-color-text_muted u-margin-top-10px u-font-size-14px">
               Xəta qeydə alındı və komandaya bildirilib.
             </p>
             <pre className="error-boundary-pre">{String(this.state.error?.message || this.state.error)}</pre>

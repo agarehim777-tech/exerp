@@ -147,14 +147,14 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
           {editing && <Section title="Qeyd"><textarea value={draft.notes} onChange={e => setDraft(current => ({ ...current, notes: e.target.value }))} rows={2} className="ui-input ui-textarea" /><Button onClick={saveChanges} disabled={busy}>{busy ? 'Yadda saxlanılır…' : 'Dəyişiklikləri yadda saxla'}</Button></Section>}
 
           {!editing && (parsedOrderNotes.general || parsedOrderNotes.internalNotes.length > 0) && <Section title="Sifariş qeydləri">
-            {parsedOrderNotes.general && <div className="ui-notice ui-spacer-bottom"><strong className="u-display-block u-margin-bottom-4px u-font-size-11px u-color-text_secondary">ÜMUMİ QEYD</strong>{parsedOrderNotes.general}</div>}
-            <div className="u-display-grid u-gap-8px">{parsedOrderNotes.internalNotes.map((item, index) => <div key={`${item.recipient}-${index}`} className="ui-notice ui-note-row"><span className="u-color-0b7a5c u-font-weight-600 u-font-size-11px">{item.recipient}</span><span>{item.text}</span></div>)}</div>
+            {parsedOrderNotes.general && <div className="ui-notice ui-spacer-bottom"><strong className="u-display-block u-margin-bottom-4px u-font-size-12px u-color-text_secondary">ÜMUMİ QEYD</strong>{parsedOrderNotes.general}</div>}
+            <div className="u-display-grid u-gap-8px">{parsedOrderNotes.internalNotes.map((item, index) => <div key={`${item.recipient}-${index}`} className="ui-notice ui-note-row"><span className="u-color-action u-font-weight-600 u-font-size-12px">{item.recipient}</span><span>{item.text}</span></div>)}</div>
           </Section>}
 
           {canManageOrder && <Section title="Status axını">
             <div className="u-display-flex u-align-items-center u-justify-content-space_between u-gap-14px u-flex-wrap-wrap">
               <div>
-                <span className="u-display-block u-color-text_secondary u-font-size-11px u-margin-bottom-4px">Cari status</span>
+                <span className="u-display-block u-color-text_secondary u-font-size-12px u-margin-bottom-4px">Cari status</span>
                 <StatusBadge status={order.status} />
               </div>
               <div className="u-display-flex u-gap-8px u-flex-wrap-wrap">
@@ -196,7 +196,7 @@ export default function OrderDrawer({ order, customers = [], products = [], cash
   );
 }
 
-function EditField({ label, children }) { return <label className="u-display-flex u-flex-direction-column u-gap-6px u-min-width-0"><span className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</span>{children}</label>; }
+function EditField({ label, children }) { return <label className="u-display-flex u-flex-direction-column u-gap-6px u-min-width-0"><span className="u-font-size-12px u-color-text_secondary u-font-weight-600">{label}</span>{children}</label>; }
 function Section({ title, children }) {
   return (
     <div>

@@ -101,7 +101,7 @@ export function TaxLiabilitiesPanel({ tenantId }) {
       title="Vergi öhdəlikləri"
       actions={<Toolbar><Input type="month" aria-label="Vergi dövrü" value={period} onChange={(event) => setPeriod(event.target.value)} /><Button onClick={load} disabled={!tenantId || loading}>Yenilə</Button></Toolbar>}
     >
-      <p className="u-margin-0 u-font-size-12px u-color-7a8782">
+      <p className="u-margin-0 u-font-size-12px u-color-text_muted">
         Məbləğlər mühasibat kitabındandır. Seçilmiş ay üzrə ƏDV, gəlir vergisi və sosial ödənişlər növbəti ayın 20-dək ödənilir{due ? ` (${formatPaymentDate(parsePaymentDate(due))})` : ""}. Əmək haqqı vergiləri HR → Əmək haqqı tabında ödənilir.
       </p>
       {error && <Notice tone="danger">Vergi öhdəlikləri oxunmadı: {error.message}</Notice>}
@@ -124,7 +124,7 @@ export function TaxLiabilitiesPanel({ tenantId }) {
                 {paying ? "Ödənilir…" : vatRow.outstanding > 0.005 ? `ƏDV-ni ödə (${money(vatRow.outstanding)})` : "ƏDV-ni əvəzləşdir"}
               </Button>
             </>
-          ) : <span className="u-font-size-12px u-color-7a8782">ƏDV ay bitəndən sonra ödənilir.</span>}
+          ) : <span className="u-font-size-12px u-color-text_muted">ƏDV ay bitəndən sonra ödənilir.</span>}
         </Toolbar>
       )}
       <DataTable
@@ -139,11 +139,11 @@ export function TaxLiabilitiesPanel({ tenantId }) {
         rows={loading ? [] : rows.map((row) => ({ ...row, id: row.key }))}
         loading={loading} emptyText="Məlumat yoxdur."
         renderCell={(/** @type {any} */ row, column) => {
-          if (column.key === "title") return <><strong>{row.title}</strong><br /><small className="u-color-7a8782">{row.detail}</small></>;
+          if (column.key === "title") return <><strong>{row.title}</strong><br /><small className="u-color-text_muted">{row.detail}</small></>;
           if (column.key === "accrued") return money(row.accrued);
           if (column.key === "outstanding") {
             return row.carryForward > 0
-              ? <>{money(row.outstanding)}<br /><small className="u-color-7a8782">Növbəti aya keçən əvəzləşdirmə: {money(row.carryForward)}</small></>
+              ? <>{money(row.outstanding)}<br /><small className="u-color-text_muted">Növbəti aya keçən əvəzləşdirmə: {money(row.carryForward)}</small></>
               : money(row.outstanding);
           }
           if (column.key === "due") return formatPaymentDate(parsePaymentDate(row.due));
