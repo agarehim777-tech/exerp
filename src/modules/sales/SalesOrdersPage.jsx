@@ -125,7 +125,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
       {searchKey && remote.loading && <p role="status" className="u-color-text_secondary u-font-size-12px">Bütün satışlarda axtarılır…</p>}
       {searchKey && remote.error && <div role="alert" className="form-error">Bütün satışlarda axtarış alınmadı: {remote.error}. Yalnız yüklənmiş satışlar göstərilir.</div>}
       {searchKey && !remote.loading && remote.key === searchKey && remote.truncated && <p role="status" className="u-color-text_secondary u-font-size-12px">Ən yeni 200 uyğun satış göstərilir — axtarışı və ya tarixi dəqiqləşdirin.</p>}
-      {actionError && <div role="alert" className="u-padding-10px_14px u-border-1px_solid_fecaca u-border-radius-10px u-background-fff1f2 u-color-danger u-font-size-13px">{actionError}</div>}
+      {actionError && <div role="alert" className="u-padding-10px_14px u-border-1px_solid_danger_border u-border-radius-10px u-background-danger_surface u-color-danger u-font-size-13px">{actionError}</div>}
       <div className="ui-toolbar sales-registry-toolbar">
         <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Axtar…"
           className="u-flex-1 u-min-width-200px u-padding-8px_12px u-border-1px_solid_border u-border-radius-8px" />
@@ -178,7 +178,7 @@ export default function SalesOrdersPage({ repository, customers = [], products =
               <div key={st} className="u-min-width-260px u-background-surface_subtle u-border-radius-12px u-padding-10px">
                 <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-bottom-8px">
                   <StatusBadge status={st} />
-                  <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{col.length} · {formatCurrencyTotals(col.map(o => ({ amount: o.total, currency: o.currency })))}</div>
+                  <div className="u-font-size-12px u-color-text_secondary u-font-weight-600">{col.length} · {formatCurrencyTotals(col.map(o => ({ amount: o.total, currency: o.currency })))}</div>
                 </div>
                 <div className="u-display-flex u-flex-direction-column u-gap-8px">
                   {col.filter(o => pageRows.includes(o)).map(o => (

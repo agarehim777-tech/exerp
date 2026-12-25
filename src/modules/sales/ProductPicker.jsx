@@ -30,10 +30,10 @@ export default function ProductPicker({ products = [], value, onPick }) {
             <div key={p.id}
               onMouseDown={() => { onPick(p); setOpen(false); }}
               className="sx-675583c sx-b202c6d sx-c4ad189"
-              onMouseEnter={e => e.currentTarget.style.background = '#f1f5f9'}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--surface-subtle)'}
               onMouseLeave={e => e.currentTarget.style.background = '#fff'}>
               <div className="u-font-weight-600 u-font-size-13px">{p.name}</div>
-              <div className="u-font-size-11px u-color-text_secondary">
+              <div className="u-font-size-12px u-color-text_secondary">
                 {p.sku && `${p.sku} · `}{formatAmount(Number(p.price || 0))}
               </div>
             </div>

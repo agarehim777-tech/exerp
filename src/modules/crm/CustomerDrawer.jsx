@@ -118,7 +118,7 @@ function CustomerTimeline({ items }) {
   if (!items.length) return <div className="ui-empty-box">Timeline məlumatı yoxdur.</div>;
   return <div className="u-display-grid u-gap-0">{items.map(item => <div key={item.id} className="u-display-grid u-grid-template-columns-86px_12px_minmax_0_1fr u-gap-10px u-min-height-66px">
     <small className="u-color-text_secondary u-padding-top-2px">{item.at ? formatDate(item.at) : '—'}</small>
-    <span className="u-width-10px u-height-10px u-border-radius-50 u-background-0b7a5c u-margin-top-4px u-box-shadow-0_0_0_4px_dcfce7" />
+    <span className="u-width-10px u-height-10px u-border-radius-50 u-background-action u-margin-top-4px u-box-shadow-0_0_0_4px_dcfce7" />
     <div className="u-border-bottom-1px_solid_border u-padding-bottom-12px"><b className="u-display-block">{item.type} · {item.title}</b><span className="u-color-text_secondary u-font-size-13px">{item.detail || '—'}</span></div>
   </div>)}</div>;
 }
@@ -153,7 +153,7 @@ function DevicesTab({ orders, serviceCases }) {
   if (!devices.length) return <div className="ui-empty-box">Alınmış cihaz və məhsul yoxdur.</div>;
   return <div className="u-display-grid u-gap-10px">{devices.map(item => {
     const cases = serviceCases.filter(row => row.product_id && row.product_id === item.product_id);
-    return <Card as="article" key={item.id} className="ui-card-compact"><b>{item.product?.name || item.description || 'Məhsul'}</b><small className="u-display-block u-color-text_secondary u-margin-top-4px">{item.product?.sku || 'Kod yoxdur'} · {item.qty} ədəd · {item.order.order_no}</small><div className={cases.length ? 'ui-spacer-top ui-validation-warning' : 'ui-spacer-top amount-positive'}>{cases.length ? `${cases.length} servis müraciəti` : 'Servis müraciəti yoxdur'}</div>{cases.map(row => <div key={row.id} className="u-margin-top-6px u-padding-8px u-background-fff7ed u-border-radius-6px u-font-size-12px">{row.case_no} · {row.subject} · {row.status}</div>)}</Card>;
+    return <Card as="article" key={item.id} className="ui-card-compact"><b>{item.product?.name || item.description || 'Məhsul'}</b><small className="u-display-block u-color-text_secondary u-margin-top-4px">{item.product?.sku || 'Kod yoxdur'} · {item.qty} ədəd · {item.order.order_no}</small><div className={cases.length ? 'ui-spacer-top ui-validation-warning' : 'ui-spacer-top amount-positive'}>{cases.length ? `${cases.length} servis müraciəti` : 'Servis müraciəti yoxdur'}</div>{cases.map(row => <div key={row.id} className="u-margin-top-6px u-padding-8px u-background-warning_surface u-border-radius-6px u-font-size-12px">{row.case_no} · {row.subject} · {row.status}</div>)}</Card>;
   })}</div>;
 }
 
@@ -173,7 +173,7 @@ function DocumentsTab({ documents, onUpload, onDownload, onRemove }) {
 
 const Stat = ({ label, value }) => (
   <div className="u-text-align-center">
-    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</div>
+    <div className="u-font-size-12px u-color-text_secondary u-font-weight-600">{label}</div>
     <div className="u-font-size-16px u-font-weight-600 u-color-text_primary u-margin-top-2px">{value}</div>
   </div>
 );
@@ -184,7 +184,7 @@ function OrdersTab({ orders, count, total, onOpen }) {
     <div className="u-display-flex u-justify-content-space_between u-gap-12px u-color-text_secondary u-font-size-12px"><span><b>Sifariş sayı:</b> {count ?? orders.length}</span><span><b>Ümumi:</b> {formatAmount(Number(total || 0))}</span></div>
     {orders.length === 0 ? <div className="u-padding-28px u-text-align-center u-color-text_secondary u-border-1px_dashed_line_strong u-border-radius-10px">Bu müştəri üzrə sifariş yoxdur.</div> : orders.map(order => <Button variant="secondary" className="ui-record-action" key={order.id} type="button" onClick={() => onOpen?.(order.id)}>
       <span className="u-min-width-0"><strong className="u-display-block u-color-text_primary">{order.order_no || order.id}</strong><small className="u-color-text_secondary">{order.order_date ? formatDate(order.order_date) : 'Tarix yoxdur'} · {orderStatusLabels[order.status] || order.status}</small></span>
-      <span className="u-text-align-right"><strong className="u-display-block u-color-0b7a5c">{cashAmount(Number(order.total || 0), order.currency || 'AZN')}</strong><small className="u-color-info">Sifarişə bax →</small></span>
+      <span className="u-text-align-right"><strong className="u-display-block u-color-action">{cashAmount(Number(order.total || 0), order.currency || 'AZN')}</strong><small className="u-color-info">Sifarişə bax →</small></span>
     </Button>)}
   </div>;
 }
@@ -221,7 +221,7 @@ function OverviewTab({ c, tags, onUpdate }) {
       {exposure && limit > 0 && <Row label="Qalan limit" value={<span className={exposure.available < 0 ? 'u-color-danger' : undefined}>{cashAmount(exposure.available, 'AZN')}</span>} />}
       <Row label="Müştəri səviyyəsi" value={c.customer_level_override ? `${c.customer_level_override} (manual)` : (c.customer_level || 'standard')} />
       <div>
-        <div className="u-font-size-11px u-color-text_secondary u-font-weight-600 u-margin-bottom-4px">Teqlər</div>
+        <div className="u-font-size-12px u-color-text_secondary u-font-weight-600 u-margin-bottom-4px">Teqlər</div>
         <div className="u-display-flex u-flex-wrap-wrap u-gap-4px">
           {(tags || []).length === 0 ? <span className="u-color-text_secondary">—</span> : tags.map(t => (
             <Badge key={t.id} accentColor={t.color}>{t.name}</Badge>
@@ -265,7 +265,7 @@ function OverviewTab({ c, tags, onUpdate }) {
 
 const Row = ({ label, value }) => (
   <div>
-    <div className="u-font-size-11px u-color-text_secondary u-font-weight-600">{label}</div>
+    <div className="u-font-size-12px u-color-text_secondary u-font-weight-600">{label}</div>
     <div className="u-font-size-14px u-color-text_primary">{value || '—'}</div>
   </div>
 );
@@ -292,7 +292,7 @@ function TasksTab({ tasks }) {
         <div key={t.id} className="u-padding-10px u-border-1px_solid_border u-border-radius-10px u-display-flex u-gap-8px u-align-items-center">
           <Input type="checkbox" className="ui-checkbox" checked={t.done} readOnly />
           <span className="u-flex-1">{t.title}</span>
-          {t.due_at && <span className="u-font-size-11px u-color-text_secondary">{new Date(t.due_at).toLocaleDateString()}</span>}
+          {t.due_at && <span className="u-font-size-12px u-color-text_secondary">{new Date(t.due_at).toLocaleDateString()}</span>}
         </div>
       ))}
     </div>
@@ -310,7 +310,7 @@ function Timeline({ items }) {
           <div className="u-flex-1">
             <div className="u-font-weight-600 u-font-size-13px">{a.subject}</div>
             {a.body && <div className="u-font-size-12px u-color-text_secondary u-margin-top-2px">{a.body}</div>}
-            <div className="u-font-size-11px u-color-text_secondary u-margin-top-4px">{formatDateTime(a.occurred_at)}</div>
+            <div className="u-font-size-12px u-color-text_secondary u-margin-top-4px">{formatDateTime(a.occurred_at)}</div>
           </div>
         </div>
       ))}

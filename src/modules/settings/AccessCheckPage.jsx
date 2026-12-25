@@ -4,8 +4,8 @@ import { useAuth } from "../../auth/AuthProvider.jsx";
 import { Check, X } from "lucide-react";
 
 function Pill({ ok, label }) {
-  const bg = ok === null ? "#e5e7eb" : ok ? "#dcfce7" : "#fee2e2";
-  const fg = ok === null ? "#374151" : ok ? "#166534" : "#991b1b";
+  const bg = ok === null ? "var(--surface-raised)" : ok ? "var(--success-surface)" : "var(--danger-surface)";
+  const fg = ok === null ? "var(--text-secondary)" : ok ? "var(--action)" : "var(--danger)";
   return (
     <span className="sx-f456d36 sx-1eb7905 sx-6b9c179 sx-e634e6d" style={{ background: bg, color: fg }}>
       {ok === null ? "—" : ok ? <Check size={14} aria-hidden="true" className="u-vertical-align-middle" /> : <X size={14} aria-hidden="true" className="u-vertical-align-middle" />} {label}
@@ -15,9 +15,9 @@ function Pill({ ok, label }) {
 
 function Row({ label, value }) {
   return (
-    <div className="u-display-flex u-justify-content-space_between u-padding-6px_0 u-border-bottom-1px_dashed_e5e7eb u-font-size-13px">
-      <span className="u-color-6b7280">{label}</span>
-      <span className="u-font-family-ui_monospace_monospace u-color-111827">{String(value ?? "—")}</span>
+    <div className="u-display-flex u-justify-content-space_between u-padding-6px_0 u-border-bottom-1px_dashed_border u-font-size-13px">
+      <span className="u-color-text_muted">{label}</span>
+      <span className="u-font-family-ui_monospace_monospace u-color-text_primary">{String(value ?? "—")}</span>
     </div>
   );
 }
@@ -85,19 +85,19 @@ function CompanyAccess({ user, tenantId, company }) {
   return (
     <div className="u-padding-24px u-max-width-960px u-margin-0_auto">
       {/* ---------- My access ---------- */}
-      <section className="u-background-surface u-border-1px_solid_e5e7eb u-border-radius-12px u-padding-20px u-margin-bottom-20px">
+      <section className="u-background-surface u-border-1px_solid_border u-border-radius-12px u-padding-20px u-margin-bottom-20px">
         <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-bottom-12px">
           <h2 className="u-font-size-16px u-font-weight-600 u-margin-0">Mənim icazələrim</h2>
           <button
             onClick={load}
             disabled={loading}
- className="u-padding-6px_12px u-border-radius-8px u-border-1px_solid_d1d5db u-background-f9fafb u-font-size-13px u-cursor-pointer"
+ className="u-padding-6px_12px u-border-radius-8px u-border-1px_solid_line_strong u-background-bg_soft u-font-size-13px u-cursor-pointer"
  >
             {loading ? "Yoxlanılır…" : "Yenilə"}
           </button>
         </div>
 
-        {error && <div className="u-color-991b1b u-font-size-13px u-margin-bottom-10px">Xəta: {error}</div>}
+        {error && <div className="u-color-danger u-font-size-13px u-margin-bottom-10px">Xəta: {error}</div>}
 
         {access && (
           <>
@@ -117,7 +117,7 @@ function CompanyAccess({ user, tenantId, company }) {
                 <div className="u-font-size-13px u-font-weight-600 u-margin-bottom-6px">Rol icazə matrisi</div>
                 <table className="u-width-100 u-font-size-12px u-border-collapse-collapse">
                   <thead>
-                    <tr className="u-background-f9fafb u-text-align-left">
+                    <tr className="u-background-bg_soft u-text-align-left">
                       <th className="u-padding-6px_8px">Modul</th>
                       <th className="u-padding-6px_8px">Baxış</th>
                       <th className="u-padding-6px_8px">Redaktə</th>
@@ -125,7 +125,7 @@ function CompanyAccess({ user, tenantId, company }) {
                   </thead>
                   <tbody>
                     {access.role_permissions.map((p) => (
-                      <tr key={p.module} className="u-border-top-1px_solid_f3f4f6">
+                      <tr key={p.module} className="u-border-top-1px_solid_border">
                         <td className="u-padding-6px_8px u-font-family-ui_monospace_monospace">{p.module}</td>
                         <td className="u-padding-6px_8px"><Pill ok={!!p.can_view} label={p.can_view ? "bəli" : "xeyr"} /></td>
                         <td className="u-padding-6px_8px"><Pill ok={!!p.can_edit} label={p.can_edit ? "bəli" : "xeyr"} /></td>
@@ -140,7 +140,7 @@ function CompanyAccess({ user, tenantId, company }) {
       </section>
 
       {/* ---------- Project access ---------- */}
-      <section className="u-background-surface u-border-1px_solid_e5e7eb u-border-radius-12px u-padding-20px">
+      <section className="u-background-surface u-border-1px_solid_border u-border-radius-12px u-padding-20px">
         <h2 className="u-font-size-16px u-font-weight-600 u-margin-0 u-margin-bottom-12px">Layihə sahibi yoxlaması</h2>
 
         <div className="u-display-flex u-gap-8px u-margin-bottom-12px">
@@ -148,7 +148,7 @@ function CompanyAccess({ user, tenantId, company }) {
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
             placeholder="Layihə UUID"
- className="u-flex-1 u-padding-8px_10px u-border-1px_solid_d1d5db u-border-radius-8px u-font-size-13px u-font-family-ui_monospace_monospace"
+ className="u-flex-1 u-padding-8px_10px u-border-1px_solid_line_strong u-border-radius-8px u-font-size-13px u-font-family-ui_monospace_monospace"
  />
           <button
             onClick={() => runProjectCheck(projectId)}
@@ -161,7 +161,7 @@ function CompanyAccess({ user, tenantId, company }) {
 
         {myProjects.length > 0 && (
           <div className="u-margin-bottom-12px">
-            <div className="u-font-size-12px u-color-6b7280 u-margin-bottom-6px">Sürətli seçim (son layihələr):</div>
+            <div className="u-font-size-12px u-color-text_muted u-margin-bottom-6px">Sürətli seçim (son layihələr):</div>
             <div className="u-display-flex u-gap-6px u-flex-wrap-wrap">
               {myProjects.map((p) => (
                 <button
@@ -177,10 +177,10 @@ function CompanyAccess({ user, tenantId, company }) {
           </div>
         )}
 
-        {projectError && <div className="u-color-991b1b u-font-size-13px">Xəta: {projectError}</div>}
+        {projectError && <div className="u-color-danger u-font-size-13px">Xəta: {projectError}</div>}
 
         {projectCheck && projectCheck.found === false && (
-          <div className="u-color-991b1b u-font-size-13px">Layihə tapılmadı və ya sizin görmə icazəniz yoxdur.</div>
+          <div className="u-color-danger u-font-size-13px">Layihə tapılmadı və ya sizin görmə icazəniz yoxdur.</div>
         )}
 
         {projectCheck && projectCheck.found && (

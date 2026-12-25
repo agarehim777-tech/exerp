@@ -14,7 +14,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .sales-control-tile span,
@@ -58,8 +58,8 @@
 }
 
 .sales-alert-row:hover {
-  border-color: #99cdbc;
-  background: #f7fbf9;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .sales-alert-row div {
@@ -161,7 +161,7 @@
   display: block;
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -185,7 +185,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .sales-context-grid {
@@ -201,7 +201,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #f8fbff;
+  background: var(--bg-soft);
 }
 
 .sales-context-grid strong {
@@ -230,8 +230,8 @@
   gap: 6px;
   padding: 0 8px;
   border-radius: 999px;
-  color: #334155;
-  background: #eef2f6;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
   font-size: 12px;
   font-weight: 600;
 }
@@ -287,8 +287,8 @@
   align-items: center;
   padding: 0 8px;
   border-radius: 999px;
-  color: #334155;
-  background: #eef2f6;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
   font-size: 12px;
   font-weight: 600;
 }
@@ -333,7 +333,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   color: var(--muted);
-  background: #fff;
+  background: var(--surface);
 }
 
 .warehouse-balance-quick-search:focus-within {
@@ -382,14 +382,14 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-control);
-  color: #475569;
-  background: #eef2f7;
-  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  font-size: 12px;
 }
 
 .warehouse-balance-tabs button.active strong {
-  color: #0755d8;
-  background: #e7f0ff;
+  color: var(--info);
+  background: var(--info-surface);
 }
 
 .warehouse-balance-actions {
@@ -411,7 +411,7 @@
 }
 
 .warehouse-balance-actions .primary-btn:hover {
-  background: #1d4ed8;
+  background: var(--info);
 }
 
 .warehouse-action-menu {
@@ -452,8 +452,8 @@
 }
 
 .warehouse-action-menu-popover button:hover {
-  color: #0755d8;
-  background: #eff6ff;
+  color: var(--info);
+  background: var(--info-surface);
 }
 
 .warehouse-balance-filters {
@@ -462,11 +462,11 @@
   gap: 10px 12px;
   padding: 12px 14px;
   border-bottom: 1px solid var(--line);
-  background: #f7f9fb;
+  background: var(--bg-soft);
 }
 
-.warehouse-balance-title { display:flex; align-items:center; gap:8px; min-width:max-content; color:#17372e; font-size:14px; }
-.warehouse-balance-title span { min-width:22px; height:20px; display:grid; place-items:center; border-radius:var(--radius-control); color:#08745a; background:#e3f3ed; font-size:11px; font-weight: 600; }
+.warehouse-balance-title { display:flex; align-items:center; gap:8px; min-width:max-content; color:var(--text-primary); font-size:14px; }
+.warehouse-balance-title span { min-width:22px; height:20px; display:grid; place-items:center; border-radius:var(--radius-control); color:var(--action); background:var(--success-surface); font-size:12px; font-weight: 600; }
 
 .warehouse-balance-filters > label {
   min-width: 0;
@@ -475,7 +475,7 @@
 }
 
 .warehouse-balance-filters label > span {
-  color: #526071;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -566,7 +566,7 @@
 }
 
 .warehouse-balance-table-meta strong {
-  color: #526071;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -583,9 +583,9 @@
 
 .warehouse-balance-table th {
   white-space: nowrap;
-  color: #526071;
-  background: #f8fafc;
-  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  font-size: 12px;
   font-weight: 600;
   padding: 10px 8px;
 }
@@ -613,13 +613,13 @@
 }
 
 .warehouse-balance-table .warehouse-distribution span {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .warehouse-sku {
-  color: #64748b;
+  color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 
 .balance-qty {
@@ -627,7 +627,7 @@
 }
 
 .balance-qty.good {
-  color: #0f8a49;
+  color: var(--action);
 }
 
 .balance-qty.risk {
@@ -643,8 +643,8 @@
 .warehouse-balance-table tfoot td {
   border-top: 1px solid var(--line-strong);
   border-bottom: 0;
-  color: #1e3a5f;
-  background: #eff4fa;
+  color: var(--text-primary);
+  background: var(--surface-subtle);
   font-weight: 600;
 }
 
@@ -731,10 +731,10 @@
   gap: 10px;
   margin-bottom: 10px;
   padding: 10px 12px;
-  border: 1px solid #c5dfd4;
+  border: 1px solid var(--success-border);
   border-radius: var(--radius-control);
-  color: #0f6d4e;
-  background: #f3fbf7;
+  color: var(--action);
+  background: var(--bg-soft);
   font-size: 13px;
 }
 
@@ -747,10 +747,10 @@
   gap: 4px;
   margin: 10px 0 14px;
   padding: 10px 12px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius-control);
-  color: #a91515;
-  background: #fff7f7;
+  color: var(--danger);
+  background: var(--danger-surface);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -844,7 +844,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .warehouse-control-tile span,
@@ -891,8 +891,8 @@
 }
 
 .warehouse-signal-row:hover {
-  border-color: #99cdbc;
-  background: #f7fbf9;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .warehouse-signal-row div {
@@ -936,12 +936,12 @@
 .warehouse-card {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
   overflow: hidden;
 }
 
 .warehouse-card.active {
-  border-color: #88c7b3;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.1);
 }
 
@@ -995,7 +995,7 @@
 
 .warehouse-stats {
   flex-wrap: wrap;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -1006,7 +1006,7 @@
   align-items: center;
   padding: 0 8px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--surface-subtle);
 }
 
 .warehouse-actions {
@@ -1053,7 +1053,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .warehouse-stock-toolbar {
@@ -1091,8 +1091,8 @@
   gap: 4px;
   padding: 0 8px;
   border-radius: 999px;
-  color: #334155;
-  background: #eef2f6;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -1126,14 +1126,14 @@
 .order-product-lines span {
   display: grid;
   gap: 2px;
-  color: #334155;
+  color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.35;
 }
 
 .order-product-lines small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .order-product-lines strong {
@@ -1156,7 +1156,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
@@ -1164,8 +1164,8 @@
 
 .stage-pill:hover,
 .stage-pill.active {
-  border-color: #88c7b3;
-  background: #f6fffb;
+  border-color: var(--success-border);
+  background: var(--surface);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.09);
 }
 
@@ -1188,7 +1188,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

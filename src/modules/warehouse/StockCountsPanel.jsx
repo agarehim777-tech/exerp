@@ -190,7 +190,7 @@ export default function StockCountsPanel({ tenantId, warehouses = [], products =
                 const diff = isDraft ? (shown === "" ? null : Number(shown) - base) : (line.difference === null ? null : Number(line.difference));
                 return (
                   <tr key={line.id}>
-                    <td>{name}{product?.sku ? <small className="u-color-71867f"> · {product.sku}</small> : null}</td>
+                    <td>{name}{product?.sku ? <small className="u-color-text_muted"> · {product.sku}</small> : null}</td>
                     <td>{number(base)}</td>
                     <td>{isDraft && editable
                       ? <Input aria-label={`${name} faktiki say`} type="number" min="0" step="0.001" value={shown}

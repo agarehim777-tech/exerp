@@ -55,7 +55,7 @@ export function LedgerReconciliationPanel({ tenantId }) {
       title="Uçot tutuşdurması"
       actions={<Toolbar><Button onClick={runNow} disabled={!tenantId || running}>{running ? "Yoxlanılır…" : "İndi yoxla"}</Button></Toolbar>}
     >
-      <p className="u-margin-0 u-font-size-12px u-color-7a8782">Kassa və anbar qalıqları hər gecə mühasibat hesabları ilə tutuşdurulur. 0,01 ₼-dək fərq yuvarlaqlaşdırma sayılır.</p>
+      <p className="u-margin-0 u-font-size-12px u-color-text_muted">Kassa və anbar qalıqları hər gecə mühasibat hesabları ilə tutuşdurulur. 0,01 ₼-dək fərq yuvarlaqlaşdırma sayılır.</p>
       {error && <Notice tone="danger">Tutuşdurma oxunmadı: {error.message}</Notice>}
       {!error && run && (
         <Notice tone={mismatches ? "danger" : "success"}>

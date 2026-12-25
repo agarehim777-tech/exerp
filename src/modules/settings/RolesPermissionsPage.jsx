@@ -215,7 +215,7 @@ export default function RolesPermissionsPage({
     return (
       <div className={"ui-card"}>
         <h2 className="u-margin-0">İcazə yoxdur</h2>
-        <p className="u-color-6b7a72">Bu səhifə yalnız Sahib və Admin üçündür. Cari rol: <b>{currentRole || "—"}</b></p>
+        <p className="u-color-text_muted">Bu səhifə yalnız Sahib və Admin üçündür. Cari rol: <b>{currentRole || "—"}</b></p>
       </div>
     );
   }
@@ -342,11 +342,11 @@ export default function RolesPermissionsPage({
         <div className={"ui-toolbar"}>
           <div>
             <h2 className="u-margin-0 u-margin-bottom-4px">Yeni istifadəçi yarat</h2>
-            <p className="u-margin-0 u-color-6b7a72 u-font-size-13px">
+            <p className="u-margin-0 u-color-text_muted u-font-size-13px">
               Anbardar, satıcı, satınalma və maliyyə əməkdaşını yaradıb uyğun sistem rolunu seçin.
             </p>
             {!requiresPassword && (
-              <p role="note" className="u-margin-6px_0_0 u-color-8a6a1e u-font-size-13px">
+              <p role="note" className="u-margin-6px_0_0 u-color-warning u-font-size-13px">
                 Bu versiyada hesab yalnız dəvətlə yaradılır: aşağıdakı "Dəvət et" bölməsindən e-poçta dəvət göndərin.
               </p>
             )}
@@ -392,20 +392,20 @@ export default function RolesPermissionsPage({
         <div className="u-display-flex u-justify-content-space_between u-align-items-center u-margin-bottom-12px">
           <div>
             <h2 className="u-margin-0">Rollar və İcazələr</h2>
-            <p className="u-margin-4px_0_0 u-color-6b7a72 u-font-size-13px">
+            <p className="u-margin-4px_0_0 u-color-text_muted u-font-size-13px">
               Hər rol üçün modul səviyyəsində Baxış / Redaktə icazələrini idarə et
             </p>
           </div>
-          {saving && <span className="u-font-size-12px u-color-8a6a1e">Saxlanılır…</span>}
+          {saving && <span className="u-font-size-12px u-color-warning">Saxlanılır…</span>}
         </div>
         {loadError && (
-          <div role="alert" className="u-background-fdecea u-color-8b1e1e u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px u-display-flex u-gap-8px u-align-items-center u-justify-content-space_between">
+          <div role="alert" className="u-background-danger_surface u-color-danger u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px u-display-flex u-gap-8px u-align-items-center u-justify-content-space_between">
             <span>{loadError}</span>
-            <Button type="button" onClick={() => reload()} disabled={loading} className="u-border-1px_solid_8b1e1e u-background-transparent u-color-8b1e1e u-border-radius-6px u-padding-2px_8px u-cursor-pointer">Yenidən yüklə</Button>
+            <Button type="button" onClick={() => reload()} disabled={loading} className="u-border-1px_solid_danger u-background-transparent u-color-danger u-border-radius-6px u-padding-2px_8px u-cursor-pointer">Yenidən yüklə</Button>
           </div>
         )}
-        {msg && <div className="u-background-fdecea u-color-8b1e1e u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px">{msg}</div>}
-        {!canEditMatrix && <div className="u-font-size-12px u-color-6b7a72 u-margin-bottom-10px">Rol icazələri bütün şirkətlər üçün eynidir və yalnız platforma administratoru tərəfindən dəyişdirilir. İstifadəçinin rolunu aşağıdakı siyahıdan dəyişə bilərsiniz.</div>}
+        {msg && <div className="u-background-danger_surface u-color-danger u-padding-8px u-border-radius-6px u-font-size-12px u-margin-bottom-10px">{msg}</div>}
+        {!canEditMatrix && <div className="u-font-size-12px u-color-text_muted u-margin-bottom-10px">Rol icazələri bütün şirkətlər üçün eynidir və yalnız platforma administratoru tərəfindən dəyişdirilir. İstifadəçinin rolunu aşağıdakı siyahıdan dəyişə bilərsiniz.</div>}
         {loading ? <Skeleton rows={8} /> : (
           <div className="u-overflow-x-auto">
             <Table className={"ui-table"}>
@@ -459,7 +459,7 @@ export default function RolesPermissionsPage({
 
       <div className={"ui-card"}>
         <h2 className="u-margin-0 u-margin-bottom-4px">İstifadəçilər</h2>
-        <p className="u-margin-0_0_12px u-color-6b7a72 u-font-size-13px">
+        <p className="u-margin-0_0_12px u-color-text_muted u-font-size-13px">
           Cari şirkət: <b>{activeMembership?.tenants?.name || "—"}</b> · Tətbiq profilləri və Supabase üzvləri vahid siyahıda göstərilir.
         </p>
         <Table className={"ui-table"}>
@@ -475,7 +475,7 @@ export default function RolesPermissionsPage({
           </thead>
           <tbody>
             {unifiedUsers.length === 0 && (
-              <tr><td className={""} colSpan={6}><i className="u-color-8a9a92">İstifadəçi yoxdur</i></td></tr>
+              <tr><td className={""} colSpan={6}><i className="u-color-text_muted">İstifadəçi yoxdur</i></td></tr>
             )}
             {unifiedUsers.map((user) => (
               <tr key={user.id}>
@@ -547,7 +547,7 @@ export default function RolesPermissionsPage({
             <div className="u-display-flex u-justify-content-space_between u-gap-16px u-align-items-flex_start u-margin-bottom-12px">
               <div>
                 <strong>{selectedUser.name}</strong>
-                <div className="u-color-6b7a72 u-font-size-12px">{selectedUser.email} · {selectedAppUser?.role}</div>
+                <div className="u-color-text_muted u-font-size-12px">{selectedUser.email} · {selectedAppUser?.role}</div>
               </div>
               <span className={"ui-badge ui-badge-info ui-badge-plain"}>{selectedAccess.length}/{modulePermissionCatalog.length} aktiv modul</span>
             </div>
@@ -570,7 +570,7 @@ export default function RolesPermissionsPage({
               })}
             </div>
             {canOverrideUserPermissions && (
-              <p className="u-margin-12px_0_0 u-color-6b7a72 u-font-size-11px">
+              <p className="u-margin-12px_0_0 u-color-text_muted u-font-size-12px">
                 Super Admin rol limitindən kənar fərdi icazəni də aktiv və ya deaktiv edə bilər.
               </p>
             )}
@@ -593,12 +593,12 @@ export default function RolesPermissionsPage({
 
       <div className={"ui-card"}>
         <h2 className="u-margin-0 u-margin-bottom-4px">Üzv dəvətləri</h2>
-        <p className="u-margin-0_0_12px u-color-6b7a72 u-font-size-13px">
+        <p className="u-margin-0_0_12px u-color-text_muted u-font-size-13px">
           E-poçt daxil edin, sistem dəvət linki yaradacaq — həmin şəxs qeydiyyatdan keçib linkə keçəndə şirkətə əlavə olunacaq
         </p>
         <form onSubmit={sendInvite} className="u-display-grid u-grid-template-columns-1fr_140px_auto u-gap-8px u-margin-bottom-12px">
           <Input aria-label="E-poçt" type="email" required placeholder="user@example.com" value={inviteEmail}
-            onChange={(e) => setInviteEmail(e.target.value)} className="u-padding-8px_10px u-border-radius-6px u-border-1px_solid_d4c9a3" />
+            onChange={(e) => setInviteEmail(e.target.value)} className="u-padding-8px_10px u-border-radius-6px u-border-1px_solid_line_strong" />
           <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className={"ui-input"}>
             {ROLES.filter((r) => !r.locked).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
           </Select>
@@ -609,13 +609,13 @@ export default function RolesPermissionsPage({
             <tr><th className={""}>E-poçt</th><th className={""}>Rol</th><th className={""}>Bitir</th><th className={""}>Link</th><th className={""}></th></tr>
           </thead>
           <tbody>
-            {invites.length === 0 && <tr><td className={""} colSpan={5}><i className="u-color-8a9a92">Aktiv dəvət yoxdur</i></td></tr>}
+            {invites.length === 0 && <tr><td className={""} colSpan={5}><i className="u-color-text_muted">Aktiv dəvət yoxdur</i></td></tr>}
             {invites.map((inv) => (
               <tr key={inv.id}>
                 <td className={["",'ui-align-left'].filter(Boolean).join(' ')}>{inv.email}</td>
                 <td className={""}>{ROLES.find((r) => r.key === inv.role)?.label || inv.role}</td>
                 <td className={""}>{formatDate(inv.expires_at)}</td>
-                <td className={""}><Button onClick={() => copyInviteLink(inv.id)} className="u-background-f0e6c8 u-border-0 u-padding-4px_10px u-border-radius-6px u-cursor-pointer u-font-size-12px">Kopyala</Button></td>
+                <td className={""}><Button onClick={() => copyInviteLink(inv.id)} className="u-background-warning_surface u-border-0 u-padding-4px_10px u-border-radius-6px u-cursor-pointer u-font-size-12px">Kopyala</Button></td>
                 <td className={""}><Button onClick={async () => (await appConfirm("Ləğv edilsin?", { danger: true })) && revokeInvite(inv.id)} variant="danger" size="compact">Ləğv et</Button></td>
               </tr>
             ))}

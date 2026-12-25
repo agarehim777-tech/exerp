@@ -85,7 +85,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .statement-list .two-line strong,
@@ -159,7 +159,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .vendor-toolbar label {
@@ -185,7 +185,7 @@
 
 .vendor-toolbar input:focus,
 .vendor-toolbar select:focus {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -230,8 +230,8 @@
 
 .vendor-row-button:hover,
 .vendor-row-button.active {
-  border-color: #b9ddcf;
-  background: #f4fbf8;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .vendor-row-button.active {
@@ -258,9 +258,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  border: 1px solid #b9ddcf;
+  border: 1px solid var(--success-border);
   border-radius: var(--radius);
-  background: #f7fbf9;
+  background: var(--bg-soft);
 }
 
 .vendor-profile-head h3,
@@ -295,7 +295,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .vendor-profile-quota {
@@ -352,7 +352,7 @@
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: #e9f5ef;
+  background: var(--success-surface);
   color: var(--accent-strong);
   padding: 0 10px;
   font-size: 12px;
@@ -370,9 +370,9 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border: 1px solid #b9ddcf;
+  border: 1px solid var(--success-border);
   border-radius: var(--radius);
-  background: #f7fbf9;
+  background: var(--bg-soft);
 }
 
 .wms-summary-grid div,
@@ -387,7 +387,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .wms-summary-grid strong,
@@ -402,23 +402,23 @@
 }
 
 .executive-insight-card.primary {
-  border-color: #bfdbfe;
-  background: #f7fbff;
+  border-color: var(--info-border);
+  background: var(--bg-soft);
 }
 
 .executive-insight-card.success {
-  border-color: #bbf7d0;
-  background: #f4fff8;
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .executive-insight-card.warning {
-  border-color: #fed7aa;
-  background: #fffaf3;
+  border-color: var(--warning-border);
+  background: var(--bg-soft);
 }
 
 .executive-insight-card.danger {
-  border-color: #fecaca;
-  background: #fff7f7;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .automation-rule-list {
@@ -1086,7 +1086,7 @@
   .hr-employee-registry-panel th,
   .hr-employee-registry-panel td {
     padding: 8px 8px;
-    font-size: 11px;
+    font-size: 12px;
     white-space: normal;
     overflow-wrap: anywhere;
   }

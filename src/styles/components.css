@@ -59,12 +59,12 @@
   min-height: 76px;
   margin: -4px 0 18px;
   padding: 14px 0 16px;
-  border-bottom: 1px solid #cfdcd7;
+  border-bottom: 1px solid var(--line-strong);
   align-items: center;
 }
 
 .main .page-header h1 {
-  color: #12352b;
+  color: var(--text-primary);
   font-family: var(--font-display);
   font-size: var(--font-size-page);
   font-weight: 600;
@@ -81,27 +81,27 @@
 }
 
 .main .primary-btn {
-  border: 1px solid #08765d;
-  background: #08765d;
+  border: 1px solid var(--action);
+  background: var(--action);
   color: #fff;
   box-shadow: 0 5px 14px rgba(8, 118, 93, 0.18);
 }
 
 .main .primary-btn:hover:not(:disabled) {
-  background: #075f4c;
-  border-color: #075f4c;
+  background: var(--action-hover);
+  border-color: var(--action-hover);
   transform: translateY(-1px);
 }
 
 .main .secondary-btn {
-  border-color: #c8d7d2;
-  background: #fff;
-  color: #24483d;
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
 }
 
 .main .panel {
-  border: 1px solid #d7e1dd;
-  background: #fff;
+  border: 1px solid var(--border);
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -109,11 +109,11 @@
   min-height: 42px;
   margin-bottom: 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #e3eae7;
+  border-bottom: 1px solid var(--border);
 }
 
 .main .panel-header h2 {
-  color: #183c31;
+  color: var(--text-primary);
   font-size: var(--font-size-xl);
   line-height: 1.3;
 }
@@ -121,36 +121,36 @@
 .main .tabs {
   gap: 4px;
   padding: 4px;
-  border: 1px solid #dce5e2;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #edf2f0;
+  background: var(--surface-subtle);
 }
 
 .main .tabs button {
   min-height: 32px;
   border: 0;
   border-radius: var(--radius-control);
-  color: #587068;
+  color: var(--text-muted);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
 
 .main .tabs button.active {
-  background: #fff;
-  color: #08644f;
+  background: var(--surface);
+  color: var(--action);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .main .table-wrap {
-  border: 1px solid #dce5e2;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
 }
 
-.main .table-wrap thead { background: #edf3f1; }
-.main .table-wrap th { color: #526b63; border-bottom: 1px solid #cedbd6; }
-.main .table-wrap tbody tr:nth-child(even) { background: #fafcfb; }
-.main .table-wrap tbody tr:hover { background: #eff8f4; }
+.main .table-wrap thead { background: var(--surface-subtle); }
+.main .table-wrap th { color: var(--text-muted); border-bottom: 1px solid var(--line-strong); }
+.main .table-wrap tbody tr:nth-child(even) { background: var(--bg-soft); }
+.main .table-wrap tbody tr:hover { background: var(--surface-subtle); }
 
 .main .metric-card {
   position: relative;
@@ -167,7 +167,7 @@
 }
 
 .main .metric-card strong {
-  color: #12352b;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -175,7 +175,7 @@
 .main .metric-card::after { display: none; }
 /* The trend line says whether a change is good: green up, red down, grey when there is nothing to compare. */
 .main .metric-card small.metric-trend-down { color: var(--danger); }
-.main .metric-card small.metric-trend-neutral { color: #60776f; }
+.main .metric-card small.metric-trend-neutral { color: var(--text-muted); }
 
 /* One KPI card look. Stat tiles (StatCard; the cashbook, invoice, report and reconciliation summaries) take the
    metric card's surface, border, top bar, label and number styles; the dashboard's "Bu gün" tiles take its
@@ -184,14 +184,14 @@
   position: relative;
   overflow: hidden;
   padding: 16px 18px;
-  border: 1px solid #d8e2de;
+  border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
-.main .ui-stat-card::before { position: absolute; inset: 0 0 auto; height: 3px; background: #13866a; content: ""; }
+.main .ui-stat-card::before { position: absolute; inset: 0 0 auto; height: 3px; background: var(--action); content: ""; }
 .main .ui-stat-card.ui-tone-warning::before { background: #d49524; }
-.main .ui-stat-card.ui-tone-danger::before { background: #c94a4a; }
+.main .ui-stat-card.ui-tone-danger::before { background: var(--danger); }
 .main .ui-stat-card > span,
 .main .ui-stat-card .ui-stat-label,
 .main .today-action > span {
@@ -206,7 +206,7 @@
 .main .ui-stat-card > strong,
 .main .ui-stat-card .ui-stat-value,
 .main .today-action > strong {
-  color: #12352b;
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 24px;
   font-weight: 600;
@@ -329,7 +329,7 @@
 .ui-performance-progress::-webkit-progress-bar { background: var(--surface-subtle); border-radius: var(--radius-control); }
 .ui-performance-progress::-webkit-progress-value { background: var(--action); border-radius: var(--radius-control); }
 /* Only the leader carries the accent; the rest of a ranking stays neutral. */
-.performance-row:not(:first-child) .ui-performance-progress { color: #a1a1aa; }
+.performance-row:not(:first-child) .ui-performance-progress { color: var(--text-muted); }
 .performance-row:not(:first-child) .ui-performance-progress::-webkit-progress-value { background: #a1a1aa; }
 .performance-row:not(:first-child) .ui-performance-progress::-moz-progress-bar { background: #a1a1aa; }
 .ui-performance-progress::-moz-progress-bar { background: var(--action); border-radius: var(--radius-control); }

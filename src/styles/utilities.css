@@ -5,20 +5,13 @@
 .u-align-items-flex_start{align-items:flex-start}
 .u-animation-slideInRight_0_25s_ease{animation:slideInRight 0.25s ease}
 .u-animation-slideIn_0_25s_ease_out{animation:slideIn 0.25s ease-out}
-.u-background-0b7a5c{background:#0b7a5c}
 .u-background-111827{background:#111827}
 .u-background-action{background:var(--action)}
 .u-background-border{background:var(--border)}
-.u-background-e6f4ef{background:#e6f4ef}
-.u-background-f0e6c8{background:#f0e6c8}
-.u-background-f0fdf4{background:#f0fdf4}
-.u-background-f9fafb{background:#f9fafb}
-.u-background-fafaf5{background:#fafaf5}
-.u-background-fdecea{background:#fdecea}
-.u-background-fef2f2{background:#fef2f2}
-.u-background-fef3c7{background:#fef3c7}
-.u-background-fff1f2{background:#fff1f2}
-.u-background-fff7ed{background:#fff7ed}
+.u-background-success_surface{background:var(--success-surface)}
+.u-background-warning_surface{background:var(--warning-surface)}
+.u-background-bg_soft{background:var(--bg-soft)}
+.u-background-danger_surface{background:var(--danger-surface)}
 .u-background-linear_gradient_135deg_action_action{background:linear-gradient(135deg,var(--action),var(--action))}
 .u-background-none{background:none}
 .u-background-rgba_15_23_42_0_45{background:rgba(15,23,42,0.45)}
@@ -30,23 +23,16 @@
 .u-background-text_primary{background:var(--text-primary)}
 .u-background-transparent{background:transparent}
 .u-border-0{border:0}
-.u-border-1px_dashed_0b7a5c{border:1px dashed #0b7a5c}
+.u-border-1px_dashed_action{border:1px dashed var(--action)}
 .u-border-1px_dashed_line_strong{border:1px dashed var(--line-strong)}
-.u-border-1px_solid_08745a{border:1px solid #08745a}
-.u-border-1px_solid_0d7a5f{border:1px solid #0d7a5f}
-.u-border-1px_solid_86efac{border:1px solid #86efac}
-.u-border-1px_solid_8b1e1e{border:1px solid #8b1e1e}
+.u-border-1px_solid_action{border:1px solid var(--action)}
+.u-border-1px_solid_success_border{border:1px solid var(--success-border)}
+.u-border-1px_solid_danger{border:1px solid var(--danger)}
 .u-border-1px_solid_border{border:1px solid var(--border)}
-.u-border-1px_solid_d1d5db{border:1px solid #d1d5db}
-.u-border-1px_solid_d4c9a3{border:1px solid #d4d4d8}
-.u-border-1px_solid_d5dfdc{border:1px solid #d5dfdc}
-.u-border-1px_solid_e2d8bc{border:1px solid #e2d8bc}
-.u-border-1px_solid_e5e7eb{border:1px solid #e5e7eb}
-.u-border-1px_solid_e6dfc9{border:1px solid #e4e4e7}
-.u-border-1px_solid_fdba74{border:1px solid #fdba74}
-.u-border-1px_solid_fecaca{border:1px solid #fecaca}
-.u-border-1px_solid_fecdd3{border:1px solid #fecdd3}
-.u-border-bottom-1px_dashed_e5e7eb{border-bottom:1px dashed #e5e7eb}
+.u-border-1px_solid_line_strong{border:1px solid var(--line-strong)}
+.u-border-1px_solid_warning_border{border:1px solid var(--warning-border)}
+.u-border-1px_solid_danger_border{border:1px solid var(--danger-border)}
+.u-border-bottom-1px_dashed_border{border-bottom:1px dashed var(--border)}
 .u-border-bottom-1px_solid_border{border-bottom:1px solid var(--border)}
 .u-border-collapse-collapse{border-collapse:collapse}
 .u-border-radius-10px{border-radius:10px}
@@ -60,7 +46,6 @@
 .u-border-radius-999px{border-radius:999px}
 .u-border-radius-9px{border-radius:9px}
 .u-border-top-1px_solid_border{border-top:1px solid var(--border)}
-.u-border-top-1px_solid_f3f4f6{border-top:1px solid #f3f4f6}
 .u-border-top-1px_solid_surface_subtle{border-top:1px solid var(--surface-subtle)}
 .u-bottom-0{bottom:0}
 .u-bottom-16px{bottom:16px}
@@ -73,30 +58,9 @@
 .u-box-shadow-10px_0_30px_rgba_15_23_42_16{box-shadow:-10px 0 30px rgba(15,23,42,.16)}
 .u-box-shadow-8px_0_32px_rgba_0_0_0_0_15{box-shadow:-8px 0 32px rgba(0,0,0,0.15)}
 .u-box-sizing-border_box{box-sizing:border-box}
-.u-color-08745a{color:#08745a}
-.u-color-0b7a5c{color:#0b7a5c}
-.u-color-0d7a5f{color:#0d7a5f}
-.u-color-0f2a20{color:#0f2a20}
-.u-color-111827{color:#111827}
-.u-color-12372c{color:#12372c}
-.u-color-15803d{color:#15803d}
-.u-color-173a30{color:#173a30}
-.u-color-374151{color:#374151}
-.u-color-5f7a70{color:#5f7a70}
-.u-color-66756f{color:#66756f}
-.u-color-6b7280{color:#6b7280}
-.u-color-6b7a72{color:#6b7a72}
-.u-color-71867f{color:#71867f}
-.u-color-7a8782{color:#7a8782}
-.u-color-82948e{color:#82948e}
-.u-color-8a6a1e{color:#8a6a1e}
-.u-color-8a9a92{color:#8a9a92}
-.u-color-8b1e1e{color:#8b1e1e}
-.u-color-92400e{color:#92400e}
-.u-color-991b1b{color:#991b1b}
-.u-color-9a3412{color:#9a3412}
+.u-color-text_muted{color:var(--text-muted)}
+.u-color-warning{color:var(--warning)}
 .u-color-action{color:var(--action)}
-.u-color-b23a3a{color:#b23a3a}
 .u-color-danger{color:var(--danger)}
 .u-color-fbe89a{color:#fbe89a}
 .u-color-info{color:var(--info)}
@@ -120,7 +84,6 @@
 .u-font-family-Sora_sans_serif{font-family:Sora, sans-serif}
 .u-font-family-monospace{font-family:monospace}
 .u-font-family-ui_monospace_monospace{font-family:ui-monospace, monospace}
-.u-font-size-11px{font-size:11px}
 .u-font-size-12px{font-size:12px}
 .u-font-size-13px{font-size:13px}
 .u-font-size-14px{font-size:14px}

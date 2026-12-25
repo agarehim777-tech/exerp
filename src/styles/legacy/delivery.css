@@ -7,7 +7,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .delivery-control-tile span,
@@ -56,8 +56,8 @@
 }
 
 .delivery-signal-row:hover {
-  border-color: #99cdbc;
-  background: #f7fbf9;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .delivery-signal-row div {
@@ -117,7 +117,7 @@
   place-items: center;
   border-radius: 999px;
   color: var(--accent-strong);
-  background: #e6f4ef;
+  background: var(--success-surface);
 }
 
 .delivery-detail-head h3 {
@@ -146,7 +146,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .delivery-detail-grid strong,
@@ -189,9 +189,9 @@
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
-  color: #475569;
-  background: #dfe6ee;
-  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--info-surface);
+  font-size: 12px;
 }
 
 .delivery-filter-tabs button.active span {
@@ -222,7 +222,7 @@
 }
 
 .delivery-driver-filter select:focus {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -254,7 +254,7 @@
 }
 
 .delivery-search:focus-within {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -321,7 +321,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 12px;
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .delivery-stock-check div {
@@ -350,21 +350,21 @@
 }
 
 .delivery-stock-check.ok {
-  border-color: #b7e2d2;
-  background: #f0fbf6;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .delivery-stock-check.ok strong {
-  color: #08734f;
+  color: var(--action);
 }
 
 .delivery-stock-check.danger {
-  border-color: #fecaca;
-  background: #fff5f5;
+  border-color: var(--danger-border);
+  background: var(--danger-surface);
 }
 
 .delivery-stock-check.danger strong {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .delivery-history-panel table {
@@ -392,7 +392,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .finance-control-tile span,
@@ -439,8 +439,8 @@
 }
 
 .finance-signal-row:hover {
-  border-color: #99cdbc;
-  background: #f7fbf9;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .finance-signal-row div {
@@ -510,7 +510,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .finance-cash-bridge span,
@@ -594,9 +594,9 @@
 }
 
 .module-link-btn.subtle {
-  color: #475569;
-  border-color: #d8e0ea;
-  background: #f8fafc;
+  color: var(--text-secondary);
+  border-color: var(--border);
+  background: var(--bg-soft);
 }
 
 .finance-category-list {
@@ -660,9 +660,9 @@
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
-  color: #475569;
-  background: #dfe6ee;
-  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--info-surface);
+  font-size: 12px;
 }
 
 .finance-filter-tabs button.active span {
@@ -708,14 +708,14 @@
 .finance-category-filter select:focus,
 .finance-date-filter input:focus,
 .finance-search-filter input:focus {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
 .finance-export-btn {
-  color: #15803d;
-  border-color: #bbf7d0;
-  background: #f0fdf4;
+  color: var(--action);
+  border-color: var(--success-border);
+  background: var(--success-surface);
 }
 
 .finance-ledger-panel table {
@@ -770,17 +770,17 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-card.overdue {
-  border-color: #fecaca;
-  background: #fffafb;
+  border-color: var(--danger-border);
+  background: var(--bg-soft);
 }
 
 .credit-card.today {
-  border-color: #bfdbfe;
-  background: #f8fbff;
+  border-color: var(--info-border);
+  background: var(--bg-soft);
 }
 
 .delivery-top,
@@ -834,10 +834,10 @@
   gap: 10px;
   align-items: flex-start;
   padding: 14px;
-  border: 1px solid #fecdd3;
+  border: 1px solid var(--danger-border);
   border-radius: var(--radius);
-  background: #fff1f2;
-  color: #9f1239;
+  background: var(--danger-surface);
+  color: var(--danger);
   line-height: 1.45;
 }
 

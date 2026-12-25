@@ -245,7 +245,7 @@ export default function PlatformAdminPage() {
                 <button type="button" className="link-btn" onClick={() => setForm({ ...form, modules: [] })}>Heç biri</button>
               </div>
             </div>
-            <div className="u-display-grid u-grid-template-columns-repeat_auto_fill_minmax_160px_1fr u-gap-6px u-padding-10px u-border-1px_solid_e6dfc9 u-border-radius-10px u-max-height-220px u-overflow-y-auto u-background-fafaf5">
+            <div className="u-display-grid u-grid-template-columns-repeat_auto_fill_minmax_160px_1fr u-gap-6px u-padding-10px u-border-1px_solid_border u-border-radius-10px u-max-height-220px u-overflow-y-auto u-background-bg_soft">
               {PLATFORM_MODULE_CHOICES.map((m) => (
                 <label key={m.id} className="u-display-flex u-align-items-center u-gap-6px u-font-size-13px u-cursor-pointer">
                   <input type="checkbox" checked={form.modules.includes(m.id)} onChange={() => toggleModule(m.id)} />
@@ -262,9 +262,9 @@ export default function PlatformAdminPage() {
         </form>
         {error && <div className="form-error u-margin-top-10px" >{error}</div>}
         {credential && (
-          <div className="u-margin-top-12px u-padding-14px u-border-radius-12px u-background-e6f4ef u-border-1px_solid_0d7a5f">
+          <div className="u-margin-top-12px u-padding-14px u-border-radius-12px u-background-success_surface u-border-1px_solid_action">
             <div className="u-font-weight-600 u-color-text_primary u-margin-bottom-6px">Admin girişi yaradıldı</div>
-            <div className="u-font-size-13px u-color-0f2a20">Bu məlumatı admin ilə paylaşın — bu pəncərəni bağladıqdan sonra parolu yenidən görə bilməyəcəksiniz.</div>
+            <div className="u-font-size-13px u-color-text_primary">Bu məlumatı admin ilə paylaşın — bu pəncərəni bağladıqdan sonra parolu yenidən görə bilməyəcəksiniz.</div>
             <div className="u-margin-top-8px u-display-grid u-gap-4px u-font-family-monospace u-font-size-14px">
               <div><strong>E-poçt:</strong> {credential.email}</div>
               {credential.password

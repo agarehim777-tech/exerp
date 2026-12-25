@@ -141,7 +141,7 @@ export function FixedAssetsPanel({ tenantId }) {
         <Button onClick={load} disabled={!tenantId || loading}>Yenilə</Button>
       </Toolbar>}
     >
-      <p className="u-margin-0 u-font-size-12px u-color-7a8782">
+      <p className="u-margin-0 u-font-size-12px u-color-text_muted">
         Dəyər 1600, yığılmış amortizasiya 1690 hesabındadır. Amortizasiya xətti üsulla, alışdan sonrakı aydan başlayaraq hər ay üçün 6400 hesabına yazılır.
       </p>
       {error && <Notice tone="danger">Əsas vəsaitlər oxunmadı: {error.message}</Notice>}
@@ -182,7 +182,7 @@ export function FixedAssetsPanel({ tenantId }) {
         <Toolbar>
           <Input type="month" aria-label="Amortizasiya dövrü" value={period} onChange={(e) => setPeriod(e.target.value)} />
           <Button disabled={busy || !/^\d{4}-\d{2}$/.test(period)} onClick={depreciate}>{busy ? "Hesablanır…" : "Amortizasiyanı hesabla"}</Button>
-          <span className="u-font-size-12px u-color-7a8782">Seçilmiş aya qədər hesablanmamış bütün aylar yazılır.</span>
+          <span className="u-font-size-12px u-color-text_muted">Seçilmiş aya qədər hesablanmamış bütün aylar yazılır.</span>
         </Toolbar>
       )}
 
@@ -219,9 +219,9 @@ export function FixedAssetsPanel({ tenantId }) {
         loading={loading} emptyText="Əsas vəsait qeydə alınmayıb."
         renderCell={(/** @type {any} */ row, column) => {
           if (column.key === "asset_no") return <strong>{row.asset_no}</strong>;
-          if (column.key === "name") return <>{row.name}<br /><small className="u-color-7a8782">{FIXED_ASSET_CATEGORIES[row.category] || row.category} · {row.useful_life_months} ay · aylıq {money(Number(row.monthly_amount || 0))}</small></>;
+          if (column.key === "name") return <>{row.name}<br /><small className="u-color-text_muted">{FIXED_ASSET_CATEGORIES[row.category] || row.category} · {row.useful_life_months} ay · aylıq {money(Number(row.monthly_amount || 0))}</small></>;
           if (column.key === "cost") return money(Number(row.cost || 0));
-          if (column.key === "accumulated") return <>{money(Number(row.accumulated || 0))}{row.last_period && <><br /><small className="u-color-7a8782">son ay: {String(row.last_period).slice(0, 7)}</small></>}</>;
+          if (column.key === "accumulated") return <>{money(Number(row.accumulated || 0))}{row.last_period && <><br /><small className="u-color-text_muted">son ay: {String(row.last_period).slice(0, 7)}</small></>}</>;
           if (column.key === "book_value") return money(Number(row.book_value || 0));
           if (column.key === "status") {
             const [label, tone] = STATUS[row.status] || [row.status, "neutral"];

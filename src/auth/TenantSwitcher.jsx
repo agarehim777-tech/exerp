@@ -41,7 +41,7 @@ export default function TenantSwitcher() {
       </button>
       {open && (
         <div className="tenant-switcher-panel">
-          <div className="u-font-size-11px u-color-5f7a70 u-padding-6px_10px">
+          <div className="u-font-size-12px u-color-text_muted u-padding-6px_10px">
             Şirkətləriniz ({memberships.length})
           </div>
           {memberships.map((m) => {
@@ -54,7 +54,7 @@ export default function TenantSwitcher() {
                   className={`tenant-switcher-row-btn ${isActive ? "sx-83e4487" : "sx-1e29eef"} ${isActive ? "sx-7c2de19" : "sx-4c30a91"}`}
  >
                   {isActive ? <><Check size={14} aria-hidden="true" className="u-vertical-align-middle" />{" "}</> : ""}{m.tenants?.name}
-                  <span className="u-color-8a9a92 u-font-size-11px u-margin-left-6px">/{m.tenants?.slug}</span>
+                  <span className="u-color-text_muted u-font-size-12px u-margin-left-6px">/{m.tenants?.slug}</span>
                   <span className="tenant-switcher-inline-role-badge">{roleLabel(m.role)}</span>
                 </button>
                 {m.role === "owner" && !isActive && (

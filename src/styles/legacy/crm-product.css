@@ -5,7 +5,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .db-status-grid span,
@@ -24,7 +24,7 @@
 
 .module-action-panel {
   border-color: rgba(27, 98, 178, 0.18);
-  background: #fff;
+  background: var(--surface);
 }
 
 .module-action-note {
@@ -71,7 +71,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .audit-row > div:first-child {
@@ -126,7 +126,7 @@
 .field input:focus,
 .modal-form input:focus,
 .modal-form select:focus {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -223,7 +223,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .factory-order-snapshot span,
@@ -359,8 +359,8 @@
   min-width: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: #fbfdff;
-  color: #344154;
+  background: var(--surface);
+  color: var(--text-secondary);
   outline: 0;
   font-size: 16px;
   box-shadow: 0 2px 5px rgba(21, 25, 34, 0.08);
@@ -443,9 +443,9 @@
   align-content: center;
   gap: 4px;
   padding: 12px 14px;
-  border: 1px solid #e2dac3;
+  border: 1px solid var(--border);
   border-radius: var(--radius-dashboard);
-  background: #fffdfa;
+  background: var(--surface);
   text-align: left;
 }
 
@@ -464,24 +464,24 @@
 }
 
 .product-360-metric.success {
-  border-color: #bde4d5;
-  background: #f4fcf8;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .product-360-metric.recommendation {
   grid-column: span 2;
-  border-color: #b9d9cb;
-  background: #eef9f4;
+  border-color: var(--success-border);
+  background: var(--surface-subtle);
 }
 
 .product-360-metric.attention {
-  border-color: #edc978;
-  background: #fff9e9;
+  border-color: var(--warning-border);
+  background: var(--warning-surface);
 }
 
 .product-360-metric.recommendation.attention {
-  border-color: #edc978;
-  background: #fff9e9;
+  border-color: var(--warning-border);
+  background: var(--warning-surface);
 }
 
 .product-360-flow-strip {
@@ -491,7 +491,7 @@
   margin-bottom: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-dashboard);
-  background: #f8faf9;
+  background: var(--bg-soft);
   overflow: hidden;
 }
 
@@ -531,8 +531,8 @@
 
 .product-360-summary-button:hover,
 .product-360-summary-button:focus-visible {
-  border-color: #0b7a5c;
-  background: #f1fbf7;
+  border-color: var(--action);
+  background: var(--bg-soft);
   outline: none;
 }
 
@@ -543,7 +543,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #08775d;
+  color: var(--action);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -552,7 +552,7 @@
 }
 
 .product-history-link:hover {
-  color: #064f40;
+  color: var(--text-secondary);
 }
 
 .product-360-card .warehouse-balance-table {
@@ -587,7 +587,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-dashboard);
   color: var(--text);
-  background: #fff;
+  background: var(--surface);
   font: inherit;
 }
 
@@ -609,7 +609,7 @@
   padding: 6px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-dashboard);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 16px 38px rgba(15, 23, 42, .18);
 }
 
@@ -629,10 +629,10 @@
 }
 
 .order-search-select-menu button:hover,
-.order-search-select-menu button[aria-selected="true"] { background: #eef8f5; }
+.order-search-select-menu button[aria-selected="true"] { background: var(--surface-subtle); }
 .order-search-select-menu button > span { min-width: 0; display: grid; gap: 2px; }
 .order-search-select-menu strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.order-search-select-menu small { color: var(--muted); font-size: 11px; }
+.order-search-select-menu small { color: var(--muted); font-size: 12px; }
 .order-search-select-empty,
 .order-search-select-hint { padding: 10px; color: var(--muted); font-size: 12px; text-align: center; }
 
@@ -666,14 +666,14 @@
   padding: 10px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .serial-pick-list label {
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -689,12 +689,12 @@
   place-items: center;
   border: 0;
   border-radius: var(--radius);
-  color: #fb7185;
+  color: var(--danger);
   background: transparent;
 }
 
 .line-delete:hover {
-  background: #fff1f2;
+  background: var(--danger-surface);
   color: var(--red);
 }
 
@@ -719,7 +719,7 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
-  color: #b91c1c;
+  color: var(--danger);
   font-size: 12px;
   font-weight: 600;
 }
@@ -754,7 +754,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .credit-plan-summary span,
@@ -894,9 +894,9 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  color: #475569;
-  background: #dfe6ee;
-  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--info-surface);
+  font-size: 12px;
 }
 
 .sales-filter-toolbar .tabs button.active strong {
@@ -980,7 +980,7 @@
 .sales-seller-filter select:focus,
 .sales-date-filter input:focus,
 .sales-search-field div:focus-within {
-  border-color: #9ac7ba;
+  border-color: var(--success-border);
   box-shadow: 0 0 0 3px rgba(18, 128, 92, 0.12);
 }
 
@@ -1012,7 +1012,7 @@
 
 .crm-pipeline-toolbar .tabs span,
 .credit-risk-center .status-badge {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .crm-pipeline-toolbar .tabs span {
@@ -1021,8 +1021,8 @@
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
-  background: #dfe7ef;
-  color: #475569;
+  background: var(--info-surface);
+  color: var(--text-secondary);
 }
 
 .crm-pipeline-toolbar .tabs .active span {
@@ -1040,7 +1040,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .crm-registry-toolbar label {
@@ -1102,7 +1102,7 @@
 
 .crm-registry-count span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .crm-registry-count strong {
@@ -1160,7 +1160,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .crm-kanban-head {
@@ -1206,14 +1206,14 @@
 }
 
 .crm-kanban-card:hover {
-  border-color: #99cdbc;
-  background: #f7fbf9;
+  border-color: var(--success-border);
+  background: var(--bg-soft);
 }
 
 .crm-kanban-card.is-selected,
 .crm-pipeline-row.is-selected {
   border-color: var(--accent-strong);
-  background: #eef9f4;
+  background: var(--surface-subtle);
   box-shadow: 0 0 0 2px rgba(18, 128, 92, 0.12);
 }
 
@@ -1243,7 +1243,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: var(--text);
-  background: #fbfcfe;
+  background: var(--bg-soft);
   text-align: left;
 }
 
@@ -1269,9 +1269,9 @@
   gap: 12px;
   margin-top: 12px;
   padding: 12px;
-  border: 1px solid #b9ddcf;
+  border: 1px solid var(--success-border);
   border-radius: var(--radius);
-  background: #f7fbf9;
+  background: var(--bg-soft);
 }
 
 .crm-pipeline-selection > div {
@@ -1335,7 +1335,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .customer-portal-panel table,
@@ -1390,7 +1390,7 @@
 .modal-card.customer-360-modal-card {
   width: min(1180px, calc(100vw - 28px));
   max-height: calc(100vh - 32px);
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .modal-head.customer-360-head {
@@ -1427,13 +1427,13 @@
 }
 
 .hr-document-grid div.complete {
-  border-color: #c8ead8;
-  background: #f6fffb;
+  border-color: var(--success-border);
+  background: var(--surface);
 }
 
 .hr-document-grid div.attention {
-  border-color: #fed7aa;
-  background: #fff8ed;
+  border-color: var(--warning-border);
+  background: var(--warning-surface);
 }
 
 .hr-document-grid span {
@@ -1445,7 +1445,7 @@
 .hr-document-grid span small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1600,7 +1600,7 @@
 
 .customer-360-contract-card.is-overdue {
   border-left-color: #ef4444;
-  background: #fffafa;
+  background: var(--bg-soft);
 }
 
 .customer-360-contract-head {
@@ -1658,7 +1658,7 @@
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .customer-360-contract-meta strong,
@@ -1691,7 +1691,7 @@
 .customer-360-schedule-preview {
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #f8fafc;
+  background: var(--bg-soft);
 }
 
 .customer-360-schedule-preview summary {
@@ -1791,7 +1791,7 @@
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .customer-360-credit-card dd {
@@ -1820,12 +1820,12 @@
 }
 
 .barcode-lines rect {
-  fill: #111827;
+  fill: var(--text-primary);
 }
 
 .barcode-badge small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -1846,7 +1846,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .help-article h3 {
@@ -1874,9 +1874,9 @@
   align-items: center;
   padding: 0 8px;
   border-radius: 999px;
-  color: #0f6d4e;
-  background: #e5f7ef;
-  font-size: 11px;
+  color: var(--action);
+  background: var(--success-surface);
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1887,7 +1887,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .accounting-statement-grid {
@@ -1933,7 +1933,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #fbfcfe;
+  background: var(--bg-soft);
 }
 
 .invoice-paper-head span,

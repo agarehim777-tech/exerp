@@ -73,7 +73,7 @@ export default function CrmActivitiesPage() {
             <div className="u-flex-1">
               <div className="u-font-weight-600">{a.subject}</div>
               {a.body && <div className="u-font-size-13px u-color-text_secondary u-margin-top-2px">{a.body}</div>}
-              <div className="u-font-size-11px u-color-text_secondary u-margin-top-4px">
+              <div className="u-font-size-12px u-color-text_secondary u-margin-top-4px">
                 {a.customer?.name && <b className="u-color-action">{a.customer.name} · </b>}
                 {formatDateTime(a.occurred_at)}
               </div>

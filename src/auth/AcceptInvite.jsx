@@ -32,7 +32,7 @@ export default function AcceptInvite() {
       <h2>Şirkət dəvəti</h2>
       {status === "checking" && <p>Yoxlanılır…</p>}
       {status === "ok" && <p className="u-color-text_primary"><CircleCheck size={16} aria-hidden="true" className="u-vertical-align-middle" /> Dəvət qəbul edildi. Yönləndirilirsiniz…</p>}
-      {status === "error" && <p className="u-color-b23a3a"><CircleX size={16} aria-hidden="true" className="u-vertical-align-middle" /> {msg}</p>}
+      {status === "error" && <p className="u-color-danger"><CircleX size={16} aria-hidden="true" className="u-vertical-align-middle" /> {msg}</p>}
     </div>
   );
 }

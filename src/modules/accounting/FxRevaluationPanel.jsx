@@ -81,7 +81,7 @@ export function FxRevaluationPanel({ tenantId }) {
       title="Valyuta kassaları və debitorların yenidən qiymətləndirilməsi"
       actions={<Toolbar><Button onClick={load} disabled={!tenantId || loading}>Yenilə</Button></Toolbar>}
     >
-      <p className="u-margin-0 u-font-size-12px u-color-7a8782">
+      <p className="u-margin-0 u-font-size-12px u-color-text_muted">
         Ayın sonunda xarici valyutalı kassanın qalığı ayın son gününün məzənnəsi ilə (Valyutalar səhifəsi; USD üçün məzənnə yoxdursa 1,70)
         yenidən qiymətləndirilir. Xarici valyutalı təhvil verilmiş satışlar üzrə müştərinin qalan borcu (1200) da eyni məzənnə ilə
         yenidən qiymətləndirilir. Fərq ayın son günü ilə yazılır: artım 4950 Məzənnə fərqindən gəlir, azalma 6950 Məzənnə fərqindən zərər hesabına.
