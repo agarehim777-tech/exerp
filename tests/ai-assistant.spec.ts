@@ -79,5 +79,6 @@ test("@ai browser recovers after losing connectivity", async ({ page, context })
   }
   await input.fill(question);
   await input.press("Enter");
-  await expect(page.getByText("Aktiv müştəri sayı: 1.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hesabat rejimi · Aktiv müştəri sayı: 1.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "İnternet bağlantınızı" })).toHaveCount(0);
 });
