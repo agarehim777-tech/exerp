@@ -6,7 +6,7 @@ const db = vi.hoisted(() => ({ rows: { cash_transactions: 0, expenses: 0 }, rang
 vi.mock('../shared/hooks/useRealtimeResync.js', () => ({ useRealtimeResync: () => false }));
 vi.mock('../integrations/supabase/client', () => ({
   supabase: {
-    rpc: async () => ({ data: { balances: [] }, error: null }),
+    rpc(name) { return name === 'employee_directory' ? this.from(name) : Promise.resolve({ data: { balances: [] }, error: null }); },
     from: (table) => {
       let start = 0, end = Infinity;
       const builder = {

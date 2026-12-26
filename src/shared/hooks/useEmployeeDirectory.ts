@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readAllRows } from "../../services/readAllRows.js";
 import { supabase } from "../../integrations/supabase/client";
 
 export interface DirectoryEmployee { id: string; name: string; department: string; position: string; userId: string | null }
@@ -9,7 +10,7 @@ export function useEmployeeDirectory(tenantId: string | null | undefined, enable
   useEffect(() => {
     if (!tenantId || !enabled) return;
     let current = true;
-    void supabase.rpc("employee_directory", { _tenant_id: tenantId }).then(({ data }) => {
+    void readAllRows(() => supabase.rpc("employee_directory", { _tenant_id: tenantId }).order("id")).then(({ data }) => {
       if (!current) return;
       setLoaded({ tenantId, rows: (data || []).map((row) => ({
         id: row.record_key || row.id, name: row.full_name, department: row.department || "", position: row.position || "", userId: row.user_id,

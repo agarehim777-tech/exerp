@@ -123,6 +123,11 @@ describe("whole-tenant reads go through readAllRows", () => {
     "src/modules/warehouse/StockAgingPanel.jsx": ["inventory_aging_v", "inventory_cost_layers"],
   };
 
+  it.each(["src/shared/hooks/useCashbook.js", "src/shared/hooks/useEmployeeDirectory.ts", "src/modules/warehouse/ProductBalancesPage.jsx"])(
+    "%s reads the whole employee directory", (file) => {
+      expect(readFileSync(file, "utf8")).toMatch(/readAllRows\(\(\) => supabase\.rpc\(['"]employee_directory['"]/);
+    });
+
   it.each(Object.entries(guarded))("%s", (file, tables) => {
     const source = readFileSync(file, "utf8");
     for (const table of tables) {
