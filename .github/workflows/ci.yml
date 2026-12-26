@@ -175,6 +175,11 @@ jobs:
         if: ${{ !cancelled() && steps.readonly_identity.outcome == 'success' }}
         run: node scripts/verify-readonly-audit.mjs
 
+      - name: Report permissions and offline recovery (local)
+        run: |
+          test "$E2E_LOCAL" = 1
+          npm run e2e -- tests/ai-assistant.spec.ts --workers=1 --output=test-results/reports
+
       - name: Browser and tenant-isolation tests (local)
         if: ${{ !cancelled() }}
         run: npm run e2e -- --grep-invert "@lifecycle|@ai" --output=test-results/browser
