@@ -134,6 +134,13 @@ jobs:
           start() { supabase start -x studio,imgproxy,vector,logflare,postgres-meta,supavisor,inbucket; }
           start || { echo "::warning::supabase start failed, retrying once"; supabase stop --no-backup || true; start; }
 
+      # The unit tests only have a stand-in for pg_cron; here the extension is real.
+      - name: Nightly database jobs are registered with pg_cron
+        run: |
+          result=$(psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -XqAt -v ON_ERROR_STOP=1 -f scripts/check-nightly-jobs.sql)
+          echo "$result"
+          ! grep -qE '\|(missing|failed)$' <<< "$result"
+
       - name: Export local Supabase endpoints
         run: supabase status -o env | sed -E 's/^([A-Z_]+)="(.*)"$/\1=\2/' | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=' >> "$GITHUB_ENV"
 

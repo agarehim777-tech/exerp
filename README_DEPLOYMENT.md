@@ -161,6 +161,7 @@ GitHub Actions additionally runs `supabase db lint --linked --level error`, a po
 - **RTO:** 2 saat. Son uğurlu artifact ehtiyat Supabase layihəsinə (`cvjctwgdyzhijhzhhjqd`) bərpa edilir.
 - Ehtiyat layihə sınaq bazası deyil: CI heç bir Supabase layihəsinə qoşulmur, ehtiyat layihəyə yalnız `Supabase Restore Drill` yazır.
 - Bərpa yalnız boş ehtiyat bazaya aparılır (workflow bunu yoxlayır). Hər bərpadan əvvəl **yalnız ehtiyat layihənin** SQL Editor-unda: `DROP SCHEMA IF EXISTS private CASCADE; DROP SCHEMA public CASCADE; CREATE SCHEMA public; GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role; GRANT ALL ON SCHEMA public TO postgres, service_role; DELETE FROM auth.users;` (istifadəçilər production backup-ından bərpa olunur).
+- Gecə işləri (`pg_cron`) backup-a daxil deyil. Real bərpadan sonra bərpa olunmuş layihədə `supabase/migrations/20261226150000_nightly_jobs.sql` faylını SQL Editor-da bir dəfə işlədin; `scripts/check-nightly-jobs.sql` nəticəni göstərir.
 - Ayda ən azı bir dəfə `Supabase Restore Drill` workflow-u `RESTORE` təsdiqi ilə işlədilməlidir.
 - Production backup GitHub runner-larında IPv4 uyğun Supabase session pooler üzərindən `SUPABASE_DB_PASSWORD` ilə işləyir. `SUPABASE_DB_URL` yalnız production hədəfini restore zamanı ayırd etmək, `RESTORE_DATABASE_URL` isə yalnız ehtiyat layihə üçün istifadə olunur.
 - Deploy lifecycle gate üçün `E2E_TEST_USER` və `E2E_TEST_PASS` ayrıca, demo datası olan test tenantına aid olmalıdır; production administrator hesabı istifadə edilməməlidir.
