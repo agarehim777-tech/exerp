@@ -9,7 +9,7 @@ import { describeCreditError } from "../lib/creditErrors.js";
 // Credit commands (payment schedule dates, payments, initial payments, activation, SMS).
 // All of them go through the server commands
 // (rescheduleCreditInstallment, postCreditPayment, startCreditContract); there is no browser credits list.
-export function createCreditActions({ activeTenantId, auditOperation, creditRecords, notify, refreshDbOrders, requirePermission }) {
+export function createCreditActions({ activeTenantId, auditOperation, can = /** @type {(permission: string) => boolean} */ (() => false), creditRecords, notify, refreshDbOrders, requirePermission }) {
   // The command is already saved when this runs. A failed reload used to land in the command's catch and say
   // "qeydə alınmadı", so the cashier took the same payment again under a new receipt key.
   async function refreshAfterSave() {
@@ -109,7 +109,7 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
   }
 
   async function payCreditInitial(creditId, amount, requestKey) {
-    if (!requirePermission("credits.manage", "ilkin ödəniş qəbul etmək")) return false;
+    if (!can("sales.create") && !requirePermission("credits.manage", "ilkin ödəniş qəbul etmək")) return false;
     const targetCredit = creditRecords.find((credit) => credit.id === creditId);
     if (!targetCredit) {
       notify("Kredit tapılmadı.", "warning");
@@ -147,7 +147,7 @@ export function createCreditActions({ activeTenantId, auditOperation, creditReco
 
 
   async function startCredit(creditId, startDate) {
-    if (!requirePermission("credits.manage", "krediti başlatmaq")) return false;
+    if (!can("sales.create") && !requirePermission("credits.manage", "krediti başlatmaq")) return false;
     const targetCredit = creditRecords.find((credit) => credit.id === creditId);
     if (!targetCredit) {
       notify("Kredit tapılmadı.", "warning");

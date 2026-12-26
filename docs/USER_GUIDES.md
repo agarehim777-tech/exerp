@@ -4,6 +4,15 @@ Hər rol üçün bir səhifəlik qısa təlimat. Pilot şirkətin hər istifadə
 
 Menyu adları sistemdəki kimi yazılıb. Bir düymə görünmürsə, sizin rolunuzun o əməliyyata icazəsi yoxdur. Bu halda adminə müraciət edin.
 
+| Rol | Dəyişir | Yalnız baxır | Görmür |
+|---|---|---|---|
+| Satıcı | Satış, müştəri, müqavilə, kreditlə satışın ilkin ödənişi və başladılması | Kredit, faktura, anbar, təhvil-təslim | Kassa jurnalı, xərclər, mühasibat, maaşlar |
+| Kassir | Kassa, xərc, kredit ödənişi, faktura | Satış, müştəri | Mühasibat, maaşlar |
+| Anbardar | Anbar, sayım, təhvil-təslim | Satış, satınalma, istehsal | Kassa, mühasibat, maaşlar |
+| Mühasib | Mühasibat, kassa, vergi, satınalma, əməkhaqqı, KPI, hesabatlar | Satış, müştəri, anbar | İstifadəçilər və rollar |
+
+Mühasibat dövrünü bağlamaq, hesablar planını və əməkdaş siyahısını dəyişmək, istifadəçi dəvət etmək yalnız Sahib və Admin üçündür.
+
 ---
 
 ## Hamı üçün
@@ -22,7 +31,7 @@ Menyu adları sistemdəki kimi yazılıb. Bir düymə görünmürsə, sizin rolu
 
 ---
 
-## Satış meneceri
+## Satış meneceri (rol: Satıcı)
 
 **Yeni satış**
 1. **Satışlar** səhifəsində **Yeni satış yarat** düyməsini basın.
@@ -44,7 +53,7 @@ Menyu adları sistemdəki kimi yazılıb. Bir düymə görünmürsə, sizin rolu
 
 ---
 
-## Kassir / maliyyə əməkdaşı
+## Kassir (rol: Kassir)
 
 **Kredit üzrə ödəniş qəbulu**
 1. **Kredit İdarəetməsi** səhifəsinə keçin. **Bu gün və gecikmiş ödənişlər** siyahısından və ya axtarışdan müştərini tapın.
@@ -66,7 +75,7 @@ Menyu adları sistemdəki kimi yazılıb. Bir düymə görünmürsə, sizin rolu
 
 ---
 
-## Anbar əməkdaşı
+## Anbar əməkdaşı (rol: Anbardar)
 
 **Təhvil**
 1. **Təhvil İdarəetməsi** səhifəsində **Təhvil növbəsi**ni açın və sifarişin **Təhvil kartı**na baxın.
@@ -87,7 +96,7 @@ Menyu adları sistemdəki kimi yazılıb. Bir düymə görünmürsə, sizin rolu
 
 ---
 
-## Mühasib
+## Mühasib (rol: Mühasib)
 
 **Gündəlik / həftəlik**
 - **Satış fakturaları**: sifarişlər üzrə faktura və ödəniş statusu.

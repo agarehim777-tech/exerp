@@ -3747,6 +3747,9 @@ isOneToOne: false
 "set_tenant_membership_suspended":
 { Args: { "_tenant_id": string,"_member_id": string,"_suspended": boolean }; Returns: undefined
                            },
+"employee_directory":
+{ Args: { "_tenant_id": string }; Returns: { "id": string,"record_key": string | null,"user_id": string | null,"full_name": string,"position": string | null,"department": string | null }[]
+                           },
 "list_message_participants":
 { Args: { "_tenant_id": string }; Returns: { "user_id": string,"full_name": string | null }[]
                            },
@@ -4086,7 +4089,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_type": "asset"|"liability"|"equity"|"revenue"|"expense","app_role": "owner"|"admin"|"member"|"viewer","invoice_status": "draft"|"matched"|"exception"|"approved"|"paid"|"cancelled","order_status": "draft"|"confirmed"|"shipped"|"delivered"|"cancelled","payment_status": "unpaid"|"partial"|"paid"|"refunded","po_status": "draft"|"approved"|"partial"|"received"|"closed"|"cancelled","quote_status": "draft"|"sent"|"accepted"|"rejected"|"expired","sales_invoice_status": "draft"|"issued"|"partial"|"paid"|"overdue"|"cancelled","shipment_status": "pending"|"packed"|"shipped"|"delivered"|"cancelled","tenant_status": "active"|"frozen"|"deleted"
+            "account_type": "asset"|"liability"|"equity"|"revenue"|"expense","app_role": "owner"|"admin"|"member"|"viewer"|"seller"|"cashier"|"storekeeper"|"accountant","invoice_status": "draft"|"matched"|"exception"|"approved"|"paid"|"cancelled","order_status": "draft"|"confirmed"|"shipped"|"delivered"|"cancelled","payment_status": "unpaid"|"partial"|"paid"|"refunded","po_status": "draft"|"approved"|"partial"|"received"|"closed"|"cancelled","quote_status": "draft"|"sent"|"accepted"|"rejected"|"expired","sales_invoice_status": "draft"|"issued"|"partial"|"paid"|"overdue"|"cancelled","shipment_status": "pending"|"packed"|"shipped"|"delivered"|"cancelled","tenant_status": "active"|"frozen"|"deleted"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -4206,7 +4209,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_type": ["asset", "liability", "equity", "revenue", "expense"],"app_role": ["owner", "admin", "member", "viewer"],"invoice_status": ["draft", "matched", "exception", "approved", "paid", "cancelled"],"order_status": ["draft", "confirmed", "shipped", "delivered", "cancelled"],"payment_status": ["unpaid", "partial", "paid", "refunded"],"po_status": ["draft", "approved", "partial", "received", "closed", "cancelled"],"quote_status": ["draft", "sent", "accepted", "rejected", "expired"],"sales_invoice_status": ["draft", "issued", "partial", "paid", "overdue", "cancelled"],"shipment_status": ["pending", "packed", "shipped", "delivered", "cancelled"],"tenant_status": ["active", "frozen", "deleted"]
+            "account_type": ["asset", "liability", "equity", "revenue", "expense"],"app_role": ["owner", "admin", "member", "viewer", "seller", "cashier", "storekeeper", "accountant"],"invoice_status": ["draft", "matched", "exception", "approved", "paid", "cancelled"],"order_status": ["draft", "confirmed", "shipped", "delivered", "cancelled"],"payment_status": ["unpaid", "partial", "paid", "refunded"],"po_status": ["draft", "approved", "partial", "received", "closed", "cancelled"],"quote_status": ["draft", "sent", "accepted", "rejected", "expired"],"sales_invoice_status": ["draft", "issued", "partial", "paid", "overdue", "cancelled"],"shipment_status": ["pending", "packed", "shipped", "delivered", "cancelled"],"tenant_status": ["active", "frozen", "deleted"]
           }
         }
 } as const

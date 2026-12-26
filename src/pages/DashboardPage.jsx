@@ -13,6 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Button, MetricCard, Panel, PanelHeader, Select, Skeleton } from "../shared/ui/primitives.tsx";
+import { usePermissions } from "../shared/hooks/usePermissions.js";
 import { cashAmount, money, percent } from "../services/format.js";
 import { formatCurrencyTotals, sumByCurrency } from "../shared/lib/currencyTotals.ts";
 import { useAuth } from "../auth/AuthProvider.jsx";
@@ -161,7 +162,9 @@ export default function DashboardPage({
 }) {
   const navigate = useNavigate();
   const { activeMembership } = useAuth();
-  const cashbook = useCashbook(activeMembership?.tenant_id);
+  // Roles without the cash module (a seller) see no cash balance or expenses here.
+  const showsCash = usePermissions().canView("finance");
+  const cashbook = useCashbook(showsCash ? activeMembership?.tenant_id : null);
   const [preferredCurrency, setPreferredCurrency] = useState("AZN");
   const validOrders = orders.filter((order) => !isCancelled(order));
   const currencies = [...new Set(validOrders.map(orderCurrency))].sort();
@@ -252,7 +255,7 @@ export default function DashboardPage({
       </section>
 
       <Panel className="today-panel" aria-label="Bu gün görüləcək işlər">
-        <PanelHeader title="Bu gün" subtitle="Bu gün ödənişi olan və gecikmiş kreditlər, təsdiq gözləyən xərclər və kassa qalığı" icon={CalendarClock} />
+        <PanelHeader title="Bu gün" subtitle={`Bu gün ödənişi olan və gecikmiş kreditlər${showsCash ? ", təsdiq gözləyən xərclər və kassa qalığı" : ""}`} icon={CalendarClock} />
         <div className="today-actions">
           <button type="button" className="today-action" data-testid="today-due" onClick={() => navigate(`${pathForModule("credits")}?filter=${encodeURIComponent("Bugünkü")}`)}>
             <span>Bu gün ödəniş</span>
@@ -264,16 +267,16 @@ export default function DashboardPage({
             <strong>{ordersLoaded ? today.overdue.count : "…"}</strong>
             <small>{ordersLoaded ? money(today.overdue.amount) : "Yüklənir"}</small>
           </button>
-          <button type="button" className={`today-action ${today.pendingExpenses.count ? "warning" : ""}`} data-testid="today-expenses" onClick={onOpenPendingExpenses}>
+          {showsCash && <button type="button" className={`today-action ${today.pendingExpenses.count ? "warning" : ""}`} data-testid="today-expenses" onClick={onOpenPendingExpenses}>
             <span>Təsdiq gözləyən xərc</span>
             <strong>{today.pendingExpenses.count}</strong>
             <small>{formatCurrencyTotals(today.pendingExpenses.totals)}</small>
-          </button>
-          <button type="button" className="today-action" data-testid="today-cash" onClick={() => navigate(pathForModule("cashbook"))}>
+          </button>}
+          {showsCash && <button type="button" className="today-action" data-testid="today-cash" onClick={() => navigate(pathForModule("cashbook"))}>
             <span>Kassa qalığı</span>
             <strong>{today.cashBalance === null ? "…" : money(today.cashBalance)}</strong>
             <small>{today.cashBalance === null ? "Yüklənir" : today.otherCurrencyAccounts ? `AZN · ${today.otherCurrencyAccounts} başqa valyutada hesab` : "Bütün AZN hesabları"}</small>
-          </button>
+          </button>}
         </div>
       </Panel>
 

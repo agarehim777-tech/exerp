@@ -52,6 +52,7 @@ const syncedCollections = ["employees", "departments", "leaveRequests", "vacanci
 import { useGitHubSync } from "./shared/hooks/useGitHubSync.js";
 import { dbOrderToLegacy, openingCreditToLegacyOrder } from "./shared/adapters/erpShape.js";
 import { usePermissions } from "./shared/hooks/usePermissions.js";
+import { useEmployeeDirectory } from "./shared/hooks/useEmployeeDirectory.ts";
 import {
   BarChart3,
   Bell,
@@ -293,9 +294,11 @@ function App() {
   const bonusLedger = useSalesBonusLedger(activeTenantId);
   const { salesBonusRows, periodBonusRows, kpiEmployeeRows, kpiTargetRows, activeKpiPeriod } = useKpiViews({ state, selectedKpiPeriod, kpiLedger, bonusLedger });
   const legacyCurrentUser = useMemo(() => getCurrentUser(state.settings), [state.settings]);
+  const { matrix: dbMatrix, can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
+  const directory = useEmployeeDirectory(activeTenantId, !dbPermissionsLoading && Boolean(dbRole) && !dbCan("hr", "view"));
   const salesUsers = useMemo(() => {
     const byName = new Map();
-    (state.employees || [])
+    [...(state.employees || []), ...directory]
       .filter((employee) => normalize(employee.department) === normalize("Satış"))
       .forEach((employee) => byName.set(normalize(employee.name), employee));
     (state.settings?.users || [])
@@ -316,8 +319,7 @@ function App() {
         });
       });
     return [...byName.values()];
-  }, [state.employees, state.settings?.users]);
-  const { matrix: dbMatrix, can: dbCan, role: dbRole, loading: dbPermissionsLoading } = usePermissions();
+  }, [state.employees, directory, state.settings?.users]);
   const assistant = useAssistantAccess(activeTenantId, authUser?.id, dbRole, !dbPermissionsLoading && !!dbMatrix?.assistant?.view, accessRevision);
   // The signed-in user and their database role are the identity; the legacy snapshot user/role is only used
   // in the demo/self-hosted mode without Supabase auth.
@@ -522,7 +524,7 @@ function App() {
   });
 
   const { sendCreditSms, updateCreditPaymentDate, receiveCreditPayment, payCreditInitial, startCredit } = createCreditActions({
-    activeTenantId, auditOperation, creditRecords, notify, refreshDbOrders, requirePermission,
+    activeTenantId, auditOperation, can, creditRecords, notify, refreshDbOrders, requirePermission,
   });
 
   const { createPurchaseOrder, approvePurchaseOrder } = createPurchaseOrderActions({

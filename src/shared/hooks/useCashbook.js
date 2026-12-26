@@ -71,7 +71,7 @@ export function useCashbook(tenantId) {
         .order('id', { ascending: false }), undefined, limits.expenses + 1),
       supabase.from('expense_categories').select('*').eq('tenant_id', tenantId).eq('is_active', true).order('name'),
       readAllRows(() => supabase.from('customers').select('id,name,fin,phone').eq('tenant_id', tenantId).order('name').order('id')),
-      readAllRows(() => supabase.from('employees').select('id,user_id,full_name,position').eq('tenant_id', tenantId).order('id')),
+      supabase.rpc('employee_directory', { _tenant_id: tenantId }),
       supabase.rpc('cashbook_ledger_summary', { _tenant_id: tenantId }),
     ]);
     if (!isCurrent()) return;

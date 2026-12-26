@@ -7,6 +7,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 vi.mock('react-router-dom', () => ({ useNavigate: () => () => {} }));
 vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => ({ activeMembership: { tenant_id: 'T1' } }) }));
 vi.mock('../shared/hooks/useCashbook.js', () => ({ useCashbook: () => ({ expenses: [], accounts: [], ledgerReady: false }) }));
+vi.mock('../shared/hooks/usePermissions.js', () => ({ usePermissions: () => ({ canView: () => true }) }));
 import DashboardPage, { revenueTrend } from '../pages/DashboardPage.jsx';
 
 afterEach(cleanup);

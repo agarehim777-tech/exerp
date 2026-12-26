@@ -4,6 +4,8 @@ import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
 import { usePermissions } from "../../shared/hooks/usePermissions.js";
 import { navItems } from "../../data.js";
+import { permissionForScreen, permissionModuleAliases } from "../../config/permissionModules.js";
+import { DB_ROLE_LABELS } from "../../shared/lib/dbRole.ts";
 import { normalizeUserModuleAccess } from "../../shared/lib/appDomain.jsx";
 import { appConfirm } from "../../shared/ui/dialogService.js";
 import { formatDate } from "../../services/date.js";
@@ -15,11 +17,15 @@ function inviteLink(token) {
 }
 
 const ROLES = [
-  { key: "owner", label: "Sahib", locked: true, hint: "Bütün icazələr avtomatik" },
-  { key: "admin", label: "Admin" },
-  { key: "member", label: "Üzv" },
-  { key: "viewer", label: "Baxış" },
-];
+  { key: "owner", locked: true, hint: "Bütün icazələr avtomatik" },
+  { key: "admin", hint: "Bütün modullar, istifadəçilər və rollar" },
+  { key: "seller", hint: "Satış, müştəri, müqavilə və kreditlə satış. Kassa jurnalını, mühasibatı və maaşları görmür." },
+  { key: "cashier", hint: "Kassa, xərc, kredit ödənişi və faktura. Satışı dəyişmir, mühasibatı və maaşları görmür." },
+  { key: "storekeeper", hint: "Anbar, sayım və təhvil-təslim. Kassanı, mühasibatı və maaşları görmür." },
+  { key: "accountant", hint: "Mühasibat, kassa, vergi, satınalma, əməkhaqqı və hesabatlar. Dövrü yalnız admin bağlayır." },
+  { key: "member", hint: "Ümumi rol: satış, anbar, satınalma və HR-də dəyişiklik edir, maaşları görür." },
+  { key: "viewer", hint: "Bütün əsas modullara baxır, heç nə dəyişmir." },
+].map((role) => ({ locked: false, ...role, label: DB_ROLE_LABELS[role.key] }));
 
 // Menu shortcuts open a tab of another screen and share its permission row.
 const MODULES = navItems.filter((n) => n.id !== "platform" && !n.shortcutOf);
@@ -65,7 +71,7 @@ export default function RolesPermissionsPage({
   const reloadSeq = useRef(0);
   const loadedTenantRef = useRef(tenantId);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("member");
+  const [inviteRole, setInviteRole] = useState("seller");
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [editingUserId, setEditingUserId] = useState(null);
   const [userDraft, setUserDraft] = useState({ name: "", email: "", password: "", role: appRoles[0]?.name || "Super Admin" });
@@ -223,11 +229,13 @@ export default function RolesPermissionsPage({
   const toggle = async (role, module, field) => {
     if (role === "owner" || !permissionsReady || !canEditMatrix) return;
     setSaving(true); setMsg("");
-    const cur = matrix[role]?.[module] || { view: false, edit: false };
+    // The server checks the shared module (warehouse for "stock"), so that row is changed unless the screen has its own.
+    const row = matrix[role]?.[module] ? module : permissionModuleAliases[module] || module;
+    const cur = matrix[role]?.[row] || { view: false, edit: false };
     const next = { ...cur, [field]: !cur[field] };
     if (field === "view" && !next.view) next.edit = false;
     if (field === "edit" && next.edit) next.view = true;
-    const { error } = await supabase.rpc("set_role_permission", { _role: role, _module: module, _can_view: next.view, _can_edit: next.edit });
+    const { error } = await supabase.rpc("set_role_permission", { _role: role, _module: row, _can_view: next.view, _can_edit: next.edit });
     if (error) setMsg("Xəta: " + describeAccessError(error));
     await reload();
     setSaving(false);
@@ -338,18 +346,13 @@ export default function RolesPermissionsPage({
 
   return (
     <div className="u-display-grid u-grid-template-columns-minmax_0_1fr u-gap-20px">
-      <div className={"ui-card"}>
+      {requiresPassword && <div className={"ui-card"}>
         <div className={"ui-toolbar"}>
           <div>
             <h2 className="u-margin-0 u-margin-bottom-4px">Yeni istifadəçi yarat</h2>
             <p className="u-margin-0 u-color-text_muted u-font-size-13px">
               Anbardar, satıcı, satınalma və maliyyə əməkdaşını yaradıb uyğun sistem rolunu seçin.
             </p>
-            {!requiresPassword && (
-              <p role="note" className="u-margin-6px_0_0 u-color-warning u-font-size-13px">
-                Bu versiyada hesab yalnız dəvətlə yaradılır: aşağıdakı "Dəvət et" bölməsindən e-poçta dəvət göndərin.
-              </p>
-            )}
           </div>
           <Button
             type="button"
@@ -363,11 +366,11 @@ export default function RolesPermissionsPage({
         <form onSubmit={submitUser} className={"ui-form-grid"}>
           <label className={"ui-field"}><span>Ad Soyad</span><Input required value={userDraft.name} onChange={(e) => setUserDraft((v) => ({ ...v, name: e.target.value }))} placeholder="Ad Soyad" className={"ui-input"} /></label>
           <label className={"ui-field"}><span>E-poçt</span><Input required type="email" value={userDraft.email} onChange={(e) => setUserDraft((v) => ({ ...v, email: e.target.value }))} placeholder="user@sirket.az" className={"ui-input"} /></label>
-          {requiresPassword && <label className={"ui-field"}><span>İlkin parol</span><Input required minLength={8} type="password" value={userDraft.password} onChange={(e) => setUserDraft((v) => ({ ...v, password: e.target.value }))} placeholder="Minimum 8 simvol" className={"ui-input"} /></label>}
+          <label className={"ui-field"}><span>İlkin parol</span><Input required minLength={8} type="password" value={userDraft.password} onChange={(e) => setUserDraft((v) => ({ ...v, password: e.target.value }))} placeholder="Minimum 8 simvol" className={"ui-input"} /></label>
           <label className={"ui-field"}><span>Rol</span><Select value={userDraft.role} onChange={(e) => setUserDraft((v) => ({ ...v, role: e.target.value }))} className={"ui-input"}>{appRoles.map((role) => <option key={role.name} value={role.name}>{role.name}</option>)}</Select></label>
           <Button type="submit" disabled={!canManageUsers || saving || !requiresPassword} className={"ui-button ui-button-primary"}>İstifadəçi yarat</Button>
         </form>
-      </div>
+      </div>}
 
       <div className={"ui-stat-grid"}>
         <div className={"ui-stat-card"}>
@@ -434,7 +437,7 @@ export default function RolesPermissionsPage({
                   <tr key={mod.id}>
                     <td className={["",'ui-emphasis'].filter(Boolean).join(' ')}>{mod.label}</td>
                     {ROLES.map((r) => {
-                      const cell = matrix[r.key]?.[mod.id] || { view: r.key === "owner", edit: r.key === "owner" };
+                      const cell = permissionForScreen(matrix[r.key], mod.id) || { view: r.key === "owner", edit: r.key === "owner" };
                       const locked = r.locked;
                       return (
                         <>
@@ -505,7 +508,7 @@ export default function RolesPermissionsPage({
                 <td className={""}>{user.source}</td>
                 <td className={""}><span className={user.status === "Aktiv" ? "ui-badge ui-badge-success" : "ui-badge ui-badge-warning"}>{user.status}</span></td>
                 <td className={""}><div className={"ui-table-actions"}>
-                  {user.memberId && user.status === "Aktiv" && ["member", "viewer"].includes(user.role) && (
+                  {user.memberId && user.status === "Aktiv" && !["owner", "admin"].includes(user.role) && (
                     <label className="ui-field">
                       <span>Dəstək icazəsi</span>
                       <Select aria-label={`Dəstək icazəsi: ${user.name}`}
@@ -604,6 +607,7 @@ export default function RolesPermissionsPage({
           </Select>
           <Button type="submit" disabled={saving} className="u-background-text_primary u-color-fbe89a u-border-0 u-padding-8px_16px u-border-radius-8px u-cursor-pointer u-font-weight-600">Dəvət et</Button>
         </form>
+        <p className="u-margin-0_0_12px u-color-text_muted u-font-size-13px">{ROLES.find((role) => role.key === inviteRole)?.hint}</p>
         <Table className={"ui-table"}>
           <thead>
             <tr><th className={""}>E-poçt</th><th className={""}>Rol</th><th className={""}>Bitir</th><th className={""}>Link</th><th className={""}></th></tr>
