@@ -117,11 +117,16 @@ describe("whole-tenant reads go through readAllRows", () => {
   const guarded = {
     "src/shared/hooks/useFinancialStatements.ts": ["sales_invoices", "cash_transactions", "stock_balances", "vendor_invoices"],
     "src/shared/hooks/useSalesBonusLedger.js": ["order_bonus_assignments", "sales_bonus_entries"],
-    "src/shared/hooks/useCashbook.js": ["employees"],
+    "src/shared/hooks/useCashbook.js": ["customers"],
     "src/modules/procurement/useProcurementRegistry.ts": ["vendors", "products", "purchase_orders", "purchase_order_lines", "goods_receipts", "goods_receipt_lines", "vendor_invoices", "vendor_invoice_lines"],
     "src/modules/procurement/LandedCostPanel.jsx": ["purchase_order_lines"],
     "src/modules/warehouse/StockAgingPanel.jsx": ["inventory_aging_v", "inventory_cost_layers"],
   };
+
+  it.each(["src/shared/hooks/useCashbook.js", "src/shared/hooks/useEmployeeDirectory.ts", "src/modules/warehouse/ProductBalancesPage.jsx"])(
+    "%s reads the whole employee directory", (file) => {
+      expect(readFileSync(file, "utf8")).toMatch(/readAllRows\(\(\) => supabase\.rpc\(['"]employee_directory['"]/);
+    });
 
   it.each(Object.entries(guarded))("%s", (file, tables) => {
     const source = readFileSync(file, "utf8");

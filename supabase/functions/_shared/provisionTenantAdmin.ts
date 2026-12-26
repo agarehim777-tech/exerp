@@ -4,7 +4,7 @@
 // auth user fails, the new user is deleted again: otherwise the account exists, a retry finds it, grants only the
 // membership and never returns a password, and nobody can sign in to it.
 
-export const TENANT_ROLES = ["owner", "admin", "member", "viewer"] as const;
+export const TENANT_ROLES = ["owner", "admin", "member", "viewer", "seller", "cashier", "storekeeper", "accountant"] as const;
 export type TenantRole = typeof TENANT_ROLES[number];
 
 export interface ProvisionDeps {

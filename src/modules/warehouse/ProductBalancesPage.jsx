@@ -258,7 +258,7 @@ export default function ProductBalancesPage({ warehouses = [], warehouseStock = 
       const creatorIds = [...new Set((reservationResult.data || []).map((row) => row.created_by).filter(Boolean))];
       const receiptIds = [...new Set((receiptLineResult.data || []).map((row) => row.receipt_id).filter(Boolean))];
       const [employeeResult, receiptResult] = await Promise.all([
-        creatorIds.length ? supabase.from("employees").select("user_id,full_name").eq("tenant_id", activeTenantId).in("user_id", creatorIds) : Promise.resolve({ data: [], error: null }),
+        creatorIds.length ? readAllRows(() => supabase.rpc("employee_directory", { _tenant_id: activeTenantId }).order("id")) : Promise.resolve({ data: [], error: null }),
         receiptIds.length ? supabase.from("procurement_receipts").select("id,receipt_no,shipment_id,receipt_date,shipment:procurement_shipments(id,shipment_no,status)").in("id", receiptIds) : Promise.resolve({ data: [], error: null }),
       ]);
       if (employeeResult.error) throw employeeResult.error;

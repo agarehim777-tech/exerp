@@ -26,7 +26,7 @@ const TYPE_LABEL = { asset: "Aktiv", liability: "Öhdəlik", equity: "Kapital", 
 /** @param {{ onExportJournal?: () => void, initialTab?: string }} props */
 export default function AccountingPage({ onExportJournal, initialTab = "coa" } = {}) {
   const { activeMembership } = useAuth();
-  const { isAdmin } = usePermissions();
+  const { isAdmin, canEdit } = usePermissions();
   const tenantId = activeMembership?.tenant_id;
   const [tab, setTab] = useState(initialTab);
 
@@ -34,7 +34,7 @@ export default function AccountingPage({ onExportJournal, initialTab = "coa" } =
     <PageStack>
       <Tabs value={tab} onChange={setTab} items={[["coa", "Hesablar planı"], ["journal", "Jurnal"], ["tb", "Sınaq balansı"], ["reconciliation", "Kassa / bank uzlaşdırması"], ["ledger-check", "Uçot tutuşdurması"], ["taxes", "Vergi öhdəlikləri"], ["fixed-assets", "Əsas vəsaitlər"], ["periods", "Dövr bağlanışı"]]} />
       {tab === "coa" && <ChartOfAccountsPanel isAdmin={isAdmin} />}
-      {tab === "journal" && <JournalPanel isAdmin={isAdmin} onExportJournal={onExportJournal} />}
+      {tab === "journal" && <JournalPanel canManage={canEdit("accounting")} onExportJournal={onExportJournal} />}
       {tab === "tb" && <TrialBalancePanel tenantId={tenantId} />}
       {tab === "reconciliation" && <ReconciliationPanel />}
       {tab === "ledger-check" && <LedgerReconciliationPanel tenantId={tenantId} />}
@@ -87,8 +87,8 @@ function ChartOfAccountsPanel({ isAdmin }) {
   );
 }
 
-/** @param {{ isAdmin: boolean, onExportJournal?: () => void }} props */
-function JournalPanel({ isAdmin, onExportJournal }) {
+/** @param {{ canManage: boolean, onExportJournal?: () => void }} props */
+function JournalPanel({ canManage, onExportJournal }) {
   const { entries, loading, error: entriesError, createEntry, post, remove, reverse, hasMore, loadMore, controlAccountIds } = useJournalEntries();
   const lockedAccounts = useMemo(() => new Set(controlAccountIds || []), [controlAccountIds]);
   const { accounts } = useChartOfAccounts();
@@ -123,7 +123,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
   return (
     // The page's main action is a new entry (top right, PageAction); exporting the journal is a secondary step.
     <Card title={`Jurnal yazılışları (${entries.length}${hasMore ? "+" : ""})`} actions={onExportJournal && <Button variant="secondary" onClick={onExportJournal}>Jurnalı ixrac et</Button>}>
-      {isAdmin && <PageAction><Button onClick={() => setShowForm(!showForm)}>{showForm ? "Bağla" : "+ Yeni yazılış"}</Button></PageAction>}
+      {canManage && <PageAction><Button onClick={() => setShowForm(!showForm)}>{showForm ? "Bağla" : "+ Yeni yazılış"}</Button></PageAction>}
       {entriesError && <div role="alert" className="ui-notice ui-notice-warning">Jurnal yazılışları yüklənmədi: {entriesError.message}</div>}
       {msg && <Notice tone={msg.startsWith("Xəta") || msg.includes("bərabər") ? "danger" : "info"}>{msg}</Notice>}
       {showForm && (
@@ -161,7 +161,7 @@ function JournalPanel({ isAdmin, onExportJournal }) {
           <TableActions><Button type="button" variant="secondary" onClick={addLine}>+ Sətir</Button><Button type="submit" disabled={busy || !totals.balanced}>Yarat</Button></TableActions>
         </form>
       )}
-      <DataTable columns={[{ key: "entry_date", label: "Tarix" }, { key: "reference", label: "Ref" }, { key: "description", label: "Təsvir", emphasis: "key" }, { key: "total", label: "Cəm", align: "right" }, { key: "status", label: "Status" }, ...(isAdmin ? [{ key: "actions", label: "" }] : [])]} rows={loading ? [] : entries} loading={loading} emptyText="Jurnal yazılışı yoxdur." renderCell={(entry, column) => ({ entry_date: entry.entry_date, reference: entry.reference || "—", description: entry.description || "—", total: fixed2((entry.journal_lines || []).reduce((sum, line) => sum + Number(line.debit), 0)), status: <Badge tone={entry.posted ? "success" : "neutral"}>{entry.posted ? "Postlanıb" : "Layihə"}</Badge>, actions: <TableActions>{!entry.posted && <Button variant="secondary" size="compact" onClick={() => setPendingAction({ type: "post", entry })}>Postla</Button>}{!entry.posted && <Button variant="danger" size="compact" onClick={() => setPendingAction({ type: "delete", entry })}>Sil</Button>}{entry.posted && (!entry.source_type || entry.source_type === "manual") && <Button variant="danger" size="compact" onClick={() => { setReason(""); setPendingAction({ type: "reverse", entry }); }}>Əks yazılış</Button>}</TableActions> })[column.key]} />
+      <DataTable columns={[{ key: "entry_date", label: "Tarix" }, { key: "reference", label: "Ref" }, { key: "description", label: "Təsvir", emphasis: "key" }, { key: "total", label: "Cəm", align: "right" }, { key: "status", label: "Status" }, ...(canManage ? [{ key: "actions", label: "" }] : [])]} rows={loading ? [] : entries} loading={loading} emptyText="Jurnal yazılışı yoxdur." renderCell={(entry, column) => ({ entry_date: entry.entry_date, reference: entry.reference || "—", description: entry.description || "—", total: fixed2((entry.journal_lines || []).reduce((sum, line) => sum + Number(line.debit), 0)), status: <Badge tone={entry.posted ? "success" : "neutral"}>{entry.posted ? "Postlanıb" : "Layihə"}</Badge>, actions: <TableActions>{!entry.posted && <Button variant="secondary" size="compact" onClick={() => setPendingAction({ type: "post", entry })}>Postla</Button>}{!entry.posted && <Button variant="danger" size="compact" onClick={() => setPendingAction({ type: "delete", entry })}>Sil</Button>}{entry.posted && (!entry.source_type || entry.source_type === "manual") && <Button variant="danger" size="compact" onClick={() => { setReason(""); setPendingAction({ type: "reverse", entry }); }}>Əks yazılış</Button>}</TableActions> })[column.key]} />
       <LoadMoreBar hasMore={hasMore} onLoadMore={loadMore} loading={loading} label="Daha köhnə yazılışları yüklə" />
       <ConfirmActionDialog open={Boolean(pendingAction)} title={pendingAction?.type === 'reverse' ? 'Əks jurnal yaradılsın?' : pendingAction?.type === 'post' ? 'Jurnal postlansın?' : 'Jurnal layihəsi silinsin?'} description={pendingAction?.type === 'reverse' ? 'Orijinal jurnal dəyişməyəcək; debet və kreditləri əks olan yeni jurnal yaradılacaq.' : pendingAction?.type === 'post' ? 'Postlandıqdan sonra jurnal dəyişdirilə və silinə bilməz.' : 'Yalnız post edilməmiş jurnal layihəsi silinəcək.'} confirmLabel={pendingAction?.type === 'reverse' ? 'Əks yazılış yarat' : pendingAction?.type === 'post' ? 'Postla' : 'Layihəni sil'} destructive={pendingAction?.type !== 'post'} reason={reason} onReasonChange={pendingAction?.type === 'reverse' ? setReason : undefined} reasonRequired={pendingAction?.type === 'reverse'} onCancel={() => setPendingAction(null)} onConfirm={async () => { try { if (pendingAction.type === 'post') await post(pendingAction.entry.id); else if (pendingAction.type === 'reverse') await reverse(pendingAction.entry.id, reason); else await remove(pendingAction.entry.id); setPendingAction(null); } catch (error) { setMsg(`Xəta: ${error.message}`); } }} />
     </Card>

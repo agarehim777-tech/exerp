@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ invites: [] }));
@@ -42,16 +42,20 @@ test("a browser-only profile without an invite is shown as having no account", a
   expect(within(await rowFor("Murad Satış")).getByText("Dəvət gözləyir")).toBeTruthy();
 });
 
-test("without the account API the create form points to invites instead of creating a local record", async () => {
-  const onCreateAppUser = vi.fn();
-  render(<RolesPermissionsPage appUsers={appUsers} appRoles={appRoles} canManageUsers onCreateAppUser={onCreateAppUser} />);
-  expect((await screen.findByRole("note")).textContent).toContain("Dəvət et");
-  expect(screen.getByRole("button", { name: "İstifadəçi yarat" }).disabled).toBe(true);
+test("without the account API there is no account form, only invites with the job roles", async () => {
+  render(<RolesPermissionsPage appUsers={appUsers} appRoles={appRoles} canManageUsers />);
+  await rowFor("Leyla Anbar");
+  expect(screen.queryByRole("button", { name: "İstifadəçi yarat" })).toBeNull();
+  const invite = screen.getByRole("button", { name: "Dəvət et" }).closest("form");
+  const select = within(/** @type {HTMLElement} */ (invite)).getByRole("combobox");
+  expect(within(select).getAllByRole("option").map((option) => option.textContent))
+    .toEqual(["Admin", "Satıcı", "Kassir", "Anbardar", "Mühasib", "Üzv", "Baxış"]);
+  fireEvent.change(select, { target: { value: "cashier" } });
+  expect(screen.getByText(/Kassa, xərc, kredit ödənişi/)).toBeTruthy();
 });
 
 test("with the account API the create form stays available", async () => {
   render(<RolesPermissionsPage appUsers={appUsers} appRoles={appRoles} canManageUsers requiresPassword />);
   await rowFor("Leyla Anbar");
-  expect(screen.queryByRole("note")).toBeNull();
   expect(screen.getByRole("button", { name: "İstifadəçi yarat" }).disabled).toBe(false);
 });

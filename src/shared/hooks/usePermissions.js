@@ -17,7 +17,7 @@ export function usePermissions() {
   const role = activeMembership?.role || null;
   const tenantId = activeMembership?.tenant_id;
   const userId = user?.id;
-  const restrictSupport = Boolean(tenantId && userId && (role === 'member' || role === 'viewer'));
+  const restrictSupport = Boolean(tenantId && userId && role && role !== 'owner' && role !== 'admin');
   const supportScope = restrictSupport ? `${tenantId}:${userId}:${role}` : '';
   const [supportAccess, setSupportAccess] = useState({ scope: '', level: 'denied' });
   const [matrix, setMatrix] = useState(null); // { [module]: { can_view, can_edit } }
