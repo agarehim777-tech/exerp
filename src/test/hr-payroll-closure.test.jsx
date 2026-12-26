@@ -8,6 +8,13 @@ const ops = vi.hoisted(() => ({
 }));
 vi.mock('../auth/AuthProvider.jsx', () => ({ useAuth: () => ({ activeTenantId: 'A' }) }));
 vi.mock('../shared/hooks/useHrOperations.js', () => ({ useHrOperations: () => ops }));
+vi.mock('../integrations/supabase/client', () => ({ supabase: {
+  from: () => {
+    const query = { select: () => query, eq: () => query, order: async () => ({ data: [] }) };
+    return query;
+  },
+  rpc: async () => ({ data: [] }),
+} }));
 import HrOperationsPanel from '../modules/hr/HrOperationsPanel.jsx';
 beforeEach(() => { ops.byType.attendance = []; ops.byType.payroll = []; ops.loading = false; ops.error = null; ops.createEvent.mockClear(); });
 it('blocks payroll closure when attendance is missing', () => {
