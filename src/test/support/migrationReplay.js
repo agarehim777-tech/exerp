@@ -21,6 +21,15 @@ const supabaseStubs = `
   CREATE PUBLICATION supabase_realtime;
   CREATE FUNCTION public.gen_random_bytes(integer) RETURNS bytea LANGUAGE sql VOLATILE
     AS $$ SELECT decode(substr(repeat(md5(random()::text), 8), 1, $1 * 2), 'hex') $$;
+  -- pg_cron: enough to register jobs; nothing runs them.
+  CREATE SCHEMA cron;
+  CREATE TABLE cron.job (jobid bigserial PRIMARY KEY, jobname text UNIQUE, schedule text, command text, active boolean DEFAULT true);
+  CREATE TABLE cron.job_run_details (jobid bigint, runid bigserial PRIMARY KEY, status text, start_time timestamptz);
+  CREATE FUNCTION cron.schedule(text, text, text) RETURNS bigint LANGUAGE sql
+    AS $$ INSERT INTO cron.job (jobname, schedule, command) VALUES ($1, $2, $3)
+          ON CONFLICT (jobname) DO UPDATE SET schedule = excluded.schedule, command = excluded.command RETURNING jobid $$;
+  CREATE FUNCTION cron.unschedule(bigint) RETURNS boolean LANGUAGE sql
+    AS $$ DELETE FROM cron.job WHERE jobid = $1 RETURNING true $$;
   CREATE FUNCTION storage.foldername(text) RETURNS text[] LANGUAGE sql AS $$ SELECT string_to_array($1, '/') $$;
 `;
 

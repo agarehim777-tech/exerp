@@ -91,3 +91,33 @@ jobs:
             exit 1
           fi
           echo "Uçot tutuşdurması: bütün yoxlamalar tutuşur"
+
+  # The database's own nightly jobs (credit overdue, ledger and sales reconciliation) were never scheduled
+  # until 2026-12-26 and nothing reported it. Prints job names only.
+  nightly-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build the pooler connection string
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: node scripts/production-db-url.mjs
+      - name: Every nightly database job ran and succeeded
+        run: |
+          result=$(psql "$PRODUCTION_DB_URL" -XqAt -v ON_ERROR_STOP=1 \
+            -c 'BEGIN READ ONLY' -f scripts/check-nightly-jobs.sql -c 'COMMIT')
+          # Right after the jobs are registered they have not run yet; only the nightly check insists on a run.
+          if [ "$GITHUB_EVENT_NAME" != schedule ] && grep -q '|never_ran$' <<< "$result"; then
+            echo "::warning::Gecə işləri qurulub, amma hələ işləməyib"
+            result=$(grep -v '|never_ran$' <<< "$result" || true)
+          fi
+          if [ -n "$result" ]; then
+            echo "::error::Gecə işi | problem"
+            printf '%s\n' "$result"
+            exit 1
+          fi
+          echo "Gecə işləri yoxlanıldı."
