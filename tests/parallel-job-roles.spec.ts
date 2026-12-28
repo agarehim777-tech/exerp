@@ -77,7 +77,7 @@ test('@lifecycle four roles share a busy sales workspace without sharing protect
           headers: { apikey: supabaseKey, authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json' },
           body: directory ? JSON.stringify({ _tenant_id: tenant }) : undefined,
         });
-        expect(response.status()).toBe(200);
+        expect(response.status).toBe(200);
         const rows = await response.json();
         elapsed.push(Date.now() - started);
         if (directory) {
