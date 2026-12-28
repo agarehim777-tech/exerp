@@ -218,6 +218,11 @@ jobs:
           AUDIT_FLOW_TIMEOUT_MS: 150000
           AUDIT_DEFER_NOTIFICATION_PROVIDER: "true"
 
+      - name: Four job roles under parallel read load (disposable local stack)
+        run: |
+          test "$E2E_LOCAL" = 1
+          npm run e2e -- tests/parallel-job-roles.spec.ts --workers=1 --output=test-results/role-load
+
       - name: Upload local E2E evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v6
