@@ -56,6 +56,9 @@ test('@lifecycle four roles share a busy sales workspace without sharing protect
         if (location.origin === origin) localStorage.setItem(key, value);
       }, { key: storageKey, value: JSON.stringify(session), origin: new URL(baseURL).origin });
       await page.goto('/satis/sifarisler');
+      await expect(page.getByRole('heading', { name: 'Şirkəti seçin' })).toBeVisible({ timeout: 20000 });
+      await expect(page.getByRole('button', { name: 'E2E Şirkət B' })).toHaveCount(0);
+      await page.getByRole('button', { name: 'E2E Şirkət A', exact: true }).click();
       await expect(page.locator('.page-header h1')).toHaveText('Satışlar', { timeout: 20000 });
       const create = page.getByRole('button', { name: 'Yeni satış yarat', exact: true });
       if (role === 'seller') await expect(create).toBeEnabled();
