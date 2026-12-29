@@ -2,7 +2,7 @@ BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL TIME ZONE 'UTC';
 SELECT pg_export_snapshot() AS snapshot_id \gset
 \setenv ERP_SNAPSHOT :snapshot_id
-\! pg_dump --snapshot="$ERP_SNAPSHOT" --data-only --format=custom --no-owner --no-privileges --file=backup/data.dump
+\! pg_dump --snapshot="$ERP_SNAPSHOT" --data-only --exclude-schema=cron --format=custom --no-owner --no-privileges --file=backup/data.dump
 \if :SHELL_ERROR
   \quit
 \endif
