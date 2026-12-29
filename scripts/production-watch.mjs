@@ -19,15 +19,29 @@ export function checkHistory(runs, now = Date.now()) {
   const latest = runs.find(run => run.status === 'completed' && run.event === 'schedule' && run.head_branch === 'main');
   if (!latest || !(Date.parse(latest.created_at) >= now - 30 * 3600000)) throw new Error('SCHEDULE_STALE');
   if (latest.conclusion !== 'success') throw new Error('SCHEDULE_FAILED');
+  return latest;
 }
 
 export async function checkWorkflow(file, env = process.env, request = fetch) {
-  const response = await request('https://api.github.com/repos/' + env.GITHUB_REPOSITORY +
-    '/actions/workflows/' + file + '/runs?branch=main&event=schedule&per_page=10', {
-    ...options(), headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN }
-  });
-  if (!response.ok) throw new Error('HISTORY_HTTP');
-  checkHistory((await response.json()).workflow_runs);
+  const actions = async (path, code) => {
+    const response = await request('https://api.github.com/repos/' + env.GITHUB_REPOSITORY + '/actions/' + path, {
+      ...options(), headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN }
+    });
+    if (!response.ok) throw new Error(code);
+    return response.json();
+  };
+  const history = await actions('workflows/' + file + '/runs?branch=main&event=schedule&per_page=10', 'HISTORY_HTTP');
+  const run = checkHistory(history.workflow_runs);
+  if (file !== 'backup-supabase.yml') return;
+
+  // A successful run can outlive its artifact. Never substitute an older archive.
+  if (!Number.isSafeInteger(run.id) || run.id <= 0) throw new Error('ARTIFACT_RUN');
+  const name = 'supabase-backup-' + run.id;
+  const result = await actions('runs/' + run.id + '/artifacts?name=' + name, 'ARTIFACT_HTTP');
+  const archive = result.artifacts.find(item => item.name === name);
+  if (!archive) throw new Error('ARTIFACT_MISSING');
+  if (archive.expired !== false || !(Date.parse(archive.expires_at) > Date.now())) throw new Error('ARTIFACT_EXPIRED');
+  if (!(archive.size_in_bytes > 0) || !/^sha256:[a-f0-9]{64}$/i.test(archive.digest)) throw new Error('ARTIFACT_METADATA');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -41,7 +55,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       await check();
       console.log(name + ': OK');
     } catch (error) {
-      const code = /^(SITE|HISTORY|SCHEDULE)_[A-Z]+$/.test(error.message) ? error.message : 'REQUEST_FAILED';
+      const code = /^(SITE|HISTORY|SCHEDULE|ARTIFACT)_[A-Z]+$/.test(error.message) ? error.message : 'REQUEST_FAILED';
       console.error('::error::' + name + ': ' + code);
       process.exitCode = 1;
     }
