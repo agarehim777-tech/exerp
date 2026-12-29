@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import AssistantToggle from "./AssistantToggle.jsx";
 
 // The chat panel pulls in the AI SDK (ai, @ai-sdk/react, zod). Every page mounts the assistant, so loading the
 // panel up front put that chunk on every session even though most sessions never open it. This launcher shows
@@ -10,16 +10,7 @@ const FloatingAssistant = lazy(loadPanel);
 function LauncherButton({ onOpen }) {
   return (
     <div className="floating-assistant">
-      <button
-        type="button"
-        onClick={onOpen}
-        onPointerEnter={loadPanel}
-        onFocus={loadPanel}
-        className="floating-assistant-toggle"
-        aria-label="AI köməkçini aç"
-      >
-        <MessageCircle size={24} />
-      </button>
+      <AssistantToggle onToggle={onOpen} preload={loadPanel} />
       <style>{`
         .floating-assistant {
           position: fixed;

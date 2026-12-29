@@ -4,7 +4,8 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { supabase } from "../../integrations/supabase/client";
 import { useAuth } from "../../auth/AuthProvider.jsx";
-import { Send, Wrench, Loader2, Bot, User as UserIcon, X, MessageCircle } from "lucide-react";
+import { Send, Wrench, Loader2, Bot, User as UserIcon, X } from "lucide-react";
+import AssistantToggle from "./AssistantToggle.jsx";
 
 import { FLOATING_SUGGESTIONS } from "./suggestions.js";
 
@@ -63,7 +64,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
                 <div className="floating-assistant-sub">Sual verin, cavab alın</div>
               </div>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="floating-assistant-close">
+            <button type="button" onClick={() => setOpen(false)} className="floating-assistant-close" aria-label="Söhbəti bağla">
               <X size={16} />
             </button>
           </div>
@@ -134,14 +135,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
- className="floating-assistant-toggle"
-        aria-label={open ? "AI köməkçini bağla" : "AI köməkçini aç"}
- >
-        {open ? <X size={24} /> : <MessageCircle size={24} />}
-      </button>
+      <AssistantToggle open={open} onToggle={() => setOpen((v) => !v)} />
 
       <style>{`
         .floating-assistant {
@@ -403,7 +397,8 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
           }
           .floating-assistant-panel {
             width: calc(100vw - 20px);
-            max-height: 60vh;
+            max-width: 100%;
+            max-height: 70dvh;
           }
         }
       `}</style>

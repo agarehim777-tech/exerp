@@ -2,6 +2,49 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
+test('assistant moves into mobile toolbar without covering the workspace or resetting open state', async ({ page }) => {
+  const resolveDir = fileURLToPath(new URL('../', import.meta.url));
+  const css = await build({ stdin: { contents: '@import "./src/styles.css"; @import "./src/styles/index.css";',
+    loader: 'css', resolveDir }, bundle: true, write: false, loader: { '.ttf': 'dataurl' } });
+  const app = await build({ stdin: { contents: `
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { Topbar } from './src/components/AppShell.jsx';
+    import AssistantToggle from './src/modules/assistant/AssistantToggle.jsx';
+    function Fixture() {
+      const [open, setOpen] = React.useState(false);
+      return <>
+        <Topbar query="" messages={1} unread={1} canSwitchUser={false}/>
+        <main>Kredit siyahısı</main>
+        <div className="floating-assistant"><AssistantToggle open={open} onToggle={()=>setOpen(!open)}/></div>
+      </>;
+    }
+    createRoot(document.getElementById('root')).render(<Fixture/>);
+  `, loader: 'jsx', resolveDir }, jsx: 'automatic', bundle: true, write: false, outfile: 'toolbar.js',
+    define: { 'import.meta.env': '{"VITE_SUPABASE_URL":"https://example.supabase.co","VITE_SUPABASE_PUBLISHABLE_KEY":"layout-test"}' } });
+  await page.route('http://toolbar.test/**', route => route.fulfill({ contentType: 'text/html', body: '<div id="root"></div>' }));
+  await page.goto('http://toolbar.test/');
+  await page.addStyleTag({ content: css.outputFiles[0].text });
+  for (const file of app.outputFiles) {
+    if (file.path.endsWith('.css')) await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+  const toggle = page.getByRole('button', { name: /^AI köməkçini/ });
+  for (const [index, width] of [320, 375, 640, 1440, 320].entries()) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(toggle).toHaveCount(1);
+    await expect(page.locator(width <= 640 ? '.top-actions' : '.floating-assistant').getByRole('button', { name: /^AI köməkçini/ })).toBeVisible();
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    if (width <= 640) {
+      const rect = (await toggle.boundingBox())!;
+      expect(rect.y + rect.height).toBeLessThanOrEqual((await page.locator('main').boundingBox())!.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    if (index === 0) await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+});
+
 for (const { width, open } of [{ width: 1280, open: false }, { width: 375, open: true }]) {
   test(`side menu stays one screen tall over a long page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 600 });
