@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { destination, verifyCopy } from '../../scripts/backup-offsite.mjs';
-import { checkHistory, checkSite } from '../../scripts/production-watch.mjs';
+import { checkHistory, checkSite, checkWorkflow } from '../../scripts/production-watch.mjs';
 import { incident } from '../../scripts/production-incident.mjs';
 
 it('distinguishes an unconfigured destination from broken or required S3', () => {
@@ -47,6 +47,33 @@ it('does not allow manual runs or stale jobs to mask failed schedules', () => {
   expect(() => checkHistory([ok], Date.now() + 31 * 3600000)).toThrow('STALE');
   expect(() => checkHistory([{ ...ok, event: 'workflow_dispatch' }, { ...ok, conclusion: 'failure' }, ok])).toThrow('FAILED');
   expect(() => checkHistory([])).toThrow('STALE');
+});
+
+it('checks only the exact scheduled backup artifact without downloading it', async () => {
+  const env = { GITHUB_REPOSITORY: 'org/app', GITHUB_TOKEN: 'test' };
+  const run = { id: 42, status: 'completed', event: 'schedule', head_branch: 'main',
+    conclusion: 'success', created_at: new Date().toISOString() };
+  const archive = { name: 'supabase-backup-42', expired: false, expires_at: new Date(Date.now() + 86400000).toISOString(),
+    size_in_bytes: 1024, digest: 'sha256:' + 'a'.repeat(64) };
+  const request = vi.fn(async url => url.includes('/workflows/') ? Response.json({ workflow_runs: [run] }) :
+    Response.json({ artifacts: [archive] }));
+  await checkWorkflow('operational-health.yml', env, request);
+  expect(request).toHaveBeenCalledTimes(1);
+  const check = () => checkWorkflow('backup-supabase.yml', env, request);
+  await check();
+  expect(request).toHaveBeenLastCalledWith('https://api.github.com/repos/org/app/actions/runs/42/artifacts?name=supabase-backup-42',
+    expect.objectContaining({ redirect: 'error' }));
+  for (const { change, reason } of [
+    { change: { name: 'supabase-backup-41' }, reason: 'MISSING' },
+    { change: { expired: true }, reason: 'EXPIRED' },
+    { change: { expires_at: new Date(0).toISOString() }, reason: 'EXPIRED' },
+    { change: { size_in_bytes: 0 }, reason: 'METADATA' },
+    { change: { digest: null }, reason: 'METADATA' }
+  ]) {
+    request.mockResolvedValueOnce(Response.json({ workflow_runs: [run] }))
+      .mockResolvedValueOnce(Response.json({ artifacts: [{ ...archive, ...change }] }));
+    await expect(check()).rejects.toThrow('ARTIFACT_' + reason);
+  }
 });
 
 it('rejects SPA fallback HTML instead of a real JS bundle', async () => {
