@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { expect, test } from '@playwright/test';
 
-test('assistant moves into mobile toolbar without covering the workspace or resetting open state', async ({ page }) => {
+test('assistant clears the dashboard chart and mobile workspace without resetting open state', async ({ page }) => {
   const resolveDir = fileURLToPath(new URL('../', import.meta.url));
   const css = await build({ stdin: { contents: '@import "./src/styles.css"; @import "./src/styles/index.css";',
     loader: 'css', resolveDir }, bundle: true, write: false, loader: { '.ttf': 'dataurl' } });
@@ -10,13 +10,21 @@ test('assistant moves into mobile toolbar without covering the workspace or rese
     import React from 'react';
     import { createRoot } from 'react-dom/client';
     import { Topbar } from './src/components/AppShell.jsx';
+    import MonthlySalesChart from './src/shared/ui/MonthlySalesChart.tsx';
     import AssistantToggle from './src/modules/assistant/AssistantToggle.jsx';
+    const months = Array.from({length:12}, (_, i) => ({
+      key: String(i), title: 'Ay ' + i, month: String(i + 1), amount: 100 + i, orders: 1
+    }));
     function Fixture() {
       const [open, setOpen] = React.useState(false);
+      const [dashboard, setDashboard] = React.useState(false);
       return <>
         <Topbar query="" messages={1} unread={1} canSwitchUser={false}/>
-        <main>Kredit siyahısı</main>
-        <div className="floating-assistant"><AssistantToggle open={open} onToggle={()=>setOpen(!open)}/></div>
+        <main>
+          <button onClick={()=>setDashboard(!dashboard)}>Switch module</button>
+          {dashboard ? <div style={{padding:'700px 16px 400px'}}><MonthlySalesChart months={months} currency="AZN" /></div> : 'Kredit siyahısı'}
+        </main>
+        <div className="floating-assistant"><AssistantToggle docked={dashboard} open={open} onToggle={()=>setOpen(!open)}/></div>
       </>;
     }
     createRoot(document.getElementById('root')).render(<Fixture/>);
@@ -42,6 +50,23 @@ test('assistant moves into mobile toolbar without covering the workspace or rese
     }
     if (index === 0) await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+  await toggle.click();
+  const switchModule = page.getByRole('button', { name: 'Switch module' });
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(page.locator('.floating-assistant button')).toBeVisible();
+    await switchModule.click();
+    const month = page.locator('.sales-trend-month.is-current');
+    await month.evaluate(node => node.scrollIntoView({ block: 'end' }));
+    await expect(page.locator('.top-actions').getByRole('button', { name: /^AI köməkçini/ })).toBeInViewport({ ratio: 1 });
+    const rect = (await toggle.boundingBox())!;
+    expect(rect.y + rect.height).toBeLessThan((await month.boundingBox())!.y);
+    await month.click();
+    await expect(month).toHaveClass(/is-picked/);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await switchModule.click();
+    await expect(page.locator('.floating-assistant button')).toBeVisible();
   }
 });
 

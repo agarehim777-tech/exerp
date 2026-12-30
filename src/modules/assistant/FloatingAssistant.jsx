@@ -10,8 +10,8 @@ import AssistantToggle from "./AssistantToggle.jsx";
 import { FLOATING_SUGGESTIONS } from "./suggestions.js";
 
 
-/** @param {{ defaultOpen?: boolean }} [props] */
-export default function FloatingAssistant({ defaultOpen = false } = {}) {
+/** @param {{ defaultOpen?: boolean, docked?: boolean }} [props] */
+export default function FloatingAssistant({ defaultOpen = false, docked = false } = {}) {
   const { session, activeTenantId } = useAuth();
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(defaultOpen);
@@ -135,7 +135,7 @@ export default function FloatingAssistant({ defaultOpen = false } = {}) {
         </div>
       )}
 
-      <AssistantToggle open={open} onToggle={() => setOpen((v) => !v)} />
+      <AssistantToggle docked={docked} open={open} onToggle={() => setOpen((v) => !v)} />
 
       <style>{`
         .floating-assistant {

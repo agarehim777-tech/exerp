@@ -688,7 +688,7 @@ function App() {
       </div>
 
       <Suspense fallback={null}>
-        {assistant.allowed && active !== "assistant" && <FloatingAssistant key={assistant.scope} />}
+        {assistant.allowed && active !== "assistant" && <FloatingAssistant key={assistant.scope} docked={active === "dashboard"} />}
       </Suspense>
 
       {modal && (

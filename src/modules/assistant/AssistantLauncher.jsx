@@ -7,10 +7,10 @@ import AssistantToggle from "./AssistantToggle.jsx";
 const loadPanel = () => import("./FloatingAssistant.jsx");
 const FloatingAssistant = lazy(loadPanel);
 
-function LauncherButton({ onOpen }) {
+function LauncherButton({ onOpen, docked }) {
   return (
     <div className="floating-assistant">
-      <AssistantToggle onToggle={onOpen} preload={loadPanel} />
+      <AssistantToggle onToggle={onOpen} preload={loadPanel} docked={docked} />
       <style>{`
         .floating-assistant {
           position: fixed;
@@ -45,12 +45,12 @@ function LauncherButton({ onOpen }) {
   );
 }
 
-export default function AssistantLauncher() {
+export default function AssistantLauncher({ docked = false } = {}) {
   const [started, setStarted] = useState(false);
-  if (!started) return <LauncherButton onOpen={() => setStarted(true)} />;
+  if (!started) return <LauncherButton docked={docked} onOpen={() => setStarted(true)} />;
   return (
-    <Suspense fallback={<LauncherButton onOpen={() => {}} />}>
-      <FloatingAssistant defaultOpen />
+    <Suspense fallback={<LauncherButton docked={docked} onOpen={() => {}} />}>
+      <FloatingAssistant defaultOpen docked={docked} />
     </Suspense>
   );
 }
