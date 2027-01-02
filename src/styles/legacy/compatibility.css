@@ -550,8 +550,7 @@ body {
 .stage-pill,
 .company-module-card,
 .hr-org-card,
-.hr-employee-node,
-.floating-assistant-toggle {
+.hr-employee-node {
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease !important;
 }
 
@@ -572,8 +571,7 @@ body {
 .company-module-card:hover,
 .hr-org-card:hover,
 .hr-employee-node:hover,
-.hr-employee-node.in-scope:hover,
-.floating-assistant-toggle:hover {
+.hr-employee-node.in-scope:hover {
   transform: none !important;
 }
 

@@ -66,8 +66,8 @@ it('reads the months from the database when only the newest sales are in memory'
 it('uses one product name and keeps the assistant button off the side menu', () => {
   expect(readFileSync('src/components/AppShell.jsx', 'utf8')).toContain('<div className="brand-name">Expert ERP</div>');
   expect(readFileSync('index.html', 'utf8')).toContain('<title>Expert ERP — Çoxşirkətli ERP və CRM platforması</title>');
-  for (const file of ['src/modules/assistant/AssistantLauncher.jsx', 'src/modules/assistant/FloatingAssistant.jsx']) {
-    const source = readFileSync(file, 'utf8');
-    expect(source).toMatch(/\.floating-assistant \{\s*position: fixed;\s*right: 16px;/);
-  }
+  const app = readFileSync('src/App.jsx', 'utf8');
+  expect(app.slice(app.indexOf('<Topbar'), app.indexOf('</Topbar>'))).toContain('<FloatingAssistant');
+  expect(readFileSync('src/modules/assistant/FloatingAssistant.jsx', 'utf8'))
+    .toMatch(/\.floating-assistant \{\s*position: fixed;\s*right: 16px;/);
 });

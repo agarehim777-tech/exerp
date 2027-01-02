@@ -7,50 +7,13 @@ import AssistantToggle from "./AssistantToggle.jsx";
 const loadPanel = () => import("./FloatingAssistant.jsx");
 const FloatingAssistant = lazy(loadPanel);
 
-function LauncherButton({ onOpen, docked }) {
-  return (
-    <div className="floating-assistant">
-      <AssistantToggle onToggle={onOpen} preload={loadPanel} docked={docked} />
-      <style>{`
-        .floating-assistant {
-          position: fixed;
-          right: 16px;
-          bottom: 16px;
-          z-index: var(--z-fab, 40);
-          display: flex;
-          flex-direction: column;
-          align-items: flex-end;
-          gap: 10px;
-        }
-        .floating-assistant-toggle {
-          width: 52px;
-          height: 52px;
-          border-radius: 50%;
-          border: none;
-          background: var(--action, #08765d);
-          color: #fff;
-          display: grid;
-          place-items: center;
-          cursor: pointer;
-          box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
-        }
-        @media (max-width: 640px) {
-          .floating-assistant {
-            right: 10px;
-            bottom: 10px;
-          }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-export default function AssistantLauncher({ docked = false } = {}) {
+export default function AssistantLauncher() {
   const [started, setStarted] = useState(false);
-  if (!started) return <LauncherButton docked={docked} onOpen={() => setStarted(true)} />;
+  const toggle = <AssistantToggle onToggle={() => setStarted(true)} preload={loadPanel} />;
+  if (!started) return toggle;
   return (
-    <Suspense fallback={<LauncherButton docked={docked} onOpen={() => {}} />}>
-      <FloatingAssistant defaultOpen docked={docked} />
+    <Suspense fallback={toggle}>
+      <FloatingAssistant defaultOpen />
     </Suspense>
   );
 }

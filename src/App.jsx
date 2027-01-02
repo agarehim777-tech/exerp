@@ -615,7 +615,13 @@ function App() {
           onLogin={loginUser}
           onLogout={logoutUser}
           canSwitchUser={!remoteApiEnabled && !authUser}
-        />
+        >
+          {assistant.allowed && active !== "assistant" && (
+            <Suspense fallback={null}>
+              <FloatingAssistant key={assistant.scope} />
+            </Suspense>
+          )}
+        </Topbar>
 
         <main className="main" id="main-content" tabIndex={-1}>
           {expenseSync.phase === "error" && (
@@ -686,10 +692,6 @@ function App() {
           </>}
         </main>
       </div>
-
-      <Suspense fallback={null}>
-        {assistant.allowed && active !== "assistant" && <FloatingAssistant key={assistant.scope} docked={active === "dashboard"} />}
-      </Suspense>
 
       {modal && (
         <Suspense fallback={<div className="modal-shell" role="status"><div className="modal-card">Forma yüklənir…</div></div>}>
