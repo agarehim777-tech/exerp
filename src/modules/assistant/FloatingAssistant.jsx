@@ -1,5 +1,6 @@
 import { assistantErrorMessage } from "./assistantError";
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { supabase } from "../../integrations/supabase/client";
@@ -10,8 +11,8 @@ import AssistantToggle from "./AssistantToggle.jsx";
 import { FLOATING_SUGGESTIONS } from "./suggestions.js";
 
 
-/** @param {{ defaultOpen?: boolean, docked?: boolean }} [props] */
-export default function FloatingAssistant({ defaultOpen = false, docked = false } = {}) {
+/** @param {{ defaultOpen?: boolean }} [props] */
+export default function FloatingAssistant({ defaultOpen = false } = {}) {
   const { session, activeTenantId } = useAuth();
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(defaultOpen);
@@ -51,8 +52,10 @@ export default function FloatingAssistant({ defaultOpen = false, docked = false 
   };
 
   return (
-    <div className="floating-assistant">
-      {open && (
+    <>
+      <AssistantToggle open={open} onToggle={() => setOpen((v) => !v)} />
+      {open && createPortal(
+        <div className="floating-assistant">
         <div className="floating-assistant-panel">
           <div className="floating-assistant-header">
             <div className="floating-assistant-title">
@@ -133,9 +136,9 @@ export default function FloatingAssistant({ defaultOpen = false, docked = false 
             )}
           </form>
         </div>
+        </div>,
+        document.body
       )}
-
-      <AssistantToggle docked={docked} open={open} onToggle={() => setOpen((v) => !v)} />
 
       <style>{`
         .floating-assistant {
@@ -147,23 +150,6 @@ export default function FloatingAssistant({ defaultOpen = false, docked = false 
           flex-direction: column;
           align-items: flex-end;
           gap: 10px;
-        }
-        .floating-assistant-toggle {
-          width: 52px;
-          height: 52px;
-          border-radius: 50%;
-          border: none;
-          background: var(--action);
-          color: #fff;
-          display: grid;
-          place-items: center;
-          cursor: pointer;
-          box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .floating-assistant-toggle:hover {
-          transform: scale(1.05);
-          box-shadow: 0 10px 30px rgba(16, 185, 129, 0.45);
         }
         .floating-assistant-panel {
           width: 360px;
@@ -402,7 +388,7 @@ export default function FloatingAssistant({ defaultOpen = false, docked = false 
           }
         }
       `}</style>
-    </div>
+    </>
   );
 }
 

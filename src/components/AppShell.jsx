@@ -121,7 +121,7 @@ export function Sidebar({ active, items = navItems, currentUser, activeRole, mob
   );
 }
 
-export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, onNotifications, currentUser, activeRole, users = [], onLogin, onLogout, canSwitchUser = true }) {
+export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, onNotifications, currentUser, activeRole, users = [], onLogin, onLogout, canSwitchUser = true, children = null }) {
   const { density, toggleDensity } = useDensity();
   const compact = density === "compact";
   return (
@@ -153,6 +153,7 @@ export function Topbar({ query, setQuery, unread, messages, onMenu, onMessages, 
         </button>
         <button className="icon-btn badge-host" onClick={onMessages} aria-label="Mesajlar"><MessageSquare size={20} aria-hidden="true" />{messages > 0 && <span className="counter">{messages}</span>}</button>
         <button className="icon-btn badge-host" onClick={onNotifications} aria-label="Bildirişlər"><Bell size={20} aria-hidden="true" />{unread > 0 && <span className="counter danger">{unread}</span>}</button>
+        {children}
         <button className="secondary-btn logout-btn" onClick={onLogout}>Çıxış</button>
       </div>
     </header>
